@@ -9,6 +9,7 @@ import {
   ChevronDown,
   Cpu,
   Download,
+  Globe,
   Languages,
   Link2,
   Network,
@@ -28,7 +29,8 @@ import type { CheckCabinetResult, MedClashWorkerClient } from './workerClient';
 import { LANG_OPTIONS, STRINGS, type Lang } from './i18n';
 import type { OpfsBridge } from './opfsSync';
 import { encodeCabinetHash, parseCabinetHash } from './shareHash';
-import type { BrandSummary, FoodItem, PersonItem, TimetableResult } from './types';
+import type { BrandSummary, CountryCode, FoodItem, PersonItem, TimetableResult } from './types';
+import { detectDefaultCountry, persistCountry } from './country';
 import { BrandSearch } from './components/BrandSearch';
 import { CaregiverAskDrawer } from './components/CaregiverAskDrawer';
 import { ClashCard } from './components/ClashCard';
@@ -78,6 +80,8 @@ export function App() {
   const [allBrands, setAllBrands] = useState<BrandSummary[]>([]);
   const [foods, setFoods] = useState<FoodItem[]>([]);
   const [people, setPeople] = useState<PersonItem[]>([]);
+  const [country, setCountry] = useState<CountryCode>(() => detectDefaultCountry());
+  const initialCountryRef = useRef<CountryCode>(country);
   const [checkResult, setCheckResult] = useState<CheckCabinetResult>({
     clashes: [],
     swaps: [],
@@ -159,7 +163,7 @@ export function App() {
     let cancelled = false;
     const startBoot = () => {
       void import('./workerClient')
-        .then(({ bootWorkerClient }) => bootWorkerClient())
+        .then(({ bootWorkerClient }) => bootWorkerClient(initialCountryRef.current))
         .then(async ({ client, boot }) => {
           if (cancelled) return;
           const hasHash = Boolean(window.location.hash && window.location.hash.includes('cabinet='));
@@ -358,6 +362,42 @@ export function App() {
     }
   }, []);
 
+  const handleSwitchCountry = useCallback(
+    async (next: CountryCode, personName?: string) => {
+      if (!db) return;
+      if (next === country && !personName) return;
+      let nextPeople = people;
+      let nextFoods = foods;
+      if (next !== country) {
+        const boot = await db.switchCountry(next);
+        nextPeople = boot.people;
+        nextFoods = boot.foods;
+        setCountry(next);
+        persistCountry(next);
+        setFoods(nextFoods);
+        setPeople(nextPeople);
+        setAllBrands(boot.initialBrands);
+        lastCheckedSigRef.current = '';
+        lastTimetableSigRef.current = '';
+        setTimetable(null);
+        setCheckResult({ clashes: [], swaps: [], elapsedMs: 0 });
+        setSelectedFoodKeys([]);
+        setLastSwapDiff(null);
+        setActivePerson(boot.initialPerson);
+        setSelectedBrandKeys(boot.initialBrandKeys);
+      }
+      if (personName) {
+        const person = nextPeople.find((p) => p.name === personName);
+        if (person) {
+          setActivePerson(person.name);
+          setSelectedBrandKeys(person.brands.map((b) => b.key));
+          setSelectedFoodKeys([]);
+        }
+      }
+    },
+    [db, country, people, foods]
+  );
+
   const handleSelectPerson = useCallback(
     (personName: string) => {
       setLastSwapDiff(null);
@@ -372,11 +412,8 @@ export function App() {
         setSelectedBrandKeys(person.brands.map((b) => b.key));
         setSelectedFoodKeys([]);
       }
-      if (personName === 'Grandpa' && tourOpen && tourStep === 1) {
-        setTourStep(2);
-      }
     },
-    [people, tourOpen, tourStep]
+    [people]
   );
 
   const handleAddBrand = (brand: BrandSummary) => {
@@ -460,7 +497,7 @@ export function App() {
   };
 
   const handleShareLink = async () => {
-    const hash = encodeCabinetHash(selectedBrandKeys, selectedFoodKeys);
+    const hash = encodeCabinetHash(selectedBrandKeys, selectedFoodKeys, country);
     const url = `${window.location.origin}${window.location.pathname}${hash}`;
     try {
       window.history.replaceState(null, '', hash || window.location.pathname);
@@ -538,8 +575,7 @@ export function App() {
 
   const handleTourStep1 = () => {
     setActiveTab('checker');
-    handleSelectPerson('Grandpa');
-    setTourStep(2);
+    void handleSwitchCountry('us', 'Mom').then(() => setTourStep(2));
   };
 
   const handleTourStep2 = () => {
@@ -555,13 +591,13 @@ export function App() {
 
   const handleTourStep3 = () => {
     setActiveTab('checker');
-    const firstSwap = checkResult.swaps[0];
-    if (firstSwap) {
-      handleApplySwap(firstSwap.forBrandKey, firstSwap.swapBrandKey);
-    } else {
+    void handleSwitchCountry('in', 'Mom').then(() => {
       setTourStep('done');
       persistTourDone();
-    }
+      requestAnimationFrame(() => {
+        document.querySelector('.clash-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
   };
 
   const selectedBrandsList = useMemo(
@@ -577,7 +613,6 @@ export function App() {
     [foods, selectedFoodKeys]
   );
 
-  const hasGrandpa = people.some((p) => p.name === 'Grandpa');
 
   if (bootError) {
     return (
@@ -618,6 +653,21 @@ export function App() {
           </div>
 
           <div className="header-right-controls">
+            <label className="lang-select-wrap country-select-wrap">
+              <Globe size={14} className="lang-icon" aria-hidden="true" />
+              <select
+                className="lang-select"
+                aria-label={t.countryLabel}
+                data-testid="country-select"
+                value={country}
+                disabled={!db}
+                onChange={(e) => void handleSwitchCountry(e.target.value as CountryCode)}
+              >
+                <option value="in">{t.countryIn}</option>
+                <option value="us">{t.countryUs}</option>
+              </select>
+            </label>
+
             <label className="lang-select-wrap">
               <Languages size={14} className="lang-icon" aria-hidden="true" />
               <select
@@ -675,7 +725,7 @@ export function App() {
       <section className="hero-strip" aria-label="Introduction">
         <div className="hero-inner">
           <div className="hero-copy">
-            <h1 className="hero-headline">{t.heroHeadline}</h1>
+            <h1 className="hero-headline" data-testid="hero-headline">{t.heroHeadline}</h1>
             <p className="hero-tagline" data-testid="hero-tagline">
               {t.heroTagline}
             </p>
@@ -745,7 +795,7 @@ export function App() {
             open={tourOpen}
             step={tourStep}
             ready={Boolean(db)}
-            hasGrandpa={hasGrandpa}
+            hasGrandpa={Boolean(db)}
             clashCount={checkResult.clashes.length}
             hasSwaps={checkResult.swaps.length > 0}
             lang={lang}
@@ -805,10 +855,12 @@ export function App() {
 
             {db ? (
               <BrandSearch
+                key={country}
                 db={db}
                 selectedKeys={selectedBrandKeys}
                 onAddBrand={handleAddBrand}
                 lang={lang}
+                country={country}
                 externalQuery={judgeSearchSeed}
               />
             ) : (
@@ -825,6 +877,7 @@ export function App() {
                   selectedKeys={selectedBrandKeys}
                   onAddBrands={handleAddBrands}
                   strings={t.scanner}
+                  country={country}
                 />
               )}
               {db && (
@@ -1170,27 +1223,29 @@ export function App() {
                     <button
                       type="button"
                       className="demo-pill"
-                      onClick={() => handleSelectPerson('Grandpa')}
+                      data-testid="demo-pill-1"
+                      onClick={() => handleSelectPerson(country === 'us' ? 'Mom' : 'Grandpa')}
                     >
-                      {t.demoGrandpa}
+                      {country === 'us' ? t.demoUsMom : t.demoGrandpa}
                     </button>
                     <button
                       type="button"
                       className="demo-pill"
-                      onClick={() => handleSelectPerson('Mom')}
+                      data-testid="demo-pill-2"
+                      onClick={() => handleSelectPerson(country === 'us' ? 'Grandpa' : 'Mom')}
                     >
-                      {t.demoMom}
+                      {country === 'us' ? t.demoUsGrandpa : t.demoMom}
                     </button>
                     <button
                       type="button"
                       className="demo-pill"
                       onClick={() => {
                         setActivePerson('Custom');
-                        setSelectedBrandKeys(['atorva10']);
+                        setSelectedBrandKeys([country === 'us' ? 'lipitor20' : 'atorva10']);
                         setSelectedFoodKeys(['grapefruitjuice']);
                       }}
                     >
-                      {t.demoAtorva}
+                      {country === 'us' ? t.demoUsLipitor : t.demoAtorva}
                     </button>
                   </div>
                 </div>

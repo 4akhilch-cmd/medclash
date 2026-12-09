@@ -5,13 +5,20 @@ export interface ParsedCabinetHash {
   foodKeys: string[];
 }
 
-export function encodeCabinetHash(brandKeys: string[], foodKeys: string[]): string {
+export function encodeCabinetHash(
+  brandKeys: string[],
+  foodKeys: string[],
+  country?: string
+): string {
   const parts: string[] = [];
   if (brandKeys.length > 0) {
     parts.push(`cabinet=${brandKeys.map(encodeURIComponent).join(',')}`);
   }
   if (foodKeys.length > 0) {
     parts.push(`foods=${foodKeys.map(encodeURIComponent).join(',')}`);
+  }
+  if (parts.length > 0 && country) {
+    parts.push(`country=${encodeURIComponent(country)}`);
   }
   return parts.length > 0 ? `#${parts.join('&')}` : '';
 }

@@ -78,6 +78,10 @@ try {
   if (!tagline?.includes('Runs 100% in your browser on Relate (WebAssembly). No account, no server.')) {
     throw new Error(`Hero tagline mismatch: ${tagline}`);
   }
+  const heroLine = await page.locator('[data-testid="hero-headline"]').textContent();
+  if (heroLine?.trim() !== "One graph for any family's medicine cabinet. Built on Relate.") {
+    throw new Error(`Hero line mismatch: ${heroLine}`);
+  }
   await page.waitForSelector('#first-clash-card', { timeout: 25000 });
 
   const foldMetrics = await page.evaluate(() => {
@@ -119,13 +123,41 @@ try {
   await page.locator('[data-testid="try-demo-btn"]').click();
   await page.waitForSelector('[data-testid="tour-step-1-cta"]', { timeout: 5000 });
   await assertNoSeriousViolations(page, 'Guided Tour');
+  // Step 1-2: US example (Tylenol Extra Strength + NyQuil), step 3: India (Dolo 650 + Sinarest)
   await page.locator('[data-testid="tour-step-1-cta"]').click();
+  await page.waitForSelector('[data-testid="tour-step-2-cta"]:not([disabled])', { timeout: 10000 });
+  if ((await page.locator('[data-testid="country-select"]').inputValue()) !== 'us') {
+    throw new Error('Tour step 1 should load the US pack');
+  }
+  await page.locator('.chip-name', { hasText: 'Tylenol Extra Strength' }).first().waitFor({ timeout: 5000 });
   await page.locator('[data-testid="tour-step-2-cta"]').click();
+  const step3Title = await page.locator('.tour-heading').textContent();
+  if (!step3Title?.includes('Now the hardest case: one ingredient, hundreds of brands')) {
+    throw new Error(`Unexpected tour step 3 title: ${step3Title}`);
+  }
   await page.locator('[data-testid="tour-step-3-cta"]').click();
-  await page.waitForSelector('[data-testid="swap-diff-banner"]', { timeout: 10000 });
-  await page.locator('[data-testid="swap-undo-btn"]').click();
+  await page.waitForSelector('[data-testid="tour-done-btn"]', { timeout: 10000 });
+  if ((await page.locator('[data-testid="country-select"]').inputValue()) !== 'in') {
+    throw new Error('Tour step 3 should switch to the India pack');
+  }
+  await page.locator('.chip-name', { hasText: 'Dolo 650' }).first().waitFor({ timeout: 5000 });
   await page.locator('[data-testid="tour-done-btn"]').click();
-  console.log('  ✓ 3-step Guided Tour + 1-click Swap Undo passed');
+  console.log('  ✓ Guided Tour (US duplicate acetaminophen -> India Dolo 650 + Sinarest) passed');
+
+  // Country switch: keyboard accessible select; brand search follows the country
+  await page.locator('[data-testid="country-select"]').focus();
+  await page.keyboard.press('ArrowDown');
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="country-select"]')?.value === 'us',
+    null,
+    { timeout: 10000 }
+  );
+  await page.waitForSelector('.household-btn:has-text("Mom")', { timeout: 10000 });
+  await page.locator('#brand-search-input, [data-testid="brand-search-input"], input[role="combobox"]').first().fill('tylenol');
+  await page.waitForSelector('[role="option"]:has-text("Tylenol")', { timeout: 10000 });
+  await page.locator('[data-testid="country-select"]').selectOption('in');
+  await page.waitForSelector('.chip-name:has-text("Grandpa"), .household-btn:has-text("Grandpa")', { timeout: 10000 });
+  console.log('  ✓ Country switch (keyboard + brand search follows country) passed');
 
   // Verify hop-by-hop path playback & "Why a graph?" live side-by-side comparison
   await page.locator('[data-testid="play-path-btn"]').first().click();
@@ -250,6 +282,17 @@ try {
   }
   await page.locator('[data-testid="elder-mode-toggle"]').click({ force: true });
   console.log('  ✓ Elder / Large-Text Mode + Voice Input fallback passed');
+
+  // Locale default: en-IN opens the India pack
+  const inCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-IN' });
+  const inPage = await inCtx.newPage();
+  await inPage.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
+  await inPage.waitForSelector('#first-clash-card', { timeout: 25000 });
+  if ((await inPage.locator('[data-testid="country-select"]').inputValue()) !== 'in') {
+    throw new Error('en-IN locale should default to the India pack');
+  }
+  await inCtx.close();
+  console.log('  ✓ en-IN locale defaults to India pack');
 
   // 9. Mobile 390x844 fold & sticky "N clashes ↓" pill check
   const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });

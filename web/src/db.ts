@@ -1256,59 +1256,7 @@ async function loadScriptIntoDbAsync(db: RelateDb, cypherScript: string): Promis
 const cachedByCountry = new Map<CountryCode, Promise<MedClashDb>>();
 let wasmInitPromise: Promise<unknown> | null = null;
 
-/**
- * Resolve the default country pack from URL `?country=`, saved preference,
- * or browser locale (US locale -> 'us', Indian locales -> 'in', fallback -> 'in').
- */
-export function detectDefaultCountry(
-  locales?: readonly string[],
-  search?: string,
-  stored?: string | null
-): CountryCode {
-  try {
-    const queryStr = search ?? (typeof window !== 'undefined' ? window.location.search : '');
-    const param = new URLSearchParams(queryStr).get('country')?.toLowerCase();
-    if (param === 'us' || param === 'in') return param;
-  } catch {
-    // ignore URL errors
-  }
-
-  const saved =
-    stored !== undefined
-      ? stored
-      : typeof window !== 'undefined'
-        ? (() => {
-            try {
-              return window.localStorage.getItem('medclash_country');
-            } catch {
-              return null;
-            }
-          })()
-        : null;
-  if (saved === 'us' || saved === 'in') return saved;
-
-  const list =
-    locales ??
-    (typeof navigator !== 'undefined'
-      ? navigator.languages?.length
-        ? navigator.languages
-        : [navigator.language]
-      : []);
-
-  for (const raw of list) {
-    const loc = String(raw || '').toLowerCase();
-    if (
-      loc.includes('-in') ||
-      /^(hi|te|ta|kn|ml|mr|bn|gu|pa|or|as)\b/.test(loc)
-    ) {
-      return 'in';
-    }
-    if (loc.includes('-us')) {
-      return 'us';
-    }
-  }
-  return 'in';
-}
+export { detectDefaultCountry } from './country';
 
 /**
  * Boot Relate WASM in the browser for the selected country pack (`in` | `us`).

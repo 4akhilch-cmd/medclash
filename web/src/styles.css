@@ -226,7 +226,7 @@ pre {
 
 @media (max-width: 960px) {
   .main-container {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -3989,5 +3989,23 @@ details:not([open]) > :not(summary) {
     font-weight: 700;
     text-decoration: none;
     box-shadow: 0 6px 20px rgba(15, 23, 42, 0.28);
+  }
+}
+
+/* ================= Round 12: Country switch ================= */
+.country-select-wrap .lang-select {
+  max-width: 9.5rem;
+}
+
+@media (max-width: 767px) {
+  .header-right-controls {
+    gap: 0.4rem;
+  }
+  .country-select-wrap,
+  .lang-select-wrap {
+    padding: 0.2rem 0.4rem;
+  }
+  .field-label {
+    flex-wrap: wrap;
   }
 }
