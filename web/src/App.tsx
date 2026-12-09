@@ -19,6 +19,7 @@ import {
   ShieldAlert,
   Sparkles,
   Trash2,
+  Type,
   User,
   Utensils,
   X,
@@ -44,6 +45,9 @@ const TimetableView = lazy(() =>
 );
 const WhyGraphCompare = lazy(() =>
   import('./components/WhyGraphCompare').then((m) => ({ default: m.WhyGraphCompare }))
+);
+const JudgeModePanel = lazy(() =>
+  import('./components/JudgeModePanel').then((m) => ({ default: m.JudgeModePanel }))
 );
 
 function handleTabListKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
@@ -86,6 +90,21 @@ export function App() {
 
   const [activeTab, setActiveTab] = useState<'checker' | 'schedule' | 'explorer'>('checker');
   const [showWhyGraph, setShowWhyGraph] = useState(false);
+  const [judgeSearchSeed, setJudgeSearchSeed] = useState<string>('');
+  const [judgeMode, setJudgeMode] = useState<boolean>(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('judge') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [elderMode, setElderMode] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('medclash_elder_mode') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [activePerson, setActivePerson] = useState<string>('Grandpa');
   const [selectedBrandKeys, setSelectedBrandKeys] = useState<string[]>([]);
   const [selectedFoodKeys, setSelectedFoodKeys] = useState<string[]>([]);
@@ -132,6 +151,15 @@ export function App() {
       // ignore storage errors
     }
   }, [lang]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('elder-mode', elderMode);
+    try {
+      window.localStorage.setItem('medclash_elder_mode', elderMode ? '1' : '0');
+    } catch {
+      // ignore storage errors
+    }
+  }, [elderMode]);
 
   // Boot Relate WASM + knowledge graph inside a dedicated Web Worker (0 ms main-thread TBT)
   useEffect(() => {
@@ -613,6 +641,18 @@ export function App() {
               ))}
             </div>
 
+            <button
+              type="button"
+              className={`elder-mode-btn ${elderMode ? 'is-active' : ''}`}
+              aria-pressed={elderMode}
+              data-testid="elder-mode-toggle"
+              onClick={() => setElderMode((v) => !v)}
+              title="Toggle larger text, high contrast, and bigger tap targets"
+            >
+              <Type size={14} aria-hidden="true" />
+              <span>{lang === 'hi' ? 'बड़ा अक्षर' : lang === 'te' ? 'పెద్ద అక్షరాలు' : 'Large text'}</span>
+            </button>
+
             <div
               className="engine-telemetry"
               title={db ? `Loaded from ${db.stats.cypherSource}` : 'Loading Relate WASM'}
@@ -665,6 +705,47 @@ export function App() {
           )}
         </div>
       </section>
+
+      {judgeMode && (
+        <div className="judge-mode-container">
+          <Suspense fallback={null}>
+            <JudgeModePanel
+              stats={db?.stats ?? null}
+              storageMode={storageMode}
+              onDemoWasm={() => {
+                setActiveTab('checker');
+                handleSelectPerson('Grandpa');
+              }}
+              onDemoOpfs={() => {
+                const btn = document.querySelector<HTMLButtonElement>('[data-testid="ask-assistant-btn"]');
+                btn?.click();
+              }}
+              onDemoCypherPaths={() => {
+                setActiveTab('checker');
+                handleSelectPerson('Dad');
+                setSelectedFoodKeys(['grapefruitjuice']);
+                setShowWhyGraph(true);
+              }}
+              onDemoNotExistsSwap={() => {
+                setActiveTab('checker');
+                const firstSwap = checkResult.swaps[0];
+                if (firstSwap) handleApplySwap(firstSwap.forBrandKey, firstSwap.swapBrandKey);
+              }}
+              onDemoHybridSearch={() => {
+                setJudgeSearchSeed('Bruffen');
+                window.setTimeout(() => setJudgeSearchSeed(''), 300);
+              }}
+              onDemoPlayground={() => {
+                const btn = document.querySelector<HTMLButtonElement>(
+                  '[data-testid="cypher-playground-btn"]'
+                );
+                btn?.click();
+              }}
+              onClose={() => setJudgeMode(false)}
+            />
+          </Suspense>
+        </div>
+      )}
 
       {tourOpen && (
         <div className="tour-container">
@@ -736,6 +817,7 @@ export function App() {
                 selectedKeys={selectedBrandKeys}
                 onAddBrand={handleAddBrand}
                 lang={lang}
+                externalQuery={judgeSearchSeed}
               />
             ) : (
               <div className="engine-loading-inline" role="status">

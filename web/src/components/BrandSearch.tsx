@@ -1,26 +1,139 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Plus, Search, Sparkles } from 'lucide-react';
+import { Mic, MicOff, Plus, Search, Sparkles } from 'lucide-react';
 import type { MedClashWorkerClient } from '../workerClient';
 import type { BrandSummary } from '../types';
 
 import { STRINGS, type Lang } from '../i18n';
+
+interface SpeechRecognitionAlternativeLike {
+  transcript: string;
+}
+
+interface SpeechRecognitionResultLike {
+  0: SpeechRecognitionAlternativeLike;
+}
+
+interface SpeechRecognitionEventLike {
+  results: ArrayLike<SpeechRecognitionResultLike>;
+}
+
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult: ((e: SpeechRecognitionEventLike) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+}
+
+type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
+
+const VOICE_LOCALE: Record<Lang, string> = {
+  en: 'en-IN',
+  hi: 'hi-IN',
+  te: 'te-IN',
+};
 
 interface BrandSearchProps {
   db: MedClashWorkerClient;
   selectedKeys: string[];
   onAddBrand: (brand: BrandSummary) => void;
   lang?: Lang;
+  externalQuery?: string;
 }
 
-export function BrandSearch({ db, selectedKeys, onAddBrand, lang = 'en' }: BrandSearchProps) {
+export function BrandSearch({
+  db,
+  selectedKeys,
+  onAddBrand,
+  lang = 'en',
+  externalQuery,
+}: BrandSearchProps) {
   const t = STRINGS[lang];
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [results, setResults] = useState<BrandSummary[]>([]);
+  const [listening, setListening] = useState(false);
+  const [voiceNote, setVoiceNote] = useState<string | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const listboxId = useId();
+
+  useEffect(() => {
+    if (externalQuery && externalQuery.trim()) {
+      setQuery(externalQuery);
+      setOpen(true);
+      inputRef.current?.focus();
+    }
+  }, [externalQuery]);
+
+  useEffect(() => {
+    return () => {
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        // ignore
+      }
+    };
+  }, []);
+
+  const handleVoiceToggle = () => {
+    if (listening) {
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        // ignore
+      }
+      setListening(false);
+      return;
+    }
+
+    const win = window as unknown as {
+      SpeechRecognition?: SpeechRecognitionCtor;
+      webkitSpeechRecognition?: SpeechRecognitionCtor;
+    };
+    const SpeechRec = win.SpeechRecognition ?? win.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setVoiceNote(
+        `Voice input (${VOICE_LOCALE[lang]}) is not supported in this browser — type a brand name or scan a strip instead.`
+      );
+      return;
+    }
+
+    try {
+      const rec = new SpeechRec();
+      rec.lang = VOICE_LOCALE[lang];
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript?.trim() ?? '';
+        if (transcript) {
+          setQuery(transcript);
+          setOpen(true);
+          setVoiceNote(`Heard (${VOICE_LOCALE[lang]}): "${transcript}"`);
+          inputRef.current?.focus();
+        }
+      };
+      rec.onerror = () => {
+        setListening(false);
+        setVoiceNote('Could not capture voice audio — please type the medicine name or try again.');
+      };
+      rec.onend = () => {
+        setListening(false);
+      };
+      recognitionRef.current = rec;
+      setVoiceNote(`Listening in ${VOICE_LOCALE[lang]}… say a brand like "Dolo 650"`);
+      setListening(true);
+      rec.start();
+    } catch {
+      setListening(false);
+      setVoiceNote('Voice input unavailable — please type the medicine name or scan a strip.');
+    }
+  };
 
   useEffect(() => {
     if (!open && query.trim().length === 0) return;
@@ -90,7 +203,7 @@ export function BrandSearch({ db, selectedKeys, onAddBrand, lang = 'en' }: Brand
           ref={inputRef}
           id="brand-search-input"
           type="text"
-          className="search-input"
+          className="search-input search-input-with-mic"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -106,7 +219,24 @@ export function BrandSearch({ db, selectedKeys, onAddBrand, lang = 'en' }: Brand
           aria-activedescendant={open && results[activeIndex] ? `${listboxId}-${activeIndex}` : undefined}
           autoComplete="off"
         />
+        <button
+          type="button"
+          className={`voice-mic-btn ${listening ? 'is-listening' : ''}`}
+          data-testid="voice-search-btn"
+          aria-label={listening ? 'Stop voice input' : `Speak medicine name (${VOICE_LOCALE[lang]})`}
+          aria-pressed={listening}
+          title={`Voice search (${VOICE_LOCALE[lang]})`}
+          onClick={handleVoiceToggle}
+        >
+          {listening ? <MicOff size={15} aria-hidden="true" /> : <Mic size={15} aria-hidden="true" />}
+        </button>
       </div>
+
+      {voiceNote && (
+        <p className="voice-status-note" role="status" data-testid="voice-status-note">
+          {voiceNote}
+        </p>
+      )}
 
       {open && results.length > 0 && (
         <ul id={listboxId} role="listbox" className="search-dropdown">

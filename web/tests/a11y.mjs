@@ -144,10 +144,17 @@ try {
   await page.keyboard.press('Escape');
   console.log('  ✓ Share Result PNG card generated & closed via Escape');
 
-  // 4. Doctor Visit Sheet modal
+  // 4. Doctor Visit Sheet modal + A4 Print PDF check
   await page.locator('[data-testid="doctor-sheet-btn"]').click();
   await page.waitForSelector('#doctor-visit-sheet-printable', { timeout: 10000 });
   await assertNoSeriousViolations(page, 'Doctor Visit Sheet Modal');
+  await page.emulateMedia({ media: 'print' });
+  const pdfBuf = await page.pdf({ format: 'A4', printBackground: true });
+  await page.emulateMedia({ media: 'screen' });
+  if (pdfBuf.subarray(0, 5).toString('ascii') !== '%PDF-' || pdfBuf.length < 10000) {
+    throw new Error(`Invalid A4 Doctor Visit Sheet PDF output (${pdfBuf.length} bytes)`);
+  }
+  console.log(`  ✓ A4 Doctor Visit Sheet PDF check passed (${Math.round(pdfBuf.length / 1024)} KB)`);
   await page.keyboard.press('Escape');
 
   // 5. Strip Scanner modal
@@ -170,7 +177,47 @@ try {
   await assertNoSeriousViolations(page, 'Cypher Playground Modal');
   await page.keyboard.press('Escape');
 
-  console.log('ALL Playwright + axe accessibility & keyboard checks PASSED (0 serious/critical).');
+  // 8. Elder / Large-Text Mode + Voice Search graceful fallback
+  await page.locator('[data-testid="elder-mode-toggle"]').click();
+  const hasElderClass = await page.evaluate(() =>
+    document.documentElement.classList.contains('elder-mode')
+  );
+  if (!hasElderClass) {
+    throw new Error('Expected Elder/Large-Text mode to set html.elder-mode class');
+  }
+  await assertNoSeriousViolations(page, 'Elder / Large-Text Mode');
+  await page.locator('[data-testid="voice-search-btn"]').click();
+  await page.waitForSelector('[data-testid="voice-status-note"]', { timeout: 5000 });
+  await page.locator('[data-testid="elder-mode-toggle"]').click();
+  console.log('  ✓ Elder / Large-Text Mode + Voice Input fallback passed');
+
+  // 9. Judge Mode (?judge=1) + 1-click live demos
+  await page.goto(`${BASE_URL}/?judge=1`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('[data-testid="judge-mode-panel"]', { timeout: 15000 });
+  await page.waitForSelector('.clash-card', { timeout: 25000 });
+  await assertNoSeriousViolations(page, 'Judge Mode (?judge=1)');
+  await page.locator('[data-testid="judge-demo-paths"]').click();
+  await page.waitForSelector('[data-testid="why-graph-panel"]', { timeout: 10000 });
+  console.log('  ✓ Judge Mode (?judge=1) + 1-click live demo passed');
+
+  // 10. Installable PWA + 100% Offline reload proof
+  await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+  await page.evaluate(async () => {
+    if ('serviceWorker' in navigator) {
+      await navigator.serviceWorker.ready;
+    }
+  });
+  // Reload once while online so active SW caches JS, CSS, worker, and WASM fetches
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('.clash-card', { timeout: 25000 });
+  // Go completely offline and reload — prove MedClash + Relate WASM runs 100% offline!
+  await context.setOffline(true);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.clash-card', { timeout: 25000 });
+  await context.setOffline(false);
+  console.log('  ✓ PWA Offline Mode (network offline reload with Relate WASM) passed');
+
+  console.log('ALL Playwright + axe + PWA offline + A4 PDF + Judge Mode checks PASSED (0 serious/critical).');
 } finally {
   if (browser) await browser.close();
   serverProc.kill();

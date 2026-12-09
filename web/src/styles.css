@@ -1992,33 +1992,51 @@ input:focus-visible {
   color: var(--text-secondary);
 }
 
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
 @media print {
-  body * {
-    visibility: hidden;
-  }
-
-  #doctor-visit-sheet-printable,
-  #doctor-visit-sheet-printable * {
-    visibility: visible;
-  }
-
-  #doctor-visit-sheet-printable {
-    position: fixed;
-    inset: 0;
-    max-width: 100%;
-    max-height: none;
-    overflow: visible;
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-  }
-
+  .disclaimer-banner,
+  .app-header,
+  .hero-strip,
+  .tour-container,
+  .judge-mode-container,
+  .cabinet-panel,
+  .view-tabs-bar,
+  .app-footer,
   .no-print {
     display: none !important;
   }
 
+  .print-sheet-backdrop {
+    position: static !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+
+  #doctor-visit-sheet-printable {
+    position: static !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
   .sheet-page {
-    padding: 0.5in;
+    padding: 0 !important;
+  }
+
+  .sheet-section,
+  .sheet-clash-item,
+  .sheet-disclaimer-box {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }
 
@@ -3527,6 +3545,202 @@ input:focus-visible,
 @media (max-width: 760px) {
   .why-graph-grid,
   .playground-editors {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ================= Round 10: Elder/Large-Text Mode, Voice Mic, & Judge Mode (?judge=1) ================= */
+.elder-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.34rem 0.68rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.elder-mode-btn.is-active {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+
+html.elder-mode {
+  font-size: 19px;
+}
+
+html.elder-mode :root,
+html.elder-mode {
+  --border: #94a3b8;
+  --border-strong: #475569;
+  --text-muted: #1e293b;
+  --text-secondary: #0f172a;
+}
+
+html.elder-mode button,
+html.elder-mode .household-btn,
+html.elder-mode .food-chip,
+html.elder-mode .view-tab-btn,
+html.elder-mode .utility-chip-btn {
+  min-height: 46px;
+}
+
+/* Voice search mic button */
+.search-input-with-mic {
+  padding-right: 2.8rem !important;
+}
+
+.voice-mic-btn {
+  position: absolute;
+  right: 0.45rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-muted);
+  color: var(--teal-800);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.voice-mic-btn.is-listening {
+  background: var(--rose-600);
+  border-color: var(--rose-700);
+  color: #ffffff;
+}
+
+.voice-status-note {
+  margin: 0.35rem 0 0;
+  font-size: 0.76rem;
+  color: var(--teal-800);
+  font-weight: 600;
+}
+
+/* Judge Mode (?judge=1) */
+.judge-mode-container {
+  max-width: 1280px;
+  width: 100%;
+  margin: 0.75rem auto 0;
+  padding: 0 1.25rem;
+}
+
+.judge-mode-panel {
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1.5px solid #14b8a6;
+  border-radius: var(--radius);
+  padding: 0.9rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.judge-mode-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.judge-mode-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.judge-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #115e59;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.judge-mode-heading {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #ffffff;
+}
+
+.judge-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.judge-feature-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.judge-feature-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.judge-feature-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.judge-feature-meta {
+  font-size: 0.71rem;
+  color: #cbd5e1;
+}
+
+.judge-demo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.32rem 0.62rem;
+  border-radius: 8px;
+  border: 1px solid #5eead4;
+  background: #115e59;
+  color: #ffffff;
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.judge-demo-btn:hover {
+  background: #0d9488;
+}
+
+@media (max-width: 900px) {
+  .judge-mode-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .judge-mode-grid {
     grid-template-columns: 1fr;
   }
 }
