@@ -1,5 +1,5 @@
 /**
- * Fallback Cypher queries strictly following docs/SPEC.md.
+ * Fallback Cypher queries matching `queries/*.cypher`.
  * Automatically overridden at build/dev time whenever queries/*.cypher exists.
  */
 export const FALLBACK_QUERIES: Record<string, string> = {

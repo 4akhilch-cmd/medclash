@@ -162,3 +162,28 @@ def test_gemini_mode_without_key_falls_back_cleanly(
     assert res["verdict"] == "CLASH_FOUND"
     assert res["mode"].startswith("offline_fallback")
     _assert_medical_guardrails(res["text"])
+
+
+def test_explain_flag_prints_queries_and_timings(
+    temp_db: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from agent.ask import main as ask_main
+
+    code = ask_main(
+        [
+            "--db",
+            str(temp_db),
+            "--queries-dir",
+            str(FIXTURE_QUERIES_DIR),
+            "--explain",
+            "Can Grandpa take Brufen for knee pain?",
+        ]
+    )
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "Show Your Working: Relate Queries & Timings" in out
+    assert "Total Relate time:" in out
+    assert "ms (" in out
+    assert "Cypher:" in out
+    assert "safer_swap" in out
+    _assert_medical_guardrails(out)

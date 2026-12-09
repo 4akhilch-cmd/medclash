@@ -1,5 +1,5 @@
-// MedClash development fixture strictly matching docs/SPEC.md schema.
-// Automatically replaced by data/export/medclash.cypher at build time once AG-A exports it.
+// MedClash development fixture matching the graph schema in docs/ARCHITECTURE.md.
+// Automatically replaced by data/export/medclash.cypher at build time when exported.
 
 CREATE (:Brand {key: 'dolo650', name: 'Dolo 650', manufacturer: 'Micro Labs', form: 'Tablet', source: 'Indian Pharmacy Listing (1mg)', vec: vector([0, 0, 0, 0, 0, 0.288675, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.288675, 0, 0.288675, 0, 0, 0, 0, 0, 0.288675, 0.288675, 0, 0, 0, 0.288675, 0, 0, 0, 0, 0, 0.288675, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.288675, 0, 0, 0, 0, 0, 0, 0, 0.57735, 0], 64, FLOAT32)});
 CREATE (:Brand {key: 'sinarest', name: 'Sinarest', manufacturer: 'Centaur Pharmaceuticals', form: 'Tablet', source: 'Indian Pharmacy Listing (1mg)', vec: vector([0, 0, 0, 0, 0, 0, 0, 0.57735, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.288675, 0, 0, 0, 0, 0, 0.288675, 0.288675, 0, 0, 0, 0.288675, 0, 0, 0, 0.288675, 0.288675, 0, 0, 0, 0, 0, 0.288675, 0, 0, 0.288675, 0, 0, 0, 0], 64, FLOAT32)});

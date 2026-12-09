@@ -2,7 +2,7 @@
 
 > Information only, not medical advice. Check with your doctor or pharmacist.
 
-Audited by AG-E against official regulatory sources:
+Audited against official regulatory sources:
 - **FDA CYP Table:** [FDA Drug Development and Drug Interactions — Table of Substrates, Inhibitors and Inducers](https://www.fda.gov/drugs/drug-interactions-labeling/drug-development-and-drug-interactions-table-substrates-inhibitors-and-inducers) and [FDA Examples of Drugs that Interact with CYP Enzymes](https://www.fda.gov/drugs/drug-interactions-labeling/healthcare-professionals-fdas-examples-drugs-interact-cyp-enzymes-and-transporter-systems)
 - **DailyMed (NLM/FDA):** Drug-specific US prescribing information (`https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=<drug>`)
 - **FDA Safety Communications / Consumer Updates:** Drug-specific FDA pages (acetaminophen, grapefruit juice, ibuprofen+aspirin, clopidogrel+omeprazole, caffeine)

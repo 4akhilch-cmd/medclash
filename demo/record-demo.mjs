@@ -1,7 +1,7 @@
 /**
  * MedClash Automated ~90-second 1920x1080 Demo Video Recorder
  *
- * Follows the DevRel Lead's hook (briefs/JUDGE-4.md):
+ * Follows the 90-second caregiver hook:
  *   1. Real-world Indian caregiver hook: scan Dolo 650 + Sinarest strips offline
  *      -> red duplicate Paracetamol graph path snaps open -> toggle Hindi!
  *   2. Switch to Dad + Grapefruit juice -> Under-the-Hood Relate telemetry + Show Cypher

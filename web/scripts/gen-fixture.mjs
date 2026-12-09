@@ -44,8 +44,8 @@ const brands = [
 ];
 
 const lines = [
-  '// MedClash development fixture strictly matching docs/SPEC.md schema.',
-  '// Automatically replaced by data/export/medclash.cypher at build time once AG-A exports it.',
+  '// MedClash development fixture matching the graph schema in docs/ARCHITECTURE.md.',
+  '// Automatically replaced by data/export/medclash.cypher at build time when exported.',
   '',
   ...brands.map(
     (b) =>

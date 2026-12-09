@@ -17,7 +17,7 @@ MedClash solves this with a local, offline-first property graph built on **Relat
 
 ### How MedClash differs
 
-- **Indian brand-name resolution:** Maps 260+ everyday Indian brand names (`Dolo 650`, `Sinarest`, `Voveran 50`, `Telma-H`, `Ecosprin-AV 75`) directly to their active ingredients and strengths.
+- **Indian brand-name resolution:** Maps 800 verified Indian brand names (`Dolo 650`, `Sinarest`, `Voveran 50`, `Telma-H`, `Ecosprin-AV 75`) directly to their active ingredients and strengths.
 - **Duplicate-ingredient overdose sums:** Aggregates daily milligram totals across separate strips (e.g., `Dolo 650` + `Sinarest` reaching 4,100 mg/day vs. the 4,000 mg/day FDA adult paracetamol limit).
 - **Persistent household memory:** Stores `(:Person)-[:TAKES]->(:Brand)` edges inside the exact same `.rl` graph as the medical knowledge, updated in ACID transactions.
 - **Caregiver AI with path proofs:** Never writes free-form Cypher and never guesses from memory — every claim quotes a verified multi-hop Relate path and primary FDA/DailyMed source.
@@ -28,11 +28,11 @@ MedClash solves this with a local, offline-first property graph built on **Relat
 - **Mode:** Single file (`data/medclash.rl`)
 - **Why this mode:** One portable `.rl` file holds both the curated pharmacological knowledge graph (`Brand → Ingredient → Enzyme / DrugClass`) and the household's transactional memory (`Person -[:TAKES]-> Brand`). It can be committed to git, inspected directly, served over Relate's built-in MCP server (`relate serve --database ./data/medclash.rl --mcp stdio`), queried by the Python CLI, and exported cleanly to `@relate/relate-wasm` for the static browser app.
 - **Relate capabilities used:**
-  - Multi-hop Cypher 25 path traversals (2–4 hops) for all 4 clash types
-  - `NOT EXISTS` negative pattern filtering (`safer_swap.cypher`) to verify zero-clash alternatives
-  - Native `VECTOR INDEX` (`brand_vec`, 64-dim cosine char-trigram embeddings) for typo-tolerant Indian brand lookup (`find_brand.cypher`)
-  - ACID transactions (`commit` / `rollback`) for persistent household memory (`(:Person)-[:TAKES]->(:Brand)`)
-  - Built-in **Relate MCP server** (`relate serve --mcp stdio --read-only --safe`) + **`@relate/relate-wasm`** in-browser execution
+  - Multi-hop Cypher 25 path traversals (2–4 hops) for all 5 clash rules (`duplicate_ingredient`, `same_class`, `enzyme_clash`, `direct_interaction`, and `blocked_escape` multi-enzyme clearance checks)
+  - `NOT EXISTS` negative pattern filtering (`safer_swap.cypher`) to verify alternatives with no clash found in our data
+  - Hybrid `FULLTEXT INDEX` (`brand_ft`) + `VECTOR INDEX` (`brand_vec`, 64-dim cosine char-trigram embeddings) for typo-tolerant Indian brand lookup (`find_brand_hybrid.cypher`, `find_brand.cypher`)
+  - 4 `UNIQUE` schema constraints + ACID transactions (`commit` / `rollback`) for persistent household memory (`(:Person)-[:TAKES]->(:Brand)`)
+  - Built-in **Relate MCP server** (`relate serve --mcp stdio --read-only --safe`) + **`@relate/relate-wasm`** in-browser execution with OPFS persistence (`opfs://medclash`)
 
 ### What the graph models
 
@@ -152,7 +152,7 @@ relate skill install
 
 - **Committed Relate store:** `data/medclash.rl` (single-file mode, ready to query immediately).
 - **Browser WASM export:** `data/export/medclash.cypher` and `data/export/stats.json`.
-- **Shared Cypher query set:** `queries/*.cypher` (7 named queries shared by CLI, MCP/agent, and browser).
+- **Shared Cypher query set:** `queries/*.cypher` (9 named queries shared by CLI, MCP/agent, and browser).
 - **Rebuild deterministically from CSVs:**
   ```bash
   python data/build.py
@@ -162,7 +162,7 @@ relate skill install
 
 Flat lookup tables check one pair of generics at a time; vector search alone retrieves similar text without proving a mechanism. In MedClash, **every warning is a verifiable multi-hop path** in Relate.
 
-Running `python -m medclash household all` against `data/medclash.rl` surfaces all 4 clash types across the demo household (Mom, Grandpa, Dad):
+Running `python -m medclash household all` against `data/medclash.rl` surfaces verifiable multi-hop paths across all 5 clash rules for the demo household (Mom, Grandpa, Dad):
 
 ```text
 === Household Cabinet: Mom ===
@@ -202,18 +202,18 @@ Food-enzyme paths work through the same multi-label `Ingredient|Food` traversal 
 | Relate Feature | Where MedClash Uses It |
 |---|---|
 | **Single-file store** | `data/medclash.rl` holds both the pharmacological graph and household `(:Person)-[:TAKES]->(:Brand)` memory in one portable git-tracked file. |
-| **WASM (`@relate/relate-wasm`)** | `web/` loads `data/export/medclash.cypher` in-browser and runs the exact same 7 Cypher queries with zero backend. |
+| **WASM (`@relate/relate-wasm`) + OPFS** | `web/` loads `data/export/medclash.cypher` in-browser (with OPFS worker persistence) and runs the exact same 9 Cypher queries with zero backend. |
 | **MCP server (`relate serve --mcp stdio`)** | `agent/mcp.json` and `agent/mcp_smoke.py` expose `data/medclash.rl` over stdio (`--read-only --safe`) to any MCP client. |
-| **Vector index (`brand_vec`)** | 64-dim cosine char-trigram embeddings on `(:Brand {vec})` power typo-tolerant Indian brand search (`find_brand.cypher`) in Python and TypeScript. |
+| **Hybrid Fulltext + Vector index (`brand_ft`, `brand_vec`)** | Fulltext + 64-dim cosine char-trigram embeddings on `(:Brand {vec})` power typo-tolerant Indian brand search (`find_brand_hybrid.cypher`, `find_brand.cypher`) in Python and TypeScript. |
 | **ACID transactions** | `agent/ask.py` records household updates (`"Mom started Crocin Cold & Flu"`) as persistent `TAKES` edges with transactional `commit()` / `rollback()`. |
 | **`NOT EXISTS` filtering** | `queries/safer_swap.cypher` verifies alternative brands have zero clash paths (duplicate, class, enzyme, or direct) against the rest of the cabinet. |
-| **Parameterised Cypher** | All 7 shared queries in `queries/*.cypher` use named parameters (`$brands`, `$foods`, `$person`, `$qvec`) — the caregiver agent never writes free-form Cypher. |
+| **Parameterised Cypher** | All 9 shared queries in `queries/*.cypher` use named parameters (`$brands`, `$foods`, `$person`, `$qvec`) — the caregiver agent never writes free-form Cypher. |
 
 ## Architecture & Screenshots
 
 ![MedClash Architecture](docs/img/architecture.svg)
 
-Full architecture notes and Mermaid diagram: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · 90-second demo script: [`docs/DEMO.md`](docs/DEMO.md)
+Full architecture notes and Mermaid diagram: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · 90-second demo script: [`docs/DEMO.md`](docs/DEMO.md) · Optional Neo4j Bolt bridge: [`docs/NEO4J.md`](docs/NEO4J.md)
 
 ### Browser App Screenshots (`@relate/relate-wasm`)
 
@@ -231,6 +231,7 @@ Every enzyme and interaction edge in the graph carries a `source` property point
 - **Indian medicine brand-to-ingredient mappings:** Public Indian medicines datasets / CDSCO & pharmacy listings (open data, cited per brand).
 - **CYP450 substrates, inhibitors, and inducers:** U.S. FDA *Drug Development and Drug Interactions: Table of Substrates, Inhibitors and Inducers* (`fda.gov`, public domain).
 - **Direct drug-drug interactions & `max_daily_mg`:** U.S. FDA Drug Labels / openFDA `drug/label` API (CC0 / public domain).
+- **Full source, licence, and clinical audit trails:** See [`data/raw/LICENSES.md`](data/raw/LICENSES.md), [`data/raw/SOURCES.md`](data/raw/SOURCES.md), and [`data/AUDIT.md`](data/AUDIT.md). Automated CI checks run via [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 ## Disclaimer
 

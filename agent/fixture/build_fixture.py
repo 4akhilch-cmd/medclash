@@ -1,6 +1,6 @@
-"""Build a small SPEC-compliant fixture Relate database for AG-C development and tests.
+"""Build a small self-contained fixture Relate database for unit tests.
 
-Creates `agent/fixture/medclash.rl` using the exact graph schema from `docs/SPEC.md`.
+Creates `agent/fixture/medclash.rl` using the MedClash graph schema (`docs/ARCHITECTURE.md`).
 """
 
 from __future__ import annotations

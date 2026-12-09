@@ -1,4 +1,4 @@
-# AG-C Architectural & Implementation Decisions
+# Caregiver Agent & MCP Architectural Decisions
 
 ## 1. Relate MCP Server Configuration (`agent/mcp.json`)
 - **Command:** `relate serve --database ./data/medclash.rl --mcp stdio --read-only --safe`
@@ -6,8 +6,8 @@
 - **Streamable HTTP alternative:** `relate serve --database ./data/medclash.rl --mcp 7475 --read-only --safe` serves MCP over HTTP on `127.0.0.1:7475`.
 
 ## 2. Fixture Database & Shared Queries Fallback (`agent/fixture/`)
-- Because AG-A builds `data/medclash.rl` and `queries/*.cypher` in parallel, `agent/fixture/build_fixture.py` builds a small, SPEC-compliant `agent/fixture/medclash.rl` containing the exact demo household (Grandpa, Mom, Dad), all 4 clash types, foods (grapefruit, alcohol), enzymes, drug classes, conditions, and 64-dim char-trigram hash vectors (`brand_vec` index).
-- `agent/ask.py` automatically prefers `data/medclash.rl` and `queries/*.cypher` when present, and falls back to `agent/fixture/medclash.rl` and `agent/fixture/queries/*.cypher` (or `--db` / `--queries-dir` CLI overrides) so tests and demos work identically before and after AG-A lands.
+- `agent/fixture/build_fixture.py` builds a small self-contained `agent/fixture/medclash.rl` containing the demo household (Grandpa, Mom, Dad), all clash types, foods (grapefruit, alcohol), enzymes, drug classes, conditions, and 64-dim char-trigram hash vectors (`brand_vec` index).
+- `agent/ask.py` automatically prefers `data/medclash.rl` and `queries/*.cypher` when present, and falls back to `agent/fixture/medclash.rl` and `agent/fixture/queries/*.cypher` (or `--db` / `--queries-dir` CLI overrides) for isolated fixture tests.
 
 ## 3. Strict "Rules Decide, Agent Explains" Grounding
 - `agent/ask.py` NEVER generates or executes free-form Cypher. Every tool call executes one of the 7 named `.cypher` queries (plus a single parameterized transactional `MERGE` query for the `remember` command).

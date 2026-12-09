@@ -1,8 +1,8 @@
-# AG-A Decisions & Relate Compatibility Log
+# Data & Relate Compatibility Log
 
 ## Task 1: Environment & Relate 1.6.0 Cypher Feature Check
 
-- Python: `C:\Python313\python.exe` (3.13.2) in `C:\dev\relate-hack\.venv`
+- Python: 3.13.2 in project `.venv`
 - Packages: `relate-db==1.6.0`, `pytest==9.2.0`
 - Verified Cypher features on single-file `.rl` store:
   - Scalar parameters (`$k`): **OK**
@@ -31,7 +31,7 @@
    - Mom (64): Dolo 650, Sinarest, Pan 40 (Paracetamol duplicate_ingredient: 650 + 500 = 1150 mg).
    - Dad (67): Atorva 10, Clopilet 75, Omez 20 (Omeprazole/Clopidogrel CYP2C19 enzyme_clash + direct_interaction; Atorva 10 + Grapefruit juice CYP3A4 food enzyme_clash; Pan 40 / Rosuvas 10 swaps).
 
-## AG-E Decisions (Audit, Depth, Queries & Trigram Unification)
+## Data Audit, Depth, Queries & Trigram Unification
 
 1. **Task 1 Accuracy Audit (`data/AUDIT.md`)**:
    - Removed unconfirmed `Food:alcohol INHIBITS CYP2C9` (FDA tables & DailyMed warfarin labels do not classify alcohol as a direct CYP2C9 inhibitor).
@@ -54,3 +54,15 @@
    - Added 4 uniqueness `CONSTRAINT`s in `data/build.py` (`Brand.key`, `Ingredient.key`, `Enzyme.name`, `Person.name`).
    - Added `CREATE FULLTEXT INDEX brand_ft FOR (b:Brand) ON EACH [b.name, b.manufacturer]` and `queries/find_brand_hybrid.cypher` using `CALL { FULLTEXT INDEX brand_ft ... UNION ALL VECTOR INDEX brand_vec ... }` (since Relate 1.6.0 returns `SemanticError: COMBINE search source is not supported`, and `web/src/db.ts` passes only `{vec, limit}` to `find_brand.cypher` — keeping `find_brand.cypher` compatible preserves 100% `web/` test parity without touching `web/`).
    - Added 5th clash rule `queries/blocked_escape.cypher` using `all()` + `EXISTS`/`NOT EXISTS` to detect cabinet medicines whose every `METABOLIZED_BY` CYP enzyme is inhibited.
+6. **Coverage Expansion to 800 Verified Indian Brands (`data/curate_brands.py`)**:
+   - Preserved all 261 existing hand-audited brands (`data/curated/brands.csv` & `contains.csv`) and scanned all **253,973** rows of the MIT A-Z Medicines Dataset of India (`indian_medicine_data.csv`), adding **539** new brands whose compositions passed strict automatic parsing and dose-sanity validation against our 68 curated ingredients (total: **800 brands**, **1,038 `CONTAINS` edges**, **68/68** ingredients covered, **921 nodes**, **1,245 relationships**).
+   - **Automatic composition-check reject log:**
+     - `unsupported_form_or_length`: 77,603 (syrups/injections/drops or names < 4 or > 32 chars)
+     - `unmapped_or_unparseable_comp1`: 61,959 — e.g. `Avil 25 Tablet [Pheniramine (25mg)]`, `Atarax 25mg Tablet [Hydroxyzine (25mg)]`, `Aciloc 150 Tablet [Ranitidine (150mg)]`
+     - `non_top_manufacturer`: 49,753
+     - `noisy_punctuation_in_name`: 46,460
+     - `discontinued`: 7,905
+     - `unmapped_or_unparseable_comp2`: 4,214 — e.g. `AF Kit Tablet [Azithromycin (1000mg) + Ornidazole (750mg)]`, `Amifru 40 Tablet [Furosemide (40mg) + Amiloride (5mg)]`, `Atorlip-F Tablet [Atorvastatin (10mg) + Fenofibrate (145mg)]`
+     - `duplicate_or_existing_key`: 253
+     - `dose_sanity_failed`: 215 — e.g. `Alvizine 10mg Tablet (exceeds_max_daily_mg(levocetirizine:10.0>5.0))`, `Allelin 10mg Tablet`, `Alvocet 10mg Tablet MD`
+   - Re-exported `data/export/medclash.cypher`, `data/export/stats.json`, and rebuilt `data/medclash.rl` deterministically via `python data/build.py`.

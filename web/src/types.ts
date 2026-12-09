@@ -43,7 +43,7 @@ export interface ClashItem {
   cypher: string;
   querySource: string;
   params: Record<string, unknown>;
-  /** Key used for parity comparison with AG-A tests */
+  /** Key used for parity comparison with Python tests */
   clashKey: string;
   /** Real Relate v1.6.0 wire envelope timings & plan operators */
   telemetry?: QueryTelemetry;

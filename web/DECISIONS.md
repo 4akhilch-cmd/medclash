@@ -4,11 +4,11 @@
    - Chosen for fast builds, strict type safety, zero runtime backend, and clean component structure for interactive Cytoscape path diagrams.
 2. **Build-time data & query loading (Vite virtual module `virtual:medclash-assets`)**:
    - A custom Vite plugin checks `../data/export/medclash.cypher`, `../data/export/stats.json`, `../queries/*.cypher`, and `../queries/trigram_examples.json` at build/dev/test time.
-   - Until AG-A commits those files, the plugin falls back seamlessly to `web/src/fixture.cypher` and `web/src/fallbackQueries.ts` (which strictly follow `docs/SPEC.md`).
-   - As soon as AG-A's files appear, the build automatically switches to the real `.cypher` export and shared `queries/*.cypher` files without editing anything outside `web/`.
+   - When exported assets are absent, the plugin falls back seamlessly to `web/src/fixture.cypher` and `web/src/fallbackQueries.ts` (matching the schema in `docs/ARCHITECTURE.md`).
+   - Whenever `data/export/medclash.cypher` and `queries/*.cypher` are present, the build automatically loads the real `.cypher` export and shared query files.
 3. **Trigram vector hash**:
    - Pure TypeScript MD5 implementation (zero external crypto dep, works identically in browser & Node) matching Python `hashlib.md5(trigram.encode('utf-8'))` mod 64, 64-dim L2-normalised float32 vector.
-   - Will be verified directly against `queries/trigram_examples.json` once AG-A creates it.
+   - Verified directly against `queries/trigram_examples.json`.
 4. **Medical safety & UX**:
    - Permanent top/bottom disclaimer banner: *"Information only, not medical advice. Check with your doctor or pharmacist."*
    - Never uses the word "safe" for results; empty state says *"No clash found in our data."*

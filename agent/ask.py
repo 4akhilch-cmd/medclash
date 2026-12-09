@@ -556,6 +556,29 @@ def answer_with_gemini(question: str, tools: MedClashTools) -> dict[str, Any]:
     return grounded
 
 
+def format_explain_trace(trace: list[dict[str, Any]], db_path: Path) -> str:
+    """Format the exact Relate Cypher queries, parameters, row counts, and timings."""
+    total_ms = round(sum(float(step.get("elapsed_ms", 0.0)) for step in trace), 2)
+    lines = [
+        "",
+        "=== Show Your Working: Relate Queries & Timings ===",
+        f"Database: {db_path.name} | Queries executed: {len(trace)} | Total Relate time: {total_ms:.2f} ms",
+    ]
+    for idx, step in enumerate(trace, start=1):
+        tool = step.get("tool", "unknown")
+        ms = float(step.get("elapsed_ms", 0.0))
+        rows = step.get("row_count", 0)
+        params = json.dumps(step.get("params", {}), ensure_ascii=False)
+        cypher = str(step.get("cypher", "")).strip()
+        lines.append(f"\n[{idx}] {tool} — {ms:.2f} ms ({rows} row(s))")
+        lines.append(f"    Params: {params}")
+        if cypher:
+            indented = "\n".join(f"    | {ln}" for ln in cypher.splitlines())
+            lines.append("    Cypher:")
+            lines.append(indented)
+    return "\n".join(lines)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="MedClash Caregiver Assistant (grounded in Relate graph paths)."
@@ -580,6 +603,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--db", default=None, help="Path to Relate .rl database file.")
     parser.add_argument("--queries-dir", default=None, help="Path to queries/ directory.")
     parser.add_argument("--json", action="store_true", help="Print full JSON result including tool trace.")
+    parser.add_argument(
+        "--explain",
+        action="store_true",
+        help="Print the exact Relate Cypher queries, parameters, and execution timings.",
+    )
     return parser
 
 
@@ -599,6 +627,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(result, indent=2))
     else:
         print(result["text"])
+        if args.explain:
+            print(format_explain_trace(result.get("tool_trace", []), tools.db_path))
     return 0
 
 

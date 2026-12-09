@@ -1,6 +1,10 @@
-"""Curate ~250 real Indian medicine brands from the A-Z Medicines Dataset of India.
+"""Curate ~800 real Indian medicine brands from the MIT A-Z Medicines Dataset of India.
 
-Reads the downloaded A-Z dataset (if present) and writes:
+Preserves all existing verified brands in `data/curated/brands.csv` & `contains.csv`,
+then adds new brands from the MIT dataset whose compositions pass strict automatic
+parsing and dose-plausibility checks against our 68 curated ingredients.
+
+Outputs:
 - data/raw/indian_medicine_subset.csv (raw extracted rows for auditability)
 - data/curated/brands.csv
 - data/curated/contains.csv
@@ -10,9 +14,11 @@ Deterministic output: sorted cleanly by brand key.
 
 from __future__ import annotations
 
+import argparse
 import csv
+import json
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -225,18 +231,48 @@ def parse_comp(raw: str) -> tuple[str, float] | None:
     return key, val
 
 
-def main(raw_csv_path: Path, target_total: int = 250) -> None:
-    # Load valid curated ingredient keys
-    valid_ingredients: set[str] = set()
-    with open(CURATED_DIR / "ingredients.csv", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            valid_ingredients.add(row["key"])
+def validate_composition(
+    comps: list[tuple[str, float]],
+    max_daily_by_ing: dict[str, float | None],
+) -> tuple[bool, str]:
+    """Automatic composition plausibility check for every newly added brand."""
+    if not comps:
+        return False, "empty_composition"
+    seen_ings: set[str] = set()
+    for ing_key, mg in comps:
+        if ing_key in seen_ings:
+            return False, "duplicate_ingredient_in_brand"
+        seen_ings.add(ing_key)
+        if mg < 0.01 or mg > 2000.0:
+            return False, f"dose_out_of_range({ing_key}:{mg}mg)"
+        max_daily = max_daily_by_ing.get(ing_key)
+        if max_daily is not None and mg > max_daily:
+            return False, f"exceeds_max_daily_mg({ing_key}:{mg}>{max_daily})"
+    return True, "ok"
 
+
+def load_existing_curated(
+    valid_ingredients: set[str],
+) -> tuple[dict[str, dict[str, str]], list[tuple[str, str, float]], dict[str, int]]:
+    """Load existing verified curated brands & contains so hand-audited rows are never lost."""
     brands: dict[str, dict[str, str]] = {}
     contains: list[tuple[str, str, float]] = []
     ing_counts: dict[str, int] = defaultdict(int)
 
-    # 1. Seed core brands
+    brands_path = CURATED_DIR / "brands.csv"
+    contains_path = CURATED_DIR / "contains.csv"
+    if brands_path.exists() and contains_path.exists():
+        with open(brands_path, encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                brands[row["key"]] = dict(row)
+        with open(contains_path, encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                bkey, ikey, mg = row["brand_key"], row["ingredient_key"], float(row["mg"])
+                if bkey in brands and ikey in valid_ingredients:
+                    contains.append((bkey, ikey, mg))
+                    ing_counts[ikey] += 1
+        return brands, contains, ing_counts
+
     for key, name, mfr, form, src, comps in CORE_BRANDS:
         brands[key] = {
             "key": key,
@@ -249,61 +285,100 @@ def main(raw_csv_path: Path, target_total: int = 250) -> None:
             assert ing_key in valid_ingredients, f"Unknown ingredient {ing_key}"
             contains.append((key, ing_key, mg))
             ing_counts[ing_key] += 1
+    return brands, contains, ing_counts
 
-    # 2. Scan A-Z dataset and pick well-known brands balanced across ingredients
-    candidates_by_ing: dict[str, list[tuple[int, dict[str, str], str, str, list[tuple[str, float]]]]] = defaultdict(list)
+
+def main(raw_csv_path: Path, target_total: int = 800, max_per_ing: int = 25) -> dict[str, object]:
+    # Load valid curated ingredient keys + max_daily_mg for automatic dose validation
+    valid_ingredients: set[str] = set()
+    max_daily_by_ing: dict[str, float | None] = {}
+    with open(CURATED_DIR / "ingredients.csv", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            valid_ingredients.add(row["key"])
+            raw_max = (row.get("max_daily_mg") or "").strip()
+            max_daily_by_ing[row["key"]] = float(raw_max) if raw_max else None
+
+    brands, contains, ing_counts = load_existing_curated(valid_ingredients)
+    existing_count = len(brands)
     seen_keys = set(brands.keys())
+
+    # Preserve existing raw subset rows if present
+    raw_selected_rows: list[dict[str, str]] = []
+    subset_path = RAW_DIR / "indian_medicine_subset.csv"
+    existing_raw_ids: set[str] = set()
+    if subset_path.exists():
+        with open(subset_path, encoding="utf-8", errors="replace") as f:
+            for row in csv.DictReader(f):
+                raw_selected_rows.append(dict(row))
+                existing_raw_ids.add((row.get("id") or "").strip())
+
+    # Scan MIT A-Z dataset and validate every candidate composition automatically
+    candidates_by_ing: dict[str, list[tuple[int, dict[str, str], str, str, list[tuple[str, float]]]]] = defaultdict(list)
+    reject_counts: Counter[str] = Counter()
+    reject_samples: dict[str, list[str]] = defaultdict(list)
+    total_scanned = 0
+
+    def record_reject(reason: str, sample: str) -> None:
+        reject_counts[reason] += 1
+        if len(reject_samples[reason]) < 3:
+            reject_samples[reason].append(sample)
 
     with open(raw_csv_path, encoding="utf-8", errors="replace") as f:
         reader = csv.DictReader(f)
         for row in reader:
+            total_scanned += 1
+            raw_name = (row.get("name") or "").strip()
             if row.get("Is_discontinued", "").strip().upper() == "TRUE":
+                reject_counts["discontinued"] += 1
                 continue
             if row.get("type", "").strip().lower() != "allopathy":
+                reject_counts["non_allopathy"] += 1
                 continue
-            name_clean, form = clean_brand_name(row.get("name", ""))
+            name_clean, form = clean_brand_name(raw_name)
             if not name_clean or len(name_clean) > 32 or len(name_clean) < 4:
+                reject_counts["unsupported_form_or_length"] += 1
                 continue
-            # Avoid messy punctuation
             if any(ch in name_clean for ch in ("/", "(", ")", "+", ",")):
+                reject_counts["noisy_punctuation_in_name"] += 1
                 continue
             bkey = normalize_key(name_clean)
             if not bkey or bkey in seen_keys:
+                reject_counts["duplicate_or_existing_key"] += 1
                 continue
 
             c1_raw = (row.get("short_composition1") or "").strip()
             c2_raw = (row.get("short_composition2") or "").strip()
             p1 = parse_comp(c1_raw)
             if not p1:
+                record_reject("unmapped_or_unparseable_comp1", f"{raw_name} [{c1_raw}]")
                 continue
             comps = [p1]
             if c2_raw:
                 p2 = parse_comp(c2_raw)
                 if not p2:
+                    record_reject("unmapped_or_unparseable_comp2", f"{raw_name} [{c1_raw} + {c2_raw}]")
                     continue
                 if p2[0] != p1[0]:
                     comps.append(p2)
+
+            ok, reason = validate_composition(comps, max_daily_by_ing)
+            if not ok:
+                record_reject("dose_sanity_failed", f"{raw_name} ({reason})")
+                continue
 
             mfr = (row.get("manufacturer_name") or "").strip()
             mfr_low = mfr.lower()
             is_top = any(tm in mfr_low for tm in TOP_MANUFACTURERS)
             if not is_top:
+                reject_counts["non_top_manufacturer"] += 1
                 continue
 
-            # Score: prefer shorter clean names, top manufacturers, combo drugs for paracetamol/bp/diabetes
-            priority = (0 if len(comps) == 1 else 1, len(name_clean), name_clean)
             candidates_by_ing[p1[0]].append((len(name_clean), row, name_clean, form, comps))
 
-    # Round-robin across all curated ingredients to get broad, balanced coverage (~250 total)
-    raw_selected_rows: list[dict[str, str]] = []
     ing_order = sorted(valid_ingredients)
-
-    # Sort each ingredient's candidates deterministically by (len, name)
     for ing in ing_order:
         candidates_by_ing[ing].sort(key=lambda x: (x[0], x[2]))
 
-    # Cap per ingredient per round so every therapeutic class is represented
-    max_per_ing = 8
     added = 0
     while len(brands) < target_total:
         progress = False
@@ -329,7 +404,10 @@ def main(raw_csv_path: Path, target_total: int = 250) -> None:
                 for ik, mg in comps:
                     contains.append((bkey, ik, mg))
                     ing_counts[ik] += 1
-                raw_selected_rows.append(raw_row)
+                rid = (raw_row.get("id") or "").strip()
+                if rid not in existing_raw_ids:
+                    raw_selected_rows.append(raw_row)
+                    existing_raw_ids.add(rid)
                 added += 1
                 progress = True
                 break
@@ -340,7 +418,7 @@ def main(raw_csv_path: Path, target_total: int = 250) -> None:
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     if raw_selected_rows:
         fieldnames = list(raw_selected_rows[0].keys())
-        with open(RAW_DIR / "indian_medicine_subset.csv", "w", newline="", encoding="utf-8") as f:
+        with open(subset_path, "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=fieldnames)
             w.writeheader()
             w.writerows(raw_selected_rows)
@@ -361,13 +439,30 @@ def main(raw_csv_path: Path, target_total: int = 250) -> None:
             mg_str = str(int(mg)) if mg == int(mg) else str(mg)
             w.writerow([bkey, ikey, mg_str])
 
-    print(f"Curated {len(brands)} brands ({len(CORE_BRANDS)} core + {added} from A-Z dataset)")
-    print(f"Total CONTAINS edges: {len(contains_sorted)}")
-    print(f"Unique ingredients covered: {len(ing_counts)} / {len(valid_ingredients)}")
+    summary = {
+        "total_scanned": total_scanned,
+        "preserved_existing": existing_count,
+        "added_verified": added,
+        "total_brands": len(brands),
+        "total_contains": len(contains_sorted),
+        "unique_ingredients_covered": len(ing_counts),
+        "total_ingredients": len(valid_ingredients),
+        "reject_counts": dict(reject_counts),
+        "reject_samples": dict(reject_samples),
+    }
+    print(json.dumps(summary, indent=2))
+    return summary
 
 
 if __name__ == "__main__":
-    scratch_csv = Path(
-        r"C:\Users\AG3\.gemini\antigravity\brain\8a3d0cd4-4363-4d64-9e05-34ca7e0ac734\scratch\indian_medicine_data.csv"
+    parser = argparse.ArgumentParser(description="Curate verified Indian brands from the MIT A-Z dataset.")
+    parser.add_argument(
+        "--raw-csv",
+        type=Path,
+        default=RAW_DIR / "indian_medicine_data.csv",
+        help="Path to the full MIT indian_medicine_data.csv file.",
     )
-    main(scratch_csv, target_total=250)
+    parser.add_argument("--target", type=int, default=800, help="Target total brand count.")
+    parser.add_argument("--max-per-ing", type=int, default=25, help="Max brands per ingredient.")
+    args = parser.parse_args()
+    main(args.raw_csv, target_total=args.target, max_per_ing=args.max_per_ing)

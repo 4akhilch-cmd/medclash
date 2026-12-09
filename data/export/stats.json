@@ -1,8 +1,8 @@
 {
-  "nodes": 382,
-  "relationships": 552,
+  "nodes": 921,
+  "relationships": 1245,
   "labels": {
-    "Brand": 261,
+    "Brand": 800,
     "Ingredient": 68,
     "Enzyme": 6,
     "Food": 4,
@@ -11,7 +11,7 @@
     "Person": 3
   },
   "relationship_types": {
-    "CONTAINS": 345,
+    "CONTAINS": 1038,
     "METABOLIZED_BY": 48,
     "INHIBITS": 15,
     "INDUCES": 6,

@@ -350,7 +350,7 @@ def test_hybrid_fulltext_and_vector_search(client: MedClashClient) -> None:
 
 
 def test_blocked_escape_rule_and_demo_household(client: MedClashClient) -> None:
-    """Task 7 + Judge-3 #5: blocked_escape.cypher requires >=2 CYP enzymes all inhibited (no 1-enzyme overlap)."""
+    """Verify blocked_escape.cypher requires >=2 CYP enzymes all inhibited (no 1-enzyme overlap)."""
     # Multi-enzyme case: Nexito 5 (Escitalopram: CYP2C19 + CYP3A4) blocked by Omez 20 (CYP2C19) + Claribid 500 (CYP3A4)
     blocked = client.blocked_escape(["nexito5", "omez20", "claribid500"], [])
     assert any(
@@ -380,7 +380,7 @@ def test_blocked_escape_rule_and_demo_household(client: MedClashClient) -> None:
         assert len(explain) >= 20
         assert re.search(r"\bsafe\b", explain, re.IGNORECASE) is None
 
-    # Judge-3 #5: Omez 20 acidity swaps rank Facid 20 / Pan 40 ahead of withdrawn Ranitidine (Rantac 150)
+    # Omez 20 acidity swaps rank Facid 20 / Pan 40 ahead of withdrawn Ranitidine (Rantac 150)
     acidity_swaps = client.run_query(
         "safer_swap",
         {"flagged_brand": "omez20", "brands": ["atorva10", "clopilet75", "omez20"], "foods": []},
@@ -391,7 +391,7 @@ def test_blocked_escape_rule_and_demo_household(client: MedClashClient) -> None:
 
 
 def test_fresh_build_matches_committed_stats_json(tmp_path: Path) -> None:
-    """INBOX-E #3: A fresh build from an empty .rl path produces the exact committed data/export/stats.json."""
+    """A fresh build from an empty .rl path produces the exact committed data/export/stats.json."""
     committed_stats = json.loads(
         (DATA_DIR / "export" / "stats.json").read_text(encoding="utf-8")
     )
@@ -402,3 +402,22 @@ def test_fresh_build_matches_committed_stats_json(tmp_path: Path) -> None:
         f"Fresh build stats diverged from data/export/stats.json:\n"
         f"fresh={fresh_stats}\ncommitted={committed_stats}"
     )
+
+
+def test_push_to_neo4j_dry_run_matches_stats() -> None:
+    """scripts/push_to_neo4j.py --dry-run extracts exact node/relationship counts with no Neo4j driver."""
+    import importlib.util
+
+    script_path = REPO_ROOT / "scripts" / "push_to_neo4j.py"
+    spec = importlib.util.spec_from_file_location("push_to_neo4j", script_path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    payload = mod.extract_from_relate(DATA_DIR / "medclash.rl")
+    committed_stats = json.loads(
+        (DATA_DIR / "export" / "stats.json").read_text(encoding="utf-8")
+    )
+    assert payload["summary"]["total_nodes"] == committed_stats["nodes"]
+    assert payload["summary"]["total_relationships"] == committed_stats["relationships"]
+    assert payload["summary"]["node_counts"]["Brand"] >= 800

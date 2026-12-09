@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -136,17 +137,25 @@ class MedClashTools:
         expected = _extract_param_names(cypher)
         bound = {k: v for k, v in params.items() if k in expected}
 
+        t0 = time.perf_counter()
         db = relate.connect(str(self.db_path))
         try:
             rows = [dict(r) for r in db.execute(cypher, bound)]
         finally:
             db.close()
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
         trace_params = {
             k: ("<64-dim vec>" if k in ("vec", "query_vec") else v) for k, v in bound.items()
         }
         self.tool_trace.append(
-            {"tool": query_name, "params": trace_params, "row_count": len(rows)}
+            {
+                "tool": query_name,
+                "params": trace_params,
+                "row_count": len(rows),
+                "elapsed_ms": elapsed_ms,
+                "cypher": cypher,
+            }
         )
         return rows
 
@@ -223,6 +232,7 @@ class MedClashTools:
             "RETURN p.name AS person, b.name AS brand, b.key AS brand_key, "
             "t.dose AS dose, t.since AS since"
         )
+        t0 = time.perf_counter()
         db = relate.connect(str(self.db_path))
         try:
             rows = [
@@ -243,12 +253,15 @@ class MedClashTools:
             raise
         finally:
             db.close()
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
         self.tool_trace.append(
             {
                 "tool": "remember_medicine",
                 "params": {"person": person, "brand_key": brand_key, "dose": dose, "since": since},
                 "row_count": len(rows),
+                "elapsed_ms": elapsed_ms,
+                "cypher": cypher,
             }
         )
         if not rows:
