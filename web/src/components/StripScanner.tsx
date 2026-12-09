@@ -3,8 +3,11 @@ import {
   Camera,
   Check,
   Image as ImageIcon,
+  Keyboard,
   Loader2,
   Plus,
+  RefreshCw,
+  Search,
   Sparkles,
   Upload,
   Video,
@@ -36,26 +39,37 @@ export interface StripScannerStrings {
   rawTextToggle: string;
   webcamError: string;
   closeLabel: string;
+  captureTip?: string;
+  typeInsteadBtn?: string;
+  matchedWordsPrefix?: string;
+  changeMatchBtn?: string;
 }
 
 export const DEFAULT_SCANNER_STRINGS: StripScannerStrings = {
   scanBtn: 'Scan strip / box',
   modalTitle: 'Scan a medicine strip or box',
   modalSubtitle:
-    '100% local in-browser OCR (Tesseract.js) + Relate 64-dim trigram vector search. No photo leaves your device.',
+    '100% local in-browser OCR (Tesseract.js) + glare preprocessing + Relate 64-dim trigram vector & generic ingredient search. No photo leaves your device.',
   uploadPhoto: 'Take photo / upload image',
   useWebcam: 'Use laptop webcam',
   capturePhoto: 'Capture & scan',
   stopWebcam: 'Cancel camera',
   trySample: 'Or try a sample strip',
   scanningStatus: 'Reading medicine strip locally…',
-  foundHeading: 'Matched brands — tap to confirm',
-  noBrandsFound: 'No matching Indian brand found in our data. Try a clearer photo or search by name.',
+  foundHeading: 'Matched brands — tap to confirm or correct',
+  noBrandsFound:
+    'No matching Indian brand or generic ingredient found in our data. Try a clearer photo or type the brand name.',
   addSelected: 'Add to cabinet',
   alreadyInCabinet: 'In cabinet',
   rawTextToggle: 'Show recognized OCR text',
-  webcamError: 'Could not access webcam. Use "Take photo / upload image" or try a sample strip below.',
+  webcamError:
+    'Could not access webcam. Use "Take photo / upload image" or try a sample strip below.',
   closeLabel: 'Close scanner',
+  captureTip:
+    'Tip: Lay the strip flat and tilt slightly away from overhead light to avoid silver-foil glare.',
+  typeInsteadBtn: 'Type brand name instead',
+  matchedWordsPrefix: 'Matched OCR:',
+  changeMatchBtn: 'Wrong match? Change',
 };
 
 interface StripScannerProps {
@@ -83,10 +97,21 @@ export function StripScanner({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [hasScanned, setHasScanned] = useState(false);
 
+  // 1-tap match correction state
+  const [editingIdx, setEditingIdx] = useState<number | null>(null);
+  const [correctionQuery, setCorrectionQuery] = useState('');
+  const [correctionOptions, setCorrectionOptions] = useState<BrandSummary[]>([]);
+
   const [cameraActive, setCameraActive] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const captureTip = strings.captureTip ?? DEFAULT_SCANNER_STRINGS.captureTip!;
+  const typeInsteadBtn = strings.typeInsteadBtn ?? DEFAULT_SCANNER_STRINGS.typeInsteadBtn!;
+  const matchedWordsPrefix =
+    strings.matchedWordsPrefix ?? DEFAULT_SCANNER_STRINGS.matchedWordsPrefix!;
+  const changeMatchBtn = strings.changeMatchBtn ?? DEFAULT_SCANNER_STRINGS.changeMatchBtn!;
 
   const stopCamera = () => {
     if (streamRef.current) {
@@ -101,6 +126,8 @@ export function StripScanner({
   useEffect(() => {
     if (!open) {
       stopCamera();
+      setEditingIdx(null);
+      setCorrectionQuery('');
     }
     return () => stopCamera();
   }, [open]);
@@ -114,12 +141,31 @@ export function StripScanner({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open]);
 
+  useEffect(() => {
+    if (editingIdx === null) return;
+    let cancelled = false;
+    const q = correctionQuery.trim();
+    if (!q) {
+      const current = matches[editingIdx];
+      setCorrectionOptions(current?.alternatives ?? []);
+      return;
+    }
+    void db.searchBrands(q, 5).then(({ results }) => {
+      if (!cancelled) setCorrectionOptions(results);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [editingIdx, correctionQuery, matches, db]);
+
   const runOcrPipeline = async (source: string | File | Blob, displayPreview: string) => {
     setBusy(true);
     setErrorMsg(null);
     setHasScanned(false);
     setMatches([]);
     setCheckedKeys([]);
+    setEditingIdx(null);
+    setCorrectionQuery('');
     setRawText('');
     setProgress(5);
     setStatusText(strings.scanningStatus);
@@ -205,6 +251,38 @@ export function StripScanner({
     );
   };
 
+  const handleReplaceMatch = (idx: number, replacement: BrandSummary) => {
+    const oldKey = matches[idx]?.brand.key;
+    setMatches((prev) =>
+      prev.map((m, i) =>
+        i === idx
+          ? {
+              ...m,
+              brand: replacement,
+              score: 1,
+              matchKind: 'brand',
+            }
+          : m
+      )
+    );
+    setCheckedKeys((prev) => {
+      const withoutOld = oldKey ? prev.filter((k) => k !== oldKey) : prev;
+      return withoutOld.includes(replacement.key) || selectedKeys.includes(replacement.key)
+        ? withoutOld
+        : [...withoutOld, replacement.key];
+    });
+    setEditingIdx(null);
+    setCorrectionQuery('');
+  };
+
+  const handleTypeInstead = () => {
+    setOpen(false);
+    requestAnimationFrame(() => {
+      const input = document.getElementById('brand-search-input');
+      input?.focus();
+    });
+  };
+
   const handleConfirmAdd = () => {
     const toAdd = matches
       .filter((m) => checkedKeys.includes(m.brand.key))
@@ -214,6 +292,8 @@ export function StripScanner({
     }
     setOpen(false);
   };
+
+  const lowTextDetected = hasScanned && rawText.replace(/[^A-Za-z0-9]/g, '').length < 10;
 
   return (
     <>
@@ -241,7 +321,7 @@ export function StripScanner({
             <div className="scanner-modal-header">
               <div>
                 <h2 id="strip-scanner-title" className="scanner-title">
-                  <Camera size={18} />
+                  <Camera size={18} aria-hidden="true" />
                   {strings.modalTitle}
                 </h2>
                 <p className="scanner-subtitle">{strings.modalSubtitle}</p>
@@ -252,7 +332,7 @@ export function StripScanner({
                 onClick={() => setOpen(false)}
                 aria-label={strings.closeLabel}
               >
-                <X size={18} />
+                <X size={18} aria-hidden="true" />
               </button>
             </div>
 
@@ -272,7 +352,7 @@ export function StripScanner({
                 disabled={busy}
                 onClick={() => fileInputRef.current?.click()}
               >
-                <Upload size={15} />
+                <Upload size={15} aria-hidden="true" />
                 {strings.uploadPhoto}
               </button>
               <button
@@ -281,10 +361,12 @@ export function StripScanner({
                 disabled={busy}
                 onClick={cameraActive ? stopCamera : () => void handleStartCamera()}
               >
-                <Video size={15} />
+                <Video size={15} aria-hidden="true" />
                 {cameraActive ? strings.stopWebcam : strings.useWebcam}
               </button>
             </div>
+
+            <p className="scanner-capture-tip">{captureTip}</p>
 
             {cameraActive && (
               <div className="webcam-box">
@@ -294,7 +376,7 @@ export function StripScanner({
                   className="scanner-primary-btn webcam-capture-btn"
                   onClick={handleCaptureFrame}
                 >
-                  <Camera size={15} />
+                  <Camera size={15} aria-hidden="true" />
                   {strings.capturePhoto}
                 </button>
               </div>
@@ -302,7 +384,7 @@ export function StripScanner({
 
             <div className="samples-block">
               <span className="samples-label">
-                <ImageIcon size={13} />
+                <ImageIcon size={13} aria-hidden="true" />
                 {strings.trySample}
               </span>
               <div className="samples-grid">
@@ -332,7 +414,7 @@ export function StripScanner({
             {busy && (
               <div className="scanner-progress-box">
                 <div className="scanner-progress-row">
-                  <Loader2 size={15} className="spin-icon" />
+                  <Loader2 size={15} className="spin-icon" aria-hidden="true" />
                   <span>{statusText}</span>
                 </div>
                 <div className="progress-track">
@@ -344,41 +426,128 @@ export function StripScanner({
             {previewUrl && !busy && hasScanned && (
               <div className="scanner-results-box">
                 <div className="scanner-preview-strip">
-                  <img src={previewUrl} alt="Scanned strip preview" className="scanner-preview-img" />
+                  <img
+                    src={previewUrl}
+                    alt="Scanned strip preview"
+                    className="scanner-preview-img"
+                  />
                 </div>
 
-                {matches.length === 0 ? (
-                  <p className="scanner-no-match">{strings.noBrandsFound}</p>
+                {matches.length === 0 || lowTextDetected ? (
+                  <div className="scanner-no-match-box">
+                    <p className="scanner-no-match">{strings.noBrandsFound}</p>
+                    <button
+                      type="button"
+                      className="scanner-secondary-btn"
+                      data-testid="ocr-type-instead-btn"
+                      onClick={handleTypeInstead}
+                    >
+                      <Keyboard size={15} aria-hidden="true" />
+                      {typeInsteadBtn}
+                    </button>
+                  </div>
                 ) : (
                   <div className="scanner-matches">
                     <div className="scanner-matches-head">
-                      <Sparkles size={14} />
+                      <Sparkles size={14} aria-hidden="true" />
                       <span>{strings.foundHeading}</span>
                     </div>
-                    <div className="ocr-chips-list">
-                      {matches.map((m) => {
+                    <div className="ocr-match-cards">
+                      {matches.map((m, idx) => {
                         const already = selectedKeys.includes(m.brand.key);
                         const checked = checkedKeys.includes(m.brand.key);
                         const pct = Math.round(m.score * 100);
+                        const isEditing = editingIdx === idx;
                         return (
-                          <button
-                            key={m.brand.key}
-                            type="button"
-                            disabled={already}
-                            className={`ocr-found-chip ${checked ? 'is-selected' : ''} ${already ? 'is-existing' : ''}`}
-                            data-testid={`ocr-match-${m.brand.key}`}
-                            onClick={() => toggleChecked(m.brand.key)}
-                          >
-                            <span className="ocr-chip-check">
-                              {already || checked ? <Check size={13} /> : <Plus size={13} />}
-                            </span>
-                            <span className="ocr-chip-label">
-                              Found: <strong>{m.brand.name}</strong> ({pct}%)
-                            </span>
-                            {already && (
-                              <span className="ocr-already-tag">{strings.alreadyInCabinet}</span>
+                          <div key={`${m.brand.key}-${idx}`} className="ocr-match-card">
+                            <div className="ocr-match-row">
+                              <button
+                                type="button"
+                                disabled={already}
+                                className={`ocr-found-chip ${checked ? 'is-selected' : ''} ${already ? 'is-existing' : ''}`}
+                                data-testid={`ocr-match-${m.brand.key}`}
+                                onClick={() => toggleChecked(m.brand.key)}
+                              >
+                                <span className="ocr-chip-check">
+                                  {already || checked ? (
+                                    <Check size={13} aria-hidden="true" />
+                                  ) : (
+                                    <Plus size={13} aria-hidden="true" />
+                                  )}
+                                </span>
+                                <span className="ocr-chip-label">
+                                  {m.matchKind === 'ingredient' && m.matchedIngredient ? (
+                                    <>
+                                      Generic <strong>{m.matchedIngredient}</strong> →{' '}
+                                      <strong>{m.brand.name}</strong> ({pct}%)
+                                    </>
+                                  ) : (
+                                    <>
+                                      Found: <strong>{m.brand.name}</strong> ({pct}%)
+                                    </>
+                                  )}
+                                </span>
+                                {already && (
+                                  <span className="ocr-already-tag">
+                                    {strings.alreadyInCabinet}
+                                  </span>
+                                )}
+                              </button>
+
+                              <button
+                                type="button"
+                                className="ocr-change-btn"
+                                data-testid={`ocr-change-match-${idx}`}
+                                onClick={() => {
+                                  if (isEditing) {
+                                    setEditingIdx(null);
+                                    setCorrectionQuery('');
+                                  } else {
+                                    setEditingIdx(idx);
+                                    setCorrectionQuery('');
+                                  }
+                                }}
+                              >
+                                <RefreshCw size={12} aria-hidden="true" />
+                                {changeMatchBtn}
+                              </button>
+                            </div>
+
+                            <div className="ocr-matched-words" data-testid="ocr-matched-words">
+                              <span>{matchedWordsPrefix}</span>{' '}
+                              <code>&ldquo;{m.matchedText}&rdquo;</code>
+                            </div>
+
+                            {isEditing && (
+                              <div className="ocr-correction-panel" data-testid="ocr-correction-panel">
+                                <div className="ocr-correction-search">
+                                  <Search size={13} aria-hidden="true" />
+                                  <input
+                                    type="text"
+                                    className="ocr-correction-input"
+                                    aria-label="Search replacement brand"
+                                    value={correctionQuery}
+                                    onChange={(e) => setCorrectionQuery(e.target.value)}
+                                    placeholder="Type brand name to swap in 1 tap…"
+                                  />
+                                </div>
+                                {correctionOptions.length > 0 && (
+                                  <div className="ocr-correction-pills">
+                                    {correctionOptions.map((alt) => (
+                                      <button
+                                        key={alt.key}
+                                        type="button"
+                                        className="ocr-alt-pill"
+                                        onClick={() => handleReplaceMatch(idx, alt)}
+                                      >
+                                        {alt.name}
+                                      </button>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
                             )}
-                          </button>
+                          </div>
                         );
                       })}
                     </div>
@@ -391,7 +560,7 @@ export function StripScanner({
                         data-testid="ocr-confirm-add-btn"
                         onClick={handleConfirmAdd}
                       >
-                        <Plus size={15} />
+                        <Plus size={15} aria-hidden="true" />
                         {strings.addSelected} ({checkedKeys.length})
                       </button>
                     </div>

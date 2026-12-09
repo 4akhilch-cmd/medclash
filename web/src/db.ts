@@ -14,6 +14,7 @@ import type {
   ClashItem,
   FoodItem,
   GraphStats,
+  IngredientBrandGroup,
   PathStep,
   PersonItem,
   QueryTelemetry,
@@ -81,6 +82,7 @@ export class MedClashDb {
   private planCache = new Map<string, string[]>();
   private deferredIndexStatements: string[];
   private brandsCache: BrandSummary[] | null = null;
+  private ingredientsCache: IngredientBrandGroup[] | null = null;
 
   constructor(db: RelateDb, stats: GraphStats, deferredIndexStatements: string[] = []) {
     this.db = db;
@@ -235,6 +237,42 @@ export class MedClashDb {
       key: String(r.key ?? ''),
       name: String(r.name ?? ''),
     }));
+  }
+
+  public listIngredientsWithTopBrands(): IngredientBrandGroup[] {
+    if (this.ingredientsCache) return this.ingredientsCache;
+    const res = this.run(`
+      MATCH (i:Ingredient)<-[c:CONTAINS]-(b:Brand)
+      RETURN i.key AS ing_key, i.name AS ing_name,
+             b.key AS key, b.name AS name, b.manufacturer AS manufacturer,
+             b.form AS form, b.source AS source,
+             coalesce(b.popular, 0) AS popular, c.mg AS mg
+      ORDER BY popular DESC, b.name ASC
+    `);
+    const byIng = new Map<string, IngredientBrandGroup>();
+    for (const r of res.rows) {
+      const ingKey = String(r.ing_key ?? '');
+      const ingName = String(r.ing_name ?? '');
+      if (!ingKey || !ingName) continue;
+      let group = byIng.get(ingKey);
+      if (!group) {
+        group = { key: ingKey, name: ingName, brands: [] };
+        byIng.set(ingKey, group);
+      }
+      const brandKey = String(r.key ?? '');
+      if (!brandKey || group.brands.some((b) => b.key === brandKey)) continue;
+      group.brands.push({
+        key: brandKey,
+        name: String(r.name ?? ''),
+        manufacturer: String(r.manufacturer ?? ''),
+        form: String(r.form ?? 'Tablet'),
+        source: String(r.source ?? ''),
+        ingredients: [{ name: ingName, mg: typeof r.mg === 'number' ? r.mg : null }],
+        popular: typeof r.popular === 'number' ? r.popular : 0,
+      });
+    }
+    this.ingredientsCache = Array.from(byIng.values());
+    return this.ingredientsCache;
   }
 
   public listPeople(): PersonItem[] {

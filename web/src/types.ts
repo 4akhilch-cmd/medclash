@@ -74,6 +74,12 @@ export interface BrandSummary {
   popular?: number;
 }
 
+export interface IngredientBrandGroup {
+  key: string;
+  name: string;
+  brands: BrandSummary[];
+}
+
 export interface FoodItem {
   key: string;
   name: string;

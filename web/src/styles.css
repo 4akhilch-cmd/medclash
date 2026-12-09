@@ -2786,3 +2786,126 @@ input:focus-visible,
     justify-content: center;
   }
 }
+
+/* ================= Round 7: StripScanner matched words, 1-tap correction & glare tip ================= */
+.scanner-capture-tip {
+  margin: -0.35rem 0 0.85rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.scanner-no-match-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.ocr-match-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-bottom: 0.85rem;
+}
+
+.ocr-match-card {
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ocr-match-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.ocr-matched-words {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.ocr-matched-words code {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.08rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.75rem;
+  color: var(--text);
+}
+
+.ocr-change-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ocr-change-btn:hover {
+  border-color: var(--teal-600);
+  color: var(--teal-800);
+}
+
+.ocr-correction-panel {
+  margin-top: 0.2rem;
+  padding: 0.5rem;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.ocr-correction-search {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 0.3rem 0.55rem;
+}
+
+.ocr-correction-input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 0.82rem;
+  background: transparent;
+  color: var(--text);
+}
+
+.ocr-correction-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.ocr-alt-pill {
+  padding: 0.26rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--teal-600);
+  background: var(--teal-50);
+  color: var(--teal-800);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ocr-alt-pill:hover {
+  background: var(--teal-700);
+  color: #ffffff;
+}
