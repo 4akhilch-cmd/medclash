@@ -1,5 +1,3 @@
-import { GRAPH_CYPHER } from 'virtual:medclash-assets';
-
 export interface PersistedTakesEdge {
   person: string;
   brandKey: string;
@@ -64,7 +62,7 @@ export async function connectOpfsWorker(): Promise<OpfsBridge> {
     const initRes = await call<{
       storageMode: 'opfs';
       takes: PersistedTakesEdge[];
-    }>({ type: 'init', seedCypher: GRAPH_CYPHER });
+    }>({ type: 'init' });
 
     return {
       storageMode: 'opfs',
@@ -73,7 +71,7 @@ export async function connectOpfsWorker(): Promise<OpfsBridge> {
         await call({ type: 'recordTakes', person, brandKey, dose, since });
       },
       async resetDemo() {
-        await call({ type: 'reset', seedCypher: GRAPH_CYPHER });
+        await call({ type: 'reset' });
       },
     };
   } catch (err) {

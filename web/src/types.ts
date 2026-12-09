@@ -71,6 +71,7 @@ export interface BrandSummary {
   source: string;
   ingredients: { name: string; mg: number | null }[];
   score?: number;
+  popular?: number;
 }
 
 export interface FoodItem {

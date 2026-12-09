@@ -68,9 +68,22 @@ async def run_smoke(db_path: Path, out_path: Path) -> str:
         "--read-only",
         "--safe",
     ]
+    try:
+        display_db = "./" + db_path.resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        display_db = db_path.name
+    display_args = [
+        "serve",
+        "--database",
+        display_db,
+        "--mcp",
+        "stdio",
+        "--read-only",
+        "--safe",
+    ]
     lines: list[str] = []
     lines.append("=== MedClash Relate MCP Smoke Test ===")
-    lines.append(f"Command: relate {' '.join(args)}")
+    lines.append(f"Command: relate {' '.join(display_args)}")
     lines.append(f"Database: {db_path.name} ({db_path.stat().st_size} bytes)")
     lines.append("")
 

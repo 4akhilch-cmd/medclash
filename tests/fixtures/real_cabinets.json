@@ -1,0 +1,107 @@
+{
+  "description": "Five realistic Indian family medication cabinets derived from public Indian clinical guidelines and published geriatric/cardiology prescription audits.",
+  "disclaimer": "Information only, not medical advice. Check with your doctor or pharmacist.",
+  "cabinets": [
+    {
+      "id": "cab1_elderly_t2dm_htn_oa",
+      "name": "Elderly T2DM + Hypertension + Knee Osteoarthritis",
+      "clinical_source": "ICMR Guidelines for Management of Type 2 Diabetes (2018) / RSSDI-ESI Clinical Practice Recommendations (2020) & Indian Guidelines on Hypertension-IV (IGH-IV, JAPI 2019)",
+      "brands": ["glycomet-gp1", "telma-h", "voveran50", "pan40"],
+      "foods": [],
+      "found_before_audit": [
+        "direct_interaction: Voveran 50 (Diclofenac) + Telma-H (Telmisartan) — NSAID blunts ARB BP control & raises AKI risk"
+      ],
+      "missed_before_audit": [
+        {
+          "pair": "diclofenac + hydrochlorothiazide",
+          "why_pharmacist_flags": "Completes the ARB + Thiazide + NSAID 'triple whammy' acute kidney injury triad; NSAIDs blunt thiazide diuretic/antihypertensive efficacy.",
+          "citation": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=hydrochlorothiazide",
+          "added_to_data": true
+        }
+      ],
+      "expected_min_clashes": 2,
+      "required_pairs": [["voveran50", "telma-h"]]
+    },
+    {
+      "id": "cab2_post_pci_cad_gerd_otc",
+      "name": "Post-PCI CAD + Dyslipidemia + GERD + OTC Fever/Pain",
+      "clinical_source": "Cardiological Society of India (CSI) / API Guidelines on Coronary Artery Disease & Secondary Prevention (Indian Heart Journal)",
+      "brands": ["clopilet75", "ecosprin-av75", "omez20", "combiflam"],
+      "foods": [],
+      "found_before_audit": [
+        "direct_interaction + enzyme_clash (CYP2C19/CYP1A2): Clopilet 75 (Clopidogrel) + Omez 20 (Omeprazole)",
+        "direct_interaction + same_class (NSAID): Ecosprin-AV 75 (Aspirin) + Combiflam (Ibuprofen)",
+        "direct_interaction: Clopilet 75 (Clopidogrel) + Ecosprin-AV 75 (Aspirin) DAPT bleeding risk"
+      ],
+      "missed_before_audit": [
+        {
+          "pair": "clopidogrel + ibuprofen",
+          "why_pharmacist_flags": "Coadministering NSAIDs with clopidogrel markedly increases occult and overt GI bleeding risk (DailyMed Clopidogrel label).",
+          "citation": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=clopidogrel",
+          "added_to_data": true
+        }
+      ],
+      "expected_min_clashes": 6,
+      "required_pairs": [["clopilet75", "omez20"], ["clopilet75", "combiflam"], ["ecosprin-av75", "combiflam"]]
+    },
+    {
+      "id": "cab3_afib_htn_uti_fever",
+      "name": "Elderly Atrial Fibrillation + Hypertension + UTI Antibiotic + Fever",
+      "clinical_source": "Indian Geriatric Polypharmacy Prescription Audit (PMC / Journal of Family Medicine and Primary Care) & IGH-IV",
+      "brands": ["warf5", "stamlo5", "ciplox500", "dolo650"],
+      "foods": [],
+      "found_before_audit": [
+        "direct_interaction + enzyme_clash (CYP1A2): Warf 5 (Warfarin) + Ciplox 500 (Ciprofloxacin) — elevated INR and bleeding risk"
+      ],
+      "missed_before_audit": [
+        {
+          "pair": "warfarin + paracetamol",
+          "why_pharmacist_flags": "Repeated/high-dose acetaminophen (>=2 g/day over several days) can potentiate warfarin anticoagulation and raise INR (DailyMed Warfarin label).",
+          "citation": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=warfarin",
+          "added_to_data": true
+        }
+      ],
+      "expected_min_clashes": 3,
+      "required_pairs": [["warf5", "ciplox500"], ["warf5", "dolo650"]]
+    },
+    {
+      "id": "cab4_hypothyroid_t2dm_gerd",
+      "name": "Hypothyroidism + Type 2 Diabetes + GERD + Allergic Rhinitis",
+      "clinical_source": "Indian Thyroid Society Consensus Guidelines & ICMR T2DM Guidelines",
+      "brands": ["thyronorm50", "glycomet500", "omez20", "cetzine"],
+      "foods": [],
+      "found_before_audit": [],
+      "missed_before_audit": [
+        {
+          "pair": "levothyroxine + omeprazole",
+          "why_pharmacist_flags": "PPIs reduce gastric acidity and impair oral levothyroxine absorption, risking elevated TSH and subtherapeutic thyroid control (DailyMed Levothyroxine label).",
+          "citation": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levothyroxine",
+          "added_to_data": true
+        }
+      ],
+      "expected_min_clashes": 1,
+      "required_pairs": [["thyronorm50", "omez20"]]
+    },
+    {
+      "id": "cab5_depression_gerd_macrolide_statin",
+      "name": "Depression + GERD + Respiratory Infection (Macrolide) + Dyslipidemia",
+      "clinical_source": "Indian Psychiatric Society Clinical Practice Guidelines for Depression & Indian Primary Care Polypharmacy Audits",
+      "brands": ["nexito5", "omez20", "claribid500", "atorva10", "aten100"],
+      "foods": [],
+      "found_before_audit": [
+        "blocked_escape: Nexito 5 (Escitalopram) — both CYP2C19 (Omez 20) and CYP3A4 (Claribid 500) clearance pathways inhibited",
+        "enzyme_clash + direct_interaction: Atorva 10 (Atorvastatin) + Claribid 500 (Clarithromycin) — strong CYP3A4 inhibition / myopathy risk"
+      ],
+      "missed_before_audit": [
+        {
+          "pair": "escitalopram + clarithromycin",
+          "why_pharmacist_flags": "Additive QT interval prolongation and torsades de pointes risk beyond CYP3A4 inhibition (DailyMed Escitalopram & Clarithromycin labels).",
+          "citation": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=escitalopram",
+          "added_to_data": true
+        }
+      ],
+      "expected_min_clashes": 5,
+      "required_pairs": [["nexito5", "claribid500"], ["atorva10", "claribid500"]]
+    }
+  ]
+}

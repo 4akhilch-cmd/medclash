@@ -5,78 +5,69 @@ Spot hidden Indian medicine clashes as Relate graph paths
 
 *(57 characters)*
 
----
-
-## Inspiration
-
-In millions of Indian homes, one family member quietly manages a plastic box of five or more daily medicines for elderly parents — blood pressure tablets, a low-dose aspirin strip, a cholesterol pill, an acidity capsule, plus whatever over-the-counter cold or fever tablet is on the shelf.
-
-The hidden problem is how Indian brand names mask active ingredients. **Dolo 650**, **Crocin Cold & Flu**, and **Sinarest** sit in the same cupboard under completely different names, yet all three contain **Paracetamol**. Taking Dolo 650 four times a day alongside Sinarest three times a day pushes daily intake to **4,100 mg/day** — past the 4,000 mg/day FDA adult limit — without anyone realizing they are doubling the same drug.
-
-Western interaction checkers do not recognize Indian brand names, flat pairwise drug tables miss brand-to-ingredient overlaps and enzyme pathways, and general chatbots frequently guess medical answers without showing where a claim came from. We wanted a tool a caregiver can open offline, type or scan the brand names printed on their family's strips, and *see* every clash as a verifiable graph path backed by a primary source.
-
 > **Disclaimer:** Information only, not medical advice. Check with your doctor or pharmacist.
 
 ---
 
-## What it does
+## Inspiration
 
-MedClash turns a family's medicine cupboard into a connected property graph powered by **Relate by Neo4j**. One single-file database (`data/medclash.rl`) and one shared set of parameterised Cypher queries power three offline-first front-ends with zero paid APIs and zero required API keys:
+*[FOUNDER STORY PLACEHOLDER: Insert 2–3 sentences about the real moment in your family — e.g., checking your grandparent's or parent's medicine box and discovering two different Indian brand strips with the same active ingredient or a hidden interaction.]*
 
-1. **Browser app (`@relate/relate-wasm`):** Runs Relate directly inside the browser with no backend. Caregivers can:
-   - Search Indian brands with typo tolerance (e.g., `Bruffen`, `Doloo`) via a 64-dim character-trigram vector index (`brand_vec`), or **scan a medicine strip** using offline Tesseract.js OCR.
-   - Toggle foods and lifestyle modifiers (`Grapefruit juice`, `Alcohol`, `St John's wort`, `Tobacco smoke`) and switch between demo household members (**Mom**, **Grandpa**, **Dad**) or a custom cabinet.
-   - Inspect every clash as a directed **Cytoscape.js graph path** (duplicate ingredient with daily mg sum, same drug class, CYP450 enzyme substrate/inhibitor/inducer, direct interaction, and blocked-escape pathways), click **Show Cypher** to inspect the exact query Relate ran, and follow the FDA or DailyMed citation link.
-   - Click **Apply swap** on `NOT EXISTS`-verified alternatives with no clash found in our data and watch the clash count drop live.
-   - Switch instantly between **English**, **हिन्दी (Hindi)**, and **తెలుగు (Telugu)**, and generate a one-page printable **Doctor visit sheet** (or copy it straight to WhatsApp).
-2. **Caregiver AI assistant (`agent/ask.py`) + Relate MCP (`agent/mcp.json`):** Runs offline by default (with free-tier Gemini as an optional phrasing layer via `--gemini`). The assistant never generates free-form Cypher — it calls only the named queries in `queries/`, quotes exact graph paths and source links, refuses to guess when no path exists, and records household updates (`"Mom started Crocin Cold & Flu"`) as persistent `(:Person)-[:TAKES]->(:Brand)` edges inside Relate ACID transactions.
-3. **Python CLI (`python -m medclash`) & Relate multi-surface serving:** Inspect household cabinets from the terminal, query in compact `--toon` format, or serve `data/medclash.rl` simultaneously over HTTP Query API v2, Bolt, and MCP (`relate serve`).
+Across India, family caregivers routinely juggle 5+ daily medicines for elderly parents across prescriptions and OTC strips. **Dolo 650**, **Crocin Cold & Flu**, and **Sinarest** carry completely different brand names, yet all three contain **Paracetamol** — making it alarmingly easy to cross the 4,000 mg/day FDA adult limit without realizing it. Western checkers don't recognize Indian brands, flat drug tables miss multi-hop enzyme pathways, and general chatbots guess without showing their working.
 
 ---
 
-## How we built it
+## What It Does
 
-We built MedClash with **Google Antigravity** and **Relate by Neo4j** around a single portable graph schema:
+MedClash turns a family's medicine box into an offline-first property graph powered by **Relate by Neo4j**. One single-file store (`data/medclash.rl`) and 9 shared parameterised Cypher queries power three zero-key surfaces:
 
-- **Single-file Relate store (`data/medclash.rl`):** Built deterministically from curated, source-cited CSVs via `python data/build.py`. It holds **921 nodes** (`800` verified Indian Brands, `68` active Ingredients, `6` CYP Enzymes, `4` Foods/modifiers, `27` DrugClasses, `13` Conditions, `3` household Persons) and **1,245 relationships** (`1,038` `CONTAINS`, `48` `METABOLIZED_BY`, `15` `INHIBITS`, `6` `INDUCES`, `65` `IN_CLASS`, `27` `USED_FOR`, `35` `INTERACTS_WITH`, `11` `TAKES`).
-- **Shared Cypher query set (`queries/*.cypher`):** 9 parameterised Cypher 25 queries shared across the Python CLI, the caregiver agent (`--explain` prints exact queries and millisecond timings), and the browser WASM export (`data/export/medclash.cypher`). They use multi-hop traversals, `NOT EXISTS` negative pattern filtering for zero-clash swaps, `all()` multi-enzyme blocked-escape detection, and hybrid `FULLTEXT INDEX` (`brand_ft`) + `VECTOR INDEX` (`brand_vec`, 64-dim cosine char-trigram embeddings implemented identically in Python and TypeScript).
-- **Relate WASM + MCP + optional Neo4j Bolt bridge:** `@relate/relate-wasm` executes the exact same queries client-side in the React/Vite/TypeScript web app with OPFS persistence, `relate serve --database ./data/medclash.rl --mcp stdio --read-only --safe` exposes the store to MCP clients, and `scripts/push_to_neo4j.py` + `docs/NEO4J.md` bridge to Neo4j Aura Free / local over Bolt when a clinic wants a shared dashboard.
-
----
-
-## Challenges we ran into
-
-- **Cypher relationship isomorphism blocking same-class swaps:** Our initial `safer_swap.cypher` traversed `(:DrugClass)-[:USED_FOR]->(:Condition)<-[:USED_FOR]-(:DrugClass)` in a single `MATCH` clause. Because Cypher forbids reusing the same relationship within one `MATCH`, it silently blocked valid same-class swaps like `Atorva 10 -> Rosuvas 10`. Splitting it into two `MATCH` clauses fixed same-class swaps across both the browser and the agent.
-- **Clinical nuance in swap suggestions:** Chemically, low-dose aspirin (`Ecosprin 75`) is an NSAID, so a naive `DrugClass -> Condition` traversal suggested swapping a cardiac blood thinner for paracetamol or suggesting `Ecosprin 75` for fever. Modeling `Antiplatelet` / `Heart Protection` separately fixed both directions and is locked down with regression tests.
-- **Strict citation auditing:** We audited every enzyme row, interaction edge, and `max_daily_mg` value against FDA CYP tables, openFDA/DailyMed labels, and EMA/EMC references — correcting strengths, replacing generic homepage links with drug-specific URLs, and deleting any edge we could not verify.
-- **Python / TypeScript vector parity:** Keeping fuzzy brand search identical between the Python CLI/agent and browser WASM required matching character-trigram padding, MD5 hashing, and L2 normalisation bit-for-bit against a shared `queries/trigram_examples.json` fixture.
+1. **Zero-backend browser app (`@relate/relate-wasm` + OPFS):**
+   - Search **800 verified Indian brands** with typo tolerance (`Bruffen`, `Doloo`) or **scan medicine strips offline** with Tesseract.js OCR.
+   - Trace **5 multi-hop clash rules** as interactive Cytoscape.js paths: duplicate ingredient (with daily mg sum), same drug class, CYP450 enzyme clashes (drugs + foods like grapefruit/alcohol), direct interactions, and `blocked_escape` (every CYP clearance route inhibited).
+   - Click **Show Cypher** + **Under the hood** for exact queries and millisecond timings, click **Apply swap** on `NOT EXISTS`-verified alternatives with no clash found in our data, toggle **English / हिन्दी / తెలుగు**, and export a **Doctor Visit Sheet** (Print/PDF or WhatsApp text).
+2. **Grounded Caregiver Assistant (`agent/ask.py`) + Relate MCP (`agent/mcp.json`):**
+   - Runs offline by default (optional free-tier `--gemini` phrasing). Calls only named Cypher queries, refuses to hallucinate on unknown brands, prints exact Relate queries + ms timings via `--explain`, and persists household updates (`"Mom started Crocin Cold & Flu"`) as ACID `(:Person)-[:TAKES]->(:Brand)` edges.
+3. **Python CLI + Optional Neo4j Bridge (`scripts/push_to_neo4j.py`):**
+   - Inspect cabinets via `python -m medclash`, query in compact `--toon` format, serve over HTTP/Bolt/MCP (`relate serve`), or push the exact graph to Neo4j Aura Free / local when a clinic wants a shared pharmacist dashboard (`docs/NEO4J.md`).
 
 ---
 
-## Accomplishments that we're proud of
+## How Relate Is Used (Feature → File)
 
-- **Measurable advantage over flat pairwise checkers:** Across our 3 demo household cabinets in `data/medclash.rl`, a flat pairwise generic-interaction table finds only **4** of **8** clashes (missing **50%** — and missing **64%** when food interactions like grapefruit juice are included), because flat tables miss brand-to-ingredient doubling, daily mg sums, class overlap, and CYP enzyme paths.
-- **Verified parity & test coverage:** **31 Python `pytest` tests** (`tests/` + `agent/tests/`) and **15 TypeScript Vitest tests** (`web/tests/`) pass offline — covering all 5 clash rules, hallucination refusal, transactional household memory, `--explain` query timings, offline OCR on sample strips, EN/HI/TE language completeness, and 10-cabinet browser-WASM vs. `.rl` parity.
-- **Zero-key, zero-backend reliability:** Every feature — browser WASM graph queries, strip OCR, Hindi/Telugu UI, CLI, caregiver assistant, and Relate MCP — works 100% offline from a clean clone.
-
----
-
-## What we learned
-
-- Putting both curated domain knowledge (`Brand -> Ingredient -> Enzyme`) and personal state (`Person -[:TAKES]-> Brand`) inside **one single-file `.rl` graph** keeps the architecture simple: one file to inspect, test, ship to MCP, and export to WASM.
-- Cypher's `NOT EXISTS` turns an interaction warning from a scary red banner into a practical next step for a caregiver: *"here is what has no clash found in our data to ask your doctor about."*
-- Constraining an AI assistant to **named, parameterised Cypher queries** — and requiring every claim to cite a returned graph path and source — makes medical information assistants predictable, auditable, and honest when data is missing.
-
----
-
-## What's next
-
-- Expanding brand coverage across more CDSCO-listed Indian combination strips, syrups, and pediatric formulations.
-- Adding voice input in Hindi, Telugu, Tamil, and Marathi for elderly family members.
-- Supporting portable `.rl` household export/import directly from the browser so families can sync their cabinet across devices or share a snapshot with their pharmacist.
+| Relate Capability | Exact File(s) in Repo |
+|---|---|
+| **Single-file `.rl` store** (921 nodes, 1,245 relationships: 800 Brands, 68 Ingredients, 6 CYP Enzymes, 4 Foods, 27 DrugClasses, 13 Conditions, 3 Persons) | `data/medclash.rl`, `data/build.py`, `data/export/stats.json` |
+| **5 multi-hop Cypher 25 clash rules** (`2–4` hops + `all()` blocked-escape) | `queries/duplicate_ingredient.cypher`, `queries/same_class.cypher`, `queries/enzyme_clash.cypher`, `queries/direct_interaction.cypher`, `queries/blocked_escape.cypher` |
+| **`NOT EXISTS` zero-clash swap proof** | `queries/safer_swap.cypher` |
+| **Hybrid `FULLTEXT` (`brand_ft`) + `VECTOR` (`brand_vec`, 64-dim cosine) search** | `queries/find_brand_hybrid.cypher`, `queries/find_brand.cypher`, `data/medclash/trigram.py`, `web/src/trigram.ts` |
+| **4 `UNIQUE` constraints + ACID `TAKES` transactions** | `data/build.py`, `agent/tools.py`, `web/src/db.ts` |
+| **In-browser `@relate/relate-wasm` + OPFS Web Worker + engine telemetry** | `web/src/db.ts`, `web/src/opfsSync.ts`, `web/src/relateOpfs.worker.ts` |
+| **Built-in Relate MCP server (`--mcp stdio --read-only --safe`)** | `agent/mcp.json`, `agent/mcp_smoke.py` |
+| **"Show your working" query timings (`--explain`)** | `agent/ask.py`, `agent/tools.py` |
+| **"Connect when needed" Neo4j Bolt bridge + 3 pharmacist queries** | `scripts/push_to_neo4j.py`, `docs/NEO4J.md` |
 
 ---
 
-## Built with
+## Challenges We Ran Into
 
+- **Cypher relationship isomorphism blocking same-class swaps:** A single `MATCH` over `(:DrugClass)-[:USED_FOR]->(:Condition)<-[:USED_FOR]-(:DrugClass)` silently blocked valid same-class swaps (`Atorva 10 → Rosuvas 10`). Splitting into two `MATCH` clauses unlocked same-class swaps across CLI, agent, and browser.
+- **Clinical guardrails on Indian combinations:** Low-dose cardiac aspirin (`Ecosprin 75`) is chemically an NSAID; separating `Antiplatelet` / `Heart Protection` prevented suggesting paracetamol for cardiac protection or `Ecosprin 75` for fever.
+- **Data hygiene at 800-brand scale:** Scanning 253,973 rows from the MIT Indian Medicine Dataset required strict automatic composition parsing + `max_daily_mg` dose-sanity validation (`data/curate_brands.py`), rejecting 215 dose-typo rows and 66,000+ unmapped/partial rows (`data/DECISIONS.md`, `data/AUDIT.md`).
+- **Python / TypeScript vector parity:** Matching 64-dim MD5 char-trigram embeddings bit-for-bit (`queries/trigram_examples.json`) and verifying 10-cabinet WASM-vs-`.rl` parity.
+
+### Proof in Numbers
+- **64% missed by flat pairwise tables** across the 3 demo cabinets with food interactions (`JUDGES.md`).
+- **31 Python `pytest` tests** (`tests/` + `agent/tests/`) + **15 TypeScript Vitest tests** (`web/tests/`) pass 100% offline.
+
+---
+
+## What's Next
+
+- Expand coverage to pediatric syrups, eye/ear drops, and additional CDSCO combination strips.
+- Add Hindi, Telugu, Tamil, and Marathi voice input for elderly caregivers.
+- One-click `.rl` household snapshot export/import directly from the browser for sharing with family doctors.
+
+---
+
+## Built With
 `relate` · `neo4j` · `cypher` · `python` · `typescript` · `react` · `vite` · `webassembly` · `cytoscape-js` · `mcp` · `tesseract-js` · `google-antigravity`

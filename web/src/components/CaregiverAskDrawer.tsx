@@ -8,14 +8,10 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import {
-  askCaregiverInBrowser,
-  type CaregiverAnswer,
-  type CaregiverDbLike,
-} from '../caregiverAsk';
+import type { CaregiverAnswer } from '../caregiverAsk';
 
 interface CaregiverAskDrawerProps {
-  db: CaregiverDbLike;
+  onAsk: (question: string) => Promise<CaregiverAnswer>;
   onHouseholdMutated: (personName?: string) => void;
 }
 
@@ -26,7 +22,7 @@ const EXAMPLE_PROMPTS = [
   'Can Mom take Vitamin C?',
 ];
 
-export function CaregiverAskDrawer({ db, onHouseholdMutated }: CaregiverAskDrawerProps) {
+export function CaregiverAskDrawer({ onAsk, onHouseholdMutated }: CaregiverAskDrawerProps) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<{ question: string; answer: CaregiverAnswer }[]>([]);
@@ -40,10 +36,10 @@ export function CaregiverAskDrawer({ db, onHouseholdMutated }: CaregiverAskDrawe
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const runQuestion = (q: string) => {
+  const runQuestion = async (q: string) => {
     const trimmed = q.trim();
     if (!trimmed) return;
-    const answer = askCaregiverInBrowser(trimmed, db);
+    const answer = await onAsk(trimmed);
     setHistory((prev) => [{ question: trimmed, answer }, ...prev]);
     setInput('');
     if (answer.intent === 'remember' && answer.recorded) {
@@ -105,6 +101,7 @@ export function CaregiverAskDrawer({ db, onHouseholdMutated }: CaregiverAskDrawe
               <input
                 type="text"
                 className="ask-input"
+                aria-label="Ask the caregiver assistant"
                 data-testid="ask-assistant-input"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}

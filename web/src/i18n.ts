@@ -68,6 +68,37 @@ export interface UiStrings {
   sheetNoClashes: string;
   sheetPathLabel: string;
   sheetDefaultQuestions: string[];
+  heroHeadline: string;
+  heroTagline: string;
+  tryDemoBtn: string;
+  tourAriaLabel: string;
+  tourBadge: string;
+  tourSkip: string;
+  tourLoadingEngine: string;
+  tourStep1Short: string;
+  tourStep2Short: string;
+  tourStep3Short: string;
+  tourStep1Title: string;
+  tourStep1Desc: string;
+  tourStep1Cta: string;
+  tourStep2Title: (clashCount: number) => string;
+  tourStep2Desc: string;
+  tourStep2Cta: string;
+  tourStep3Title: string;
+  tourStep3Desc: string;
+  tourStep3Cta: string;
+  tourDoneTitle: string;
+  tourDoneDesc: string;
+  tourDoneCta: string;
+  shareResultBtn: string;
+  shareCardTitle: string;
+  shareCardSubtitle: string;
+  shareCardDownloadBtn: string;
+  shareCardCopyBtn: string;
+  shareCardCopiedBtn: string;
+  shareCardWhatsAppBtn: string;
+  shareCardDownloaded: string;
+  shareCardCopied: string;
 }
 
 export const STRINGS: Record<Lang, UiStrings> = {
@@ -166,6 +197,42 @@ export const STRINGS: Record<Lang, UiStrings> = {
       'Should the timing, dose, or brand of any flagged medicine be adjusted?',
       'Are there specific foods or over-the-counter pain/cold strips to avoid with this list?',
     ],
+    heroHeadline: 'Spot hidden drug clashes across Indian brand medicines in seconds.',
+    heroTagline: 'Runs 100% in your browser on Relate (WebAssembly). No account, no server.',
+    tryDemoBtn: 'Try the demo',
+    tourAriaLabel: 'Try the demo 3-step guided tour',
+    tourBadge: 'Try the demo · 10-second tour',
+    tourSkip: 'Skip tour',
+    tourLoadingEngine: 'Loading Relate WASM…',
+    tourStep1Short: 'Grandpa',
+    tourStep2Short: 'See clash',
+    tourStep3Short: 'Apply swap',
+    tourStep1Title: "Step 1: Load Grandpa's daily cabinet",
+    tourStep1Desc:
+      'Pulls his 5 Indian brands straight from the local Relate graph (Person ─TAKES→ Brand) and runs 5 multi-hop clash queries.',
+    tourStep1Cta: "Load Grandpa's cabinet",
+    tourStep2Title: (n) => `Step 2: Inspect the ${n} graph clash paths`,
+    tourStep2Desc:
+      'Every warning shows the exact multi-hop Relate path, FDA/DailyMed source, and the live Cypher query behind it.',
+    tourStep2Cta: 'Jump to first clash path',
+    tourStep3Title: 'Step 3: Apply a NOT EXISTS-verified swap',
+    tourStep3Desc:
+      'Replace a clashing brand with an alternative that has zero clash paths in our data, and watch the clash count drop live.',
+    tourStep3Cta: 'Apply swap now',
+    tourDoneTitle: 'Tour complete — clash count updated live!',
+    tourDoneDesc:
+      'Try scanning a medicine strip, asking the Caregiver Assistant, toggling Hindi/Telugu, or sharing a WhatsApp PNG card.',
+    tourDoneCta: 'Explore freely',
+    shareResultBtn: 'Share result',
+    shareCardTitle: 'Share Result Card (WhatsApp PNG)',
+    shareCardSubtitle:
+      'Generated 100% in your browser — includes household medicines, clash paths, and the medical disclaimer.',
+    shareCardDownloadBtn: 'Download PNG',
+    shareCardCopyBtn: 'Copy PNG',
+    shareCardCopiedBtn: 'PNG copied!',
+    shareCardWhatsAppBtn: 'Share to WhatsApp',
+    shareCardDownloaded: 'Saved PNG summary card — ready to share on WhatsApp.',
+    shareCardCopied: 'Copied PNG image to clipboard — paste directly into WhatsApp.',
   },
 
   hi: {
@@ -263,6 +330,42 @@ export const STRINGS: Record<Lang, UiStrings> = {
       'क्या किसी चिह्नित दवा का समय, खुराक या ब्रांड बदलना चाहिए?',
       'इस सूची के साथ किन खाद्य पदार्थों या बुखार/सर्दी की ओवर-द-काउंटर दवाओं से बचना चाहिए?',
     ],
+    heroHeadline: 'भारतीय ब्रांड दवाइयों में छिपे टकराव को कुछ सेकंड में देखें।',
+    heroTagline: 'आपके ब्राउज़र में Relate (WebAssembly) पर 100% लोकल चलता है। कोई अकाउंट नहीं, कोई सर्वर नहीं।',
+    tryDemoBtn: 'डेमो आज़माएँ',
+    tourAriaLabel: '3-चरणीय डेमो गाइड',
+    tourBadge: 'डेमो आज़माएँ · 10 सेकंड गाइड',
+    tourSkip: 'छोड़ें',
+    tourLoadingEngine: 'Relate WASM लोड हो रहा है…',
+    tourStep1Short: 'Grandpa',
+    tourStep2Short: 'टकराव देखें',
+    tourStep3Short: 'विकल्प लागू करें',
+    tourStep1Title: 'चरण 1: Grandpa की अलमारी लोड करें',
+    tourStep1Desc:
+      'Relate ग्राफ़ (Person ─TAKES→ Brand) से उनकी 5 भारतीय दवाइयाँ लोड होती हैं और 5 मल्टी-हॉप क्वेरी चलती हैं।',
+    tourStep1Cta: 'Grandpa की दवाइयाँ लोड करें',
+    tourStep2Title: (n) => `चरण 2: ${n} ग्राफ़ टकराव पथ देखें`,
+    tourStep2Desc:
+      'हर चेतावनी में सटीक मल्टी-हॉप Relate पथ, स्रोत और लाइव Cypher क्वेरी दिखती है।',
+    tourStep2Cta: 'पहले टकराव पथ पर जाएँ',
+    tourStep3Title: 'चरण 3: सत्यापित विकल्प लागू करें',
+    tourStep3Desc:
+      'टकराव वाली दवा की जगह NOT EXISTS से सत्यापित विकल्प चुनें और टकराव संख्या घटते हुए देखें।',
+    tourStep3Cta: 'विकल्प अभी लागू करें',
+    tourDoneTitle: 'डेमो पूरा हुआ — टकराव संख्या लाइव अपडेट हुई!',
+    tourDoneDesc:
+      'अब दवा का पत्ता स्कैन करें, केयरगिवर असिस्टेंट से पूछें, या WhatsApp PNG कार्ड साझा करें।',
+    tourDoneCta: 'आगे देखें',
+    shareResultBtn: 'परिणाम साझा करें',
+    shareCardTitle: 'परिणाम कार्ड साझा करें (WhatsApp PNG)',
+    shareCardSubtitle:
+      'आपके ब्राउज़र में 100% लोकल निर्मित — दवाइयाँ, टकराव पथ और चिकित्सकीय अस्वीकरण शामिल।',
+    shareCardDownloadBtn: 'PNG डाउनलोड करें',
+    shareCardCopyBtn: 'PNG कॉपी करें',
+    shareCardCopiedBtn: 'PNG कॉपी हुआ!',
+    shareCardWhatsAppBtn: 'WhatsApp पर साझा करें',
+    shareCardDownloaded: 'PNG कार्ड सहेजा गया — WhatsApp पर भेजने के लिए तैयार।',
+    shareCardCopied: 'PNG क्लिपबोर्ड में कॉपी हुआ — सीधे WhatsApp में पेस्ट करें।',
   },
 
   te: {
@@ -360,6 +463,42 @@ export const STRINGS: Record<Lang, UiStrings> = {
       'గుర్తించిన ఏదైనా మందు సమయం, మోతాదు లేదా బ్రాండ్ మార్చాలా?',
       'ఈ జాబితాతో పాటు ఏ ఆహారాలు లేదా జ్వరం/జలుబు మందులను నివారించాలి?',
     ],
+    heroHeadline: 'భారతీయ బ్రాండ్ మందుల్లో దాగి ఉన్న ఘర్షణలను సెకన్లలో గుర్తించండి.',
+    heroTagline: 'మీ బ్రౌజర్‌లో Relate (WebAssembly) పై 100% లోకల్‌గా నడుస్తుంది. ఖాతా లేదు, సర్వర్ లేదు.',
+    tryDemoBtn: 'డెమో ప్రయత్నించండి',
+    tourAriaLabel: '3-దశల డెమో గైడ్',
+    tourBadge: 'డెమో ప్రయత్నించండి · 10 సెకన్ల గైడ్',
+    tourSkip: 'వదిలేయండి',
+    tourLoadingEngine: 'Relate WASM లోడ్ అవుతోంది…',
+    tourStep1Short: 'Grandpa',
+    tourStep2Short: 'ఘర్షణ చూడండి',
+    tourStep3Short: 'ప్రత్యామ్నాయం',
+    tourStep1Title: 'దశ 1: Grandpa మందుల పెట్టెను లోడ్ చేయండి',
+    tourStep1Desc:
+      'Relate గ్రాఫ్ (Person ─TAKES→ Brand) నుండి ఆయన 5 భారతీయ మందులను లోడ్ చేసి 5 మల్టీ-హాప్ క్వెరీలను అమలు చేస్తుంది.',
+    tourStep1Cta: 'Grandpa మందులు లోడ్ చేయండి',
+    tourStep2Title: (n) => `దశ 2: ${n} గ్రాఫ్ ఘర్షణ మార్గాలను చూడండి`,
+    tourStep2Desc:
+      'ప్రతి హెచ్చరిక ఖచ్చితమైన మల్టీ-హాప్ Relate మార్గం, ఆధారం మరియు లైవ్ Cypher క్వెరీని చూపిస్తుంది.',
+    tourStep2Cta: 'మొదటి ఘర్షణ మార్గానికి వెళ్ళండి',
+    tourStep3Title: 'దశ 3: ధృవీకరించిన ప్రత్యామ్నాయం అమలు చేయండి',
+    tourStep3Desc:
+      'ఘర్షణ ఉన్న మందు స్థానంలో NOT EXISTS ద్వారా ధృవీకరించిన ప్రత్యామ్నాయాన్ని ఎంచుకుని మార్పును లైవ్‌లో చూడండి.',
+    tourStep3Cta: 'ప్రత్యామ్నాయం అమలు చేయండి',
+    tourDoneTitle: 'డెమో పూర్తయింది — ఘర్షణల సంఖ్య లైవ్‌లో అప్‌డేట్ అయింది!',
+    tourDoneDesc:
+      'మందు స్ట్రిప్ స్కాన్ చేయండి, కేర్‌గివర్ అసిస్టెంట్‌ను అడగండి, లేదా WhatsApp PNG కార్డ్ షేర్ చేయండి.',
+    tourDoneCta: 'స్వేచ్ఛగా చూడండి',
+    shareResultBtn: 'ఫలితం షేర్ చేయండి',
+    shareCardTitle: 'ఫలితం కార్డ్ షేర్ చేయండి (WhatsApp PNG)',
+    shareCardSubtitle:
+      'మీ బ్రౌజర్‌లో 100% లోకల్‌గా రూపొందించబడింది — మందులు, ఘర్షణ మార్గాలు మరియు వైద్య నిరాకరణతో.',
+    shareCardDownloadBtn: 'PNG డౌన్‌లోడ్ చేయండి',
+    shareCardCopyBtn: 'PNG కాపీ చేయండి',
+    shareCardCopiedBtn: 'PNG కాపీ అయింది!',
+    shareCardWhatsAppBtn: 'WhatsApp లో షేర్ చేయండి',
+    shareCardDownloaded: 'PNG కార్డ్ సేవ్ అయింది — WhatsApp లో షేర్ చేయడానికి సిద్ధం.',
+    shareCardCopied: 'PNG క్లిప్‌బోర్డ్‌లో కాపీ అయింది — నేరుగా WhatsApp లో పేస్ట్ చేయండి.',
   },
 };
 
@@ -393,7 +532,7 @@ export function localizeClash(
       return {
         title: `${b1} और ${b2} दोनों में ${ing} है`,
         summary: `दो अलग ब्रांडों से एक ही सक्रिय घटक (${ing}) दो बार लिया जा रहा है।`,
-        detail: `${clash.detail}`,
+        detail: `${b1} और ${b2} दोनों में ${ing} मौजूद है। कुल दैनिक खुराक की पुष्टि अपने डॉक्टर या फार्मासिस्ट से करें।`,
       };
     }
     if (clash.type === 'same_class') {
@@ -401,7 +540,7 @@ export function localizeClash(
       return {
         title: `${b1} और ${b2} दोनों ${cls} वर्ग की दवाएँ हैं`,
         summary: `${ingredients[0] ?? b1} और ${ingredients[1] ?? b2} एक ही ${cls} वर्ग में आते हैं, जिससे दुष्प्रभाव का जोखिम बढ़ सकता है।`,
-        detail: `${clash.detail}`,
+        detail: `एक ही ${cls} वर्ग की दो दवाएँ (${ingredients[0] ?? b1} और ${ingredients[1] ?? b2}) साथ लेने से अवांछित प्रभाव बढ़ सकते हैं।`,
       };
     }
     if (clash.type === 'enzyme_clash') {
@@ -409,7 +548,7 @@ export function localizeClash(
       return {
         title: `${b1} और ${perp} के बीच ${enzyme ?? 'CYP'} एंजाइम टकराव`,
         summary: `${b1} (${ingredients[0] ?? ''}) ${enzyme ?? 'CYP'} एंजाइम से पचती है, जिसे ${perp} प्रभावित करता है।`,
-        detail: `${clash.detail}`,
+        detail: `${perp} शरीर में ${enzyme ?? 'CYP'} एंजाइम को बदल सकता है, जिससे ${b1} का स्तर बढ़ या घट सकता है।`,
       };
     }
     if (clash.type === 'blocked_escape') {
@@ -417,13 +556,13 @@ export function localizeClash(
       return {
         title: `${b1} (${sub}) के सभी CYP निकासी मार्ग अवरुद्ध हैं`,
         summary: `${sub} को शरीर से निकालने वाले सभी CYP एंजाइम मार्ग (${enzyme ?? 'CYP'}) इस अलमारी की अन्य दवाइयों या भोजन से अवरुद्ध हैं।`,
-        detail: `${clash.detail}`,
+        detail: `${sub} के लिए कोई वैकल्पिक CYP एंजाइम मार्ग खाली नहीं है — चिकित्सकीय समीक्षा आवश्यक है।`,
       };
     }
     return {
       title: `${b1} और ${b2} के बीच सीधा दवा टकराव`,
       summary: `${ingredients[0] ?? b1} और ${ingredients[1] ?? b2} के बीच दर्ज चिकित्सकीय टकराव है।`,
-      detail: `${clash.detail}`,
+      detail: `${b1} (${ingredients[0] ?? ''}) और ${b2} (${ingredients[1] ?? ''}) को साथ लेने पर दर्ज दवा-दवा टकराव का जोखिम है।`,
     };
   }
 
@@ -433,7 +572,7 @@ export function localizeClash(
     return {
       title: `${b1} మరియు ${b2} రెండింటిలోనూ ${ing} ఉంది`,
       summary: `రెండు వేర్వేరు బ్రాండ్ల ద్వారా ఒకే మూలపదార్థం (${ing}) రెండుసార్లు తీసుకుంటున్నారు.`,
-      detail: `${clash.detail}`,
+      detail: `${b1} మరియు ${b2} రెండింటిలోనూ ${ing} ఉంది. రోజువారీ మొత్తం మోతాదును మీ డాక్టర్ లేదా ఫార్మసిస్ట్‌తో నిర్ధారించుకోండి.`,
     };
   }
   if (clash.type === 'same_class') {
@@ -441,7 +580,7 @@ export function localizeClash(
     return {
       title: `${b1} మరియు ${b2} రెండూ ${cls} వర్గానికి చెందినవి`,
       summary: `${ingredients[0] ?? b1} మరియు ${ingredients[1] ?? b2} ఒకే ${cls} వర్గంలో ఉన్నాయి; దుష్ప్రభావాల ప్రమాదం పెరగవచ్చు.`,
-      detail: `${clash.detail}`,
+      detail: `ఒకే ${cls} వర్గంలోని రెండు మందులు (${ingredients[0] ?? b1} మరియు ${ingredients[1] ?? b2}) కలిపి తీసుకోవడం వల్ల దుష్ప్రభావాలు పెరగవచ్చు.`,
     };
   }
   if (clash.type === 'enzyme_clash') {
@@ -449,7 +588,7 @@ export function localizeClash(
     return {
       title: `${b1} మరియు ${perp} మధ్య ${enzyme ?? 'CYP'} ఎంజైమ్ ఘర్షణ`,
       summary: `${b1} (${ingredients[0] ?? ''}) ${enzyme ?? 'CYP'} ఎంజైమ్ ద్వారా జీర్ణమవుతుంది, దీనిని ${perp} ప్రభావితం చేస్తుంది.`,
-      detail: `${clash.detail}`,
+      detail: `${perp} శరీరంలో ${enzyme ?? 'CYP'} ఎంజైమ్‌ను ప్రభావితం చేస్తుంది, దీనివల్ల ${b1} స్థాయిలు మారవచ్చు.`,
     };
   }
   if (clash.type === 'blocked_escape') {
@@ -457,13 +596,13 @@ export function localizeClash(
     return {
       title: `${b1} (${sub}) యొక్క అన్ని CYP ఎంజైమ్ మార్గాలు నిరోధించబడ్డాయి`,
       summary: `${sub} ను విచ్ఛిన్నం చేసే అన్ని CYP ఎంజైమ్ మార్గాలు (${enzyme ?? 'CYP'}) ఈ పెట్టెలోని ఇతర మందులు లేదా ఆహారంతో అడ్డుకోబడ్డాయి.`,
-      detail: `${clash.detail}`,
+      detail: `${sub} కు ప్రత్యామ్నాయ CYP ఎంజైమ్ మార్గం అందుబాటులో లేదు — డాక్టర్ లేదా ఫార్మసిస్ట్ సమీక్ష అవసరం.`,
     };
   }
   return {
     title: `${b1} మరియు ${b2} మధ్య నేరుగా ఔషధ ఘర్షణ`,
     summary: `${ingredients[0] ?? b1} మరియు ${ingredients[1] ?? b2} మధ్య నమోదైన ఔషధ ఘర్షణ ఉంది.`,
-    detail: `${clash.detail}`,
+    detail: `${b1} (${ingredients[0] ?? ''}) మరియు ${b2} (${ingredients[1] ?? ''}) కలిపి తీసుకోవడం వల్ల నమోదైన ఔషధ ఘర్షణ ప్రమాదం ఉంది.`,
   };
 }
 

@@ -9,6 +9,7 @@
 
 import init, { RelateDb } from '@relate/relate-wasm';
 import wasmUrl from '@relate/relate-wasm/relate_bg.wasm?url';
+import { GRAPH_CYPHER } from 'virtual:medclash-assets';
 
 const OPFS_URI = 'opfs://medclash';
 const RELATE_WASM_OPTIONS = {
@@ -17,9 +18,9 @@ const RELATE_WASM_OPTIONS = {
 };
 
 type WorkerRequest =
-  | { id: number; type: 'init'; seedCypher: string }
+  | { id: number; type: 'init' }
   | { id: number; type: 'recordTakes'; person: string; brandKey: string; dose: string; since: string }
-  | { id: number; type: 'reset'; seedCypher: string };
+  | { id: number; type: 'reset' };
 
 interface TakesEdge {
   person: string;
@@ -71,7 +72,7 @@ self.onmessage = async (evt: MessageEvent<WorkerRequest>) => {
       const existingCount = countNodes(opfsDb);
       let seeded = false;
       if (existingCount === 0) {
-        opfsDb.executeScript(msg.seedCypher, null);
+        opfsDb.executeScript(GRAPH_CYPHER, null);
         seeded = true;
       }
       const takes = queryTakesEdges(opfsDb);
@@ -118,7 +119,7 @@ self.onmessage = async (evt: MessageEvent<WorkerRequest>) => {
     if (msg.type === 'reset') {
       if (opfsDb) {
         opfsDb.execute('MATCH (n) DETACH DELETE n', null);
-        opfsDb.executeScript(msg.seedCypher, null);
+        opfsDb.executeScript(GRAPH_CYPHER, null);
       }
       self.postMessage({ id: msg.id, ok: true });
       return;

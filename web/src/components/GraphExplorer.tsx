@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import cytoscape from 'cytoscape';
+import type cytoscape from 'cytoscape';
 import { Expand, Maximize2, MousePointerClick, RotateCcw } from 'lucide-react';
-import type { MedClashDb } from '../db';
+import type { MedClashWorkerClient } from '../workerClient';
 import type { SubgraphData } from '../types';
 
 interface GraphExplorerProps {
-  db: MedClashDb;
+  db: MedClashWorkerClient;
   brandKeys: string[];
   foodKeys: string[];
 }
@@ -30,10 +30,16 @@ export function GraphExplorer({ db, brandKeys, foodKeys }: GraphExplorerProps) {
 
   // Reset to whole-cabinet subgraph whenever cabinet changes
   useEffect(() => {
-    const initial = db.getCabinetSubgraph(brandKeys, foodKeys);
-    setGraphData(initial);
-    setSelectedNode(null);
-    setExpandedSet(new Set());
+    let cancelled = false;
+    void db.getCabinetSubgraph(brandKeys, foodKeys).then((initial) => {
+      if (cancelled) return;
+      setGraphData(initial);
+      setSelectedNode(null);
+      setExpandedSet(new Set());
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [db, brandKeys, foodKeys]);
 
   // Render Cytoscape
@@ -77,111 +83,124 @@ export function GraphExplorer({ db, brandKeys, foodKeys }: GraphExplorerProps) {
       }),
     ];
 
-    const cy = cytoscape({
-      container: el,
-      elements,
-      wheelSensitivity: 0.25,
-      layout: {
-        name: 'cose',
-        animate: false,
-        padding: 36,
-        nodeRepulsion: () => 9000,
-        idealEdgeLength: () => 115,
-        nodeOverlap: 20,
-      },
-      style: [
-        {
-          selector: 'node',
-          style: {
-            label: 'data(label)',
-            'text-valign': 'center',
-            'text-halign': 'center',
-            'text-wrap': 'wrap',
-            'text-max-width': '138px',
-            'font-family': 'Inter, system-ui, sans-serif',
-            'font-size': '10.5px',
-            'font-weight': 600,
-            color: '#ffffff',
-            'background-color': 'data(bg)',
-            'border-color': 'data(border)',
-            'border-width': 2,
-            shape: 'data(shape)' as cytoscape.Css.NodeShape,
-            width: 'data(w)',
-            height: 'data(h)',
-            padding: '8px',
-          },
-        },
-        {
-          selector: 'node:selected',
-          style: {
-            'border-color': '#fbbf24',
-            'border-width': 4,
-          },
-        },
-        {
-          selector: 'edge',
-          style: {
-            width: 'data(width)',
-            'line-color': 'data(color)',
-            'target-arrow-color': 'data(color)',
-            'target-arrow-shape': 'triangle',
-            'curve-style': 'bezier',
-            'control-point-step-size': 48,
-            label: 'data(label)',
-            'font-family': 'JetBrains Mono, monospace',
-            'font-size': '8.5px',
-            'font-weight': 600,
-            color: '#334155',
-            'text-background-color': '#ffffff',
-            'text-background-opacity': 0.9,
-            'text-background-padding': '2px',
-          },
-        },
-      ],
-    });
+    let cancelled = false;
+    let cyInstance: cytoscape.Core | null = null;
 
-    cy.on('tap', 'node', (evt) => {
-      const node = evt.target;
-      const nLabel = String(node.data('nodeLabel') ?? '');
-      const nName = String(node.data('nodeName') ?? '');
-      if (!nLabel || !nName) return;
+    void import('cytoscape').then(({ default: cytoscapeLib }) => {
+      if (cancelled || !el) return;
 
-      const exp = db.expandNodeNeighbours(nLabel, nName);
-      setGraphData((prev) => {
-        const nodeMap = new Map(prev.nodes.map((x) => [x.id, x]));
-        const edgeMap = new Map(prev.edges.map((x) => [x.id, x]));
-        let added = 0;
-        for (const n of exp.nodes) {
-          if (!nodeMap.has(n.id)) {
-            nodeMap.set(n.id, n);
-            added++;
-          }
-        }
-        for (const e of exp.edges) {
-          if (!edgeMap.has(e.id)) edgeMap.set(e.id, e);
-        }
-        setSelectedNode({ label: nLabel, name: nName, added });
-        return {
-          nodes: Array.from(nodeMap.values()),
-          edges: Array.from(edgeMap.values()),
-        };
+      const cy = cytoscapeLib({
+        container: el,
+        elements,
+        wheelSensitivity: 0.25,
+        layout: {
+          name: 'cose',
+          animate: false,
+          padding: 36,
+          nodeRepulsion: () => 9000,
+          idealEdgeLength: () => 115,
+          nodeOverlap: 20,
+        },
+        style: [
+          {
+            selector: 'node',
+            style: {
+              label: 'data(label)',
+              'text-valign': 'center',
+              'text-halign': 'center',
+              'text-wrap': 'wrap',
+              'text-max-width': '138px',
+              'font-family': 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+              'font-size': '10.5px',
+              'font-weight': 600,
+              color: '#ffffff',
+              'background-color': 'data(bg)',
+              'border-color': 'data(border)',
+              'border-width': 2,
+              shape: 'data(shape)' as cytoscape.Css.NodeShape,
+              width: 'data(w)',
+              height: 'data(h)',
+              padding: '8px',
+            },
+          },
+          {
+            selector: 'node:selected',
+            style: {
+              'border-color': '#fbbf24',
+              'border-width': 4,
+            },
+          },
+          {
+            selector: 'edge',
+            style: {
+              width: 'data(width)',
+              'line-color': 'data(color)',
+              'target-arrow-color': 'data(color)',
+              'target-arrow-shape': 'triangle',
+              'curve-style': 'bezier',
+              'control-point-step-size': 48,
+              label: 'data(label)',
+              'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace',
+              'font-size': '8.5px',
+              'font-weight': 600,
+              color: '#334155',
+              'text-background-color': '#ffffff',
+              'text-background-opacity': 0.9,
+              'text-background-padding': '2px',
+            },
+          },
+        ],
       });
-      setExpandedSet((prev) => new Set(prev).add(`${nLabel}:${nName}`));
-    });
 
-    cyRef.current = cy;
-    cy.fit(undefined, 32);
+      cy.on('tap', 'node', (evt) => {
+        const node = evt.target;
+        const nLabel = String(node.data('nodeLabel') ?? '');
+        const nName = String(node.data('nodeName') ?? '');
+        if (!nLabel || !nName) return;
+
+        void db.expandNodeNeighbours(nLabel, nName).then((exp) => {
+          if (cancelled) return;
+          setGraphData((prev) => {
+            const nodeMap = new Map(prev.nodes.map((x) => [x.id, x]));
+            const edgeMap = new Map(prev.edges.map((x) => [x.id, x]));
+            let added = 0;
+            for (const n of exp.nodes) {
+              if (!nodeMap.has(n.id)) {
+                nodeMap.set(n.id, n);
+                added++;
+              }
+            }
+            for (const e of exp.edges) {
+              if (!edgeMap.has(e.id)) edgeMap.set(e.id, e);
+            }
+            setSelectedNode({ label: nLabel, name: nName, added });
+            return {
+              nodes: Array.from(nodeMap.values()),
+              edges: Array.from(edgeMap.values()),
+            };
+          });
+          setExpandedSet((prev) => new Set(prev).add(`${nLabel}:${nName}`));
+        });
+      });
+
+      cyInstance = cy;
+      cyRef.current = cy;
+      cy.fit(undefined, 32);
+    });
 
     return () => {
-      cy.destroy();
+      cancelled = true;
+      cyInstance?.destroy();
       cyRef.current = null;
     };
   }, [graphData, db]);
 
   const handleReset = () => {
-    setGraphData(db.getCabinetSubgraph(brandKeys, foodKeys));
-    setSelectedNode(null);
-    setExpandedSet(new Set());
+    void db.getCabinetSubgraph(brandKeys, foodKeys).then((initial) => {
+      setGraphData(initial);
+      setSelectedNode(null);
+      setExpandedSet(new Set());
+    });
   };
 
   const handleFit = () => {
@@ -231,13 +250,14 @@ export function GraphExplorer({ db, brandKeys, foodKeys }: GraphExplorerProps) {
         <div
           ref={containerRef}
           className="explorer-canvas"
-          role="application"
+          role="region"
+          tabIndex={0}
           aria-label="Interactive cabinet knowledge graph. Click nodes to expand neighbours."
         />
       )}
 
       {selectedNode && (
-        <div className="explorer-status-bar">
+        <div className="explorer-status-bar" role="status">
           <span>
             Expanded <strong>{selectedNode.label}: {selectedNode.name}</strong> —{' '}
             {selectedNode.added > 0
@@ -250,3 +270,5 @@ export function GraphExplorer({ db, brandKeys, foodKeys }: GraphExplorerProps) {
     </div>
   );
 }
+
+export default GraphExplorer;

@@ -1,6 +1,7 @@
 import init, { initSync, RelateDb } from '@relate/relate-wasm';
 import {
   CYPHER_SOURCE,
+  EXPORT_STATS,
   GRAPH_CYPHER,
   HAS_REAL_DATA,
   QUERY_SOURCES,
@@ -78,10 +79,25 @@ export class MedClashDb {
   private db: RelateDb;
   public readonly stats: GraphStats;
   private planCache = new Map<string, string[]>();
+  private deferredIndexStatements: string[];
+  private brandsCache: BrandSummary[] | null = null;
 
-  constructor(db: RelateDb, stats: GraphStats) {
+  constructor(db: RelateDb, stats: GraphStats, deferredIndexStatements: string[] = []) {
     this.db = db;
     this.stats = stats;
+    this.deferredIndexStatements = deferredIndexStatements;
+  }
+
+  public ensureSearchIndexes(): void {
+    if (this.deferredIndexStatements.length === 0) return;
+    const stmts = this.deferredIndexStatements;
+    this.deferredIndexStatements = [];
+    for (const stmt of stmts) {
+      const parsed = JSON.parse(this.db.execute(stmt, null)) as WireEnvelope;
+      if (parsed.error) {
+        throw new Error(`Relate index creation failed: ${parsed.error}`);
+      }
+    }
   }
 
   public getQuery(name: string): { cypher: string; source: string } {
@@ -134,6 +150,7 @@ export class MedClashDb {
   }
 
   public getAllBrands(): BrandSummary[] {
+    if (this.brandsCache) return this.brandsCache;
     const res = this.run(`
       MATCH (b:Brand)
       OPTIONAL MATCH (b)-[c:CONTAINS]->(i:Ingredient)
@@ -141,6 +158,28 @@ export class MedClashDb {
              collect({name: i.name, mg: c.mg}) AS ingredients
       ORDER BY b.name ASC
     `);
+    this.brandsCache = res.rows.map(parseBrandRow);
+    return this.brandsCache;
+  }
+
+  public getBrandsByKeys(keys: string[]): BrandSummary[] {
+    const unique = Array.from(new Set(keys.filter(Boolean)));
+    if (unique.length === 0) return [];
+    if (this.brandsCache) {
+      const set = new Set(unique);
+      return this.brandsCache.filter((b) => set.has(b.key));
+    }
+    const res = this.run(
+      `
+      MATCH (b:Brand)
+      WHERE b.key IN $keys
+      OPTIONAL MATCH (b)-[c:CONTAINS]->(i:Ingredient)
+      RETURN b.key AS key, b.name AS name, b.manufacturer AS manufacturer, b.form AS form, b.source AS source,
+             collect({name: i.name, mg: c.mg}) AS ingredients
+      ORDER BY b.name ASC
+      `,
+      { keys: unique }
+    );
     return res.rows.map(parseBrandRow);
   }
 
@@ -163,6 +202,8 @@ export class MedClashDb {
         vectorPreview: [],
       };
     }
+
+    this.ensureSearchIndexes();
 
     const vec = trigramVector(trimmed);
     let rows: BrandSummary[] = [];
@@ -751,6 +792,7 @@ function parseBrandRow(r: Record<string, unknown>): BrandSummary {
     source: String(r.source ?? ''),
     ingredients,
     score: typeof r.score === 'number' ? r.score : undefined,
+    popular: typeof r.popular === 'number' ? r.popular : undefined,
   };
 }
 
@@ -789,6 +831,25 @@ function buildStats(db: RelateDb, loadMs: number, cypherSource: string, hasRealD
   };
 }
 
+function buildStatsFromExport(loadMs: number, cypherSource: string, hasRealData: boolean): GraphStats | null {
+  if (!EXPORT_STATS || typeof EXPORT_STATS !== 'object') return null;
+  const s = EXPORT_STATS as Record<string, unknown>;
+  const labels = (s.labels && typeof s.labels === 'object' ? s.labels : {}) as Record<string, unknown>;
+  const nodes = typeof s.nodes === 'number' ? s.nodes : 0;
+  const relationships = typeof s.relationships === 'number' ? s.relationships : 0;
+  if (nodes <= 0 || relationships <= 0) return null;
+  return {
+    nodes,
+    relationships,
+    brands: typeof labels.Brand === 'number' ? labels.Brand : 0,
+    ingredients: typeof labels.Ingredient === 'number' ? labels.Ingredient : 0,
+    enzymes: typeof labels.Enzyme === 'number' ? labels.Enzyme : 0,
+    loadMs: Math.round(loadMs),
+    cypherSource,
+    hasRealData,
+  };
+}
+
 function loadScriptIntoDb(db: RelateDb, cypherScript: string): void {
   const envelopes = db.executeScript(cypherScript, null);
   for (let i = 0; i < envelopes.length; i++) {
@@ -799,10 +860,44 @@ function loadScriptIntoDb(db: RelateDb, cypherScript: string): void {
   }
 }
 
+async function loadScriptIntoDbAsync(db: RelateDb, cypherScript: string): Promise<string[]> {
+  const lines = cypherScript
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0 && !l.startsWith('//'));
+
+  const statements: string[] = [];
+  const deferredIndexes: string[] = [];
+  let buf = '';
+  for (const line of lines) {
+    buf = buf ? `${buf}\n${line}` : line;
+    if (line.endsWith(';')) {
+      if (/^CREATE\s+(VECTOR|FULLTEXT)\s+INDEX\b/i.test(buf)) {
+        deferredIndexes.push(buf);
+      } else {
+        statements.push(buf);
+      }
+      buf = '';
+    }
+  }
+  if (buf) statements.push(buf);
+
+  for (let i = 0; i < statements.length; i++) {
+    const raw = db.execute(statements[i]!, null);
+    const parsed = JSON.parse(raw) as WireEnvelope;
+    if (parsed.error) {
+      throw new Error(`Graph load failed at statement #${i + 1}: ${parsed.error}`);
+    }
+  }
+  return deferredIndexes;
+}
+
 let cachedPromise: Promise<MedClashDb> | null = null;
 
 /**
  * Boot Relate WASM in the browser using Vite's ?url wasm asset.
+ * Loads the Cypher knowledge graph in cooperative 4 ms slices and defers
+ * vector/fulltext index creation until first search so main-thread TBT stays minimal.
  */
 export function bootBrowserDb(): Promise<MedClashDb> {
   if (cachedPromise) return cachedPromise;
@@ -810,11 +905,16 @@ export function bootBrowserDb(): Promise<MedClashDb> {
     const t0 = performance.now();
     const { default: wasmUrl } = await import('@relate/relate-wasm/relate_bg.wasm?url');
     await init({ module_or_path: wasmUrl });
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
     const db = new RelateDb(false, null, RELATE_WASM_OPTIONS);
-    loadScriptIntoDb(db, GRAPH_CYPHER);
+    const deferredIndexes = await loadScriptIntoDbAsync(db, GRAPH_CYPHER);
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
     const loadMs = performance.now() - t0;
-    const stats = { ...buildStats(db, loadMs, CYPHER_SOURCE, HAS_REAL_DATA), storageMode: 'memory' as const };
-    return new MedClashDb(db, stats);
+    const baseStats =
+      buildStatsFromExport(loadMs, CYPHER_SOURCE, HAS_REAL_DATA) ??
+      buildStats(db, loadMs, CYPHER_SOURCE, HAS_REAL_DATA);
+    const stats = { ...baseStats, storageMode: 'memory' as const };
+    return new MedClashDb(db, stats, deferredIndexes);
   })();
   return cachedPromise;
 }

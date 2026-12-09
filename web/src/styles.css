@@ -6,7 +6,7 @@
   --border-strong: #c2d1d1;
   --text: #0f172a;
   --text-secondary: #334155;
-  --text-muted: #64748b;
+  --text-muted: #475569;
 
   --teal-800: #115e59;
   --teal-700: #0f766e;
@@ -295,7 +295,7 @@ pre {
 
 .person-age {
   font-size: 0.72rem;
-  opacity: 0.78;
+  opacity: 0.95;
 }
 
 .person-count {
@@ -406,7 +406,7 @@ pre {
 }
 
 .search-option.is-added {
-  opacity: 0.65;
+  opacity: 0.9;
 }
 
 .option-main {
@@ -790,7 +790,8 @@ pre {
 .crumb-label {
   font-size: 0.65rem;
   text-transform: uppercase;
-  opacity: 0.7;
+  font-weight: 700;
+  opacity: 1;
 }
 
 .crumb-brand {
@@ -2395,5 +2396,393 @@ input:focus-visible {
 
   .scanner-row {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ================= Round 5: Accessibility, Hero, Guided Tour, Share Card ================= */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.65rem 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 0 0 8px 0;
+}
+
+.skip-link:focus {
+  left: 0;
+  outline: 3px solid #14b8a6;
+  outline-offset: 2px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2.5px solid var(--teal-700);
+  outline-offset: 2px;
+}
+
+.hero-strip {
+  background: linear-gradient(135deg, #0f172a 0%, #115e59 100%);
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.hero-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.hero-headline {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.hero-tagline {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #ccfbf1;
+  font-weight: 500;
+}
+
+.hero-demo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  border: 1.5px solid #5eead4;
+  background: rgba(15, 23, 42, 0.55);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.hero-demo-btn:hover {
+  background: rgba(20, 184, 166, 0.28);
+}
+
+/* 3-step Guided Tour */
+.tour-container {
+  max-width: 1280px;
+  width: 100%;
+  margin: 0.85rem auto 0;
+  padding: 0 1.25rem;
+}
+
+.guided-tour-card {
+  background: var(--surface);
+  border: 1.5px solid var(--teal-600);
+  border-radius: var(--radius);
+  padding: 0.9rem 1.1rem;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.tour-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.tour-badge-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.tour-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  background: var(--teal-50);
+  color: var(--teal-800);
+  border: 1px solid var(--teal-100);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.tour-stepper {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.tour-step-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tour-step-chip.is-current .tour-step-btn {
+  background: var(--teal-700);
+  border-color: var(--teal-700);
+  color: #ffffff;
+}
+
+.tour-step-chip.is-done .tour-step-btn {
+  background: var(--emerald-50);
+  border-color: var(--emerald-600);
+  color: var(--emerald-800);
+}
+
+.tour-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.tour-skip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.28rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tour-skip-btn:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.tour-body-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.tour-copy {
+  flex: 1 1 320px;
+}
+
+.tour-heading {
+  margin: 0 0 0.2rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.tour-desc {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.tour-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.05rem;
+  border-radius: 10px;
+  border: none;
+  background: var(--teal-700);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.tour-cta-btn:hover:not(:disabled) {
+  background: var(--teal-800);
+}
+
+.tour-cta-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.tour-cta-done {
+  background: var(--emerald-700);
+}
+
+.tour-cta-done:hover {
+  background: var(--emerald-800);
+}
+
+/* Inline engine loading */
+.engine-loading-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.spinner-sm {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border-width: 2.5px;
+  flex-shrink: 0;
+}
+
+/* View tabs bar & Share Result PNG Card */
+.view-tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+
+.view-tabs-bar .view-tabs {
+  margin-bottom: 0;
+}
+
+.view-tabs-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.share-card-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--teal-700);
+  background: var(--teal-700);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.share-card-trigger:hover:not(:disabled) {
+  background: var(--teal-800);
+}
+
+.share-card-trigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.share-card-modal {
+  background: var(--surface);
+  border-radius: var(--radius);
+  max-width: 620px;
+  width: 100%;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 1.25rem;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.35);
+}
+
+.share-card-canvas-hidden {
+  display: none;
+}
+
+.share-card-preview-wrap {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.75rem;
+  margin-bottom: 0.9rem;
+  display: flex;
+  justify-content: center;
+}
+
+.share-card-preview-img {
+  width: 100%;
+  max-height: 56vh;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
+}
+
+.share-card-status {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: var(--emerald-50);
+  border: 1px solid var(--emerald-600);
+  color: var(--emerald-800);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.share-card-actions {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.share-card-actions button {
+  flex: 1 1 150px;
+}
+
+@media (max-width: 640px) {
+  .hero-headline {
+    font-size: 1.15rem;
+  }
+
+  .tour-body-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .tour-cta-btn {
+    width: 100%;
+    justify-content: center;
   }
 }

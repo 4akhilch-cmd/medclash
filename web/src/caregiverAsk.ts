@@ -22,6 +22,7 @@ export interface CaregiverAnswer {
   intent: 'remember' | 'check' | 'not_found';
   verdict: 'CLASH_FOUND' | 'NO_CLASH_FOUND' | 'NOT_FOUND';
   headline: string;
+  warning?: string;
   person?: string;
   recorded?: { person: string; brand: string; brandKey: string };
   brandsChecked: string[];
@@ -68,13 +69,22 @@ function trigrams(text: string): Set<string> {
 }
 
 function resolveBrand(db: CaregiverDbLike, phrase: string): BrandSummary | null {
-  const { results } = db.searchBrands(phrase, 5);
+  const { results } = db.searchBrands(phrase, 8);
   if (results.length === 0) return null;
 
   const pKey = normalizeBrandKey(phrase);
-  for (const c of results) {
-    if (c.key === pKey || (pKey.length >= 4 && c.key.startsWith(pKey))) {
-      return c;
+  const exact = results.find((c) => c.key === pKey);
+  if (exact) return exact;
+
+  if (pKey.length >= 4) {
+    const prefixMatches = results.filter((c) => c.key.startsWith(pKey));
+    if (prefixMatches.length > 0) {
+      prefixMatches.sort((a, b) => {
+        const popDiff = (b.popular ?? 0) - (a.popular ?? 0);
+        if (popDiff !== 0) return popDiff;
+        return (b.score ?? 0) - (a.score ?? 0);
+      });
+      return prefixMatches[0]!;
     }
   }
 
@@ -87,6 +97,22 @@ function resolveBrand(db: CaregiverDbLike, phrase: string): BrandSummary | null 
     for (const t of qTri) if (cTri.has(t)) shared++;
     const overlap = shared / Math.max(1, Math.min(qTri.size, cTri.size));
     if (overlap >= 0.35) return top;
+  }
+  return null;
+}
+
+function detectUnknownPerson(question: string, knownPeople: PersonItem[]): string | null {
+  const knownLower = new Set(knownPeople.map((p) => p.name.toLowerCase()));
+  const patterns = [
+    /\b(?:[Cc]an|[Cc]ould|[Ss]hould|[Mm]ay|[Dd]oes|[Ww]ill)\s+([A-Z][A-Za-z]{2,})\s+(?:take|have|eat|drink|use|get|start)\b/,
+    /\b([A-Z][A-Za-z]{2,})'s\b/,
+  ];
+  for (const re of patterns) {
+    const m = question.match(re);
+    const cand = m?.[1]?.trim();
+    if (cand && !knownLower.has(cand.toLowerCase()) && !STOP_WORDS.has(cand.toLowerCase())) {
+      return cand;
+    }
   }
   return null;
 }
@@ -108,10 +134,17 @@ function detectFoods(question: string, foods: FoodItem[]): FoodItem[] {
   return matched;
 }
 
-function extractPhrases(question: string, person: string | null, foods: FoodItem[]): string[] {
-  let cleaned = question.replace(/[?!.,;()]/g, ' ');
+function extractPhrases(question: string, person: string | null, foods: FoodItem[], unknownPerson?: string | null): string[] {
+  // Replace non-ASCII script spans (e.g. Hindi/Telugu words in Hinglish queries) with spaces
+  // so embedded Latin Indian brand names like "Dolo 650" extract cleanly.
+  let cleaned = question
+    .replace(/[^\x20-\x7E]+/g, ' ')
+    .replace(/[?!.,;()]/g, ' ');
   if (person) {
     cleaned = cleaned.replace(new RegExp(`\\b${person}(?:'s)?\\b`, 'gi'), ' ');
+  }
+  if (unknownPerson) {
+    cleaned = cleaned.replace(new RegExp(`\\b${unknownPerson}(?:'s)?\\b`, 'gi'), ' ');
   }
   for (const f of foods) {
     cleaned = cleaned.replace(new RegExp(f.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), ' ');
@@ -225,8 +258,9 @@ export function askCaregiverInBrowser(question: string, db: CaregiverDbLike): Ca
   // 2. General caregiver question
   const personObj =
     people.find((p) => new RegExp(`\\b${p.name}(?:'s)?\\b`, 'i').test(q)) ?? null;
+  const unknownPerson = personObj ? null : detectUnknownPerson(q, people);
   const matchedFoods = detectFoods(q, foods);
-  const phrases = extractPhrases(q, personObj?.name ?? null, matchedFoods);
+  const phrases = extractPhrases(q, personObj?.name ?? null, matchedFoods, unknownPerson);
 
   const resolvedBrands: BrandSummary[] = [];
   const unresolved: string[] = [];
@@ -275,13 +309,20 @@ export function askCaregiverInBrowser(question: string, db: CaregiverDbLike): Ca
     matchedFoods.map((f) => f.key)
   );
 
+  const warning = unknownPerson
+    ? `No household cabinet found for '${unknownPerson}' — checking only the named medicine(s).`
+    : undefined;
+
+  const baseHeadline =
+    check.clashes.length > 0
+      ? `CLASH FOUND — ${check.clashes.length} verified Relate graph path(s) detected in ${check.elapsedMs} ms.`
+      : `No clash found in our data across ${allBrandKeys.length} medicine(s) (${check.elapsedMs} ms).`;
+
   return {
     intent: 'check',
     verdict: check.clashes.length > 0 ? 'CLASH_FOUND' : 'NO_CLASH_FOUND',
-    headline:
-      check.clashes.length > 0
-        ? `CLASH FOUND — ${check.clashes.length} verified Relate graph path(s) detected in ${check.elapsedMs} ms.`
-        : `No clash found in our data across ${allBrandKeys.length} medicine(s) (${check.elapsedMs} ms).`,
+    headline: warning ? `${warning} ${baseHeadline}` : baseHeadline,
+    warning,
     person: personObj?.name,
     brandsChecked: resolvedBrands.map((b) => b.name),
     foodsChecked: matchedFoods.map((f) => f.name),

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, startTransition, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   AlertCircle,
@@ -13,6 +13,7 @@ import {
   Link2,
   Network,
   Pill,
+  Play,
   RotateCcw,
   ShieldAlert,
   Sparkles,
@@ -21,25 +22,57 @@ import {
   Utensils,
   X,
 } from 'lucide-react';
-import { bootBrowserDb, type MedClashDb } from './db';
+import type { CheckCabinetResult, MedClashWorkerClient } from './workerClient';
 import { LANG_OPTIONS, STRINGS, type Lang } from './i18n';
-import { connectOpfsWorker, type OpfsBridge } from './opfsSync';
+import type { OpfsBridge } from './opfsSync';
 import { encodeCabinetHash, parseCabinetHash } from './shareHash';
 import type { BrandSummary, FoodItem, PersonItem } from './types';
 import { BrandSearch } from './components/BrandSearch';
 import { CaregiverAskDrawer } from './components/CaregiverAskDrawer';
 import { ClashCard } from './components/ClashCard';
 import { DoctorVisitSheet } from './components/DoctorVisitSheet';
-import { GraphExplorer } from './components/GraphExplorer';
+import { GuidedTour, TOUR_STORAGE_KEY, type TourStep } from './components/GuidedTour';
 import { SaferSwapCard } from './components/SaferSwapCard';
+import { ShareCardModal } from './components/ShareCardModal';
 import { StripScanner } from './components/StripScanner';
 
+const GraphExplorer = lazy(() => import('./components/GraphExplorer'));
+
+function handleTabListKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') {
+    return;
+  }
+  const tabs = Array.from(
+    e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)')
+  );
+  if (tabs.length === 0) return;
+  const currentIdx = tabs.indexOf(document.activeElement as HTMLButtonElement);
+  if (currentIdx === -1) return;
+
+  e.preventDefault();
+  let nextIdx = currentIdx;
+  if (e.key === 'ArrowRight') nextIdx = (currentIdx + 1) % tabs.length;
+  else if (e.key === 'ArrowLeft') nextIdx = (currentIdx - 1 + tabs.length) % tabs.length;
+  else if (e.key === 'Home') nextIdx = 0;
+  else if (e.key === 'End') nextIdx = tabs.length - 1;
+
+  const nextTab = tabs[nextIdx];
+  nextTab?.focus();
+  nextTab?.click();
+}
+
 export function App() {
-  const [db, setDb] = useState<MedClashDb | null>(null);
+  const [db, setDb] = useState<MedClashWorkerClient | null>(null);
   const [bootError, setBootError] = useState<string | null>(null);
   const [allBrands, setAllBrands] = useState<BrandSummary[]>([]);
   const [foods, setFoods] = useState<FoodItem[]>([]);
   const [people, setPeople] = useState<PersonItem[]>([]);
+  const [checkResult, setCheckResult] = useState<CheckCabinetResult>({
+    clashes: [],
+    swaps: [],
+    elapsedMs: 0,
+  });
+  const lastCheckedSigRef = useRef<string>('');
 
   const [activeTab, setActiveTab] = useState<'checker' | 'explorer'>('checker');
   const [activePerson, setActivePerson] = useState<string>('Grandpa');
@@ -57,6 +90,17 @@ export function App() {
     afterClashes: number;
     elapsedMs: number;
   } | null>(null);
+
+  const [tourOpen, setTourOpen] = useState<boolean>(() => {
+    try {
+      if (window.location.hash && window.location.hash.includes('cabinet=')) return false;
+      return window.localStorage.getItem(TOUR_STORAGE_KEY) !== '1';
+    } catch {
+      return true;
+    }
+  });
+  const [tourStep, setTourStep] = useState<TourStep>(1);
+
   const [lang, setLang] = useState<Lang>(() => {
     try {
       const saved = window.localStorage.getItem('medclash_lang');
@@ -78,74 +122,111 @@ export function App() {
     }
   }, [lang]);
 
+  // Boot Relate WASM + knowledge graph inside a dedicated Web Worker (0 ms main-thread TBT)
   useEffect(() => {
-    bootBrowserDb()
-      .then((instance) => {
-        setDb(instance);
-        const brandsList = instance.getAllBrands();
-        const foodsList = instance.listFoods();
-        const peopleList = instance.listPeople();
-        setAllBrands(brandsList);
-        setFoods(foodsList);
-        setPeople(peopleList);
-
-        const parsedHash = parseCabinetHash(
-          window.location.hash,
-          brandsList.map((b) => b.key),
-          foodsList.map((f) => f.key)
-        );
-        if (parsedHash) {
-          setActivePerson('Custom');
-          setSelectedBrandKeys(parsedHash.brandKeys);
-          setSelectedFoodKeys(parsedHash.foodKeys);
-        } else {
-          const defaultPerson = peopleList.find((p) => p.name === 'Grandpa') ?? peopleList[0];
-          if (defaultPerson) {
-            setActivePerson(defaultPerson.name);
-            setSelectedBrandKeys(defaultPerson.brands.map((b) => b.key));
-          }
-        }
-
-        // Connect dedicated Web Worker for OPFS persistence (opfs://medclash) with graceful fallback
-        void connectOpfsWorker().then((bridge) => {
-          setOpfsBridge(bridge);
-          setStorageMode(bridge.storageMode);
-          if (bridge.storageMode === 'opfs' && bridge.persistedTakes.length > 0) {
-            for (const edge of bridge.persistedTakes) {
-              try {
-                instance.recordPersonTakes(edge.person, edge.brandKey, edge.dose, edge.since);
-              } catch {
-                // ignore unknown brand key
+    let cancelled = false;
+    const startBoot = () => {
+      void import('./workerClient')
+        .then(({ bootWorkerClient }) => bootWorkerClient())
+        .then(async ({ client, boot }) => {
+          if (cancelled) return;
+          const hasHash = Boolean(window.location.hash && window.location.hash.includes('cabinet='));
+          if (hasHash) {
+            const brandsList = await client.getAllBrands();
+            if (cancelled) return;
+            const parsedHash = parseCabinetHash(
+              window.location.hash,
+              brandsList.map((b) => b.key),
+              boot.foods.map((f) => f.key)
+            );
+            const hashCheck = parsedHash
+              ? await client.checkCabinet(parsedHash.brandKeys, parsedHash.foodKeys)
+              : boot.initialCheck;
+            if (cancelled) return;
+            startTransition(() => {
+              setDb(client);
+              setFoods(boot.foods);
+              setPeople(boot.people);
+              setAllBrands(brandsList);
+              if (parsedHash) {
+                lastCheckedSigRef.current = `${parsedHash.brandKeys.join(',')}|${parsedHash.foodKeys.join(',')}`;
+                setActivePerson('Custom');
+                setSelectedBrandKeys(parsedHash.brandKeys);
+                setSelectedFoodKeys(parsedHash.foodKeys);
+                setCheckResult(hashCheck);
               }
-            }
-            const refreshed = instance.listPeople();
-            setPeople(refreshed);
+            });
+          } else {
+            lastCheckedSigRef.current = `${boot.initialBrandKeys.join(',')}|`;
+            startTransition(() => {
+              setDb(client);
+              setFoods(boot.foods);
+              setPeople(boot.people);
+              setAllBrands(boot.initialBrands);
+              setActivePerson(boot.initialPerson);
+              setSelectedBrandKeys(boot.initialBrandKeys);
+              setCheckResult(boot.initialCheck);
+            });
+          }
+
+          // Connect dedicated Web Worker for OPFS persistence after initial render settles
+          window.setTimeout(() => {
+            if (cancelled) return;
+            void import('./opfsSync')
+              .then(({ connectOpfsWorker }) => connectOpfsWorker())
+              .then(async (bridge) => {
+                if (cancelled) return;
+                setOpfsBridge(bridge);
+                setStorageMode(bridge.storageMode);
+                if (bridge.storageMode === 'opfs' && bridge.persistedTakes.length > 0) {
+                  for (const edge of bridge.persistedTakes) {
+                    try {
+                      await client.recordPersonTakes(edge.person, edge.brandKey, edge.dose, edge.since);
+                    } catch {
+                      // ignore unknown brand key
+                    }
+                  }
+                  const refreshed = await client.listPeople();
+                  if (!cancelled) setPeople(refreshed);
+                }
+              });
+          }, 1500);
+        })
+        .catch((err) => {
+          if (!cancelled) {
+            setBootError(err instanceof Error ? err.message : String(err));
           }
         });
-      })
-      .catch((err) => {
-        setBootError(err instanceof Error ? err.message : String(err));
-      });
+    };
+
+    const timer = window.setTimeout(startBoot, 0);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, []);
 
   useEffect(() => {
-    if (allBrands.length === 0) return;
+    if (!db) return;
     const onHashChange = () => {
-      const parsed = parseCabinetHash(
-        window.location.hash,
-        allBrands.map((b) => b.key),
-        foods.map((f) => f.key)
-      );
-      if (parsed) {
-        setLastSwapDiff(null);
-        setActivePerson('Custom');
-        setSelectedBrandKeys(parsed.brandKeys);
-        setSelectedFoodKeys(parsed.foodKeys);
-      }
+      void db.getAllBrands().then((fullBrands) => {
+        const parsed = parseCabinetHash(
+          window.location.hash,
+          fullBrands.map((b) => b.key),
+          foods.map((f) => f.key)
+        );
+        if (parsed) {
+          setAllBrands(fullBrands);
+          setLastSwapDiff(null);
+          setActivePerson('Custom');
+          setSelectedBrandKeys(parsed.brandKeys);
+          setSelectedFoodKeys(parsed.foodKeys);
+        }
+      });
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, [allBrands, foods]);
+  }, [db, foods]);
 
   const brandByKey = useMemo(() => {
     const map = new Map<string, BrandSummary>();
@@ -153,9 +234,49 @@ export function App() {
     return map;
   }, [allBrands]);
 
-  const checkResult = useMemo(() => {
-    if (!db) return { clashes: [], swaps: [], elapsedMs: 0 };
-    return db.checkCabinet(selectedBrandKeys, selectedFoodKeys);
+  useEffect(() => {
+    if (!db || selectedBrandKeys.length === 0) return;
+    const missing = selectedBrandKeys.filter((k) => !brandByKey.has(k));
+    if (missing.length === 0) return;
+    let cancelled = false;
+    void db.getBrandsByKeys(missing).then((fetched) => {
+      if (cancelled || fetched.length === 0) return;
+      setAllBrands((prev) => {
+        const seen = new Set(prev.map((b) => b.key));
+        const next = [...prev];
+        for (const b of fetched) {
+          if (!seen.has(b.key)) {
+            seen.add(b.key);
+            next.push(b);
+          }
+        }
+        return next;
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [db, selectedBrandKeys, brandByKey]);
+
+  useEffect(() => {
+    if (!db) return;
+    if (selectedBrandKeys.length === 0) {
+      lastCheckedSigRef.current = '';
+      setCheckResult({ clashes: [], swaps: [], elapsedMs: 0 });
+      return;
+    }
+    const sig = `${selectedBrandKeys.join(',')}|${selectedFoodKeys.join(',')}`;
+    if (sig === lastCheckedSigRef.current) return;
+    lastCheckedSigRef.current = sig;
+    let cancelled = false;
+    void db.checkCabinet(selectedBrandKeys, selectedFoodKeys).then((res) => {
+      if (!cancelled) {
+        startTransition(() => setCheckResult(res));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [db, selectedBrandKeys, selectedFoodKeys]);
 
   const clashingBrandKeys = useMemo(() => {
@@ -174,20 +295,34 @@ export function App() {
   const majorCount = checkResult.clashes.filter((c) => c.severity === 'major').length;
   const moderateCount = checkResult.clashes.filter((c) => c.severity === 'moderate').length;
 
-  const handleSelectPerson = (personName: string) => {
-    setLastSwapDiff(null);
-    setActivePerson(personName);
-    if (personName === 'Custom') {
-      setSelectedBrandKeys([]);
-      setSelectedFoodKeys([]);
-      return;
+  const persistTourDone = useCallback(() => {
+    try {
+      window.localStorage.setItem(TOUR_STORAGE_KEY, '1');
+    } catch {
+      // ignore storage errors
     }
-    const person = people.find((p) => p.name === personName);
-    if (person) {
-      setSelectedBrandKeys(person.brands.map((b) => b.key));
-      setSelectedFoodKeys([]);
-    }
-  };
+  }, []);
+
+  const handleSelectPerson = useCallback(
+    (personName: string) => {
+      setLastSwapDiff(null);
+      setActivePerson(personName);
+      if (personName === 'Custom') {
+        setSelectedBrandKeys([]);
+        setSelectedFoodKeys([]);
+        return;
+      }
+      const person = people.find((p) => p.name === personName);
+      if (person) {
+        setSelectedBrandKeys(person.brands.map((b) => b.key));
+        setSelectedFoodKeys([]);
+      }
+      if (personName === 'Grandpa' && tourOpen && tourStep === 1) {
+        setTourStep(2);
+      }
+    },
+    [people, tourOpen, tourStep]
+  );
 
   const handleAddBrand = (brand: BrandSummary) => {
     setLastSwapDiff(null);
@@ -221,33 +356,43 @@ export function App() {
     );
   };
 
-  const handleApplySwap = (oldKey: string, newKey: string) => {
-    if (!db) return;
-    const beforeClashes = checkResult.clashes.length;
-    const nextKeys = selectedBrandKeys.filter((k) => k !== oldKey);
-    if (!nextKeys.includes(newKey)) nextKeys.push(newKey);
-    const afterCheck = db.checkCabinet(nextKeys, selectedFoodKeys);
+  const handleApplySwap = useCallback(
+    (oldKey: string, newKey: string) => {
+      if (!db) return;
+      const beforeClashes = checkResult.clashes.length;
+      const nextKeys = selectedBrandKeys.filter((k) => k !== oldKey);
+      if (!nextKeys.includes(newKey)) nextKeys.push(newKey);
 
-    setActivePerson('Custom');
-    setSelectedBrandKeys(nextKeys);
-    setLastSwapDiff({
-      oldKey,
-      newKey,
-      fromBrand: brandByKey.get(oldKey)?.name ?? oldKey,
-      toBrand: brandByKey.get(newKey)?.name ?? newKey,
-      beforeClashes,
-      afterClashes: afterCheck.clashes.length,
-      elapsedMs: afterCheck.elapsedMs,
-    });
-    requestAnimationFrame(() => {
-      const banner = document.querySelector('[data-testid="swap-diff-banner"]');
-      if (banner) {
-        banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    });
-  };
+      setActivePerson('Custom');
+      setSelectedBrandKeys(nextKeys);
+
+      void db.checkCabinet(nextKeys, selectedFoodKeys).then((afterCheck) => {
+        setCheckResult(afterCheck);
+        setLastSwapDiff({
+          oldKey,
+          newKey,
+          fromBrand: brandByKey.get(oldKey)?.name ?? oldKey,
+          toBrand: brandByKey.get(newKey)?.name ?? newKey,
+          beforeClashes,
+          afterClashes: afterCheck.clashes.length,
+          elapsedMs: afterCheck.elapsedMs,
+        });
+        if (tourOpen && tourStep !== 'done') {
+          setTourStep('done');
+          persistTourDone();
+        }
+        requestAnimationFrame(() => {
+          const banner = document.querySelector('[data-testid="swap-diff-banner"]');
+          if (banner) {
+            banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      });
+    },
+    [db, checkResult.clashes.length, selectedBrandKeys, selectedFoodKeys, brandByKey, tourOpen, tourStep, persistTourDone]
+  );
 
   const handleUndoSwap = () => {
     if (!lastSwapDiff) return;
@@ -274,30 +419,32 @@ export function App() {
 
   const handleDownloadCypher = () => {
     if (!db) return;
-    const cypher = db.exportHouseholdCypher();
-    const blob = new Blob([cypher], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'medclash-household.cypher';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    void db.exportHouseholdCypher().then((cypher) => {
+      const blob = new Blob([cypher], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'medclash-household.cypher';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
   };
 
   const handleHouseholdMutated = (personName?: string) => {
     if (!db) return;
-    const refreshed = db.listPeople();
-    setPeople(refreshed);
-    if (personName) {
-      const p = refreshed.find((x) => x.name.toLowerCase() === personName.toLowerCase());
-      if (p) {
-        setActivePerson(p.name);
-        setSelectedBrandKeys(p.brands.map((b) => b.key));
-        setSelectedFoodKeys([]);
+    void db.listPeople().then((refreshed) => {
+      setPeople(refreshed);
+      if (personName) {
+        const p = refreshed.find((x) => x.name.toLowerCase() === personName.toLowerCase());
+        if (p) {
+          setActivePerson(p.name);
+          setSelectedBrandKeys(p.brands.map((b) => b.key));
+          setSelectedFoodKeys([]);
+        }
       }
-    }
+    });
   };
 
   const handleResetDemo = async () => {
@@ -308,28 +455,80 @@ export function App() {
     window.location.reload();
   };
 
-  const caregiverDbAdapter = useMemo(() => {
-    if (!db) return null;
-    return {
-      listPeople: () => db.listPeople(),
-      listFoods: () => db.listFoods(),
-      searchBrands: (q: string, limit?: number) => db.searchBrands(q, limit),
-      checkCabinet: (b: string[], f: string[]) => db.checkCabinet(b, f),
-      recordPersonTakes: (person: string, brandKey: string, dose?: string, since?: string) => {
-        const res = db.recordPersonTakes(person, brandKey, dose, since);
-        if (opfsBridge) {
-          void opfsBridge.recordTakes(res.person, res.brandKey, dose, since);
-        }
-        return res;
-      },
-    };
-  }, [db, opfsBridge]);
+  const handleAskCaregiver = useCallback(
+    async (question: string) => {
+      if (!db) {
+        throw new Error('Relate WASM is still loading');
+      }
+      const answer = await db.askCaregiver(question);
+      if (answer.intent === 'remember' && answer.recorded && opfsBridge) {
+        void opfsBridge.recordTakes(answer.recorded.person, answer.recorded.brandKey);
+      }
+      return answer;
+    },
+    [db, opfsBridge]
+  );
+
+  // Guided tour handlers
+  const handleStartTour = () => {
+    setActiveTab('checker');
+    setTourStep(1);
+    setTourOpen(true);
+  };
+
+  const handleTourSkip = useCallback(() => {
+    setTourOpen(false);
+    persistTourDone();
+  }, [persistTourDone]);
+
+  const handleTourStep1 = () => {
+    setActiveTab('checker');
+    handleSelectPerson('Grandpa');
+    setTourStep(2);
+  };
+
+  const handleTourStep2 = () => {
+    setActiveTab('checker');
+    setTourStep(3);
+    requestAnimationFrame(() => {
+      const firstClash = document.querySelector('.clash-card');
+      if (firstClash) {
+        firstClash.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+  };
+
+  const handleTourStep3 = () => {
+    setActiveTab('checker');
+    const firstSwap = checkResult.swaps[0];
+    if (firstSwap) {
+      handleApplySwap(firstSwap.forBrandKey, firstSwap.swapBrandKey);
+    } else {
+      setTourStep('done');
+      persistTourDone();
+    }
+  };
+
+  const selectedBrandsList = useMemo(
+    () =>
+      selectedBrandKeys
+        .map((k) => brandByKey.get(k))
+        .filter((b): b is BrandSummary => Boolean(b)),
+    [selectedBrandKeys, brandByKey]
+  );
+
+  const selectedFoodsList = useMemo(
+    () => foods.filter((f) => selectedFoodKeys.includes(f.key)),
+    [foods, selectedFoodKeys]
+  );
+
+  const hasGrandpa = people.some((p) => p.name === 'Grandpa');
 
   if (bootError) {
     return (
       <div className="boot-screen">
-        <div className="boot-card boot-error">
-          <AlertCircle size={32} />
+        <div className="boot-card boot-error" role="alert">
+          <AlertCircle size={32} aria-hidden="true" />
           <h1>Could not start Relate WASM</h1>
           <p>MedClash runs an in-browser Relate graph database. Please reload or check console logs.</p>
           <pre>{bootError}</pre>
@@ -338,20 +537,12 @@ export function App() {
     );
   }
 
-  if (!db) {
-    return (
-      <div className="boot-screen">
-        <div className="boot-card">
-          <div className="spinner" aria-hidden="true" />
-          <h1>Booting Relate WASM…</h1>
-          <p>Loading Indian medicine knowledge graph into browser memory (100% local, zero API keys).</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="app-shell">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
       <div className="disclaimer-banner" role="note" aria-label="Medical disclaimer">
         <ShieldAlert size={16} aria-hidden="true" />
         <span>
@@ -366,7 +557,7 @@ export function App() {
               <Network size={20} />
             </div>
             <div>
-              <h1 className="app-title">MedClash</h1>
+              <span className="app-title">MedClash</span>
               <p className="app-subtitle">{t.subtitle}</p>
             </div>
           </div>
@@ -388,9 +579,12 @@ export function App() {
               ))}
             </div>
 
-            <div className="engine-telemetry" title={`Loaded from ${db.stats.cypherSource}`}>
+            <div
+              className="engine-telemetry"
+              title={db ? `Loaded from ${db.stats.cypherSource}` : 'Loading Relate WASM'}
+            >
               <span className="telemetry-pill">
-                <Cpu size={13} />
+                <Cpu size={13} aria-hidden="true" />
                 {t.localEnginePill}
               </span>
               <span
@@ -402,30 +596,79 @@ export function App() {
                     : `Running in-memory${opfsBridge?.fallbackReason ? ` (${opfsBridge.fallbackReason})` : ''}`
                 }
               >
-                <HardDrive size={13} />
+                <HardDrive size={13} aria-hidden="true" />
                 {storageMode === 'opfs' ? 'Saved on this device' : 'In-memory'}
               </span>
-              <span className="telemetry-pill">
-                <Database size={13} />
-                {db.stats.nodes} nodes · {db.stats.relationships} edges in {db.stats.loadMs} ms
-              </span>
+              {db && (
+                <span className="telemetry-pill">
+                  <Database size={13} aria-hidden="true" />
+                  {db.stats.nodes} nodes · {db.stats.relationships} edges in {db.stats.loadMs} ms
+                </span>
+              )}
             </div>
           </div>
         </div>
       </header>
 
-      <main className="main-container">
+      <section className="hero-strip" aria-label="Introduction">
+        <div className="hero-inner">
+          <div className="hero-copy">
+            <h1 className="hero-headline">{t.heroHeadline}</h1>
+            <p className="hero-tagline" data-testid="hero-tagline">
+              {t.heroTagline}
+            </p>
+          </div>
+          {!tourOpen && (
+            <button
+              type="button"
+              className="hero-demo-btn"
+              data-testid="try-demo-btn"
+              onClick={handleStartTour}
+            >
+              <Play size={14} aria-hidden="true" />
+              <span>{t.tryDemoBtn}</span>
+            </button>
+          )}
+        </div>
+      </section>
+
+      {tourOpen && (
+        <div className="tour-container">
+          <GuidedTour
+            open={tourOpen}
+            step={tourStep}
+            ready={Boolean(db)}
+            hasGrandpa={hasGrandpa}
+            clashCount={checkResult.clashes.length}
+            hasSwaps={checkResult.swaps.length > 0}
+            lang={lang}
+            onStep1SelectGrandpa={handleTourStep1}
+            onStep2InspectClash={handleTourStep2}
+            onStep3ApplySwap={handleTourStep3}
+            onSkip={handleTourSkip}
+            onFinish={handleTourSkip}
+            onSetStep={setTourStep}
+          />
+        </div>
+      )}
+
+      <main id="main-content" className="main-container">
         <section className="cabinet-panel" aria-label="Medicine cabinet builder">
           <div className="panel-card">
             <div className="section-head">
               <h2 className="section-title">
-                <User size={17} />
+                <User size={17} aria-hidden="true" />
                 {t.householdTitle}
               </h2>
               <span className="section-hint">{t.householdHint}</span>
             </div>
 
-            <div className="household-tabs" role="tablist" aria-label="Household members">
+            <div
+              className="household-tabs"
+              role="tablist"
+              aria-label="Household members"
+              onKeyDown={handleTabListKeyDown}
+            >
               {people.map((person) => (
                 <button
                   key={person.name}
@@ -453,23 +696,32 @@ export function App() {
 
             <div className="divider" />
 
-            <BrandSearch
-              db={db}
-              selectedKeys={selectedBrandKeys}
-              onAddBrand={handleAddBrand}
-              lang={lang}
-            />
-
-            <div className="scanner-row">
-              <StripScanner
+            {db ? (
+              <BrandSearch
                 db={db}
                 selectedKeys={selectedBrandKeys}
-                onAddBrands={handleAddBrands}
-                strings={t.scanner}
+                onAddBrand={handleAddBrand}
+                lang={lang}
               />
-              {caregiverDbAdapter && (
+            ) : (
+              <div className="engine-loading-inline" role="status">
+                <div className="spinner spinner-sm" aria-hidden="true" />
+                <span>Booting Relate WASM knowledge graph locally…</span>
+              </div>
+            )}
+
+            <div className="scanner-row">
+              {db && (
+                <StripScanner
+                  db={db}
+                  selectedKeys={selectedBrandKeys}
+                  onAddBrands={handleAddBrands}
+                  strings={t.scanner}
+                />
+              )}
+              {db && (
                 <CaregiverAskDrawer
-                  db={caregiverDbAdapter}
+                  onAsk={handleAskCaregiver}
                   onHouseholdMutated={handleHouseholdMutated}
                 />
               )}
@@ -483,16 +735,17 @@ export function App() {
                 disabled={selectedBrandKeys.length === 0}
                 onClick={() => void handleShareLink()}
               >
-                {linkCopied ? <Check size={13} /> : <Link2 size={13} />}
+                {linkCopied ? <Check size={13} aria-hidden="true" /> : <Link2 size={13} aria-hidden="true" />}
                 {linkCopied ? 'Link copied!' : 'Share cabinet link'}
               </button>
               <button
                 type="button"
                 className="utility-chip-btn"
                 data-testid="download-cypher-btn"
+                disabled={!db}
                 onClick={handleDownloadCypher}
               >
-                <Download size={13} />
+                <Download size={13} aria-hidden="true" />
                 Download Cypher
               </button>
               {storageMode === 'opfs' && (
@@ -502,7 +755,7 @@ export function App() {
                   data-testid="reset-demo-btn"
                   onClick={() => void handleResetDemo()}
                 >
-                  <RotateCcw size={13} />
+                  <RotateCcw size={13} aria-hidden="true" />
                   Reset demo
                 </button>
               )}
@@ -511,7 +764,7 @@ export function App() {
             <div className="chips-section">
               <div className="chips-header">
                 <span className="field-label-plain">
-                  <Pill size={14} />
+                  <Pill size={14} aria-hidden="true" />
                   {t.inCabinet(selectedBrandKeys.length)}
                 </span>
                 {selectedBrandKeys.length > 0 && (
@@ -524,7 +777,7 @@ export function App() {
                       setSelectedFoodKeys([]);
                     }}
                   >
-                    <Trash2 size={13} />
+                    <Trash2 size={13} aria-hidden="true" />
                     {t.clearAll}
                   </button>
                 )}
@@ -555,7 +808,7 @@ export function App() {
                           onClick={() => handleRemoveBrand(key)}
                           aria-label={`Remove ${b?.name ?? key}`}
                         >
-                          <X size={14} />
+                          <X size={14} aria-hidden="true" />
                         </button>
                       </div>
                     );
@@ -568,7 +821,7 @@ export function App() {
 
             <div className="foods-section">
               <span className="field-label-plain">
-                <Utensils size={14} />
+                <Utensils size={14} aria-hidden="true" />
                 {t.alsoHas}
               </span>
               <div className="food-toggles">
@@ -592,51 +845,86 @@ export function App() {
         </section>
 
         <section className="results-panel" aria-label="Clash analysis results">
-          <div className="view-tabs" role="tablist" aria-label="Results view">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'checker'}
-              className={`view-tab-btn ${activeTab === 'checker' ? 'is-active' : ''}`}
-              onClick={() => setActiveTab('checker')}
+          <div className="view-tabs-bar">
+            <div
+              className="view-tabs"
+              role="tablist"
+              aria-label="Results view"
+              onKeyDown={handleTabListKeyDown}
             >
-              <ShieldAlert size={15} />
-              {t.tabClashPaths}
-              <span className="view-tab-count">{checkResult.clashes.length}</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'explorer'}
-              className={`view-tab-btn ${activeTab === 'explorer' ? 'is-active' : ''}`}
-              onClick={() => setActiveTab('explorer')}
-            >
-              <Network size={15} />
-              {t.tabGraphExplorer}
-            </button>
+              <button
+                id="tab-checker"
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'checker'}
+                aria-controls="panel-checker"
+                className={`view-tab-btn ${activeTab === 'checker' ? 'is-active' : ''}`}
+                onClick={() => setActiveTab('checker')}
+              >
+                <ShieldAlert size={15} aria-hidden="true" />
+                {t.tabClashPaths}
+                <span className="view-tab-count">{checkResult.clashes.length}</span>
+              </button>
+              <button
+                id="tab-explorer"
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'explorer'}
+                aria-controls="panel-explorer"
+                className={`view-tab-btn ${activeTab === 'explorer' ? 'is-active' : ''}`}
+                onClick={() => setActiveTab('explorer')}
+              >
+                <Network size={15} aria-hidden="true" />
+                {t.tabGraphExplorer}
+              </button>
+            </div>
 
-            <div className="view-tabs-spacer" />
-
-            <DoctorVisitSheet
-              personName={activePerson === 'Custom' ? t.customTab : activePerson}
-              brands={selectedBrandKeys
-                .map((k) => brandByKey.get(k))
-                .filter((b): b is BrandSummary => Boolean(b))}
-              foods={foods.filter((f) => selectedFoodKeys.includes(f.key))}
-              clashes={checkResult.clashes}
-              swaps={checkResult.swaps}
-              lang={lang}
-            />
+            <div className="view-tabs-actions">
+              <ShareCardModal
+                personName={activePerson === 'Custom' ? t.customTab : activePerson}
+                brands={selectedBrandsList}
+                foods={selectedFoodsList}
+                clashes={checkResult.clashes}
+                swaps={checkResult.swaps}
+                lang={lang}
+              />
+              <DoctorVisitSheet
+                personName={activePerson === 'Custom' ? t.customTab : activePerson}
+                brands={selectedBrandsList}
+                foods={selectedFoodsList}
+                clashes={checkResult.clashes}
+                swaps={checkResult.swaps}
+                lang={lang}
+              />
+            </div>
           </div>
 
           {activeTab === 'explorer' ? (
-            <GraphExplorer
-              db={db}
-              brandKeys={selectedBrandKeys}
-              foodKeys={selectedFoodKeys}
-            />
+            <div id="panel-explorer" role="tabpanel" aria-labelledby="tab-explorer">
+              {db ? (
+                <Suspense
+                  fallback={
+                    <div className="empty-state-card" role="status">
+                      <div className="spinner" aria-hidden="true" />
+                      <p>Loading interactive Graph Explorer…</p>
+                    </div>
+                  }
+                >
+                  <GraphExplorer
+                    db={db}
+                    brandKeys={selectedBrandKeys}
+                    foodKeys={selectedFoodKeys}
+                  />
+                </Suspense>
+              ) : (
+                <div className="empty-state-card" role="status">
+                  <div className="spinner" aria-hidden="true" />
+                  <p>Loading Relate WASM graph…</p>
+                </div>
+              )}
+            </div>
           ) : (
-            <>
+            <div id="panel-checker" role="tabpanel" aria-labelledby="tab-checker">
               <div className="results-summary-bar">
                 <div className="summary-metrics">
                   <div className={`metric-badge ${majorCount > 0 ? 'metric-major' : 'metric-neutral'}`}>
@@ -650,7 +938,7 @@ export function App() {
                   </div>
                 </div>
                 <span className="query-timing">
-                  <Activity size={13} />
+                  <Activity size={13} aria-hidden="true" />
                   {t.checkedIn(checkResult.elapsedMs)}
                 </span>
               </div>
@@ -658,10 +946,11 @@ export function App() {
               {lastSwapDiff && (
                 <div className="swap-diff-banner" data-testid="swap-diff-banner" role="status">
                   <div className="swap-diff-main">
-                    <Sparkles size={16} className="swap-diff-icon" />
+                    <Sparkles size={16} className="swap-diff-icon" aria-hidden="true" />
                     <div>
                       <strong>
-                        Applied swap: {lastSwapDiff.fromBrand} <ArrowRight size={13} className="inline-arrow" />{' '}
+                        Applied swap: {lastSwapDiff.fromBrand}{' '}
+                        <ArrowRight size={13} className="inline-arrow" aria-hidden="true" />{' '}
                         {lastSwapDiff.toBrand}
                       </strong>
                       <span className="swap-diff-counts">
@@ -674,15 +963,21 @@ export function App() {
                     </div>
                   </div>
                   <button type="button" className="swap-undo-btn" onClick={handleUndoSwap}>
-                    <RotateCcw size={13} />
+                    <RotateCcw size={13} aria-hidden="true" />
                     Undo
                   </button>
                 </div>
               )}
 
-              {selectedBrandKeys.length === 0 ? (
+              {!db ? (
+                <div className="empty-state-card" role="status">
+                  <div className="spinner" aria-hidden="true" />
+                  <h2>Booting Relate WASM…</h2>
+                  <p>Loading Indian medicine knowledge graph into browser memory (100% local, zero API keys).</p>
+                </div>
+              ) : selectedBrandKeys.length === 0 ? (
                 <div className="empty-state-card">
-                  <Pill size={30} className="empty-icon" />
+                  <Pill size={30} className="empty-icon" aria-hidden="true" />
                   <h2>{t.emptyStateTitle}</h2>
                   <p>{t.emptyStateDesc}</p>
                   <div className="quick-demos">
@@ -715,7 +1010,7 @@ export function App() {
                 </div>
               ) : checkResult.clashes.length === 0 ? (
                 <div className="empty-state-card no-clash-card">
-                  <CheckCircle2 size={32} className="no-clash-icon" />
+                  <CheckCircle2 size={32} className="no-clash-icon" aria-hidden="true" />
                   <h2>{t.noClashTitle}</h2>
                   <p>{t.noClashBody(selectedBrandKeys.length, selectedFoodKeys.length)}</p>
                   <p className="no-clash-note">{t.noClashNote}</p>
@@ -745,7 +1040,7 @@ export function App() {
                   )}
                 </>
               )}
-            </>
+            </div>
           )}
         </section>
       </main>

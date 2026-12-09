@@ -77,6 +77,7 @@ export default defineConfig({
   plugins: [react(), medclashAssetsPlugin()],
   worker: {
     format: 'es',
+    plugins: () => [medclashAssetsPlugin()],
   },
   server: {
     headers: {
@@ -98,9 +99,17 @@ export default defineConfig({
     target: 'es2022',
     rollupOptions: {
       output: {
-        manualChunks: {
-          cytoscape: ['cytoscape'],
-          react: ['react', 'react-dom'],
+        manualChunks(id) {
+          if (id.includes('node_modules/cytoscape')) return 'cytoscape';
+          if (id.includes('node_modules/lucide-react')) return 'lucide';
+          if (
+            id.includes('node_modules/react/') ||
+            id.includes('node_modules/react-dom/') ||
+            id.includes('node_modules/scheduler/')
+          ) {
+            return 'react-vendor';
+          }
+          return undefined;
         },
       },
     },

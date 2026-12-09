@@ -25,6 +25,7 @@ if str(Path(__file__).resolve().parent.parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from agent.tools import DISCLAIMER, MedClashTools, normalize_key
+from agent.toon import compare_json_vs_toon, format_evidence_toon
 
 FOOD_ALIASES: dict[str, str] = {
     "grapefruit": "grapefruit",
@@ -534,47 +535,70 @@ def answer_offline(question: str, tools: MedClashTools) -> dict[str, Any]:
     }
 
 
-def answer_with_gemini(question: str, tools: MedClashTools) -> dict[str, Any]:
-    """Optional `--gemini` mode: Gemini phrases the answer strictly from named-query tool results."""
+def build_evidence_payload(grounded: dict[str, Any]) -> dict[str, Any]:
+    """Extract the compact, citation-bearing evidence payload passed to an LLM or TOON output."""
+    return {
+        "verdict": grounded.get("verdict"),
+        "person": grounded.get("person"),
+        "brands_checked": grounded.get("brands_checked", []),
+        "foods_checked": grounded.get("foods_checked", []),
+        "recorded": grounded.get("recorded"),
+        "clashes": [
+            {
+                "clash_type": c.get("clash_type"),
+                "path": c.get("path_str"),
+                "source": c.get("source"),
+                "effect": c.get("effect"),
+                "total_mg": c.get("total_mg"),
+                "max_daily_mg": c.get("max_daily_mg"),
+            }
+            for c in grounded.get("clashes", [])
+        ],
+        "swaps": grounded.get("swaps", {}),
+    }
+
+
+def answer_with_gemini(
+    question: str,
+    tools: MedClashTools,
+    context_format: str = "toon",
+) -> dict[str, Any]:
+    """Optional `--gemini` mode: Gemini phrases the answer strictly from named-query tool results.
+
+    Uses Relate-style TOON (`context_format="toon"`, default) for compact LLM context,
+    measuring exact token savings against JSON in `result["context_stats"]`.
+    """
+    # Run deterministic graph queries first so every fact is 100% tool-grounded.
+    grounded = answer_offline(question, tools)
+    evidence_payload = build_evidence_payload(grounded)
+    stats = compare_json_vs_toon(evidence_payload)
+    grounded["context_format"] = context_format
+    grounded["context_stats"] = {
+        k: v for k, v in stats.items() if k != "toon_text"
+    }
+
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
-        res = answer_offline(question, tools)
-        res["mode"] = "offline_fallback (GEMINI_API_KEY not set)"
-        return res
-
-    # Run deterministic graph queries first so every fact is 100% tool-grounded,
-    # then ask Gemini to phrase a warm, concise caregiver explanation from the JSON evidence.
-    grounded = answer_offline(question, tools)
+        grounded["mode"] = "offline_fallback (GEMINI_API_KEY not set)"
+        return grounded
 
     try:
         from google import genai
         from google.genai import types
 
         client = genai.Client(api_key=api_key)
-        evidence_payload = {
-            "verdict": grounded.get("verdict"),
-            "person": grounded.get("person"),
-            "brands_checked": grounded.get("brands_checked", []),
-            "foods_checked": grounded.get("foods_checked", []),
-            "recorded": grounded.get("recorded"),
-            "clashes": [
-                {
-                    "clash_type": c.get("clash_type"),
-                    "path": c.get("path_str"),
-                    "source": c.get("source"),
-                    "effect": c.get("effect"),
-                    "total_mg": c.get("total_mg"),
-                    "max_daily_mg": c.get("max_daily_mg"),
-                }
-                for c in grounded.get("clashes", [])
-            ],
-            "swaps": grounded.get("swaps", {}),
-        }
+
+        if context_format == "json":
+            serialized_context = json.dumps(evidence_payload, indent=2)
+            fmt_label = "JSON"
+        else:
+            serialized_context = stats["toon_text"]
+            fmt_label = "TOON (Token-Oriented Object Notation)"
 
         system_instruction = (
             "You are MedClash, a careful Indian household caregiver assistant. "
             "Rules you MUST obey without exception:\n"
-            "1. Only state facts present in the JSON tool output. Never invent medical facts.\n"
+            f"1. Only state facts present in the {fmt_label} tool output. Never invent medical facts.\n"
             "2. Quote every graph path verbatim from the `path` field and cite its `source`.\n"
             "3. Never use the word 'safe'. Say 'no clash found in our data' when clashes is empty.\n"
             "4. If verdict is NOT_FOUND, say 'I found no path for that in my data.'\n"
@@ -583,7 +607,7 @@ def answer_with_gemini(question: str, tools: MedClashTools) -> dict[str, Any]:
 
         prompt = (
             f"<caregiver_question>{question}</caregiver_question>\n"
-            f"<relate_tool_results>{json.dumps(evidence_payload, indent=2)}</relate_tool_results>\n"
+            f"<relate_tool_results format=\"{context_format}\">\n{serialized_context}\n</relate_tool_results>\n"
             "Write a clear, concise plain-English caregiver response quoting the exact paths and sources."
         )
 
@@ -658,6 +682,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--queries-dir", default=None, help="Path to queries/ directory.")
     parser.add_argument("--json", action="store_true", help="Print full JSON result including tool trace.")
     parser.add_argument(
+        "--toon",
+        action="store_true",
+        help="Print compact TOON (Token-Oriented Object Notation) evidence block for LLM context.",
+    )
+    parser.add_argument(
+        "--context-format",
+        choices=("toon", "json"),
+        default="toon",
+        help="Context serialization format for --gemini mode (default: toon).",
+    )
+    parser.add_argument(
         "--explain",
         action="store_true",
         help="Print the exact Relate Cypher queries, parameters, and execution timings.",
@@ -672,13 +707,16 @@ def main(argv: list[str] | None = None) -> int:
 
     with MedClashTools(db_path=args.db, queries_dir=args.queries_dir) as tools:
         if args.gemini:
-            result = answer_with_gemini(question, tools)
+            result = answer_with_gemini(question, tools, context_format=args.context_format)
         else:
             result = answer_offline(question, tools)
             result["mode"] = "offline"
 
         if args.json:
             print(json.dumps(result, indent=2))
+        elif args.toon:
+            evidence = build_evidence_payload(result)
+            print(format_evidence_toon(evidence))
         else:
             print(result["text"])
             if args.explain:

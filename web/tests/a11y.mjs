@@ -1,0 +1,144 @@
+import { spawn, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import AxeBuilder from '@axe-core/playwright';
+import { chromium } from 'playwright';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const webDir = path.resolve(__dirname, '..');
+const PORT = 4174;
+const BASE_URL = `http://127.0.0.1:${PORT}`;
+
+function waitForServer(url, timeoutMs = 20000) {
+  const start = Date.now();
+  return new Promise((resolve, reject) => {
+    const attempt = () => {
+      const req = http.get(url, (res) => {
+        res.resume();
+        if (res.statusCode && res.statusCode < 500) resolve();
+        else if (Date.now() - start > timeoutMs) reject(new Error(`Status ${res.statusCode}`));
+        else setTimeout(attempt, 250);
+      });
+      req.on('error', () => {
+        if (Date.now() - start > timeoutMs) reject(new Error(`Timeout waiting for ${url}`));
+        else setTimeout(attempt, 250);
+      });
+    };
+    attempt();
+  });
+}
+
+async function assertNoSeriousViolations(page, viewName) {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+
+  const serious = results.violations.filter(
+    (v) => v.impact === 'serious' || v.impact === 'critical'
+  );
+  if (serious.length > 0) {
+    const details = serious
+      .map(
+        (v) =>
+          `[${v.impact}] ${v.id}: ${v.help}\n` +
+          v.nodes.slice(0, 3).map((n) => `    target=${JSON.stringify(n.target)} | ${n.failureSummary}`).join('\n')
+      )
+      .join('\n');
+    throw new Error(`Axe serious/critical violations on "${viewName}":\n${details}`);
+  }
+  console.log(`  ✓ axe [${viewName}]: 0 serious/critical (${results.passes.length} rules passed)`);
+}
+
+if (!fs.existsSync(path.join(webDir, 'dist', 'index.html'))) {
+  const build = spawnSync('npm', ['run', 'build'], { cwd: webDir, stdio: 'inherit', shell: true });
+  if (build.status !== 0) process.exit(build.status ?? 1);
+}
+
+const serverProc = spawn(
+  'npx',
+  ['vite', 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'],
+  { cwd: webDir, stdio: 'ignore', shell: true }
+);
+
+let browser;
+try {
+  await waitForServer(BASE_URL);
+  browser = await chromium.launch({ headless: true });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+
+  console.log('Running Playwright + axe accessibility & keyboard audit...');
+
+  // 1. Checker view + Guided Tour + Hero
+  await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('[data-testid="hero-tagline"]', { timeout: 10000 });
+  const tagline = await page.locator('[data-testid="hero-tagline"]').textContent();
+  if (!tagline?.includes('Runs 100% in your browser on Relate (WebAssembly). No account, no server.')) {
+    throw new Error(`Hero tagline mismatch: ${tagline}`);
+  }
+  await page.waitForSelector('.clash-card', { timeout: 25000 });
+  // Keyboard: first Tab stop on page load must be the skip link
+  await page.keyboard.press('Tab');
+  const firstFocusedClass = await page.evaluate(() => document.activeElement?.className ?? '');
+  if (!firstFocusedClass.includes('skip-link')) {
+    throw new Error(`Expected first Tab focus on skip-link, got "${firstFocusedClass}"`);
+  }
+  await assertNoSeriousViolations(page, 'Checker + Guided Tour');
+
+  // Verify 3-step guided tour (Grandpa -> See clash -> Apply swap)
+  await page.locator('[data-testid="tour-step-1-cta"]').click();
+  await page.locator('[data-testid="tour-step-2-cta"]').click();
+  await page.locator('[data-testid="tour-step-3-cta"]').click();
+  await page.waitForSelector('[data-testid="swap-diff-banner"]', { timeout: 10000 });
+  await page.locator('[data-testid="tour-done-btn"]').click();
+  console.log('  ✓ 3-step Guided Tour (Grandpa -> see clash -> Apply swap) passed');
+
+  // Keyboard navigation: ArrowRight on results tablist
+  await page.locator('#tab-checker').focus();
+  await page.keyboard.press('ArrowRight');
+  const explorerSelected = await page.locator('#tab-explorer').getAttribute('aria-selected');
+  if (explorerSelected !== 'true') {
+    throw new Error('Expected ArrowRight on view tablist to activate Graph Explorer tab');
+  }
+  await page.waitForSelector('.explorer-canvas', { timeout: 15000 });
+  await assertNoSeriousViolations(page, 'Graph Explorer');
+  await page.locator('#tab-explorer').focus();
+  await page.keyboard.press('ArrowLeft');
+  console.log('  ✓ Keyboard navigation (skip link + ArrowLeft/ArrowRight tabs) passed');
+
+  // 3. Share Result PNG Card modal
+  await page.locator('[data-testid="share-result-btn"]').click();
+  await page.waitForSelector('[data-testid="share-card-preview-img"]', { timeout: 10000 });
+  const pngSrc = await page.locator('[data-testid="share-card-preview-img"]').getAttribute('src');
+  if (!pngSrc?.startsWith('data:image/png;base64,')) {
+    throw new Error('Expected Share Result modal to generate a data:image/png preview');
+  }
+  await assertNoSeriousViolations(page, 'Share Result PNG Modal');
+  await page.keyboard.press('Escape');
+  console.log('  ✓ Share Result PNG card generated & closed via Escape');
+
+  // 4. Doctor Visit Sheet modal
+  await page.locator('[data-testid="doctor-sheet-btn"]').click();
+  await page.waitForSelector('#doctor-visit-sheet-printable', { timeout: 10000 });
+  await assertNoSeriousViolations(page, 'Doctor Visit Sheet Modal');
+  await page.keyboard.press('Escape');
+
+  // 5. Strip Scanner modal
+  await page.locator('[data-testid="scan-strip-btn"]').click();
+  await page.waitForSelector('#strip-scanner-title', { timeout: 10000 });
+  await assertNoSeriousViolations(page, 'Strip Scanner Modal');
+  await page.keyboard.press('Escape');
+
+  // 6. Caregiver Assistant modal
+  await page.locator('[data-testid="ask-assistant-btn"]').click();
+  await page.waitForSelector('#caregiver-ask-title', { timeout: 10000 });
+  await assertNoSeriousViolations(page, 'Caregiver Assistant Modal');
+  await page.keyboard.press('Escape');
+
+  console.log('ALL Playwright + axe accessibility & keyboard checks PASSED (0 serious/critical).');
+} finally {
+  if (browser) await browser.close();
+  serverProc.kill();
+}

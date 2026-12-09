@@ -1,12 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Plus, Search, Sparkles } from 'lucide-react';
-import type { MedClashDb } from '../db';
+import type { MedClashWorkerClient } from '../workerClient';
 import type { BrandSummary } from '../types';
 
 import { STRINGS, type Lang } from '../i18n';
 
 interface BrandSearchProps {
-  db: MedClashDb;
+  db: MedClashWorkerClient;
   selectedKeys: string[];
   onAddBrand: (brand: BrandSummary) => void;
   lang?: Lang;
@@ -23,10 +23,17 @@ export function BrandSearch({ db, selectedKeys, onAddBrand, lang = 'en' }: Brand
   const listboxId = useId();
 
   useEffect(() => {
-    const { results: found } = db.searchBrands(query, 8);
-    setResults(found);
-    setActiveIndex(0);
-  }, [db, query]);
+    if (!open && query.trim().length === 0) return;
+    let cancelled = false;
+    void db.searchBrands(query, 8).then(({ results: found }) => {
+      if (cancelled) return;
+      setResults(found);
+      setActiveIndex(0);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [db, query, open]);
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {

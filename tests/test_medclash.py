@@ -445,3 +445,31 @@ def test_ten_medicine_cabinet_and_empty_household_stress(client: MedClashClient)
     assert len(res["clashes"]) >= 15
     assert elapsed < 5.0
     assert client.household_cabinet("Nobody") == []
+
+
+def test_five_realistic_indian_clinical_cabinets(client: MedClashClient) -> None:
+    """Verify all 5 guideline-backed Indian family cabinets surface expected clinical clashes."""
+    fixture_path = REPO_ROOT / "tests" / "fixtures" / "real_cabinets.json"
+    data = json.loads(fixture_path.read_text(encoding="utf-8"))
+    cabinets = data["cabinets"]
+    assert len(cabinets) == 5
+
+    for cab in cabinets:
+        res = client.check_cabinet(cab["brands"], cab["foods"])
+        clashes = res["clashes"]
+        assert len(clashes) >= cab["expected_min_clashes"], (
+            f"{cab['id']} returned {len(clashes)} clashes, expected >= {cab['expected_min_clashes']}"
+        )
+        # Verify every required interacting brand pair is flagged
+        found_pairs = {
+            frozenset({str(c.get("brand1_key", "")), str(c.get("brand2_key", "") or c.get("modifier_key", ""))})
+            for c in clashes
+        }
+        for b1, b2 in cab["required_pairs"]:
+            assert frozenset({b1, b2}) in found_pairs, (
+                f"{cab['id']} missed required pair ({b1}, {b2}); got {found_pairs}"
+            )
+        for c in clashes:
+            assert str(c.get("source", "")).startswith("http"), f"Missing source URL in {c}"
+            explain = str(c.get("explain", ""))
+            assert re.search(r"\bsafe\b", explain, re.IGNORECASE) is None

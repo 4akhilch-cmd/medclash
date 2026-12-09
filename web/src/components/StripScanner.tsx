@@ -10,9 +10,8 @@ import {
   Video,
   X,
 } from 'lucide-react';
-import type { MedClashDb } from '../db';
+import type { MedClashWorkerClient } from '../workerClient';
 import {
-  extractBrandCandidatesFromText,
   recognizeStripImage,
   SAMPLE_STRIPS,
   type OcrBrandMatch,
@@ -60,7 +59,7 @@ export const DEFAULT_SCANNER_STRINGS: StripScannerStrings = {
 };
 
 interface StripScannerProps {
-  db: MedClashDb;
+  db: MedClashWorkerClient;
   selectedKeys: string[];
   onAddBrands: (brands: BrandSummary[]) => void;
   strings?: StripScannerStrings;
@@ -135,7 +134,7 @@ export function StripScanner({
         },
       });
       setRawText(text.trim());
-      const found = extractBrandCandidatesFromText(text, db, 5);
+      const found = await db.extractOcrBrands(text, 5);
       setMatches(found);
       const topMatch = found.find((m) => !selectedKeys.includes(m.brand.key));
       setCheckedKeys(topMatch ? [topMatch.brand.key] : []);
@@ -263,6 +262,7 @@ export function StripScanner({
                 type="file"
                 accept="image/*"
                 capture="environment"
+                aria-label={strings.uploadPhoto}
                 className="sr-only-input"
                 onChange={handleFileChange}
               />

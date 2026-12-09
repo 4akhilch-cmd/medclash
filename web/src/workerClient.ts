@@ -1,0 +1,127 @@
+import type { CaregiverAnswer } from './caregiverAsk';
+import type { OcrBrandMatch } from './ocr';
+import type {
+  BrandSummary,
+  ClashItem,
+  FoodItem,
+  GraphStats,
+  PersonItem,
+  SaferSwapItem,
+  SubgraphData,
+} from './types';
+
+export interface CheckCabinetResult {
+  clashes: ClashItem[];
+  swaps: SaferSwapItem[];
+  elapsedMs: number;
+}
+
+export interface BootPayload {
+  stats: GraphStats;
+  foods: FoodItem[];
+  people: PersonItem[];
+  initialPerson: string;
+  initialBrandKeys: string[];
+  initialBrands: BrandSummary[];
+  initialCheck: CheckCabinetResult;
+}
+
+export interface SearchBrandsResult {
+  results: BrandSummary[];
+  cypher: string;
+  querySource: string;
+  vectorPreview: number[];
+}
+
+export interface MedClashWorkerClient {
+  stats: GraphStats;
+  getAllBrands(): Promise<BrandSummary[]>;
+  getBrandsByKeys(keys: string[]): Promise<BrandSummary[]>;
+  searchBrands(query: string, limit?: number): Promise<SearchBrandsResult>;
+  listPeople(): Promise<PersonItem[]>;
+  checkCabinet(brandKeys: string[], foodKeys: string[]): Promise<CheckCabinetResult>;
+  getCabinetSubgraph(brandKeys: string[], foodKeys: string[]): Promise<SubgraphData>;
+  expandNodeNeighbours(label: string, name: string): Promise<SubgraphData>;
+  extractOcrBrands(ocrText: string, maxMatches?: number): Promise<OcrBrandMatch[]>;
+  askCaregiver(question: string): Promise<CaregiverAnswer>;
+  recordPersonTakes(
+    person: string,
+    brandKey: string,
+    dose?: string,
+    since?: string
+  ): Promise<{ person: string; brandKey: string }>;
+  exportHouseholdCypher(): Promise<string>;
+}
+
+let cachedBoot: Promise<{ client: MedClashWorkerClient; boot: BootPayload }> | null = null;
+
+/**
+ * Boot Relate WASM + knowledge graph inside a dedicated Web Worker so all
+ * WASM compilation, Cypher execution, and multi-hop traversals stay 100% off
+ * the main UI thread (0 ms main-thread TBT).
+ */
+export function bootWorkerClient(): Promise<{ client: MedClashWorkerClient; boot: BootPayload }> {
+  if (cachedBoot) return cachedBoot;
+
+  cachedBoot = (async () => {
+    const worker = new Worker(new URL('./relateEngine.worker.ts', import.meta.url), {
+      type: 'module',
+    });
+
+    let seq = 1;
+    const pending = new Map<
+      number,
+      { resolve: (val: unknown) => void; reject: (err: Error) => void }
+    >();
+
+    worker.addEventListener('message', (evt: MessageEvent<{ id: number; ok: boolean; result?: unknown; error?: string }>) => {
+      const entry = pending.get(evt.data.id);
+      if (!entry) return;
+      pending.delete(evt.data.id);
+      if (evt.data.ok) {
+        entry.resolve(evt.data.result);
+      } else {
+        entry.reject(new Error(evt.data.error ?? 'Relate worker error'));
+      }
+    });
+
+    worker.addEventListener('error', (evt) => {
+      const err = new Error(evt.message || 'Relate engine worker crashed');
+      for (const entry of pending.values()) entry.reject(err);
+      pending.clear();
+    });
+
+    const call = <T>(method: string, ...args: unknown[]): Promise<T> =>
+      new Promise<T>((resolve, reject) => {
+        const id = seq++;
+        pending.set(id, { resolve: resolve as (v: unknown) => void, reject });
+        worker.postMessage({ id, method, args });
+      });
+
+    const boot = await call<BootPayload>('boot');
+
+    const client: MedClashWorkerClient = {
+      stats: boot.stats,
+      getAllBrands: () => call<BrandSummary[]>('getAllBrands'),
+      getBrandsByKeys: (keys) => call<BrandSummary[]>('getBrandsByKeys', keys),
+      searchBrands: (query, limit = 8) => call<SearchBrandsResult>('searchBrands', query, limit),
+      listPeople: () => call<PersonItem[]>('listPeople'),
+      checkCabinet: (brandKeys, foodKeys) =>
+        call<CheckCabinetResult>('checkCabinet', brandKeys, foodKeys),
+      getCabinetSubgraph: (brandKeys, foodKeys) =>
+        call<SubgraphData>('getCabinetSubgraph', brandKeys, foodKeys),
+      expandNodeNeighbours: (label, name) =>
+        call<SubgraphData>('expandNodeNeighbours', label, name),
+      extractOcrBrands: (ocrText, maxMatches = 5) =>
+        call<OcrBrandMatch[]>('extractOcrBrands', ocrText, maxMatches),
+      askCaregiver: (question) => call<CaregiverAnswer>('askCaregiver', question),
+      recordPersonTakes: (person, brandKey, dose, since) =>
+        call<{ person: string; brandKey: string }>('recordPersonTakes', person, brandKey, dose, since),
+      exportHouseholdCypher: () => call<string>('exportHouseholdCypher'),
+    };
+
+    return { client, boot };
+  })();
+
+  return cachedBoot;
+}

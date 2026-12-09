@@ -1,6 +1,6 @@
 === MedClash Relate MCP Smoke Test ===
 Command: relate serve --database ./data/medclash.rl --mcp stdio --read-only --safe
-Database: medclash.rl (430080 bytes)
+Database: medclash.rl (1040384 bytes)
 
 Connected to MCP server: name='relate-mcp' title=None version='1.6.0' description=None website_url=None icons=None
 
@@ -55,14 +55,14 @@ Result:
     "constraints_removed": 0
   },
   "notifications": [],
-  "elapsed_ms": 89.03410000000001,
-  "parse_ms": 4.4295,
-  "plan_ms": 5.4281,
-  "execute_ms": 42.0993,
-  "lex_parse_ms": 0.1532,
-  "rewrite_ms": 0.017900000000000003,
-  "lower_ms": 2.4629,
-  "result_generation_ms": 0.5037,
+  "elapsed_ms": 3.1581,
+  "parse_ms": 0.3477,
+  "plan_ms": 0.3084,
+  "execute_ms": 2.4276,
+  "lex_parse_ms": 0.0612,
+  "rewrite_ms": 0.0097,
+  "lower_ms": 0.14679999999999999,
+  "result_generation_ms": 0.0059,
   "plan_cache": "miss",
   "error": null,
   "plan": {
@@ -134,7 +134,7 @@ Result:
               "operator": "Expand",
               "details": "(i:Ingredient)<-[c2:CONTAINS]-(b2:Brand)",
               "identifiers": [],
-              "estimated_rows": 25,
+              "estimated_rows": 76,
               "estimate_provenance": "measured",
               "actual": null,
               "fused_into": 1,

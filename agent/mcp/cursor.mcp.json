@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "medclash-relate": {
+      "command": "relate",
+      "args": [
+        "serve",
+        "--database",
+        "${workspaceFolder}/data/medclash.rl",
+        "--mcp",
+        "stdio",
+        "--read-only",
+        "--safe"
+      ]
+    }
+  }
+}
