@@ -19,6 +19,8 @@ afocef-az,Afocef-AZ,Asterisk Laboratories India Pvt Ltd,Tablet,https://raw.githu
 afocef-cv,Afocef-CV,Asterisk Laboratories India Pvt Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 afoglip,Afoglip,Torrent Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 aginal5,Aginal 5,Alembic Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
+aldactone25,Aldactone 25,RPG Life Sciences Ltd,Tablet,https://www.1mg.com/
+aldactone50,Aldactone 50,RPG Life Sciences Ltd,Tablet,https://www.1mg.com/
 alerid,Alerid,Cipla Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 alerid-d,Alerid-D,Cipla Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 alert120mg,Alert 120mg,Alkem Laboratories Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
@@ -34,6 +36,7 @@ almefkem500mg,Almefkem 500mg,Alkem Laboratories Ltd,Tablet,https://raw.githubuse
 almolet,Almolet,Alkem Laboratories Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 almox250,Almox 250,Alkem Laboratories Ltd,Capsule,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 almox500,Almox 500,Alkem Laboratories Ltd,Capsule,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
+alprax0.25,Alprax 0.25,Torrent Pharmaceuticals Ltd,Tablet,https://www.1mg.com/
 altiva30mg,Altiva 30mg,Sun Pharmaceutical Industries Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 altraday,Altraday,Sun Pharmaceutical Industries Ltd,Capsule,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 amgat625,Amgat 625,Zydus Cadila,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
@@ -138,6 +141,7 @@ ciladuo5,Ciladuo 5,Abbott,Tablet,https://raw.githubusercontent.com/junioralive/I
 cilny10,Cilny 10,Intas Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 cilny20,Cilny 20,Intas Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 cilny5,Cilny 5,Intas Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
+cipcal500,Cipcal 500,Cipla Ltd,Tablet,https://www.1mg.com/
 ciplox250,Ciplox 250,Cipla Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 ciplox500,Ciplox 500,Cipla Ltd,Tablet,https://www.1mg.com/
 ciplox750,Ciplox 750,Cipla Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
@@ -309,6 +313,8 @@ fusysdt,Fusys DT,Zydus Cadila,Tablet,https://raw.githubusercontent.com/juniorali
 fx24120mg,FX 24 120mg,Hetero Drugs Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 fx24180mg,FX 24 180mg,Hetero Drugs Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 fynal500,Fynal 500,Mankind Pharma Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
+gabantin300,Gabantin 300,Sun Pharmaceutical Industries Ltd,Capsule,https://www.1mg.com/
+gabapin300,Gabapin 300,Intas Pharmaceuticals Ltd,Capsule,https://www.1mg.com/
 galop10,Galop 10,Emcure Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 galop20,Galop 20,Emcure Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 galop5,Galop 5,Emcure Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
@@ -362,6 +368,7 @@ ibrex-mt,Ibrex-MT,Cadila Pharmaceuticals Ltd,Tablet,https://raw.githubuserconten
 ibubid300mg,Ibubid 300mg,Sun Pharmaceutical Industries Ltd,Capsule,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 ibubid600mg,Ibubid 600mg,Sun Pharmaceutical Industries Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 ignalis50,Ignalis 50,Intas Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
+imdur30,Imdur 30,AstraZeneca,Tablet,https://www.1mg.com/
 imolplus,Imol Plus,Zydus Cadila,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 inac50,Inac 50,Zydus Cadila,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 incid-l,Incid-L,Bayer Zydus Pharma Pvt Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
@@ -382,6 +389,7 @@ kulgut,Kulgut,Novartis India Ltd,Capsule,https://raw.githubusercontent.com/junio
 l-cin250,L-Cin 250,Lupin Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 l-cin500,L-Cin 500,Lupin Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 l-cin750,L-Cin 750,Lupin Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
+lanoxin0.25,Lanoxin 0.25,Glaxo SmithKline Pharmaceuticals Ltd,Tablet,https://www.1mg.com/
 lasix,Lasix,Sanofi India  Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 lasix40,Lasix 40,Sanofi India Ltd,Tablet,https://www.1mg.com/
 laveta,Laveta,Alembic Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
@@ -418,6 +426,7 @@ macproxdp250,Macprox DP 250,Macleods Pharmaceuticals Pvt Ltd,Tablet,https://raw.
 macproxdp500,Macprox DP 500,Macleods Pharmaceuticals Pvt Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 macsita50,Macsita 50,Macleods Pharmaceuticals Pvt Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 mafnagesic,Mafnagesic,Wockhardt Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
+maxgalin75,Maxgalin 75,Sun Pharmaceutical Industries Ltd,Capsule,https://www.1mg.com/
 maxi500mg,Maxi 500mg,Torrent Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 mefkindforte,Mefkind Forte,Mankind Pharma Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 mefkindp100mg,Mefkind P 100mg,Mankind Pharma Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
@@ -445,6 +454,7 @@ miliclav,Miliclav,Glenmark Pharmaceuticals Ltd,Tablet,https://raw.githubusercont
 moldic-sp,Moldic-SP,Asterisk Laboratories India Pvt Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 molifen,Molifen,Torrent Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 monadine,Monadine,Franco-Indian Pharmaceuticals Pvt Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
+monotrate20,Monotrate 20,Sun Pharmaceutical Industries Ltd,Tablet,https://www.1mg.com/
 montas-fx,Montas-FX,Intas Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 montek10,Montek 10,Sun Pharmaceutical Industries Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 montekfx,Montek FX,Sun Pharmaceutical Industries Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
@@ -567,11 +577,15 @@ paranim,Paranim,Micro Labs Ltd,Tablet,https://raw.githubusercontent.com/junioral
 paxiba2.5,Paxiba 2.5,Glenmark Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 paxiba5,Paxiba 5,Glenmark Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 pentosec,Pentosec,Cipla Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
+pioglit15,Pioglit 15,Sun Pharmaceutical Industries Ltd,Tablet,https://www.1mg.com/
+pioz15,Pioz 15,USV Ltd,Tablet,https://www.1mg.com/
 pixaflo5,Pixaflo 5,Lupin Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 platloc,Platloc,Torrent Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 plavix,Plavix,Sanofi India  Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 polycap,Polycap,Cadila Pharmaceuticals Ltd,Capsule,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 ponstan250mg,Ponstan 250mg,Pfizer Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
+pregaba75,Pregaba 75,Unichem Laboratories Ltd,Capsule,https://www.1mg.com/
+pregalin75,Pregalin 75,Torrent Pharmaceuticals Ltd,Capsule,https://www.1mg.com/
 prepixa2.5,Prepixa 2.5,Emcure Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 prepixa5,Prepixa 5,Emcure Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 preva,Preva,Intas Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
@@ -604,6 +618,7 @@ recita5,Recita 5,Ipca Laboratories Ltd,Tablet,https://raw.githubusercontent.com/
 reclide,Reclide,Dr Reddy's Laboratories Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 reclimet,Reclimet,Dr Reddy's Laboratories Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 repalol,Repalol,Sun Pharmaceutical Industries Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
+restyl0.25,Restyl 0.25,Cipla Ltd,Tablet,https://www.1mg.com/
 retoz60,Retoz 60,Dr Reddy's Laboratories Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 retoz90,Retoz 90,Dr Reddy's Laboratories Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 revas-h,Revas-H,Alembic Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
@@ -633,6 +648,7 @@ serta100,Serta 100,Torrent Pharmaceuticals Ltd,Tablet,https://raw.githubusercont
 serta25,Serta 25,Torrent Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 serta50,Serta 50,Torrent Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 setgi,Setgi,Abbott,Capsule,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
+shelcal500,Shelcal 500,Torrent Pharmaceuticals Ltd,Tablet,https://www.1mg.com/
 siglyn50,Siglyn 50,Zydus Cadila,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 simcard5mg,Simcard 5mg,Cipla Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 simchol5mg,Simchol 5mg,Aristo Pharmaceuticals Pvt Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
@@ -720,17 +736,23 @@ tor5,TOR 5,Intas Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/ju
 tozaarr,Tozaar R,Torrent Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 tozam,Tozam,Torrent Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 tralin25,Tralin 25,Alkem Laboratories Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
+tramazac50,Tramazac 50,Zydus Cadila,Capsule,https://www.1mg.com/
 trubis5mg,Trubis 5mg,Torrent Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
+tryptomer10,Tryptomer 10,Wockhardt Ltd,Tablet,https://www.1mg.com/
+tryptomer25,Tryptomer 25,Wockhardt Ltd,Tablet,https://www.1mg.com/
 tsart-cl,Tsart-CL,Alkem Laboratories Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 tsart-h,Tsart-H,Alkem Laboratories Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 tytin,Tytin,Wockhardt Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 udapa5,Udapa 5,USV Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
+ultracet,Ultracet,Janssen Pharmaceuticals,Tablet,https://www.1mg.com/
 unclot10,Unclot 10,Intas Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 uniwarfin1mg,Uniwarfin 1mg,Torrent Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 uniwarfin2mg,Uniwarfin 2mg,Torrent Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 uniwarfin5mg,Uniwarfin 5mg,Torrent Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
+urimax0.4,Urimax 0.4,Cipla Ltd,Capsule,https://www.1mg.com/
 veloz20,Veloz 20,Torrent Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 veloz40,Veloz 40,Torrent Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
+veltam0.4,Veltam 0.4,Intas Pharmaceuticals Ltd,Tablet,https://www.1mg.com/
 verifica,Verifica,Lupin Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 vicksaction500advanced,Vicks Action 500 Advanced,Procter & Gamble Hygiene & Health Care Ltd,Tablet,https://www.1mg.com/otc/vicks-action-500-advanced-tablet-otc126992
 vicra10,Vicra 10,Dr Reddy's Laboratories Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
@@ -796,6 +818,8 @@ zotral50,Zotral 50,Micro Labs Ltd,Tablet,https://raw.githubusercontent.com/junio
 zukarest,Zukarest,Alkem Laboratories Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 zukermf,Zuker MF,Biocon,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 zulu-p,Zulu-P,Torrent Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
+zyloric100,Zyloric 100,Glaxo SmithKline Pharmaceuticals Ltd,Tablet,https://www.1mg.com/
+zyloric300,Zyloric 300,Glaxo SmithKline Pharmaceuticals Ltd,Tablet,https://www.1mg.com/
 zyncet,Zyncet,Torrent Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 zyncet-d,Zyncet-D,Torrent Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 zyrtec,Zyrtec,Dr Reddy's Laboratories Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv

@@ -3,7 +3,9 @@ export type ClashType =
   | 'same_class'
   | 'enzyme_clash'
   | 'direct_interaction'
-  | 'blocked_escape';
+  | 'blocked_escape'
+  | 'food_interaction'
+  | 'spacing';
 
 export type Severity = 'major' | 'moderate';
 
@@ -47,6 +49,52 @@ export interface ClashItem {
   clashKey: string;
   /** Real Relate v1.6.0 wire envelope timings & plan operators */
   telemetry?: QueryTelemetry;
+  /** Optional dose-spacing requirement in hours (from SPACE_APART graph edge) */
+  spacingHours?: number;
+  /** Optional plain-English dose-spacing advice */
+  spacingAdvice?: string;
+}
+
+export type TimetableSlotKey =
+  | 'empty_stomach'
+  | 'breakfast'
+  | 'lunch'
+  | 'evening'
+  | 'bedtime';
+
+export interface TimetableRuleAttribution {
+  rule: string;
+  path: string;
+  source: string;
+}
+
+export interface TimetablePlacement {
+  brandKey: string;
+  brandName: string;
+  dose: string;
+  ingredients: string[];
+  rules: TimetableRuleAttribution[];
+}
+
+export interface TimetableConflict {
+  brand: string;
+  other: string;
+  hours: number;
+  reason: string;
+  source: string;
+  path: string;
+}
+
+export interface TimetableResult {
+  person: string | null;
+  feasible: boolean;
+  empty: boolean;
+  slots: Record<TimetableSlotKey, TimetablePlacement[]>;
+  conflicts: TimetableConflict[];
+  message?: string;
+  cypher: string;
+  querySource: string;
+  elapsedMs: number;
 }
 
 export interface SaferSwapItem {

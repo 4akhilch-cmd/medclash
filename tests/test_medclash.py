@@ -405,8 +405,9 @@ def test_fresh_build_matches_committed_stats_json(tmp_path: Path) -> None:
 
 
 def test_push_to_neo4j_dry_run_matches_stats() -> None:
-    """scripts/push_to_neo4j.py --dry-run extracts exact node/relationship counts with no Neo4j driver."""
+    """scripts/push_to_neo4j.py --dry-run matches exact live graph node/rel counts with no hard-coding."""
     import importlib.util
+    import relate
 
     script_path = REPO_ROOT / "scripts" / "push_to_neo4j.py"
     spec = importlib.util.spec_from_file_location("push_to_neo4j", script_path)
@@ -415,12 +416,22 @@ def test_push_to_neo4j_dry_run_matches_stats() -> None:
     spec.loader.exec_module(mod)
 
     payload = mod.extract_from_relate(DATA_DIR / "medclash.rl")
-    committed_stats = json.loads(
-        (DATA_DIR / "export" / "stats.json").read_text(encoding="utf-8")
-    )
-    assert payload["summary"]["total_nodes"] == committed_stats["nodes"]
-    assert payload["summary"]["total_relationships"] >= 1245
-    assert payload["summary"]["node_counts"]["Brand"] >= 800
+
+    # Compute exact expected counts directly from the live .rl graph (no hard-coded numbers)
+    db = relate.connect(str(DATA_DIR / "medclash.rl"), read_only=True)
+    try:
+        expected_nodes = int(next(iter(db.execute("MATCH (n) RETURN count(n) AS c")))["c"])
+        expected_brands = int(next(iter(db.execute("MATCH (b:Brand) RETURN count(b) AS c")))["c"])
+        expected_rels_by_export = {}
+        for rel_name, query, _merge in mod.REL_EXPORTS:
+            expected_rels_by_export[rel_name] = len(list(db.execute(query)))
+    finally:
+        db.close()
+
+    assert payload["summary"]["total_nodes"] == expected_nodes
+    assert payload["summary"]["node_counts"]["Brand"] == expected_brands
+    assert payload["summary"]["relationship_counts"] == expected_rels_by_export
+    assert payload["summary"]["total_relationships"] == sum(expected_rels_by_export.values())
 
 
 def test_ten_medicine_cabinet_and_empty_household_stress(client: MedClashClient) -> None:

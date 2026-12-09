@@ -1,5 +1,13 @@
 import { STRINGS, localizeClash, type Lang } from './i18n';
-import type { BrandSummary, ClashItem, FoodItem, PathStep, SaferSwapItem } from './types';
+import { TIMETABLE_SLOTS } from './timetable';
+import type {
+  BrandSummary,
+  ClashItem,
+  FoodItem,
+  PathStep,
+  SaferSwapItem,
+  TimetableResult,
+} from './types';
 
 export function formatPathText(path: PathStep[]): string {
   const parts: string[] = [];
@@ -27,6 +35,7 @@ export interface DoctorSheetData {
   foods: FoodItem[];
   clashes: ClashItem[];
   swaps: SaferSwapItem[];
+  timetable?: TimetableResult | null;
   lang: Lang;
 }
 
@@ -101,6 +110,35 @@ export function buildWhatsAppSummary(data: DoctorSheetData): string {
       lines.push(`   ${t.sheetPathLabel}: ${formatPathText(c.path)}`);
       lines.push(`   ${t.sourceLabel} ${c.source}`);
     });
+  }
+
+  const timingNotes = data.clashes.filter(
+    (c) => c.type === 'spacing' || c.type === 'food_interaction' || Boolean(c.spacingAdvice)
+  );
+  if (timingNotes.length > 0) {
+    lines.push('');
+    lines.push(`*${t.sheetTimingNotesHeading}:*`);
+    for (const tn of timingNotes) {
+      lines.push(`• ${tn.spacingAdvice ?? tn.detail}`);
+    }
+  }
+
+  if (data.timetable && !data.timetable.empty) {
+    lines.push('');
+    lines.push(`*${t.sheetScheduleHeading}:*`);
+    if (!data.timetable.feasible) {
+      lines.push(`• ${t.scheduleConflictTitle}`);
+      for (const c of data.timetable.conflicts) {
+        lines.push(`  - ${c.brand} ↔ ${c.other} (≥ ${c.hours}h): ${c.reason}`);
+      }
+    } else {
+      for (const slot of TIMETABLE_SLOTS) {
+        const items = data.timetable.slots[slot.key] ?? [];
+        if (items.length === 0) continue;
+        const names = items.map((x) => x.brandName).join(', ');
+        lines.push(`• ${t.scheduleSlotLabels[slot.key]}: ${names}`);
+      }
+    }
   }
 
   const questions = buildDoctorQuestions(data);

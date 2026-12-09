@@ -3,6 +3,7 @@ import {
   AlertOctagon,
   AlertTriangle,
   Check,
+  Clock,
   Code2,
   Copy,
   Cpu,
@@ -52,9 +53,15 @@ export function ClashCard({ clash, lang = 'en' }: ClashCardProps) {
             {isMajor ? t.majorClashBadge : t.moderateClashBadge}
           </span>
           <span className="type-pill">
-            <GitBranch size={13} />
+            <GitBranch size={13} aria-hidden="true" />
             {t.clashTypes[clash.type]}
           </span>
+          {typeof clash.spacingHours === 'number' && clash.spacingHours > 0 && (
+            <span className="spacing-pill" data-testid="clash-spacing-pill">
+              <Clock size={12} aria-hidden="true" />
+              {t.spacingBadge(clash.spacingHours)}
+            </span>
+          )}
         </div>
         <div className="clash-header-right">
           {clash.telemetry && (
@@ -99,6 +106,13 @@ export function ClashCard({ clash, lang = 'en' }: ClashCardProps) {
       <h3 className="clash-title">{loc.title}</h3>
       <p className="clash-summary">{loc.summary}</p>
       <p className="clash-detail">{loc.detail}</p>
+
+      {clash.spacingAdvice && clash.type !== 'spacing' && (
+        <div className="clash-spacing-callout" data-testid="clash-spacing-advice">
+          <Clock size={14} aria-hidden="true" />
+          <span>{clash.spacingAdvice}</span>
+        </div>
+      )}
 
       <PathDiagram path={clash.path} severity={clash.severity} />
 

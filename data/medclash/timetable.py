@@ -41,7 +41,40 @@ SLOT_BY_KEY: dict[str, TimeSlot] = {s.key: s for s in SLOTS}
 
 
 def _preferred_slots(row: dict[str, Any]) -> tuple[list[str], str]:
-    """Return ordered slot preferences and a short clinical-timing rationale from drug classes."""
+    """Return ordered slot preferences and rationale, honouring TAKES.dose timing hints first."""
+    dose_raw = str(row.get("dose") or "").strip()
+    dose_low = dose_raw.lower()
+    if "empty stomach" in dose_low or "before breakfast" in dose_low:
+        return (
+            ["empty_stomach", "bedtime", "evening", "lunch", "breakfast"],
+            f"Prescribed timing hint ('{dose_raw}') places this dose on an empty stomach (06:30).",
+        )
+    if "after lunch" in dose_low or "with lunch" in dose_low or "lunch" in dose_low:
+        return (
+            ["lunch", "evening", "breakfast", "bedtime", "empty_stomach"],
+            f"Prescribed timing hint ('{dose_raw}') places this dose at Lunch (13:00).",
+        )
+    if "bedtime" in dose_low or "night" in dose_low or "after dinner" in dose_low:
+        return (
+            ["bedtime", "evening", "lunch", "breakfast", "empty_stomach"],
+            f"Prescribed timing hint ('{dose_raw}') places this dose at Bedtime (22:00).",
+        )
+    if "evening" in dose_low:
+        return (
+            ["evening", "bedtime", "lunch", "breakfast", "empty_stomach"],
+            f"Prescribed timing hint ('{dose_raw}') places this dose in the Evening (18:00).",
+        )
+    if "twice daily" in dose_low or "2x" in dose_low or "bd" in dose_low.split():
+        return (
+            ["breakfast", "lunch", "evening", "bedtime", "empty_stomach"],
+            f"Twice-daily dosing ('{dose_raw}'): first dose at Breakfast (08:30) and second dose at Evening/Dinner (18:00), subject to doctor confirmation.",
+        )
+    if "morning" in dose_low or "breakfast" in dose_low:
+        return (
+            ["breakfast", "empty_stomach", "lunch", "evening", "bedtime"],
+            f"Prescribed timing hint ('{dose_raw}') places this dose in the morning (Breakfast, 08:30).",
+        )
+
     classes = set(row.get("drug_classes") or [])
     ings = {str(k).lower() for k in (row.get("ingredient_keys") or [])}
     if "levothyroxine" in ings or "Thyroid Hormone" in classes:

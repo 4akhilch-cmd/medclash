@@ -2909,3 +2909,248 @@ input:focus-visible,
   background: var(--teal-700);
   color: #ffffff;
 }
+
+/* ================= Round 8: Dose Spacing & Daily Schedule Timetable ================= */
+.spacing-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  background: var(--amber-100);
+  color: var(--amber-800);
+  border: 1px solid var(--amber-600);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.clash-spacing-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin: 0.5rem 0 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  background: var(--amber-50);
+  border: 1px solid var(--amber-600);
+  color: var(--amber-800);
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+
+.clash-spacing-callout svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.timetable-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.15rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.timetable-disclaimer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.timetable-disclaimer svg {
+  color: #fbbf24;
+  flex-shrink: 0;
+}
+
+.timetable-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.timetable-cypher {
+  margin-top: 0;
+}
+
+.timetable-slots-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.timetable-slot-row {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: start;
+  padding: 0.75rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+}
+
+.timetable-slot-row.is-empty-slot {
+  background: var(--surface);
+}
+
+.timetable-slot-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--teal-800);
+  padding-top: 0.15rem;
+}
+
+.timetable-slot-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.timetable-slot-none {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.timetable-pill-card {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.timetable-pill-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.timetable-pill-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.timetable-pill-ings {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.timetable-pill-dose {
+  font-size: 0.74rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: var(--teal-50);
+  color: var(--teal-800);
+  border: 1px solid var(--teal-100);
+  font-weight: 600;
+}
+
+.timetable-why-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.timetable-why-btn:hover {
+  border-color: var(--teal-600);
+  color: var(--teal-800);
+}
+
+.timetable-why-drawer {
+  border-top: 1px solid var(--border);
+  padding-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.timetable-rule-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.timetable-rule-text {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.timetable-path-code {
+  overflow-x: auto;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.74rem;
+  color: var(--text);
+}
+
+.timetable-conflict-box {
+  background: var(--rose-50);
+  border: 1.5px solid var(--rose-600);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  color: var(--rose-700);
+}
+
+.timetable-conflict-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.4rem;
+}
+
+.timetable-conflict-head h3 {
+  margin: 0;
+  font-size: 0.96rem;
+}
+
+.timetable-conflict-list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+}
+
+@media (max-width: 720px) {
+  .timetable-slot-row {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+}

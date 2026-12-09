@@ -68,3 +68,11 @@ Ingredient,diphenhydramine,INHIBITS,CYP2D6,,moderate,https://dailymed.nlm.nih.go
 Ingredient,chlorpheniramine,INHIBITS,CYP2D6,,weak,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=chlorpheniramine
 Ingredient,ciprofloxacin,INHIBITS,CYP1A2,,strong,https://www.fda.gov/drugs/drug-interactions-labeling/drug-development-and-drug-interactions-table-substrates-inhibitors-and-inducers
 Ingredient,omeprazole,INDUCES,CYP1A2,,weak,https://www.fda.gov/drugs/drug-interactions-labeling/drug-development-and-drug-interactions-table-substrates-inhibitors-and-inducers
+Ingredient,tamsulosin,METABOLIZED_BY,CYP3A4,major,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tamsulosin
+Ingredient,tamsulosin,METABOLIZED_BY,CYP2D6,major,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tamsulosin
+Ingredient,tramadol,METABOLIZED_BY,CYP2D6,major,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tramadol
+Ingredient,tramadol,METABOLIZED_BY,CYP3A4,minor,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tramadol
+Ingredient,amitriptyline,METABOLIZED_BY,CYP2C19,major,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amitriptyline
+Ingredient,amitriptyline,METABOLIZED_BY,CYP2D6,major,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amitriptyline
+Ingredient,alprazolam,METABOLIZED_BY,CYP3A4,major,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=alprazolam
+Ingredient,pioglitazone,METABOLIZED_BY,CYP3A4,minor,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pioglitazone

@@ -95,18 +95,32 @@ try {
   await page.locator('[data-testid="tour-done-btn"]').click();
   console.log('  ✓ 3-step Guided Tour (Grandpa -> see clash -> Apply swap) passed');
 
-  // Keyboard navigation: ArrowRight on results tablist
+  // Verify Indian diet food chips are rendered and tappable
+  await page.waitForSelector('[data-testid="food-chip-dairy"]', { timeout: 10000 });
+  await page.waitForSelector('[data-testid="food-chip-leafygreens"]', { timeout: 10000 });
+  await page.waitForSelector('[data-testid="food-chip-caffeine"]', { timeout: 10000 });
+
+  // Keyboard navigation: ArrowRight on results tablist -> Daily Schedule -> Graph Explorer
   await page.locator('#tab-checker').focus();
+  await page.keyboard.press('ArrowRight');
+  const scheduleSelected = await page.locator('#tab-schedule').getAttribute('aria-selected');
+  if (scheduleSelected !== 'true') {
+    throw new Error('Expected ArrowRight on view tablist to activate Daily Schedule tab');
+  }
+  await page.waitForSelector('[data-testid="timetable-view"]', { timeout: 10000 });
+  await assertNoSeriousViolations(page, 'Daily Schedule');
+
+  await page.locator('#tab-schedule').focus();
   await page.keyboard.press('ArrowRight');
   const explorerSelected = await page.locator('#tab-explorer').getAttribute('aria-selected');
   if (explorerSelected !== 'true') {
-    throw new Error('Expected ArrowRight on view tablist to activate Graph Explorer tab');
+    throw new Error('Expected second ArrowRight on view tablist to activate Graph Explorer tab');
   }
   await page.waitForSelector('.explorer-canvas', { timeout: 15000 });
   await assertNoSeriousViolations(page, 'Graph Explorer');
   await page.locator('#tab-explorer').focus();
-  await page.keyboard.press('ArrowLeft');
-  console.log('  ✓ Keyboard navigation (skip link + ArrowLeft/ArrowRight tabs) passed');
+  await page.keyboard.press('Home');
+  console.log('  ✓ Keyboard navigation (skip link + ArrowRight/Home tabs + Daily Schedule + Graph Explorer) passed');
 
   // 3. Share Result PNG Card modal
   await page.locator('[data-testid="share-result-btn"]').click();

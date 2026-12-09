@@ -48,6 +48,20 @@ def test_timetable_for_demo_households_and_wording_guardrails(
     assert re.search(r"\bsafe\b", out, re.IGNORECASE) is None
 
 
+def test_timetable_honours_takes_dose_timing_hints() -> None:
+    """Grandpa's TAKES.dose hints place Ecosprin 75 (after lunch) at Lunch and note twice-daily splits."""
+    client = MedClashClient()
+    tt = build_timetable(client, person="Grandpa")
+    assert tt["feasible"] is True
+
+    lunch_keys = {it["brand_key"] for it in tt["slots"]["lunch"]}
+    assert "ecosprin75" in lunch_keys, f"Expected Ecosprin 75 (after lunch) in lunch slot, got {tt['slots']}"
+
+    breakfast_items = {it["brand_key"]: it for it in tt["slots"]["breakfast"]}
+    assert "glycomet500" in breakfast_items
+    assert any("Twice-daily" in r["rule"] for r in breakfast_items["glycomet500"]["rules"])
+
+
 def test_timetable_satisfies_spacing_and_food_rules() -> None:
     """Thyronorm 50 + Omez 20 + Ciplox 500 satisfies 4h PPI/dairy, 1h chai, and 2h dairy rules."""
     client = MedClashClient()

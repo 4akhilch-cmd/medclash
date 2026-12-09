@@ -8,6 +8,7 @@ import {
   SHARED_QUERIES,
 } from 'virtual:medclash-assets';
 import { FALLBACK_QUERIES } from './fallbackQueries';
+import { solveTimetableFromRows, type TimetableQueryRow } from './timetable';
 import { normalizeBrandKey, trigramVector } from './trigram';
 import type {
   BrandSummary,
@@ -20,6 +21,7 @@ import type {
   QueryTelemetry,
   SaferSwapItem,
   SubgraphData,
+  TimetableResult,
 } from './types';
 
 export const RELATE_WASM_OPTIONS = {
@@ -563,13 +565,141 @@ export class MedClashDb {
       }
     }
 
+    // 6. Indian Diet / Food direct interactions (Food -[:INTERACTS_WITH]-> Ingredient)
+    if (uniqueFoods.length > 0) {
+      const { cypher, source } = this.getQuery('food_interaction');
+      if (cypher) {
+        const params = { brands: uniqueBrands, foods: uniqueFoods };
+        try {
+          const { env: res, telemetry } = this.runWithTelemetry('food_interaction', cypher, params);
+          for (const r of res.rows) {
+            const b1 = String(r.brand1 ?? '');
+            const b1k = String(r.brand1_key ?? normalizeBrandKey(b1));
+            const ing = String(r.ingredient1 ?? '');
+            const foodName = String(r.food_name ?? '');
+            const foodKey = String(r.food_key ?? normalizeBrandKey(foodName));
+            const clashKey = `food_interaction:${b1k}:${foodKey}`;
+            if (!b1 || !foodName || seenKeys.has(clashKey)) continue;
+            seenKeys.add(clashKey);
+
+            const sev = String(r.severity ?? 'moderate').toLowerCase() === 'major' ? 'major' : 'moderate';
+            const effect = String(r.effect ?? r.explain ?? 'Documented food-drug interaction.');
+            clashes.push({
+              id: clashKey,
+              clashKey,
+              type: 'food_interaction',
+              severity: sev,
+              title: `${foodName} + ${b1} (${ing})`,
+              summary: `${foodName} interacts with ${ing} in ${b1}.`,
+              detail: effect,
+              brands: [b1, foodName],
+              brandKeys: [b1k],
+              source: String(r.source ?? 'FDA Drug Label'),
+              path: parsePath(r.path, [
+                { label: 'Brand', name: b1 },
+                { rel: 'CONTAINS', dir: 'out' },
+                { label: 'Ingredient', name: ing },
+                { rel: 'INTERACTS_WITH', dir: 'in' },
+                { label: 'Food', name: foodName },
+              ]),
+              cypher,
+              querySource: source,
+              params,
+              telemetry,
+            });
+          }
+        } catch {
+          // optional if fixture lacks query
+        }
+      }
+    }
+
+    // 7. Dose-spacing rules (SPACE_APART {hours, reason, source})
+    {
+      const { cypher, source } = this.getQuery('spacing');
+      if (cypher) {
+        const params = { brands: uniqueBrands, foods: uniqueFoods };
+        try {
+          const { env: res, telemetry } = this.runWithTelemetry('spacing', cypher, params);
+          for (const r of res.rows) {
+            const b1 = String(r.brand1 ?? '');
+            const b1k = String(r.brand1_key ?? normalizeBrandKey(b1));
+            const ing = String(r.ingredient1 ?? '');
+            const otherName = String(r.other_name ?? '');
+            const otherKey = String(r.other_key ?? normalizeBrandKey(otherName));
+            const otherType = String(r.other_type ?? 'Brand');
+            const hours = Number(r.hours ?? 0);
+            const explain = String(r.explain ?? '');
+            if (!b1 || !otherName || hours <= 0) continue;
+
+            // Attach spacing advice directly onto any matching existing clash card
+            let attached = false;
+            for (const c of clashes) {
+              const hasB1 = c.brandKeys.includes(b1k);
+              const hasOther =
+                otherType === 'Brand'
+                  ? c.brandKeys.includes(otherKey)
+                  : c.brands.some((x) => x.toLowerCase() === otherName.toLowerCase());
+              if (hasB1 && hasOther) {
+                if (!c.spacingHours || hours > c.spacingHours) {
+                  c.spacingHours = hours;
+                  c.spacingAdvice = explain;
+                }
+                attached = true;
+              }
+            }
+
+            if (!attached) {
+              const pairId =
+                otherType === 'Brand'
+                  ? [b1k, otherKey].sort().join(':')
+                  : `${b1k}:${otherKey}`;
+              const clashKey = `spacing:${pairId}`;
+              if (seenKeys.has(clashKey)) continue;
+              seenKeys.add(clashKey);
+
+              clashes.push({
+                id: clashKey,
+                clashKey,
+                type: 'spacing',
+                severity: 'moderate',
+                title: `Space ${b1} and ${otherName} ≥ ${hours} h apart`,
+                summary: `Keep at least ${hours} hours between ${b1} (${ing}) and ${otherName}.`,
+                detail: explain,
+                brands: [b1, otherName],
+                brandKeys: otherType === 'Brand' ? [b1k, otherKey] : [b1k],
+                source: String(r.source ?? 'FDA Drug Label'),
+                path: parsePath(r.path, [
+                  { label: 'Brand', name: b1 },
+                  { rel: 'CONTAINS', dir: 'out' },
+                  { label: 'Ingredient', name: ing },
+                  { rel: 'SPACE_APART', dir: 'out' },
+                  { label: otherType, name: otherName },
+                ]),
+                cypher,
+                querySource: source,
+                params,
+                telemetry,
+                spacingHours: hours,
+                spacingAdvice: explain,
+              });
+            }
+          }
+        } catch {
+          // optional if fixture lacks query
+        }
+      }
+    }
+
     // Sort: major first, then by type priority
     const typeOrder: Record<string, number> = {
       blocked_escape: 0,
       duplicate_ingredient: 1,
       direct_interaction: 2,
-      enzyme_clash: 3,
-      same_class: 4,
+      food_interaction: 3,
+      enzyme_clash: 4,
+      same_class: 5,
+      spacing: 6,
     };
     clashes.sort((a, b) => {
       if (a.severity !== b.severity) return a.severity === 'major' ? -1 : 1;
@@ -619,6 +749,26 @@ export class MedClashDb {
       swaps: swaps.slice(0, 6),
       elapsedMs: Math.round((performance.now() - t0) * 10) / 10,
     };
+  }
+
+  public buildDailyTimetable(personName: string, brandKeys: string[]): TimetableResult {
+    const t0 = performance.now();
+    const { cypher, source } = this.getQuery('timetable');
+    const person = personName && personName !== 'Custom' ? personName.trim() : '';
+    const uniqueBrands = Array.from(new Set(brandKeys.filter(Boolean)));
+    if (!cypher || (!person && uniqueBrands.length === 0)) {
+      return solveTimetableFromRows([], person || null, cypher, source, 0);
+    }
+    const params = { person, brands: person ? [] : uniqueBrands };
+    const res = this.run(cypher, params);
+    const elapsedMs = Math.max(1, Math.round(performance.now() - t0));
+    return solveTimetableFromRows(
+      res.rows as TimetableQueryRow[],
+      person || null,
+      cypher,
+      source,
+      elapsedMs
+    );
   }
 
   public getCabinetSubgraph(brandKeys: string[], foodKeys: string[]): SubgraphData {

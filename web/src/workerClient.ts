@@ -8,6 +8,7 @@ import type {
   PersonItem,
   SaferSwapItem,
   SubgraphData,
+  TimetableResult,
 } from './types';
 
 export interface CheckCabinetResult {
@@ -24,6 +25,7 @@ export interface BootPayload {
   initialBrandKeys: string[];
   initialBrands: BrandSummary[];
   initialCheck: CheckCabinetResult;
+  initialTimetable: TimetableResult;
 }
 
 export interface SearchBrandsResult {
@@ -40,6 +42,7 @@ export interface MedClashWorkerClient {
   searchBrands(query: string, limit?: number): Promise<SearchBrandsResult>;
   listPeople(): Promise<PersonItem[]>;
   checkCabinet(brandKeys: string[], foodKeys: string[]): Promise<CheckCabinetResult>;
+  buildDailyTimetable(personName: string, brandKeys: string[]): Promise<TimetableResult>;
   getCabinetSubgraph(brandKeys: string[], foodKeys: string[]): Promise<SubgraphData>;
   expandNodeNeighbours(label: string, name: string): Promise<SubgraphData>;
   extractOcrBrands(ocrText: string, maxMatches?: number): Promise<OcrBrandMatch[]>;
@@ -108,6 +111,8 @@ export function bootWorkerClient(): Promise<{ client: MedClashWorkerClient; boot
       listPeople: () => call<PersonItem[]>('listPeople'),
       checkCabinet: (brandKeys, foodKeys) =>
         call<CheckCabinetResult>('checkCabinet', brandKeys, foodKeys),
+      buildDailyTimetable: (personName, brandKeys) =>
+        call<TimetableResult>('buildDailyTimetable', personName, brandKeys),
       getCabinetSubgraph: (brandKeys, foodKeys) =>
         call<SubgraphData>('getCabinetSubgraph', brandKeys, foodKeys),
       expandNodeNeighbours: (label, name) =>

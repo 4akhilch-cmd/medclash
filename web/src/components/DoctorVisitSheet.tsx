@@ -2,7 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, ClipboardList, Copy, Printer, ShieldAlert, X } from 'lucide-react';
 import { buildDoctorQuestions, buildWhatsAppSummary, formatPathText } from '../doctorSheet';
 import { STRINGS, localizeClash, type Lang } from '../i18n';
-import type { BrandSummary, ClashItem, FoodItem, SaferSwapItem } from '../types';
+import { TIMETABLE_SLOTS } from '../timetable';
+import type {
+  BrandSummary,
+  ClashItem,
+  FoodItem,
+  SaferSwapItem,
+  TimetableResult,
+} from '../types';
 
 interface DoctorVisitSheetProps {
   personName: string;
@@ -10,6 +17,7 @@ interface DoctorVisitSheetProps {
   foods: FoodItem[];
   clashes: ClashItem[];
   swaps: SaferSwapItem[];
+  timetable?: TimetableResult | null;
   lang: Lang;
 }
 
@@ -19,6 +27,7 @@ export function DoctorVisitSheet({
   foods,
   clashes,
   swaps,
+  timetable = null,
   lang,
 }: DoctorVisitSheetProps) {
   const [open, setOpen] = useState(false);
@@ -44,8 +53,16 @@ export function DoctorVisitSheet({
   }, [open]);
 
   const sheetData = useMemo(
-    () => ({ personName, dateStr, brands, foods, clashes, swaps, lang }),
-    [personName, dateStr, brands, foods, clashes, swaps, lang]
+    () => ({ personName, dateStr, brands, foods, clashes, swaps, timetable, lang }),
+    [personName, dateStr, brands, foods, clashes, swaps, timetable, lang]
+  );
+
+  const timingNotes = useMemo(
+    () =>
+      clashes.filter(
+        (c) => c.type === 'spacing' || c.type === 'food_interaction' || Boolean(c.spacingAdvice)
+      ),
+    [clashes]
   );
 
   const questions = useMemo(() => buildDoctorQuestions(sheetData), [sheetData]);
@@ -211,6 +228,52 @@ export function DoctorVisitSheet({
                   </div>
                 )}
               </section>
+
+              {timingNotes.length > 0 && (
+                <section className="sheet-section" data-testid="sheet-timing-notes">
+                  <h3>{t.sheetTimingNotesHeading}</h3>
+                  <ul className="sheet-questions-list">
+                    {timingNotes.map((tn) => (
+                      <li key={tn.id}>
+                        <span>•</span>
+                        <span>{tn.spacingAdvice ?? tn.detail}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {timetable && !timetable.empty && (
+                <section className="sheet-section" data-testid="sheet-daily-schedule">
+                  <h3>{t.sheetScheduleHeading}</h3>
+                  {!timetable.feasible ? (
+                    <p className="sheet-no-clash">{t.scheduleConflictTitle}</p>
+                  ) : (
+                    <table className="sheet-table">
+                      <thead>
+                        <tr>
+                          <th>Time Slot</th>
+                          <th>Medicines</th>
+                          <th>Graph Rule</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {TIMETABLE_SLOTS.map((slot) => {
+                          const items = timetable.slots[slot.key] ?? [];
+                          if (items.length === 0) return null;
+                          return (
+                            <tr key={slot.key}>
+                              <td><strong>{t.scheduleSlotLabels[slot.key]}</strong></td>
+                              <td>{items.map((x) => x.brandName).join(', ')}</td>
+                              <td>{items[0]?.rules[0]?.rule ?? ''}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  )}
+                </section>
+              )}
 
               <section className="sheet-section">
                 <h3>{t.sheetQuestionsHeading}</h3>

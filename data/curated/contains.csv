@@ -29,6 +29,8 @@ afocef-cv,cefixime,200
 afocef-cv,clavulanicacid,125
 afoglip,teneligliptin,20
 aginal5,amlodipine,5
+aldactone25,spironolactone,25
+aldactone50,spironolactone,50
 alerid,cetirizine,10
 alerid-d,cetirizine,5
 alerid-d,phenylephrine,10
@@ -47,6 +49,7 @@ almolet,caffeine,20
 almolet,chlorpheniramine,2
 almox250,amoxycillin,250
 almox500,amoxycillin,500
+alprax0.25,alprazolam,0.25
 altiva30mg,fexofenadine,30
 altraday,aceclofenac,200
 altraday,rabeprazole,20
@@ -172,6 +175,7 @@ ciladuo5,cilnidipine,5
 cilny10,cilnidipine,10
 cilny20,cilnidipine,20
 cilny5,cilnidipine,5
+cipcal500,calciumcarbonate,500
 ciplox250,ciprofloxacin,250
 ciplox500,ciprofloxacin,500
 ciplox750,ciprofloxacin,750
@@ -387,6 +391,8 @@ fusysdt,fluconazole,50
 fx24120mg,fexofenadine,120
 fx24180mg,fexofenadine,180
 fynal500,levofloxacin,500
+gabantin300,gabapentin,300
+gabapin300,gabapentin,300
 galop10,escitalopram,10
 galop20,escitalopram,20
 galop5,escitalopram,5
@@ -455,6 +461,7 @@ ibrex-mt,montelukast,10
 ibubid300mg,ibuprofen,300
 ibubid600mg,ibuprofen,600
 ignalis50,sitagliptin,50
+imdur30,isosorbidemononitrate,30
 imolplus,ibuprofen,400
 imolplus,paracetamol,325
 inac50,diclofenac,50
@@ -480,6 +487,7 @@ kulgut,omeprazole,20
 l-cin250,levofloxacin,250
 l-cin500,levofloxacin,500
 l-cin750,levofloxacin,750
+lanoxin0.25,digoxin,0.25
 lasix,furosemide,40
 lasix40,furosemide,40
 laveta,levocetirizine,5
@@ -528,6 +536,7 @@ macproxdp500,naproxen,500
 macsita50,sitagliptin,50
 mafnagesic,mefenamicacid,250
 mafnagesic,paracetamol,500
+maxgalin75,pregabalin,75
 maxi500mg,mefenamicacid,500
 mefkindforte,mefenamicacid,500
 mefkindforte,paracetamol,325
@@ -567,6 +576,7 @@ molifen,diclofenac,50
 molifen,paracetamol,500
 monadine,fexofenadine,120
 monadine,montelukast,10
+monotrate20,isosorbidemononitrate,20
 montas-fx,fexofenadine,120
 montas-fx,montelukast,10
 montek10,montelukast,10
@@ -736,12 +746,16 @@ paranim,paracetamol,500
 paxiba2.5,apixaban,2.5
 paxiba5,apixaban,5
 pentosec,pantoprazole,40
+pioglit15,pioglitazone,15
+pioz15,pioglitazone,15
 pixaflo5,apixaban,5
 platloc,clopidogrel,75
 plavix,clopidogrel,75
 polycap,ramipril,5
 polycap,simvastatin,20
 ponstan250mg,mefenamicacid,250
+pregaba75,pregabalin,75
+pregalin75,pregabalin,75
 prepixa2.5,apixaban,2.5
 prepixa5,apixaban,5
 preva,clopidogrel,75
@@ -781,6 +795,7 @@ reclimet,gliclazide,80
 reclimet,metformin,500
 repalol,atenolol,50
 repalol,losartan,50
+restyl0.25,alprazolam,0.25
 retoz60,etoricoxib,60
 retoz90,etoricoxib,90
 revas-h,hydrochlorothiazide,12.5
@@ -817,6 +832,7 @@ serta25,sertraline,25
 serta50,sertraline,50
 setgi,domperidone,30
 setgi,rabeprazole,20
+shelcal500,calciumcarbonate,500
 siglyn50,sitagliptin,50
 simcard5mg,simvastatin,5
 simchol5mg,simvastatin,5
@@ -935,19 +951,26 @@ tozaarr,ramipril,2.5
 tozam,amlodipine,5
 tozam,losartan,50
 tralin25,sertraline,25
+tramazac50,tramadol,50
 trubis5mg,bisoprolol,5
+tryptomer10,amitriptyline,10
+tryptomer25,amitriptyline,25
 tsart-cl,cilnidipine,10
 tsart-cl,telmisartan,40
 tsart-h,hydrochlorothiazide,12.5
 tsart-h,telmisartan,40
 tytin,teneligliptin,20
 udapa5,dapagliflozin,5
+ultracet,paracetamol,325
+ultracet,tramadol,37.5
 unclot10,rivaroxaban,10
 uniwarfin1mg,warfarin,1
 uniwarfin2mg,warfarin,2
 uniwarfin5mg,warfarin,5
+urimax0.4,tamsulosin,0.4
 veloz20,rabeprazole,20
 veloz40,rabeprazole,40
+veltam0.4,tamsulosin,0.4
 verifica,vildagliptin,50
 vicksaction500advanced,caffeine,30
 vicksaction500advanced,diphenhydramine,25
@@ -1033,6 +1056,8 @@ zukermf,gliclazide,80
 zukermf,metformin,500
 zulu-p,aceclofenac,100
 zulu-p,paracetamol,325
+zyloric100,allopurinol,100
+zyloric300,allopurinol,300
 zyncet,cetirizine,10
 zyncet-d,cetirizine,5
 zyncet-d,phenylephrine,10

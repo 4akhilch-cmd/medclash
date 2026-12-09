@@ -3,6 +3,7 @@ import {
   Activity,
   AlertCircle,
   ArrowRight,
+  CalendarClock,
   Check,
   CheckCircle2,
   Cpu,
@@ -26,7 +27,7 @@ import type { CheckCabinetResult, MedClashWorkerClient } from './workerClient';
 import { LANG_OPTIONS, STRINGS, type Lang } from './i18n';
 import type { OpfsBridge } from './opfsSync';
 import { encodeCabinetHash, parseCabinetHash } from './shareHash';
-import type { BrandSummary, FoodItem, PersonItem } from './types';
+import type { BrandSummary, FoodItem, PersonItem, TimetableResult } from './types';
 import { BrandSearch } from './components/BrandSearch';
 import { CaregiverAskDrawer } from './components/CaregiverAskDrawer';
 import { ClashCard } from './components/ClashCard';
@@ -35,6 +36,7 @@ import { GuidedTour, TOUR_STORAGE_KEY, type TourStep } from './components/Guided
 import { SaferSwapCard } from './components/SaferSwapCard';
 import { ShareCardModal } from './components/ShareCardModal';
 import { StripScanner } from './components/StripScanner';
+import { TimetableView } from './components/TimetableView';
 
 const GraphExplorer = lazy(() => import('./components/GraphExplorer'));
 
@@ -72,9 +74,11 @@ export function App() {
     swaps: [],
     elapsedMs: 0,
   });
+  const [timetable, setTimetable] = useState<TimetableResult | null>(null);
   const lastCheckedSigRef = useRef<string>('');
+  const lastTimetableSigRef = useRef<string>('');
 
-  const [activeTab, setActiveTab] = useState<'checker' | 'explorer'>('checker');
+  const [activeTab, setActiveTab] = useState<'checker' | 'schedule' | 'explorer'>('checker');
   const [activePerson, setActivePerson] = useState<string>('Grandpa');
   const [selectedBrandKeys, setSelectedBrandKeys] = useState<string[]>([]);
   const [selectedFoodKeys, setSelectedFoodKeys] = useState<string[]>([]);
@@ -158,6 +162,7 @@ export function App() {
             });
           } else {
             lastCheckedSigRef.current = `${boot.initialBrandKeys.join(',')}|`;
+            lastTimetableSigRef.current = `${boot.initialPerson}|${boot.initialBrandKeys.join(',')}`;
             startTransition(() => {
               setDb(client);
               setFoods(boot.foods);
@@ -166,6 +171,7 @@ export function App() {
               setActivePerson(boot.initialPerson);
               setSelectedBrandKeys(boot.initialBrandKeys);
               setCheckResult(boot.initialCheck);
+              setTimetable(boot.initialTimetable);
             });
           }
 
@@ -278,6 +284,27 @@ export function App() {
       cancelled = true;
     };
   }, [db, selectedBrandKeys, selectedFoodKeys]);
+
+  useEffect(() => {
+    if (!db) return;
+    if (selectedBrandKeys.length === 0) {
+      lastTimetableSigRef.current = '';
+      setTimetable(null);
+      return;
+    }
+    const sig = `${activePerson}|${selectedBrandKeys.join(',')}`;
+    if (sig === lastTimetableSigRef.current) return;
+    lastTimetableSigRef.current = sig;
+    let cancelled = false;
+    void db.buildDailyTimetable(activePerson, selectedBrandKeys).then((tt) => {
+      if (!cancelled) {
+        startTransition(() => setTimetable(tt));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [db, activePerson, selectedBrandKeys]);
 
   const clashingBrandKeys = useMemo(() => {
     const severityByBrand = new Map<string, 'major' | 'moderate'>();
@@ -827,15 +854,17 @@ export function App() {
               <div className="food-toggles">
                 {foods.map((food) => {
                   const active = selectedFoodKeys.includes(food.key);
+                  const label = t.foodLabels[food.key] ?? food.name;
                   return (
                     <button
                       key={food.key}
                       type="button"
                       className={`food-chip ${active ? 'is-active' : ''}`}
+                      data-testid={`food-chip-${food.key}`}
                       aria-pressed={active}
                       onClick={() => handleToggleFood(food.key)}
                     >
-                      {food.name}
+                      {label}
                     </button>
                   );
                 })}
@@ -866,6 +895,18 @@ export function App() {
                 <span className="view-tab-count">{checkResult.clashes.length}</span>
               </button>
               <button
+                id="tab-schedule"
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'schedule'}
+                aria-controls="panel-schedule"
+                className={`view-tab-btn ${activeTab === 'schedule' ? 'is-active' : ''}`}
+                onClick={() => setActiveTab('schedule')}
+              >
+                <CalendarClock size={15} aria-hidden="true" />
+                {t.tabDailySchedule}
+              </button>
+              <button
                 id="tab-explorer"
                 type="button"
                 role="tab"
@@ -894,12 +935,17 @@ export function App() {
                 foods={selectedFoodsList}
                 clashes={checkResult.clashes}
                 swaps={checkResult.swaps}
+                timetable={timetable}
                 lang={lang}
               />
             </div>
           </div>
 
-          {activeTab === 'explorer' ? (
+          {activeTab === 'schedule' ? (
+            <div id="panel-schedule" role="tabpanel" aria-labelledby="tab-schedule">
+              <TimetableView timetable={timetable} lang={lang} />
+            </div>
+          ) : activeTab === 'explorer' ? (
             <div id="panel-explorer" role="tabpanel" aria-labelledby="tab-explorer">
               {db ? (
                 <Suspense

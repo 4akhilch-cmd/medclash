@@ -1,5 +1,5 @@
 import type { StripScannerStrings } from './components/StripScanner';
-import type { ClashItem, ClashType, PathNodeStep, SaferSwapItem } from './types';
+import type { ClashItem, ClashType, PathNodeStep, SaferSwapItem, TimetableSlotKey } from './types';
 
 export type Lang = 'en' | 'hi' | 'te';
 
@@ -99,6 +99,17 @@ export interface UiStrings {
   shareCardWhatsAppBtn: string;
   shareCardDownloaded: string;
   shareCardCopied: string;
+  tabDailySchedule: string;
+  scheduleDisclaimer: string;
+  scheduleWhyBtn: string;
+  scheduleHideWhyBtn: string;
+  scheduleEmpty: string;
+  scheduleConflictTitle: string;
+  scheduleSlotLabels: Record<TimetableSlotKey, string>;
+  spacingBadge: (hours: number) => string;
+  foodLabels: Record<string, string>;
+  sheetScheduleHeading: string;
+  sheetTimingNotesHeading: string;
 }
 
 export const STRINGS: Record<Lang, UiStrings> = {
@@ -155,6 +166,8 @@ export const STRINGS: Record<Lang, UiStrings> = {
       enzyme_clash: 'CYP Enzyme Clash',
       same_class: 'Same Drug Class',
       blocked_escape: 'Blocked Escape Route',
+      food_interaction: 'Indian Diet / Food Interaction',
+      spacing: 'Dose Spacing Rule',
     },
     scanner: {
       scanBtn: 'Scan strip / box',
@@ -233,6 +246,32 @@ export const STRINGS: Record<Lang, UiStrings> = {
     shareCardWhatsAppBtn: 'Share to WhatsApp',
     shareCardDownloaded: 'Saved PNG summary card — ready to share on WhatsApp.',
     shareCardCopied: 'Copied PNG image to clipboard — paste directly into WhatsApp.',
+    tabDailySchedule: 'Daily Schedule',
+    scheduleDisclaimer:
+      'A suggested daily schedule to discuss with your doctor or pharmacist — Information only, not medical advice.',
+    scheduleWhyBtn: 'Why this time?',
+    scheduleHideWhyBtn: 'Hide graph path',
+    scheduleEmpty: 'Add medicines or pick Grandpa, Mom, or Dad to generate a graph-backed daily schedule.',
+    scheduleConflictTitle: 'No schedule satisfies every spacing rule simultaneously',
+    scheduleSlotLabels: {
+      empty_stomach: 'Morning (empty stomach, 06:30)',
+      breakfast: 'Breakfast / Chai (08:30)',
+      lunch: 'Lunch (13:00)',
+      evening: 'Evening (18:00)',
+      bedtime: 'Bedtime (22:00)',
+    },
+    spacingBadge: (h) => `Space doses ≥ ${h} h apart`,
+    foodLabels: {
+      dairy: 'Milk / Curd / Paneer',
+      leafygreens: 'Palak / Leafy Greens',
+      caffeine: 'Chai / Coffee',
+      alcohol: 'Alcohol',
+      grapefruitjuice: 'Grapefruit juice',
+      stjohnswort: "St John's wort",
+      smoking: 'Smoking / Tobacco',
+    },
+    sheetScheduleHeading: 'Suggested Daily Schedule (to discuss with doctor)',
+    sheetTimingNotesHeading: 'Timing & Indian Diet Notes',
   },
 
   hi: {
@@ -288,6 +327,8 @@ export const STRINGS: Record<Lang, UiStrings> = {
       enzyme_clash: 'CYP एंजाइम टकराव',
       same_class: 'एक ही दवा वर्ग',
       blocked_escape: 'सभी एंजाइम मार्ग अवरुद्ध',
+      food_interaction: 'भारतीय आहार / भोजन टकराव',
+      spacing: 'खुराक के बीच अंतराल',
     },
     scanner: {
       scanBtn: 'दवा का पत्ता स्कैन करें',
@@ -366,6 +407,32 @@ export const STRINGS: Record<Lang, UiStrings> = {
     shareCardWhatsAppBtn: 'WhatsApp पर साझा करें',
     shareCardDownloaded: 'PNG कार्ड सहेजा गया — WhatsApp पर भेजने के लिए तैयार।',
     shareCardCopied: 'PNG क्लिपबोर्ड में कॉपी हुआ — सीधे WhatsApp में पेस्ट करें।',
+    tabDailySchedule: 'दैनिक समय-सारणी',
+    scheduleDisclaimer:
+      'अपने डॉक्टर या फार्मासिस्ट के साथ चर्चा के लिए एक संभावित दैनिक समय-सारणी — केवल जानकारी के लिए, चिकित्सकीय सलाह नहीं।',
+    scheduleWhyBtn: 'यह समय क्यों?',
+    scheduleHideWhyBtn: 'ग्राफ़ पथ छुपाएँ',
+    scheduleEmpty: 'दैनिक समय-सारणी देखने के लिए दवाइयाँ जोड़ें या Grandpa, Mom, या Dad चुनें।',
+    scheduleConflictTitle: 'कोई भी समय-सारणी सभी अंतराल नियमों को एक साथ पूरा नहीं करती',
+    scheduleSlotLabels: {
+      empty_stomach: 'सुबह (खाली पेट, 06:30)',
+      breakfast: 'नाश्ता / चाय (08:30)',
+      lunch: 'दोपहर का भोजन (13:00)',
+      evening: 'शाम (18:00)',
+      bedtime: 'सोने से पहले (22:00)',
+    },
+    spacingBadge: (h) => `खुराक में ≥ ${h} घंटे का अंतर रखें`,
+    foodLabels: {
+      dairy: 'दूध / दही / पनीर',
+      leafygreens: 'पालक / हरी सब्ज़ी',
+      caffeine: 'चाय / कॉफ़ी',
+      alcohol: 'शराब (Alcohol)',
+      grapefruitjuice: 'चकोतरा जूस (Grapefruit)',
+      stjohnswort: "St John's wort",
+      smoking: 'धूम्रपान (Smoking)',
+    },
+    sheetScheduleHeading: 'संभावित दैनिक समय-सारणी (डॉक्टर से चर्चा हेतु)',
+    sheetTimingNotesHeading: 'समय अंतराल व भारतीय आहार नोट्स',
   },
 
   te: {
@@ -421,6 +488,8 @@ export const STRINGS: Record<Lang, UiStrings> = {
       enzyme_clash: 'CYP ఎంజైమ్ ఘర్షణ',
       same_class: 'ఒకే ఔషధ వర్గం',
       blocked_escape: 'అన్ని ఎంజైమ్ మార్గాలు నిరోధించబడ్డాయి',
+      food_interaction: 'భారతీయ ఆహార ఘర్షణ',
+      spacing: 'మందుల మధ్య వ్యవధి నియమం',
     },
     scanner: {
       scanBtn: 'మందు స్ట్రిప్ స్కాన్ చేయండి',
@@ -499,6 +568,32 @@ export const STRINGS: Record<Lang, UiStrings> = {
     shareCardWhatsAppBtn: 'WhatsApp లో షేర్ చేయండి',
     shareCardDownloaded: 'PNG కార్డ్ సేవ్ అయింది — WhatsApp లో షేర్ చేయడానికి సిద్ధం.',
     shareCardCopied: 'PNG క్లిప్‌బోర్డ్‌లో కాపీ అయింది — నేరుగా WhatsApp లో పేస్ట్ చేయండి.',
+    tabDailySchedule: 'రోజువారీ షెడ్యూల్',
+    scheduleDisclaimer:
+      'మీ డాక్టర్ లేదా ఫార్మసిస్ట్‌తో చర్చించడానికి సూచించిన రోజువారీ షెడ్యూల్ — ఇది కేవలం సమాచారం మాత్రమే, వైద్య సలహా కాదు.',
+    scheduleWhyBtn: 'ఈ సమయం ఎందుకు?',
+    scheduleHideWhyBtn: 'గ్రాఫ్ మార్గం దాచు',
+    scheduleEmpty: 'రోజువారీ షెడ్యూల్ చూడటానికి మందులు జోడించండి లేదా Grandpa, Mom, Dad ఎంచుకోండి.',
+    scheduleConflictTitle: 'అన్ని వ్యవధి నియమాలను ఒకేసారి తీర్చే షెడ్యూల్ సాధ్యం కాదు',
+    scheduleSlotLabels: {
+      empty_stomach: 'ఉదయం (ఖాళీ కడుపుతో, 06:30)',
+      breakfast: 'అల్పాహారం / టీ (08:30)',
+      lunch: 'మధ్యాహ్న భోజనం (13:00)',
+      evening: 'సాయంత్రం (18:00)',
+      bedtime: 'పడుకునే ముందు (22:00)',
+    },
+    spacingBadge: (h) => `మందుల మధ్య ≥ ${h} గంటల వ్యవధి ఉంచండి`,
+    foodLabels: {
+      dairy: 'పాలు / పెరుగు / పనీర్',
+      leafygreens: 'పాలకూర / ఆకుకూరలు',
+      caffeine: 'టీ / కాఫీ',
+      alcohol: 'మద్యం (Alcohol)',
+      grapefruitjuice: 'గ్రేప్‌ఫ్రూట్ జ్యూస్',
+      stjohnswort: "St John's wort",
+      smoking: 'ధూమపానం (Smoking)',
+    },
+    sheetScheduleHeading: 'సూచించిన రోజువారీ షెడ్యూల్ (డాక్టర్‌తో చర్చించడానికి)',
+    sheetTimingNotesHeading: 'సమయ వ్యవధి & భారతీయ ఆహార గమనికలు',
   },
 };
 
@@ -559,6 +654,22 @@ export function localizeClash(
         detail: `${sub} के लिए कोई वैकल्पिक CYP एंजाइम मार्ग खाली नहीं है — चिकित्सकीय समीक्षा आवश्यक है।`,
       };
     }
+    if (clash.type === 'food_interaction') {
+      const fd = food ?? b2;
+      return {
+        title: `${fd} और ${b1} के बीच भोजन-दवा टकराव`,
+        summary: `${fd}, ${b1} (${ingredients[0] ?? ''}) के अवशोषण या प्रभाव को प्रभावित कर सकता है।`,
+        detail: `${fd} और ${b1} को साथ लेने से पहले अपने डॉक्टर या फार्मासिस्ट से समय व खुराक की पुष्टि करें।`,
+      };
+    }
+    if (clash.type === 'spacing') {
+      const hrs = clash.spacingHours ?? 2;
+      return {
+        title: `${b1} और ${food ?? b2} के बीच ≥ ${hrs} घंटे का अंतर रखें`,
+        summary: `${b1} (${ingredients[0] ?? ''}) और ${food ?? b2} को कम से कम ${hrs} घंटे के अंतर से लेना बेहतर अवशोषण के लिए आवश्यक है।`,
+        detail: `एक साथ लेने पर ${b1} का अवशोषण कम हो सकता है — कम से कम ${hrs} घंटे का अंतर रखें।`,
+      };
+    }
     return {
       title: `${b1} और ${b2} के बीच सीधा दवा टकराव`,
       summary: `${ingredients[0] ?? b1} और ${ingredients[1] ?? b2} के बीच दर्ज चिकित्सकीय टकराव है।`,
@@ -597,6 +708,22 @@ export function localizeClash(
       title: `${b1} (${sub}) యొక్క అన్ని CYP ఎంజైమ్ మార్గాలు నిరోధించబడ్డాయి`,
       summary: `${sub} ను విచ్ఛిన్నం చేసే అన్ని CYP ఎంజైమ్ మార్గాలు (${enzyme ?? 'CYP'}) ఈ పెట్టెలోని ఇతర మందులు లేదా ఆహారంతో అడ్డుకోబడ్డాయి.`,
       detail: `${sub} కు ప్రత్యామ్నాయ CYP ఎంజైమ్ మార్గం అందుబాటులో లేదు — డాక్టర్ లేదా ఫార్మసిస్ట్ సమీక్ష అవసరం.`,
+    };
+  }
+  if (clash.type === 'food_interaction') {
+    const fd = food ?? b2;
+    return {
+      title: `${fd} మరియు ${b1} మధ్య ఆహార-ఔషధ ఘర్షణ`,
+      summary: `${fd}, ${b1} (${ingredients[0] ?? ''}) శోషణ లేదా ప్రభావాన్ని మార్చవచ్చు.`,
+      detail: `${fd} మరియు ${b1} కలిపి తీసుకునే ముందు సమయం మరియు మోతాదు గురించి మీ డాక్టర్ లేదా ఫార్మసిస్ట్‌ను అడగండి.`,
+    };
+  }
+  if (clash.type === 'spacing') {
+    const hrs = clash.spacingHours ?? 2;
+    return {
+      title: `${b1} మరియు ${food ?? b2} మధ్య ≥ ${hrs} గంటల వ్యవధి ఉంచండి`,
+      summary: `${b1} (${ingredients[0] ?? ''}) మరియు ${food ?? b2} మధ్య కనీసం ${hrs} గంటల వ్యవధి అవసరం.`,
+      detail: `ఒకేసారి తీసుకుంటే ${b1} శోషణ తగ్గవచ్చు — కనీసం ${hrs} గంటల వ్యవధి పాటించండి.`,
     };
   }
   return {

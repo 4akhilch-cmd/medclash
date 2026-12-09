@@ -26,6 +26,10 @@ self.onmessage = async (event: MessageEvent<{ id: number; method: string; args?:
         const initialBrandKeys = defaultPerson ? defaultPerson.brands.map((b) => b.key) : [];
         const initialBrands = db.getBrandsByKeys(initialBrandKeys);
         const initialCheck = db.checkCabinet(initialBrandKeys, []);
+        const initialTimetable = db.buildDailyTimetable(
+          defaultPerson?.name ?? '',
+          initialBrandKeys
+        );
         result = {
           stats: db.stats,
           foods,
@@ -34,9 +38,13 @@ self.onmessage = async (event: MessageEvent<{ id: number; method: string; args?:
           initialBrandKeys,
           initialBrands,
           initialCheck,
+          initialTimetable,
         };
         break;
       }
+      case 'buildDailyTimetable':
+        result = db.buildDailyTimetable(args[0] as string, args[1] as string[]);
+        break;
       case 'getAllBrands':
         result = db.getAllBrands();
         break;
