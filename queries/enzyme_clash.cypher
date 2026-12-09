@@ -28,6 +28,7 @@ RETURN
   'Food' AS modifier_type,
   f.name AS perpetrator,
   'Food' AS perpetrator_type,
+  coalesce(r.evidence_level, m.evidence_level, 'FDA CYP Table (Regulatory)') AS evidence_level,
   coalesce(r.source, m.source, 'FDA Table of Substrates, Inhibitors and Inducers') AS source,
   [
     {label: 'Brand', name: b1.name},
@@ -65,6 +66,7 @@ RETURN
   'Ingredient' AS modifier_type,
   b2.name + ' (' + i2.name + ')' AS perpetrator,
   'Brand' AS perpetrator_type,
+  coalesce(r.evidence_level, m.evidence_level, 'FDA CYP Table (Regulatory)') AS evidence_level,
   coalesce(r.source, m.source, 'FDA Table of Substrates, Inhibitors and Inducers') AS source,
   [
     {label: 'Brand', name: b1.name},

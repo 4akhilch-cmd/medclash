@@ -23,6 +23,7 @@ RETURN
   [enz IN enzymes | enz.name] AS enzymes,
   size(enzymes) AS enzyme_count,
   'major' AS severity,
+  'FDA CYP Table (Regulatory)' AS evidence_level,
   'Every liver enzyme clearing ' + i.name + ' in ' + b.name + ' (' + toString(size(enzymes)) + ' pathways) is blocked by other medicines or foods in this cabinet, leaving no unblocked CYP escape route.' AS explain,
   coalesce(m_sources[0], i.source, 'FDA Table of Substrates, Inhibitors and Inducers') AS source,
   [

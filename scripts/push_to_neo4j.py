@@ -146,6 +146,36 @@ REL_EXPORTS: list[tuple[str, str, str]] = [
         "SET r.severity = row.severity, r.effect = row.effect, r.source = row.source",
     ),
     (
+        "INTERACTS_WITH_FOOD",
+        "MATCH (f:Food)-[r:INTERACTS_WITH]->(i:Ingredient) "
+        "RETURN f.key AS src, i.key AS dst, r.severity AS severity, r.effect AS effect, r.source AS source "
+        "ORDER BY f.key, i.key",
+        "UNWIND $rows AS row "
+        "MATCH (f:Food {key: row.src}), (i:Ingredient {key: row.dst}) "
+        "MERGE (f)-[r:INTERACTS_WITH]->(i) "
+        "SET r.severity = row.severity, r.effect = row.effect, r.source = row.source",
+    ),
+    (
+        "SPACE_APART_DRUG",
+        "MATCH (a:Ingredient)-[r:SPACE_APART]->(b:Ingredient) "
+        "RETURN a.key AS src, b.key AS dst, r.hours AS hours, r.reason AS reason, r.source AS source "
+        "ORDER BY a.key, b.key",
+        "UNWIND $rows AS row "
+        "MATCH (a:Ingredient {key: row.src}), (b:Ingredient {key: row.dst}) "
+        "MERGE (a)-[r:SPACE_APART]->(b) "
+        "SET r.hours = row.hours, r.reason = row.reason, r.source = row.source",
+    ),
+    (
+        "SPACE_APART_FOOD",
+        "MATCH (i:Ingredient)-[r:SPACE_APART]->(f:Food) "
+        "RETURN i.key AS src, f.key AS dst, r.hours AS hours, r.reason AS reason, r.source AS source "
+        "ORDER BY i.key, f.key",
+        "UNWIND $rows AS row "
+        "MATCH (i:Ingredient {key: row.src}), (f:Food {key: row.dst}) "
+        "MERGE (i)-[r:SPACE_APART]->(f) "
+        "SET r.hours = row.hours, r.reason = row.reason, r.source = row.source",
+    ),
+    (
         "TAKES",
         "MATCH (p:Person)-[r:TAKES]->(b:Brand) "
         "RETURN p.name AS src, b.key AS dst, r.dose AS dose, r.doses_per_day AS doses_per_day, r.since AS since "
@@ -176,7 +206,7 @@ def extract_from_relate(db_path: Path) -> dict[str, Any]:
     nodes: dict[str, list[dict[str, Any]]] = {}
     rels: dict[str, list[dict[str, Any]]] = {}
 
-    db = relate.connect(str(db_path))
+    db = relate.connect(str(db_path), read_only=True)
     try:
         for label, _key_prop, query in NODE_EXPORTS:
             nodes[label] = [dict(r) for r in db.execute(query)]

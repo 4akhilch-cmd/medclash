@@ -663,7 +663,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "question",
-        nargs="+",
+        nargs="*",
         help='Caregiver question or remember command, e.g. "Can Grandpa take Brufen for knee pain?"',
     )
     mode_group = parser.add_mutually_exclusive_group()
@@ -697,20 +697,68 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Print the exact Relate Cypher queries, parameters, and execution timings.",
     )
+    parser.add_argument(
+        "--log",
+        action="store_true",
+        help="Persist an auditable (:CheckRun) provenance node and edges inside the .rl store.",
+    )
+    parser.add_argument(
+        "--audit",
+        action="store_true",
+        help="Query and print persisted (:CheckRun) provenance history from the .rl store.",
+    )
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    question = " ".join(args.question).strip()
 
     with MedClashTools(db_path=args.db, queries_dir=args.queries_dir) as tools:
+        if args.audit:
+            runs = tools.audit_check_runs(limit=20)
+            if args.json:
+                print(json.dumps(runs, indent=2))
+            else:
+                print(f"=== MedClash (:CheckRun) Provenance Audit ({len(runs)} run(s)) ===")
+                for r in runs:
+                    print(
+                        f"- [{r['ts']}] {r['run_id']} | verdict={r['verdict']} | "
+                        f"person={r['person'] or '-'} | rules={r['rules_fired']} | "
+                        f"brands={r['brands']}"
+                    )
+                    print(f"  Q: {r['question']}")
+                    for p in r["paths"][:3]:
+                        print(f"  Path: {p}")
+            return 0
+
+        question = " ".join(args.question).strip()
+        if not question:
+            parser.error("question is required unless --audit is specified")
+
         if args.gemini:
             result = answer_with_gemini(question, tools, context_format=args.context_format)
         else:
             result = answer_offline(question, tools)
             result["mode"] = "offline"
+
+        if args.log:
+            clashes = result.get("clashes") or []
+            rules_fired = list(dict.fromkeys(str(c.get("clash_type", "")) for c in clashes))
+            paths = [str(c.get("path_str", "")) for c in clashes if c.get("path_str")]
+            brand_keys = [
+                normalize_key(b) for b in (result.get("brands_checked") or [])
+            ]
+            if result.get("recorded"):
+                brand_keys.append(str(result["recorded"].get("brand_key", "")))
+            result["check_run"] = tools.log_check_run(
+                question=question,
+                verdict=str(result.get("verdict", "")),
+                person=result.get("person"),
+                brand_keys=brand_keys,
+                rules_fired=rules_fired,
+                paths=paths,
+            )
 
         if args.json:
             print(json.dumps(result, indent=2))

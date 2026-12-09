@@ -11,6 +11,7 @@ RETURN
   f.name AS food_name,
   f.key AS food_key,
   r.severity AS severity,
+  coalesce(r.evidence_level, 'FDA Drug Label (DailyMed)') AS evidence_level,
   r.effect AS effect,
   f.name + ' and ' + b1.name + ' (' + i1.name + '): ' + r.effect AS explain,
   coalesce(r.source, 'FDA Drug Label') AS source,

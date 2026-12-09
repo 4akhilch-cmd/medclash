@@ -3,7 +3,7 @@
 > **Disclaimer:** Information only, not medical advice. Check with your doctor or pharmacist.
 
 This transcript was generated live by `python agent/mcp/run_transcript.py` against
-`data/medclash.rl` (1,044,480 bytes) over Relate's built-in stdio MCP server.
+`data/medclash.rl` (1,110,016 bytes) over Relate's built-in stdio MCP server.
 The agent starts with **zero hardcoded schema knowledge** and uses **only** Relate's two read-only MCP tools (`get_schema` and `read_cypher`).
 
 ## Server Command
@@ -27,8 +27,8 @@ relate serve --database ./data/medclash.rl --mcp stdio --read-only --safe
 
 **Tool call:** `get_schema(sample_size=100)`
 
-- **Node labels discovered (7):** `Brand (800)`, `Condition (13)`, `DrugClass (27)`, `Enzyme (6)`, `Food (4)`, `Ingredient (68)`, `Person (3)`
-- **Relationship types discovered (8):** `CONTAINS`, `INDUCES`, `INHIBITS`, `INTERACTS_WITH`, `IN_CLASS`, `METABOLIZED_BY`, `TAKES`, `USED_FOR`
+- **Node labels discovered (7):** `Brand (824)`, `Condition (19)`, `DrugClass (38)`, `Enzyme (6)`, `Food (7)`, `Ingredient (80)`, `Person (3)`
+- **Relationship types discovered (9):** `CONTAINS`, `INDUCES`, `INHIBITS`, `INTERACTS_WITH`, `IN_CLASS`, `METABOLIZED_BY`, `SPACE_APART`, `TAKES`, `USED_FOR`
 
 <details><summary>Raw get_schema JSON</summary>
 
@@ -36,7 +36,7 @@ relate serve --database ./data/medclash.rl --mcp stdio --read-only --safe
 {
   "Brand": {
     "type": "node",
-    "count": 800,
+    "count": 824,
     "properties": {
       "form": {
         "type": "String"
@@ -76,7 +76,7 @@ relate serve --database ./data/medclash.rl --mcp stdio --read-only --safe
   },
   "Condition": {
     "type": "node",
-    "count": 13,
+    "count": 19,
     "properties": {
       "name": {
         "type": "String"
@@ -85,7 +85,7 @@ relate serve --database ./data/medclash.rl --mcp stdio --read-only --safe
   },
   "DrugClass": {
     "type": "node",
-    "count": 27,
+    "count": 38,
     "properties": {
       "name": {
         "type": "String"
@@ -111,7 +111,7 @@ relate serve --database ./data/medclash.rl --mcp stdio --read-only --safe
   },
   "Food": {
     "type": "node",
-    "count": 4,
+    "count": 7,
     "properties": {
       "key": {
         "type": "String"
@@ -127,6 +127,9 @@ relate serve --database ./data/medclash.rl --mcp stdio --read-only --safe
           "Enzyme"
         ],
         "properties": {
+          "evidence_level": {
+            "type": "String"
+          },
           "source": {
             "type": "String"
           },
@@ -141,10 +144,33 @@ relate serve --database ./data/medclash.rl --mcp stdio --read-only --safe
           "Enzyme"
         ],
         "properties": {
+          "evidence_level": {
+            "type": "String"
+          },
           "source": {
             "type": "String"
           },
           "strength": {
+            "type": "String"
+          }
+        }
+      },
+      "INTERACTS_WITH": {
+        "direction": "out",
+        "labels": [
+          "Ingredient"
+        ],
+        "properties": {
+          "effect": {
+            "type": "String"
+          },
+          "evidence_level": {
+            "type": "String"
+          },
+          "severity": {
+            "type": "String"
+          },
+          "source": {
             "type": "String"
           }
         }
@@ -153,7 +179,7 @@ relate serve --database ./data/medclash.rl --mcp stdio --read-only --safe
   },
   "Ingredient": {
     "type": "node",
-    "count": 68,
+    "count": 80,
     "properties": {
       "key": {
         "type": "String"
@@ -175,6 +201,9 @@ relate serve --database ./data/medclash.rl --mcp stdio --read-only --safe
           "Enzyme"
         ],
         "properties": {
+          "evidence_level": {
+            "type": "String"
+          },
           "source": {
             "type": "String"
           },
@@ -190,6 +219,9 @@ relate serve --database ./data/medclash.rl --mcp stdio --read-only --safe
         ],
         "properties": {
           "effect": {
+            "type": "String"
+          },
+          "evidence_level": {
             "type": "String"
           },
           "severity": {
@@ -212,7 +244,31 @@ relate serve --database ./data/medclash.rl --mcp stdio --read-only --safe
           "Enzyme"
         ],
         "properties": {
+          "evidence_level": {
+            "type": "String"
+          },
           "role": {
+            "type": "String"
+          },
+          "source": {
+            "type": "String"
+          }
+        }
+      },
+      "SPACE_APART": {
+        "direction": "out",
+        "labels": [
+          "Food",
+          "Ingredient"
+        ],
+        "properties": {
+          "evidence_level": {
+            "type": "String"
+          },
+          "hours": {
+            "type": "Integer"
+          },
+          "reason": {
             "type": "String"
           },
           "source": {
@@ -263,7 +319,7 @@ relate serve --database ./data/medclash.rl --mcp stdio --read-only --safe
 MATCH (p:Person {name: 'Grandpa'})-[t:TAKES]->(b:Brand)-[c:CONTAINS]->(i:Ingredient) RETURN p.name AS person, b.name AS brand, b.key AS brand_key, i.name AS ingredient, c.mg AS mg, t.dose AS dose ORDER BY b.name LIMIT 25
 ```
 
-Returned **5 row(s)** in **0.89 ms**:
+Returned **5 row(s)** in **6.98 ms**:
 
 | person | brand | brand_key | ingredient | mg | dose |
 | --- | --- | --- | --- | --- | --- |
@@ -279,7 +335,7 @@ Returned **5 row(s)** in **0.89 ms**:
 MATCH (b:Brand)-[c:CONTAINS]->(i:Ingredient)-[:IN_CLASS]->(dc:DrugClass) WHERE toLower(b.name) CONTAINS 'brufen' RETURN b.name AS brand, b.key AS brand_key, i.name AS ingredient, c.mg AS mg, dc.name AS drug_class, coalesce(b.popular, 0) AS popular ORDER BY popular DESC, b.name ASC LIMIT 10
 ```
 
-Returned **3 row(s)** in **9.03 ms**:
+Returned **3 row(s)** in **11.26 ms**:
 
 | brand | brand_key | ingredient | mg | drug_class | popular |
 | --- | --- | --- | --- | --- | --- |
@@ -295,7 +351,7 @@ Returned **3 row(s)** in **9.03 ms**:
 MATCH (cand:Brand {key: 'brufen400'})-[:CONTAINS]->(i1:Ingredient)-[:IN_CLASS]->(dc:DrugClass)<-[:IN_CLASS]-(i2:Ingredient)<-[:CONTAINS]-(cab:Brand)<-[:TAKES]-(p:Person {name: 'Grandpa'}) WHERE i1.key <> i2.key RETURN cand.name AS candidate, i1.name AS cand_ingredient, dc.name AS drug_class, i2.name AS cabinet_ingredient, cab.name AS cabinet_brand ORDER BY cab.name LIMIT 25
 ```
 
-Returned **2 row(s)** in **2.08 ms**:
+Returned **2 row(s)** in **1.99 ms**:
 
 | candidate | cand_ingredient | drug_class | cabinet_ingredient | cabinet_brand |
 | --- | --- | --- | --- | --- |
@@ -308,7 +364,7 @@ Returned **2 row(s)** in **2.08 ms**:
 MATCH (cand:Brand {key: 'brufen400'})-[:CONTAINS]->(i1:Ingredient)-[ix:INTERACTS_WITH]-(i2:Ingredient)<-[:CONTAINS]-(cab:Brand)<-[:TAKES]-(p:Person {name: 'Grandpa'}) RETURN cand.name AS candidate, i1.name AS cand_ingredient, i2.name AS cabinet_ingredient, cab.name AS cabinet_brand, ix.severity AS severity, ix.effect AS effect, ix.source AS source ORDER BY ix.severity, cab.name LIMIT 25
 ```
 
-Returned **3 row(s)** in **1.19 ms**:
+Returned **3 row(s)** in **1.46 ms**:
 
 | candidate | cand_ingredient | cabinet_ingredient | cabinet_brand | severity | effect | source |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -322,7 +378,7 @@ Returned **3 row(s)** in **1.19 ms**:
 MATCH (flagged:Brand {key: 'brufen400'})-[:CONTAINS]->(:Ingredient)-[:IN_CLASS]->(:DrugClass)-[:USED_FOR]->(cond:Condition) MATCH (alt:Brand)-[:CONTAINS]->(ai:Ingredient)-[:IN_CLASS]->(:DrugClass)-[:USED_FOR]->(cond) WHERE alt.key <> flagged.key   AND NOT EXISTS {     MATCH (alt)-[:CONTAINS]->(all_i:Ingredient),           (p:Person {name: 'Grandpa'})-[:TAKES]->(ob:Brand)-[:CONTAINS]->(oi:Ingredient)     WHERE oi.key = all_i.key   }   AND NOT EXISTS {     MATCH (alt)-[:CONTAINS]->(all_i:Ingredient)-[:IN_CLASS]->(dc:DrugClass)          <-[:IN_CLASS]-(oi:Ingredient)<-[:CONTAINS]-(ob:Brand)<-[:TAKES]-(p:Person {name: 'Grandpa'})   }   AND NOT EXISTS {     MATCH (alt)-[:CONTAINS]->(all_i:Ingredient)-[:INTERACTS_WITH]-          (oi:Ingredient)<-[:CONTAINS]-(ob:Brand)<-[:TAKES]-(p:Person {name: 'Grandpa'})   } RETURN DISTINCT alt.name AS alternative_brand, ai.name AS ingredient, cond.name AS condition, coalesce(alt.popular, 0) AS popular ORDER BY popular DESC, alt.name ASC LIMIT 8
 ```
 
-Returned **8 row(s)** in **108.10 ms**:
+Returned **8 row(s)** in **114.84 ms**:
 
 | alternative_brand | ingredient | condition | popular |
 | --- | --- | --- | --- |

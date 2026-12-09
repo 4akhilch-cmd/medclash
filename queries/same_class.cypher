@@ -18,6 +18,7 @@ RETURN
   END AS severity,
   b1.name + ' (' + i1.name + ') and ' + b2.name + ' (' + i2.name + ') are both ' + dc.name + ' medicines, so taking them together doubles side-effect risk.' AS explain,
   coalesce(i1.source, 'FDA Drug Class Guidance') AS source,
+  'FDA / Regulatory Class Guidance' AS evidence_level,
   [
     {label: 'Brand', name: b1.name},
     {rel: 'CONTAINS'},

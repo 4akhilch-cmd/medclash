@@ -111,3 +111,24 @@ def test_pull_from_neo4j_simulated_subgraph_roundtrip(tmp_path: Path) -> None:
     assert summary["row_counts"]["persons"] == 1
     assert summary["row_counts"]["takes"] >= 3
 
+
+def test_push_to_neo4j_exports_all_nodes_and_relationships() -> None:
+    from scripts.push_to_neo4j import extract_from_relate
+
+    main_db = REPO_ROOT / "data" / "medclash.rl"
+    stats_path = REPO_ROOT / "data" / "export" / "stats.json"
+    if not main_db.exists() or not stats_path.exists():
+        pytest.skip("data/medclash.rl or stats.json not present")
+
+    stats = json.loads(stats_path.read_text(encoding="utf-8"))
+    payload = extract_from_relate(main_db)
+    summary = payload["summary"]
+
+    assert summary["total_nodes"] == stats["nodes"]
+    assert summary["total_relationships"] == stats["relationships"]
+    rel_counts = summary["relationship_counts"]
+    assert rel_counts["INTERACTS_WITH_FOOD"] > 0
+    assert rel_counts["SPACE_APART_DRUG"] > 0
+    assert rel_counts["SPACE_APART_FOOD"] > 0
+
+

@@ -178,3 +178,73 @@ Audited against official regulatory sources:
 | `fluoxetine` | 80 | 80 | CONFIRMED | DailyMed Prozac max 80 mg/day. |
 | `escitalopram` | 20 | 20 | CONFIRMED | DailyMed Lexapro max 20 mg/day. |
 | `sertraline` | 200 | 200 | CONFIRMED | DailyMed Zoloft max 200 mg/day. |
+
+---
+
+## 4. Indian 60+ Elder Formulary Coverage Audit (Round 16)
+
+Benchmarked against published Indian geriatric prescription-pattern and National List of Essential Medicines (NLEM 2022) studies:
+- **Shah et al. (2012)**, *Prescription pattern in geriatric patients in a tertiary care hospital in India*, J. Pharmacol. Pharmacother.
+- **Zaveri et al. (2010)**, *Drug utilization pattern in geriatric outpatients in a tertiary care teaching hospital, Ahmedabad*, Indian J. Pharmacol.
+- **Rakesh et al. (2017)**, *Polypharmacy and potentially inappropriate medications among elderly in rural/urban India*, J. Family Med. Prim. Care.
+- **MoHFW India NLEM 2022** & **LASI (Longitudinal Ageing Study in India, 2020)** chronic-disease prevalence (hypertension, T2DM, CAD, OA/neuropathic pain, GERD, BPH, hypothyroidism, gout, heart failure).
+
+- **Coverage before expansion:** **48 / 60 (80.0%)** of the 60 most-prescribed generics for Indian adults aged 60+.
+- **Coverage after expansion:** **60 / 60 (100.0%)** — added all **12 missing high-frequency geriatric generics** with cited CYP/class/interaction/spacing data and **24 iconic Indian brands** (total graph: **80 ingredients**, **824 brands**):
+  1. `spironolactone` (`Aldactone 25`, `Aldactone 50`) — potassium-sparing diuretic (HF/HTN); major hyperkalemia interactions with ARBs (`telmisartan`, `losartan`) and ACEi (`ramipril`).
+  2. `tamsulosin` (`Urimax 0.4`, `Veltam 0.4`) — alpha-1 blocker (BPH); CYP3A4/CYP2D6 substrate (FDA CYP table / DailyMed Flomax).
+  3. `pregabalin` (`Pregalin 75`, `Maxgalin 75`, `Pregaba 75`) — gabapentinoid (diabetic neuropathy/sciatica); FDA CNS-depressant respiratory depression warning with opioids (`tramadol`).
+  4. `gabapentin` (`Gabantin 300`, `Gabapin 300`) — gabapentinoid; FDA CNS-depressant warning with opioids (`tramadol`).
+  5. `tramadol` (`Ultracet`, `Tramazac 50`) — opioid analgesic; CYP2D6/CYP3A4 substrate, FDA Boxed Warning with benzodiazepines (`alprazolam`), serotonin/seizure risk with SSRIs (`escitalopram`, `sertraline`, `fluoxetine`), CNS depression with gabapentinoids.
+  6. `amitriptyline` (`Tryptomer 10`, `Tryptomer 25`) — TCA (neuropathic pain/migraine); CYP2D6/CYP2C19 substrate; serotonin/QT/anticholinergic risk with `tramadol` and SSRIs.
+  7. `alprazolam` (`Alprax 0.25`, `Restyl 0.25`) — benzodiazepine; CYP3A4 substrate; FDA Boxed Warning with opioids (`tramadol`), strong CYP3A4 elevation with `clarithromycin`.
+  8. `allopurinol` (`Zyloric 100`, `Zyloric 300`) — xanthine oxidase inhibitor (gout); INR prolongation with `warfarin`.
+  9. `digoxin` (`Lanoxin 0.25`) — cardiac glycoside (AF/HF); toxicity risk with `furosemide` (hypokalemia) and `clarithromycin` (P-gp inhibition).
+  10. `isosorbidemononitrate` (`Imdur 30`, `Monotrate 20`) — organic nitrate (chronic stable angina/CAD).
+  11. `pioglitazone` (`Pioz 15`, `Pioglit 15`) — thiazolidinedione (T2DM); CYP2C8/CYP3A4 substrate; additive hypoglycemia with `glimepiride`.
+  12. `calciumcarbonate` (`Shelcal 500`, `Cipcal 500`) — calcium supplement (osteoporosis); 4h `SPACE_APART` with `levothyroxine`, 2h `SPACE_APART` with `ciprofloxacin` and `ofloxacin`.
+
+---
+
+## 5. Independent Second-Source Cross-Check of 30 Random Interaction Edges (Round 16)
+
+**Sampling method:** Deterministic uniform random sample (`random.Random(20261209).sample(all_75_edges, 30)`) across all 75 interaction and spacing edges (`54` drug–drug `interactions.csv` + `9` `food_interactions.csv` + `12` `spacing.csv`).
+Each sampled edge was independently cross-checked against a **second public regulatory or clinical reference** distinct from its primary `source` URL (UK EMC / MHRA SmPC, EMA EPAR, BNF, FDA CYP Table, NIH LiverTox / PubMed clinical reviews, or AHA/ACC/ATA clinical guidelines).
+
+- **Summary of 30-edge audit:**
+  - **28 CONFIRMED** by an independent second source.
+  - **1 FIXED:** `ofloxacin <-> dairy (2h)` — UK EMC SmPC & clinical PK studies show ordinary dietary dairy has minimal impact on ofloxacin AUC compared to ciprofloxacin, whereas **calcium carbonate supplements and aluminum/magnesium antacids** substantially reduce ofloxacin absorption (2h separation mandated on both FDA Floxin label and UK EMC SmPC). Updated edge to `ofloxacin <-> calciumcarbonate (2h)`.
+  - **1 REMOVED:** `azithromycin <-> dairy (2h)` — FDA Zithromax prescribing information and UK EMC SmPC confirm azithromycin tablets do **not** chelate with dietary dairy (may be taken with or without food); the 2h separation applies specifically to **aluminum/magnesium antacids**, not milk/curd. Removed false-positive `azithromycin <-> dairy` edge from `data/curated/spacing.csv`.
+
+| # | Type | Edge | Primary Source | Second Independent Source | Verdict | Notes |
+|---|---|---|---|---|---|---|
+| 1 | DDI | `clopidogrel + ibuprofen` | DailyMed (clopidogrel) | UK EMC Plavix SmPC / EMA EPAR | **CONFIRMED** | Co-administration of NSAIDs with clopidogrel increases occult/overt GI bleeding risk. |
+| 2 | DDI | `tramadol + escitalopram` | DailyMed (tramadol) | UK EMC Tramadol SmPC / MHRA | **CONFIRMED** | Serotonin syndrome and lowered seizure threshold documented in both US and UK SmPCs. |
+| 3 | DDI | `alprazolam + clarithromycin` | DailyMed (alprazolam) | FDA CYP Table & UK EMC Clarithromycin SmPC | **CONFIRMED** | Clarithromycin is a strong CYP3A4 inhibitor; increases alprazolam AUC and sedation. |
+| 4 | SPACE | `ciprofloxacin <-> dairy` (2h) | DailyMed (ciprofloxacin) | UK EMC Ciproxin SmPC | **CONFIRMED** | Dairy products alone markedly reduce ciprofloxacin bioavailability via calcium chelation. |
+| 5 | DDI | `diclofenac + hydrochlorothiazide` | DailyMed (HCTZ) | UK EMC Diclofenac SmPC / BNF | **CONFIRMED** | NSAIDs blunt thiazide diuretic efficacy and contribute to nephrotoxicity ("triple whammy"). |
+| 6 | DDI | `spironolactone + telmisartan` | DailyMed (spironolactone) | EMA Micardis EPAR / UK EMC Aldactone SmPC | **CONFIRMED** | Dual RAAS/potassium-sparing blockade carries major risk of severe hyperkalemia. |
+| 7 | DDI | `aspirin + warfarin` | DailyMed (warfarin) | UK EMC Warfarin SmPC / ACC-AHA Antithrombotic Guideline | **CONFIRMED** | Major elevation in GI and intracranial bleeding risk; requires close clinical oversight. |
+| 8 | DDI | `fluoxetine + metoprolol` | DailyMed (fluoxetine) | FDA CYP Table & UK EMC Metoprolol SmPC | **CONFIRMED** | Fluoxetine is a strong CYP2D6 inhibitor; raises metoprolol levels and bradycardia risk. |
+| 9 | DDI | `warfarin + fluconazole` | DailyMed (fluconazole) | FDA CYP Table & UK EMC Diflucan SmPC | **CONFIRMED** | Fluconazole inhibits CYP2C9 (S-warfarin clearance), elevating INR and bleeding risk. |
+| 10 | SPACE | `levothyroxine <-> esomeprazole` (4h) | DailyMed (levothyroxine) | ATA 2014 Hypothyroidism Guideline / UK EMC SmPC | **CONFIRMED** | PPIs increase gastric pH and can reduce levothyroxine absorption; separate dosing & monitor TSH. |
+| 11 | DDI | `clarithromycin + domperidone` | EMA Domperidone Referral | UK MHRA Drug Safety Update & UK EMC SmPC | **CONFIRMED** | Contraindicated: strong CYP3A4 inhibition + additive QT prolongation / torsades risk. |
+| 12 | DDI | `aspirin + fluoxetine` | DailyMed (fluoxetine) | UK EMC Prozac SmPC / MHRA | **CONFIRMED** | SSRI platelet-serotonin depletion + aspirin increases upper GI bleeding risk. |
+| 13 | DDI | `ibuprofen + ramipril` | DailyMed (ramipril) | UK EMC Ramipril SmPC / BNF | **CONFIRMED** | NSAIDs attenuate ACEi antihypertensive effect and increase AKI risk in elderly/volume-depleted patients. |
+| 14 | DDI | `diclofenac + furosemide` | DailyMed (furosemide) | UK EMC Furosemide SmPC / BNF | **CONFIRMED** | NSAIDs inhibit renal prostaglandins, blunting loop diuretic natriuresis and risking AKI. |
+| 15 | FOOD | `alcohol + warfarin` | DailyMed (warfarin) | UK EMC Warfarin SmPC / NHS BNF | **CONFIRMED** | Acute/heavy alcohol alters warfarin clearance and increases INR instability and bleeding risk. |
+| 16 | DDI | `ibuprofen + enalapril` | DailyMed (enalapril) | UK EMC Enalapril SmPC / BNF | **CONFIRMED** | Class ACEi + NSAID interaction: reduced BP control and elevated nephrotoxicity risk. |
+| 17 | SPACE | `levothyroxine <-> calciumcarbonate` (4h) | DailyMed (levothyroxine) | ATA 2014 Guideline & UK EMC Levothyroxine SmPC | **CONFIRMED** | Calcium carbonate binds levothyroxine in the GI tract; ≥4h separation explicitly recommended. |
+| 18 | SPACE | `azithromycin <-> dairy` (2h) | DailyMed (azithromycin) | FDA Zithromax Label & UK EMC Azithromycin SmPC | **REMOVED** | Unconfirmed for dairy: tablets may be taken with/without food/milk; 2h spacing is for Al/Mg antacids only. Removed from `spacing.csv`. |
+| 19 | DDI | `apixaban + clarithromycin` | DailyMed (apixaban) | EMA Eliquis EPAR (PK: 1.6x AUC increase) | **CONFIRMED** | Dual CYP3A4/P-gp inhibition increases apixaban exposure (FDA advises dose reduction; EMA advises clinical caution). |
+| 20 | DDI | `tramadol + alprazolam` | FDA Safety Communication | UK MHRA / EMA SmPC (opioid + benzodiazepine) | **CONFIRMED** | FDA Boxed Warning & UK/EU warnings: profound sedation and life-threatening respiratory depression. |
+| 21 | DDI | `levothyroxine + pantoprazole` | DailyMed (levothyroxine) | ATA 2014 Guideline & UK EMC Levothyroxine SmPC | **CONFIRMED** | Gastric pH elevation from PPIs can reduce levothyroxine absorption and raise TSH. |
+| 22 | DDI | `aspirin + naproxen` | DailyMed (naproxen) | FDA Aspirin/NSAID Advisory & UK EMC Naproxen SmPC | **CONFIRMED** | Additive GI bleeding risk plus competitive COX-1 interference with low-dose aspirin. |
+| 23 | DDI | `aceclofenac + telmisartan` | UK EMC Aceclofenac SmPC | EMA Micardis EPAR / BNF | **CONFIRMED** | NSAID + ARB interaction: blunted antihypertensive effect and increased AKI risk. |
+| 24 | SPACE | `ofloxacin <-> dairy` (2h) | DailyMed (ofloxacin) | UK EMC Ofloxacin SmPC & NIH PK literature | **FIXED** | Ordinary milk has minor effect on ofloxacin AUC, whereas calcium carbonate supplements/antacids require strict 2h separation. Updated to `ofloxacin <-> calciumcarbonate (2h)`. |
+| 25 | SPACE | `ciprofloxacin <-> calciumcarbonate` (2h) | DailyMed (ciprofloxacin) | UK EMC Ciproxin SmPC | **CONFIRMED** | Polyvalent cations (calcium carbonate) chelate ciprofloxacin; take 2h before or 6h after. |
+| 26 | DDI | `warfarin + clarithromycin` | DailyMed (clarithromycin) | UK EMC Clarithromycin SmPC / BNF | **CONFIRMED** | Clarithromycin potentiates coumarin anticoagulants with documented INR spikes and bleeding. |
+| 27 | FOOD | `alcohol + metformin` | DailyMed (metformin) | UK EMC Glucophage SmPC / FDA Boxed Warning | **CONFIRMED** | Excessive alcohol intake potentiates metformin effect on lactate metabolism (lactic acidosis risk). |
+| 28 | FOOD | `caffeine + ciprofloxacin` | DailyMed (ciprofloxacin) | FDA CYP Table (CYP1A2 strong inhibitor) & UK EMC SmPC | **CONFIRMED** | Ciprofloxacin strongly inhibits CYP1A2, reducing caffeine clearance and increasing CNS/cardiac stimulation. |
+| 29 | DDI | `warfarin + ciprofloxacin` | DailyMed (ciprofloxacin) | UK EMC Ciproxin SmPC / BNF | **CONFIRMED** | Ciprofloxacin enhances warfarin anticoagulation via CYP1A2 inhibition and gut flora alteration. |
+| 30 | DDI | `allopurinol + warfarin` | DailyMed (allopurinol) | UK EMC Zyloric SmPC / BNF | **CONFIRMED** | Allopurinol can inhibit hepatic coumarin metabolism and prolong prothrombin time (INR). |

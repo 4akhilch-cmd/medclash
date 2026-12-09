@@ -28,32 +28,36 @@ MedClash solves this with a local, offline-first property graph built on **Relat
 - **Mode:** Single file (`data/medclash.rl`)
 - **Why this mode:** One portable `.rl` file holds both the curated pharmacological knowledge graph (`Brand → Ingredient → Enzyme / DrugClass`) and the household's transactional memory (`Person -[:TAKES]-> Brand`). It can be committed to git, inspected directly, served over Relate's built-in MCP server (`relate serve --database ./data/medclash.rl --mcp stdio`), queried by the Python CLI, and exported cleanly to `@relate/relate-wasm` for the static browser app.
 - **Relate capabilities used:**
-  - Multi-hop Cypher 25 path traversals (2–4 hops) for all 5 clash rules (`duplicate_ingredient`, `same_class`, `enzyme_clash`, `direct_interaction`, and `blocked_escape` multi-enzyme clearance checks)
+  - Multi-hop Cypher 25 path traversals (2–4 hops) across all **12 shared named queries** (`duplicate_ingredient`, `same_class`, `enzyme_clash`, `direct_interaction`, `blocked_escape`, `food_interaction`, `safer_swap`, `spacing`, `timetable`, `find_brand`, `find_brand_hybrid`, `household_cabinet`)
   - `NOT EXISTS` negative pattern filtering (`safer_swap.cypher`) to verify alternatives with no clash found in our data
+  - Dose-spacing & graph-generated daily pill timetable (`SPACE_APART` edges across medicines and Indian diet items: `spacing.cypher`, `timetable.cypher`)
   - Hybrid `FULLTEXT INDEX` (`brand_ft`) + `VECTOR INDEX` (`brand_vec`, 64-dim cosine char-trigram embeddings) for typo-tolerant Indian brand lookup (`find_brand_hybrid.cypher`, `find_brand.cypher`)
-  - 4 `UNIQUE` schema constraints + ACID transactions (`commit` / `rollback`) for persistent household memory (`(:Person)-[:TAKES]->(:Brand)`)
-  - Built-in **Relate MCP server** (`relate serve --mcp stdio --read-only --safe`) + **`@relate/relate-wasm`** in-browser execution with OPFS persistence (`opfs://medclash`)
+  - 4 `UNIQUE` schema constraints + ACID WAL transactions (`commit` / `rollback`) with concurrent writer-lease sync (`scripts/family_sync.py`) for persistent household memory (`(:Person)-[:TAKES]->(:Brand)`)
+  - Built-in **Relate MCP server** (`relate serve --mcp stdio --read-only --safe`, configs in `agent/mcp/` + live transcript in [`agent/mcp/TRANSCRIPT.md`](agent/mcp/TRANSCRIPT.md)), **TOON** compact LLM output (`--toon`), **`relate skill install`**, bidirectional **Neo4j Bolt bridge** (`scripts/push_to_neo4j.py`, `scripts/pull_from_neo4j.py`), and **`@relate/relate-wasm`** in-browser execution with OPFS persistence (`opfs://medclash`)
+
+> Full feature-by-feature Relate proof table with live commands: **[`docs/RELATE.md`](docs/RELATE.md)**
 
 ### What the graph models
 
-**Nodes**
-- `(:Brand {name, key, manufacturer, form, source, vec})` — Indian brand names with 64-dim `FLOAT32` char-trigram hash vectors (`brand_vec` cosine index)
-- `(:Ingredient {name, key, max_daily_mg, source})` — Generic active ingredients (e.g. `Paracetamol`, `Ibuprofen`, `Atorvastatin`)
-- `(:Enzyme {name})` — Hepatic CYP enzymes (`CYP3A4`, `CYP2D6`, `CYP2C9`, `CYP2C19`, `CYP1A2`)
-- `(:Food {name, key})` — Interacting foods/substances (`Grapefruit juice`, `Alcohol`, `St John's wort`)
-- `(:DrugClass {name})` — Pharmacological classes (`NSAID`, `Statin`, `PPI`, `ARB`, `Antiplatelet`, …)
-- `(:Condition {name})` — Common uses (`fever`, `pain`, `cold`, `acidity`, `BP`, `cholesterol`, …)
-- `(:Person {name, age})` — Demo household members (`Grandpa`, `Mom`, `Dad`)
+**Nodes (924 total)**
+- `(:Brand {name, key, manufacturer, form, source, vec})` (800) — Indian brand names with 64-dim `FLOAT32` char-trigram hash vectors (`brand_vec` cosine index) and full-text index (`brand_ft`)
+- `(:Ingredient {name, key, max_daily_mg, source})` (68) — Generic active ingredients (e.g. `Paracetamol`, `Ibuprofen`, `Atorvastatin`)
+- `(:Enzyme {name})` (6) — Hepatic CYP enzymes (`CYP1A2`, `CYP2C9`, `CYP2C19`, `CYP2D6`, `CYP2E1`, `CYP3A4`)
+- `(:Food {name, key})` (7) — Interacting foods & Indian diet items (`Alcohol`, `Chai / coffee (caffeine)`, `Grapefruit juice`, `Leafy greens (palak / spinach / methi)`, `Milk curd & dairy (calcium)`, `St John's wort`, `Tobacco smoke`)
+- `(:DrugClass {name})` (27) — Pharmacological classes (`NSAID`, `Statin`, `PPI`, `ARB`, `Antiplatelet`, …)
+- `(:Condition {name})` (13) — Common uses (`Fever & Pain`, `Cold & Allergy`, `Acidity / GERD`, `Blood Pressure`, `Cholesterol`, …)
+- `(:Person {name, age})` (3) — Demo household members (`Grandpa`, `Mom`, `Dad`)
 
-**Relationships**
-- `(:Brand)-[:CONTAINS {mg}]->(:Ingredient)`
-- `(:Ingredient)-[:METABOLIZED_BY {role: 'major'|'minor', source}]->(:Enzyme)`
-- `(:Ingredient|Food)-[:INHIBITS {strength: 'strong'|'moderate'|'weak', source}]->(:Enzyme)`
-- `(:Ingredient|Food)-[:INDUCES {strength, source}]->(:Enzyme)`
-- `(:Ingredient)-[:IN_CLASS]->(:DrugClass)`
-- `(:DrugClass)-[:USED_FOR]->(:Condition)`
-- `(:Ingredient)-[:INTERACTS_WITH {severity: 'major'|'moderate', effect, source}]->(:Ingredient)`
-- `(:Person)-[:TAKES {dose, since}]->(:Brand)`
+**Relationships (1,271 total across 9 types)**
+- `(:Brand)-[:CONTAINS {mg}]->(:Ingredient)` (1,038)
+- `(:Ingredient)-[:METABOLIZED_BY {role: 'major'|'minor', source}]->(:Enzyme)` (48)
+- `(:Ingredient|Food)-[:INHIBITS {strength: 'strong'|'moderate'|'weak', source}]->(:Enzyme)` (15)
+- `(:Ingredient|Food)-[:INDUCES {strength, source}]->(:Enzyme)` (6)
+- `(:Ingredient)-[:IN_CLASS]->(:DrugClass)` (65)
+- `(:DrugClass)-[:USED_FOR]->(:Condition)` (27)
+- `(:Ingredient|Food)-[:INTERACTS_WITH {severity: 'major'|'moderate', effect, source}]->(:Ingredient)` (51: 42 drug-drug + 9 food-drug)
+- `(:Ingredient)-[:SPACE_APART {hours, reason, source}]->(:Ingredient|Food)` (10: 4 drug-drug + 6 drug-food)
+- `(:Person)-[:TAKES {dose, since}]->(:Brand)` (11)
 
 ## Setup and run
 
@@ -67,11 +71,14 @@ python -m venv .venv
 .venv/Scripts/activate          # macOS/Linux: source .venv/bin/activate
 pip install -e . pytest mcp google-genai
 
-# 2. Inspect Grandpa's household cabinet via the CLI
+# 2. Inspect Grandpa's household cabinet, dose spacing, and daily timetable via the CLI
 python -m medclash household Grandpa
+python -m medclash spacing "Thyronorm 50" "Pan 40" --food dairy --food caffeine
+python -m medclash timetable Grandpa
 
-# 3. Ask the caregiver assistant (quotes exact Relate paths + FDA sources + swap)
-python agent/ask.py "Can Grandpa take Brufen for knee pain?"
+# 3. Ask the caregiver assistant (quotes exact Relate paths + FDA sources + swap; add --explain or --toon)
+python agent/ask.py --explain "Can Grandpa take Brufen for knee pain?"
+python agent/ask.py --toon "Can Grandpa take Brufen for knee pain?"
 ```
 
 ### Run the browser app locally (`@relate/relate-wasm`)
@@ -85,6 +92,9 @@ cd web && npm install && npm run dev
 ```bash
 # Persist a new medicine in a Relate transaction + immediate clash re-check
 python agent/ask.py "Mom started Crocin Cold & Flu"
+
+# Demonstrate concurrent ACID WAL transactions from two family caregivers without clobbering
+python scripts/family_sync.py
 ```
 
 Install the Relate CLI before running the MCP smoke test:
@@ -150,9 +160,9 @@ relate skill install
 
 ## Where the data lives
 
-- **Committed Relate store:** `data/medclash.rl` (single-file mode, ready to query immediately).
+- **Committed Relate store:** `data/medclash.rl` (single-file mode, 924 nodes, 1,271 relationships, ready to query immediately).
 - **Browser WASM export:** `data/export/medclash.cypher` and `data/export/stats.json`.
-- **Shared Cypher query set:** `queries/*.cypher` (9 named queries shared by CLI, MCP/agent, and browser).
+- **Shared Cypher query set:** `queries/*.cypher` (**12 named queries** shared by CLI, MCP/agent, and browser).
 - **Rebuild deterministically from CSVs:**
   ```bash
   python data/build.py
@@ -161,6 +171,8 @@ relate skill install
 ## Why a graph?
 
 Flat lookup tables check one pair of generics at a time; vector search alone retrieves similar text without proving a mechanism. In MedClash, **every warning is a verifiable multi-hop path** in Relate.
+
+**Reproducible 40-case offline ablation benchmark (`python eval/benchmark.py`, [`eval/RESULTS.md`](eval/RESULTS.md)):** **MedClash on Relate scores 40/40 (100.0%)** — **34/34 clashes & spacing rules caught, 0 missed, 0 false alarms, 30/30 traps passed** (`p50 123.4 ms`) vs **9/40 (22.5%)** for a flat pairwise generic interaction table (**5/34 caught, 29 missed, 0/30 traps passed**).
 
 Running `python -m medclash household all` against `data/medclash.rl` surfaces verifiable multi-hop paths across all 5 clash rules for the demo household (Mom, Grandpa, Dad):
 
@@ -202,18 +214,21 @@ Food-enzyme paths work through the same multi-label `Ingredient|Food` traversal 
 | Relate Feature | Where MedClash Uses It |
 |---|---|
 | **Single-file store** | `data/medclash.rl` holds both the pharmacological graph and household `(:Person)-[:TAKES]->(:Brand)` memory in one portable git-tracked file. |
-| **WASM (`@relate/relate-wasm`) + OPFS** | `web/` loads `data/export/medclash.cypher` in-browser (with OPFS worker persistence) and runs the exact same 9 Cypher queries with zero backend. |
-| **MCP server (`relate serve --mcp stdio`)** | `agent/mcp.json` and `agent/mcp_smoke.py` expose `data/medclash.rl` over stdio (`--read-only --safe`) to any MCP client. |
+| **WASM (`@relate/relate-wasm`) + OPFS** | `web/` loads `data/export/medclash.cypher` in-browser (with OPFS worker persistence) and runs the shared Cypher queries with zero backend. |
+| **MCP server (`relate serve --mcp stdio`)** | `agent/mcp/` (`antigravity.mcp.json`, `vscode.mcp.json`, `cursor.mcp.json`), `agent/mcp_smoke.py`, and [`agent/mcp/TRANSCRIPT.md`](agent/mcp/TRANSCRIPT.md) expose `data/medclash.rl` over stdio (`--read-only --safe`) to any MCP client. |
+| **TOON output (`--toon`) & Agent Skill** | `agent/ask.py --toon` / `--gemini` uses Relate-style TOON (**45.9%–59.7%** fewer tokens vs JSON, [`agent/TOON_BENCHMARK.md`](agent/TOON_BENCHMARK.md)); `relate skill install` enables autonomous discovery ([`agent/SKILL_DISCOVERY.md`](agent/SKILL_DISCOVERY.md)). |
 | **Hybrid Fulltext + Vector index (`brand_ft`, `brand_vec`)** | Fulltext + 64-dim cosine char-trigram embeddings on `(:Brand {vec})` power typo-tolerant Indian brand search (`find_brand_hybrid.cypher`, `find_brand.cypher`) in Python and TypeScript. |
-| **ACID transactions** | `agent/ask.py` records household updates (`"Mom started Crocin Cold & Flu"`) as persistent `TAKES` edges with transactional `commit()` / `rollback()`. |
-| **`NOT EXISTS` filtering** | `queries/safer_swap.cypher` verifies alternative brands have zero clash paths (duplicate, class, enzyme, or direct) against the rest of the cabinet. |
-| **Parameterised Cypher** | All 9 shared queries in `queries/*.cypher` use named parameters (`$brands`, `$foods`, `$person`, `$qvec`) — the caregiver agent never writes free-form Cypher. |
+| **ACID WAL transactions, `(:CheckRun)` provenance & concurrent sync** | `agent/ask.py` persists `TAKES` edges and `(:CheckRun)` audit provenance (`--log` / `--audit`) with `commit()` / `rollback()`, and `scripts/family_sync.py` verifies two caregivers updating the same `.rl` concurrently without clobbering. |
+| **Obsidian Markdown vault export (`[[wikilinks]]`)** | `scripts/export_vault.py` exports a household to Obsidian Markdown notes with `[[wikilinks]]` (or full-graph native `relate clone --to-snapshot-format markdown` via `--native`). |
+| **`NOT EXISTS` filtering & `SPACE_APART` scheduling** | `queries/safer_swap.cypher` proves zero-clash alternatives; `queries/spacing.cypher` and `queries/timetable.cypher` schedule pills around Indian diet items (`dairy`, `caffeine`, `leafygreens`). |
+| **Parameterised Cypher (12 shared queries)** | All 12 queries in `queries/*.cypher` use named parameters (`$brands`, `$foods`, `$person`, `$qvec`) — the caregiver agent never writes free-form Cypher. |
+| **Bidirectional Neo4j Bolt bridge** | `scripts/push_to_neo4j.py` (all 924 nodes & 1,271 rels) and `scripts/pull_from_neo4j.py` (pull a scoped subgraph back into a standalone `.rl`). |
 
 ## Architecture & Screenshots
 
 ![MedClash Architecture](docs/img/architecture.svg)
 
-Full architecture notes and Mermaid diagram: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · 90-second demo script: [`docs/DEMO.md`](docs/DEMO.md) · Optional Neo4j Bolt bridge: [`docs/NEO4J.md`](docs/NEO4J.md)
+Full Relate feature matrix: **[`docs/RELATE.md`](docs/RELATE.md)** · Architecture & Mermaid diagram: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · 90-second demo script: [`docs/DEMO.md`](docs/DEMO.md) · Optional Neo4j Bolt bridge: [`docs/NEO4J.md`](docs/NEO4J.md)
 
 ### Browser App Screenshots (`@relate/relate-wasm`)
 

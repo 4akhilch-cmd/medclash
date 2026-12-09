@@ -13,6 +13,7 @@ RETURN
   'Brand' AS other_type,
   s.hours AS hours,
   'moderate' AS severity,
+  coalesce(s.evidence_level, 'FDA Drug Label (DailyMed)') AS evidence_level,
   'Space ' + b1.name + ' (' + i1.name + ') and ' + b2.name + ' (' + i2.name + ') at least ' + toString(s.hours) + ' h apart: ' + s.reason AS explain,
   coalesce(s.source, 'FDA Drug Label') AS source,
   [
@@ -37,6 +38,7 @@ RETURN
   'Food' AS other_type,
   s.hours AS hours,
   'moderate' AS severity,
+  coalesce(s.evidence_level, 'FDA Drug Label (DailyMed)') AS evidence_level,
   'Space ' + b1.name + ' (' + i1.name + ') and ' + f.name + ' at least ' + toString(s.hours) + ' h apart: ' + s.reason AS explain,
   coalesce(s.source, 'FDA Drug Label') AS source,
   [

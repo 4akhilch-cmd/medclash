@@ -6,9 +6,12 @@ Every read operation executes ONLY one of the 7 named `.cypher` queries in `quer
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 import time
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -302,6 +305,133 @@ class MedClashTools:
         if not rows:
             raise ValueError(f"Brand key '{brand_key}' not found in database.")
         return rows[0]
+
+    def log_check_run(
+        self,
+        question: str,
+        verdict: str,
+        person: str | None = None,
+        brand_keys: list[str] | None = None,
+        rules_fired: list[str] | None = None,
+        paths: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Persist an auditable `(:CheckRun)` provenance node + edges in one ACID transaction."""
+        run_id = f"chk-{uuid.uuid4().hex[:12]}"
+        ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        clean_brands = list(dict.fromkeys(b for b in (brand_keys or []) if b))
+        clean_rules = list(dict.fromkeys(r for r in (rules_fired or []) if r))
+        clean_paths = [str(p) for p in (paths or []) if p]
+
+        t0 = time.perf_counter()
+        self.close()
+        db = relate.connect(str(self.db_path))
+        db.autocommit = False
+        try:
+            db.execute(
+                "CREATE (r:CheckRun {"
+                "  run_id: $run_id, ts: $ts, question: $question, verdict: $verdict, "
+                "  rules_fired: $rules_fired, clash_count: $clash_count, paths_json: $paths_json"
+                "})",
+                {
+                    "run_id": run_id,
+                    "ts": ts,
+                    "question": question,
+                    "verdict": verdict,
+                    "rules_fired": ",".join(clean_rules),
+                    "clash_count": len(clean_paths),
+                    "paths_json": json.dumps(clean_paths, ensure_ascii=False),
+                },
+            )
+            if person:
+                db.execute(
+                    "MATCH (r:CheckRun {run_id: $run_id}), (p:Person {name: $person}) "
+                    "MERGE (r)-[:FOR_PERSON]->(p)",
+                    {"run_id": run_id, "person": person},
+                )
+            for bk in clean_brands:
+                db.execute(
+                    "MATCH (r:CheckRun {run_id: $run_id}), (b:Brand {key: $bk}) "
+                    "MERGE (r)-[:CHECKED]->(b)",
+                    {"run_id": run_id, "bk": bk},
+                )
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            db.close()
+
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        record = {
+            "run_id": run_id,
+            "ts": ts,
+            "question": question,
+            "verdict": verdict,
+            "person": person,
+            "brand_keys": clean_brands,
+            "rules_fired": clean_rules,
+            "clash_count": len(clean_paths),
+            "paths": clean_paths,
+        }
+        self.tool_trace.append(
+            {
+                "tool": "log_check_run",
+                "params": {"run_id": run_id, "person": person, "brands": clean_brands},
+                "row_count": 1,
+                "elapsed_ms": elapsed_ms,
+                "cypher": "CREATE (r:CheckRun {...}) MERGE (r)-[:FOR_PERSON]->(p) MERGE (r)-[:CHECKED]->(b)",
+            }
+        )
+        return record
+
+    def audit_check_runs(self, limit: int = 20) -> list[dict[str, Any]]:
+        """Query persisted `(:CheckRun)` provenance records from the `.rl` store."""
+        cypher = (
+            "MATCH (r:CheckRun) "
+            "OPTIONAL MATCH (r)-[:FOR_PERSON]->(p:Person) "
+            "OPTIONAL MATCH (r)-[:CHECKED]->(b:Brand) "
+            "WITH r, p, collect(DISTINCT b.name) AS brands "
+            "RETURN r.run_id AS run_id, r.ts AS ts, r.question AS question, "
+            "r.verdict AS verdict, r.rules_fired AS rules_fired, "
+            "r.clash_count AS clash_count, r.paths_json AS paths_json, "
+            "p.name AS person, brands "
+            "ORDER BY r.ts DESC LIMIT $limit"
+        )
+        t0 = time.perf_counter()
+        db = self._get_db()
+        raw_rows = [dict(r) for r in db.execute(cypher, {"limit": limit})]
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+
+        out: list[dict[str, Any]] = []
+        for row in raw_rows:
+            try:
+                paths = json.loads(row.get("paths_json") or "[]")
+            except json.JSONDecodeError:
+                paths = []
+            rules = [x for x in str(row.get("rules_fired") or "").split(",") if x]
+            out.append(
+                {
+                    "run_id": row.get("run_id"),
+                    "ts": row.get("ts"),
+                    "question": row.get("question"),
+                    "verdict": row.get("verdict"),
+                    "person": row.get("person"),
+                    "brands": [b for b in (row.get("brands") or []) if b],
+                    "rules_fired": rules,
+                    "clash_count": int(row.get("clash_count") or 0),
+                    "paths": paths,
+                }
+            )
+        self.tool_trace.append(
+            {
+                "tool": "audit_check_runs",
+                "params": {"limit": limit},
+                "row_count": len(out),
+                "elapsed_ms": elapsed_ms,
+                "cypher": cypher,
+            }
+        )
+        return out
 
     def blocked_escape(
         self, brands: list[str], foods: list[str] | None = None

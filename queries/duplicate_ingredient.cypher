@@ -54,6 +54,7 @@ RETURN
     ELSE 'Both ' + b1.name + ' and ' + b2.name + ' contain the same active ingredient (' + ing.name + '), risking accidental double dosing.'
   END AS explain,
   coalesce(ing.source, b1.source, 'FDA OTC Label') AS source,
+  'FDA Drug Label (DailyMed)' AS evidence_level,
   [
     {label: 'Brand', name: b1.name},
     {rel: 'CONTAINS'},

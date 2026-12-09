@@ -24,7 +24,40 @@ NEO4J_PASSWORD="<your-password>" \
 python scripts/push_to_neo4j.py
 ```
 
-The script creates `UNIQUE` constraints (`Brand.key`, `Ingredient.key`, `Enzyme.name`, `Food.key`, `DrugClass.name`, `Condition.name`, `Person.name`) and idempotently `MERGE`s all nodes and relationships in batched `UNWIND` transactions.
+The script creates `UNIQUE` constraints (`Brand.key`, `Ingredient.key`, `Enzyme.name`, `Food.key`, `DrugClass.name`, `Condition.name`, `Person.name`) and idempotently `MERGE`s all nodes and relationships (including `Food -[:INTERACTS_WITH]-> Ingredient` and `SPACE_APART` edges, 0 dropped) in batched `UNWIND` transactions.
+
+### Native Relate CLI `push --dry-run` (HTTP Query API v2)
+
+Relate v1.6.0 also includes a built-in `relate push` planner that inspects constraints and batches without touching the remote:
+
+```bash
+NEO4J_USERNAME=neo4j NEO4J_PASSWORD=dryrun-not-sent \
+relate push --to "http://127.0.0.1:7474" --database ./data/medclash.rl \
+  --merge-key Condition:name --merge-key DrugClass:name --merge-key Food:key \
+  --dry-run --allow-plaintext
+```
+
+Observed live against `data/medclash.rl`: plans all **20 entity batches** (`Brand`, `Ingredient`, `Enzyme`, `Person`, `Condition`, `DrugClass`, `Food`, plus all relationship types) in one command (`nothing was sent`).
+
+### Reverse Direction: Pull a Subgraph from Neo4j into Relate (`scripts/pull_from_neo4j.py`)
+
+```bash
+# Preview the pull plan offline
+python scripts/pull_from_neo4j.py --person Grandpa --dry-run
+
+# Offline round-trip verification (produces a standalone 57 KB .rl with constraints + brand_vec)
+python scripts/pull_from_neo4j.py --person Grandpa --simulate-from data/medclash.rl --out /tmp/grandpa.rl
+
+# Or native Relate CLI pull over HTTP Query API v2:
+relate pull --from .env \
+  --query "MATCH (p:Person {name:'Grandpa'})-[t:TAKES]->(b:Brand)-[c:CONTAINS]->(i:Ingredient) RETURN p, t, b, c, i" \
+  --database ./grandpa.rl
+```
+
+### Agent Ergonomics: Measured TOON Savings & `relate agent-context`
+
+- **TOON (`--toon`) vs JSON:** Measured live via `python scripts/benchmark_toon.py` — **45.9% fewer tokens** on native `relate query --toon` vs compact `--json` (5 queries, up to 60.8%) and **59.7% fewer tokens** on `agent/ask.py` LLM context vs pretty JSON (54.8% vs compact JSON, up to 83.3%; full table in [`agent/TOON_BENCHMARK.md`](../agent/TOON_BENCHMARK.md)).
+- **Compact agent briefing:** `relate agent-context` prints the full Relate v1.6.0 command/flag/exit-code briefing in a single call for autonomous agents.
 
 ---
 

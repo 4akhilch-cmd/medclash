@@ -12,6 +12,7 @@ RETURN
   b2.key AS brand2_key,
   i2.name AS ingredient2,
   r.severity AS severity,
+  coalesce(r.evidence_level, 'FDA Drug Label (DailyMed)') AS evidence_level,
   r.effect AS effect,
   b1.name + ' (' + i1.name + ') and ' + b2.name + ' (' + i2.name + ') interact directly: ' + r.effect AS explain,
   coalesce(r.source, 'FDA Drug Label') AS source,

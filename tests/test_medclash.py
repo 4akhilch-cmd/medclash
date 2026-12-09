@@ -528,3 +528,80 @@ def test_indian_diet_food_interactions(client: MedClashClient) -> None:
     for r in palak_warf + alc + cipro:
         assert str(r["source"]).startswith("http")
         assert re.search(r"\bsafe\b", str(r["explain"]), re.IGNORECASE) is None
+
+
+def test_every_clash_edge_has_severity_evidence_and_source(client: MedClashClient) -> None:
+    """Verify every clash/enzyme/spacing edge in medclash.rl has severity, evidence_level, and an HTTP source URL."""
+    allowed_evidence = {
+        "FDA Boxed Warning / Contraindicated",
+        "FDA Safety Communication",
+        "FDA Drug Label (DailyMed)",
+        "EMA / MHRA / UK EMC SmPC",
+        "FDA CYP Table (Regulatory)",
+        "FDA / Regulatory Class Guidance",
+    }
+    db = relate.connect(str(DATA_DIR / "medclash.rl"), read_only=True)
+    try:
+        edge_queries = [
+            (
+                "INTERACTS_WITH",
+                "MATCH ()-[r:INTERACTS_WITH]->() RETURN r.severity AS severity, r.evidence_level AS evidence_level, r.source AS source",
+            ),
+            (
+                "METABOLIZED_BY",
+                "MATCH ()-[r:METABOLIZED_BY]->() RETURN 'info' AS severity, r.evidence_level AS evidence_level, r.source AS source",
+            ),
+            (
+                "INHIBITS",
+                "MATCH ()-[r:INHIBITS]->() RETURN r.strength AS severity, r.evidence_level AS evidence_level, r.source AS source",
+            ),
+            (
+                "INDUCES",
+                "MATCH ()-[r:INDUCES]->() RETURN r.strength AS severity, r.evidence_level AS evidence_level, r.source AS source",
+            ),
+            (
+                "SPACE_APART",
+                "MATCH ()-[r:SPACE_APART]->() RETURN r.severity AS severity, r.evidence_level AS evidence_level, r.source AS source",
+            ),
+        ]
+        total_edges = 0
+        for rel_name, cypher in edge_queries:
+            rows = list(db.execute(cypher))
+            assert len(rows) > 0, f"No {rel_name} edges found"
+            total_edges += len(rows)
+            for idx, row in enumerate(rows):
+                assert row["severity"] and str(row["severity"]).strip(), f"{rel_name}[{idx}] missing severity"
+                assert row["evidence_level"] in allowed_evidence, (
+                    f"{rel_name}[{idx}] invalid/missing evidence_level: {row['evidence_level']!r}"
+                )
+                assert str(row["source"] or "").startswith("http"), (
+                    f"{rel_name}[{idx}] missing HTTP source URL: {row['source']!r}"
+                )
+        assert total_edges >= 140
+    finally:
+        db.close()
+
+    # Also verify live clash, food, and spacing queries return evidence_level, severity, and source
+    res = client.check_cabinet(
+        ["dolo650", "sinarest", "ecosprin75", "brufen400", "clopilet75", "omez20", "atorva10", "claribid500"],
+        ["grapefruitjuice"],
+    )
+    assert len(res["clashes"]) >= 6
+    for c in res["clashes"]:
+        assert c.get("severity") in {"major", "moderate", "minor"}, f"Missing severity in {c}"
+        assert c.get("evidence_level") in allowed_evidence, f"Missing evidence_level in {c}"
+        assert str(c.get("source", "")).startswith("http"), f"Missing source URL in {c}"
+
+    foods = client.food_interactions(["warf5", "ciplox500"], ["palak", "chai"])
+    assert len(foods) >= 2
+    for f_row in foods:
+        assert f_row.get("severity") in {"major", "moderate", "minor"}
+        assert f_row.get("evidence_level") in allowed_evidence
+        assert str(f_row.get("source", "")).startswith("http")
+
+    sp = client.spacing(["thyronorm50", "shelcal500"], ["milk"])
+    assert len(sp) >= 2
+    for s_row in sp:
+        assert s_row.get("severity") in {"major", "moderate", "minor"}
+        assert s_row.get("evidence_level") in allowed_evidence
+        assert str(s_row.get("source", "")).startswith("http")

@@ -1,10 +1,10 @@
-food_key,ingredient_key,severity,effect,source
-leafygreens,warfarin,major,Vitamin K in palak spinach and methi antagonizes warfarin; keep leafy-green intake consistent and monitor INR.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=warfarin
-alcohol,paracetamol,major,Regular or heavy alcohol with paracetamol increases liver toxicity risk via CYP2E1.,https://www.fda.gov/drugs/information-drug-class/acetaminophen-information
-alcohol,metformin,major,Excessive alcohol intake with metformin increases the risk of lactic acidosis.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=metformin
-alcohol,warfarin,major,Alcohol alters warfarin metabolism and can cause INR instability or serious bleeding.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=warfarin
-alcohol,ibuprofen,moderate,Combining alcohol with ibuprofen increases stomach irritation and gastrointestinal bleeding risk.,https://www.fda.gov/drugs/drug-safety-and-availability/fda-drug-safety-communication-nsaid
-alcohol,diclofenac,moderate,Combining alcohol with diclofenac increases gastrointestinal bleeding and liver stress risk.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diclofenac
-alcohol,aspirin,moderate,Combining alcohol with aspirin increases upper gastrointestinal bleeding risk.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=aspirin
-caffeine,ciprofloxacin,moderate,Ciprofloxacin inhibits CYP1A2 metabolism of caffeine which can raise caffeine levels and cause jitteriness or palpitations.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ciprofloxacin
-dairy,ciprofloxacin,moderate,Calcium in milk curd or paneer binds ciprofloxacin and markedly reduces antibiotic absorption.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ciprofloxacin
+food_key,ingredient_key,severity,effect,source,evidence_level
+leafygreens,warfarin,major,Vitamin K in palak spinach and methi antagonizes warfarin; keep leafy-green intake consistent and monitor INR.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=warfarin,FDA Drug Label (DailyMed)
+alcohol,paracetamol,major,Regular or heavy alcohol with paracetamol increases liver toxicity risk via CYP2E1.,https://www.fda.gov/drugs/information-drug-class/acetaminophen-information,FDA Drug Label (DailyMed)
+alcohol,metformin,major,Excessive alcohol intake with metformin increases the risk of lactic acidosis.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=metformin,FDA Drug Label (DailyMed)
+alcohol,warfarin,major,Alcohol alters warfarin metabolism and can cause INR instability or serious bleeding.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=warfarin,FDA Drug Label (DailyMed)
+alcohol,ibuprofen,moderate,Combining alcohol with ibuprofen increases stomach irritation and gastrointestinal bleeding risk.,https://www.fda.gov/drugs/drug-safety-and-availability/fda-drug-safety-communication-nsaid,FDA Safety Communication
+alcohol,diclofenac,moderate,Combining alcohol with diclofenac increases gastrointestinal bleeding and liver stress risk.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diclofenac,FDA Drug Label (DailyMed)
+alcohol,aspirin,moderate,Combining alcohol with aspirin increases upper gastrointestinal bleeding risk.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=aspirin,FDA Drug Label (DailyMed)
+caffeine,ciprofloxacin,moderate,Ciprofloxacin inhibits CYP1A2 metabolism of caffeine which can raise caffeine levels and cause jitteriness or palpitations.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ciprofloxacin,FDA Drug Label (DailyMed)
+dairy,ciprofloxacin,moderate,Calcium in milk curd or paneer binds ciprofloxacin and markedly reduces antibiotic absorption.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ciprofloxacin,FDA Drug Label (DailyMed)

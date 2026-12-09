@@ -229,12 +229,13 @@ def generate_cypher_statements() -> list[str]:
         rtype = row["rel_type"].strip()
         enz = row["enzyme"].strip()
         src = row["source"].strip()
+        ev = (row.get("evidence_level") or "FDA CYP Table (Regulatory)").strip()
         if rtype == "METABOLIZED_BY":
             role = row["role"].strip() or "major"
-            props = f"{{role: {_cypher_str(role)}, source: {_cypher_str(src)}}}"
+            props = f"{{role: {_cypher_str(role)}, source: {_cypher_str(src)}, evidence_level: {_cypher_str(ev)}}}"
         else:
             strength = row["strength"].strip() or "moderate"
-            props = f"{{strength: {_cypher_str(strength)}, source: {_cypher_str(src)}}}"
+            props = f"{{strength: {_cypher_str(strength)}, source: {_cypher_str(src)}, evidence_level: {_cypher_str(ev)}}}"
         stmts.append(
             f"MATCH (x:{etype} {{key: {_cypher_str(ekey)}}}), "
             f"(e:Enzyme {{name: {_cypher_str(enz)}}}) "
@@ -245,23 +246,27 @@ def generate_cypher_statements() -> list[str]:
     for row in sorted(
         interactions, key=lambda r: (r["ingredient1_key"], r["ingredient2_key"])
     ):
+        ev = (row.get("evidence_level") or "FDA Drug Label (DailyMed)").strip()
         stmts.append(
             f"MATCH (a:Ingredient {{key: {_cypher_str(row['ingredient1_key'])}}}), "
             f"(b:Ingredient {{key: {_cypher_str(row['ingredient2_key'])}}}) "
             f"CREATE (a)-[:INTERACTS_WITH {{severity: {_cypher_str(row['severity'])}, "
             f"effect: {_cypher_str(row['effect'])}, "
-            f"source: {_cypher_str(row['source'])}}}]->(b);"
+            f"source: {_cypher_str(row['source'])}, "
+            f"evidence_level: {_cypher_str(ev)}}}]->(b);"
         )
 
     for row in sorted(
         food_interactions, key=lambda r: (r["food_key"], r["ingredient_key"])
     ):
+        ev = (row.get("evidence_level") or "FDA Drug Label (DailyMed)").strip()
         stmts.append(
             f"MATCH (f:Food {{key: {_cypher_str(row['food_key'])}}}), "
             f"(i:Ingredient {{key: {_cypher_str(row['ingredient_key'])}}}) "
             f"CREATE (f)-[:INTERACTS_WITH {{severity: {_cypher_str(row['severity'])}, "
             f"effect: {_cypher_str(row['effect'])}, "
-            f"source: {_cypher_str(row['source'])}}}]->(i);"
+            f"source: {_cypher_str(row['source'])}, "
+            f"evidence_level: {_cypher_str(ev)}}}]->(i);"
         )
 
     # 11b. SPACE_APART timing relationships (Ingredient -> Ingredient|Food)
@@ -270,12 +275,16 @@ def generate_cypher_statements() -> list[str]:
         key=lambda r: (r["src_type"], r["src_key"], r["dst_type"], r["dst_key"]),
     ):
         hours = int(row["hours"])
+        sev = "major" if hours >= 4 else "moderate"
+        ev = (row.get("evidence_level") or "FDA Drug Label (DailyMed)").strip()
         stmts.append(
             f"MATCH (a:{row['src_type']} {{key: {_cypher_str(row['src_key'])}}}), "
             f"(b:{row['dst_type']} {{key: {_cypher_str(row['dst_key'])}}}) "
             f"CREATE (a)-[:SPACE_APART {{hours: {hours}, "
+            f"severity: {_cypher_str(sev)}, "
             f"reason: {_cypher_str(row['reason'])}, "
-            f"source: {_cypher_str(row['source'])}}}]->(b);"
+            f"source: {_cypher_str(row['source'])}, "
+            f"evidence_level: {_cypher_str(ev)}}}]->(b);"
         )
 
     # 12. TAKES relationships (household)

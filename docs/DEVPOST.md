@@ -19,16 +19,16 @@ Across India, family caregivers routinely juggle 5+ daily medicines for elderly 
 
 ## What It Does
 
-MedClash turns a family's medicine box into an offline-first property graph powered by **Relate by Neo4j**. One single-file store (`data/medclash.rl`) and 9 shared parameterised Cypher queries power three zero-key surfaces:
+MedClash turns a family's medicine box into an offline-first property graph powered by **Relate by Neo4j**. One single-file store (`data/medclash.rl`) and **12 shared parameterised Cypher queries** power three zero-key surfaces:
 
 1. **Zero-backend browser app (`@relate/relate-wasm` + OPFS):**
    - Search **800 verified Indian brands** with typo tolerance (`Bruffen`, `Doloo`) or **scan medicine strips offline** with Tesseract.js OCR.
-   - Trace **5 multi-hop clash rules** as interactive Cytoscape.js paths: duplicate ingredient (with daily mg sum), same drug class, CYP450 enzyme clashes (drugs + foods like grapefruit/alcohol), direct interactions, and `blocked_escape` (every CYP clearance route inhibited).
+   - Trace **6 multi-hop clash & spacing rules** as interactive Cytoscape.js paths: duplicate ingredient (with daily mg sum), same drug class, CYP450 enzyme clashes (drugs + foods), direct drug & Indian diet interactions (`grapefruit`, `alcohol`, `dairy`, `leafygreens`, `caffeine`), `blocked_escape` (every CYP clearance route inhibited), and `SPACE_APART` dose spacing + daily pill timetable.
    - Click **Show Cypher** + **Under the hood** for exact queries and millisecond timings, click **Apply swap** on `NOT EXISTS`-verified alternatives with no clash found in our data, toggle **English / हिन्दी / తెలుగు**, and export a **Doctor Visit Sheet** (Print/PDF or WhatsApp text).
-2. **Grounded Caregiver Assistant (`agent/ask.py`) + Relate MCP (`agent/mcp.json`):**
-   - Runs offline by default (optional free-tier `--gemini` phrasing). Calls only named Cypher queries, refuses to hallucinate on unknown brands, prints exact Relate queries + ms timings via `--explain`, and persists household updates (`"Mom started Crocin Cold & Flu"`) as ACID `(:Person)-[:TAKES]->(:Brand)` edges.
-3. **Python CLI + Optional Neo4j Bridge (`scripts/push_to_neo4j.py`):**
-   - Inspect cabinets via `python -m medclash`, query in compact `--toon` format, serve over HTTP/Bolt/MCP (`relate serve`), or push the exact graph to Neo4j Aura Free / local when a clinic wants a shared pharmacist dashboard (`docs/NEO4J.md`).
+2. **Grounded Caregiver Assistant (`agent/ask.py`) + Relate MCP (`agent/mcp/`):**
+   - Runs offline by default (optional free-tier `--gemini` phrasing using compact **TOON** context, saving **45.9%–59.7%** tokens vs JSON). Calls only named Cypher queries, refuses to hallucinate on unknown brands, prints exact Relate queries + ms timings via `--explain`, emits `--toon` tables, and persists household updates (`"Mom started Crocin Cold & Flu"`) as ACID `(:Person)-[:TAKES]->(:Brand)` edges (verified under concurrent caregivers in `scripts/family_sync.py`).
+3. **Python CLI + Bidirectional Neo4j Bridge (`scripts/push_to_neo4j.py`, `scripts/pull_from_neo4j.py`):**
+   - Inspect cabinets (`python -m medclash household`), check Indian diet dose spacing (`medclash spacing`), generate a daily pill schedule (`medclash timetable`), query in compact `--toon` format, install Relate's agent skill (`relate skill install`), serve over HTTP/Bolt/MCP (`relate serve`), or push/pull the exact graph (all **924 nodes** and **1,271 relationships**) with Neo4j Aura Free or local Neo4j (`docs/NEO4J.md`).
 
 ---
 
@@ -36,15 +36,17 @@ MedClash turns a family's medicine box into an offline-first property graph powe
 
 | Relate Capability | Exact File(s) in Repo |
 |---|---|
-| **Single-file `.rl` store** (921 nodes, 1,245 relationships: 800 Brands, 68 Ingredients, 6 CYP Enzymes, 4 Foods, 27 DrugClasses, 13 Conditions, 3 Persons) | `data/medclash.rl`, `data/build.py`, `data/export/stats.json` |
-| **5 multi-hop Cypher 25 clash rules** (`2–4` hops + `all()` blocked-escape) | `queries/duplicate_ingredient.cypher`, `queries/same_class.cypher`, `queries/enzyme_clash.cypher`, `queries/direct_interaction.cypher`, `queries/blocked_escape.cypher` |
+| **Single-file `.rl` store** (924 nodes, 1,271 relationships: 800 Brands, 68 Ingredients, 6 CYP Enzymes, 7 Foods, 27 DrugClasses, 13 Conditions, 3 Persons) | `data/medclash.rl`, `data/build.py`, `data/export/stats.json` |
+| **12 shared Cypher 25 queries** (5 clash rules + `food_interaction`, `spacing`, `timetable`, `safer_swap`, `find_brand`, `find_brand_hybrid`, `household_cabinet`) | `queries/*.cypher` (all 12 files) |
 | **`NOT EXISTS` zero-clash swap proof** | `queries/safer_swap.cypher` |
+| **`SPACE_APART` dose spacing & daily timetable** (10 edges across drugs & Indian diet items) | `queries/spacing.cypher`, `queries/timetable.cypher`, `data/medclash/timetable.py` |
 | **Hybrid `FULLTEXT` (`brand_ft`) + `VECTOR` (`brand_vec`, 64-dim cosine) search** | `queries/find_brand_hybrid.cypher`, `queries/find_brand.cypher`, `data/medclash/trigram.py`, `web/src/trigram.ts` |
-| **4 `UNIQUE` constraints + ACID `TAKES` transactions** | `data/build.py`, `agent/tools.py`, `web/src/db.ts` |
+| **4 `UNIQUE` constraints + concurrent ACID WAL transactions** | `data/build.py`, `agent/tools.py`, `scripts/family_sync.py`, `web/src/db.ts` |
 | **In-browser `@relate/relate-wasm` + OPFS Web Worker + engine telemetry** | `web/src/db.ts`, `web/src/opfsSync.ts`, `web/src/relateOpfs.worker.ts` |
-| **Built-in Relate MCP server (`--mcp stdio --read-only --safe`)** | `agent/mcp.json`, `agent/mcp_smoke.py` |
+| **Built-in Relate MCP server (`--mcp stdio --read-only --safe`) + live transcript** | `agent/mcp/*.json`, `agent/mcp_smoke.py`, `agent/mcp/TRANSCRIPT.md` |
+| **TOON compact LLM output (`--toon`) + `relate skill install`** | `agent/toon.py`, `agent/TOON_BENCHMARK.md`, `agent/SKILL_DISCOVERY.md` |
 | **"Show your working" query timings (`--explain`)** | `agent/ask.py`, `agent/tools.py` |
-| **"Connect when needed" Neo4j Bolt bridge + 3 pharmacist queries** | `scripts/push_to_neo4j.py`, `docs/NEO4J.md` |
+| **Bidirectional Neo4j Bolt bridge (push all 924 nodes & 1,271 rels + subgraph pull)** | `scripts/push_to_neo4j.py`, `scripts/pull_from_neo4j.py`, `docs/NEO4J.md`, `docs/RELATE.md` |
 
 ---
 
@@ -57,7 +59,8 @@ MedClash turns a family's medicine box into an offline-first property graph powe
 
 ### Proof in Numbers
 - **64% missed by flat pairwise tables** across the 3 demo cabinets with food interactions (`JUDGES.md`).
-- **31 Python `pytest` tests** (`tests/` + `agent/tests/`) + **15 TypeScript Vitest tests** (`web/tests/`) pass 100% offline.
+- **45.9%–59.7% fewer LLM prompt tokens** with Relate TOON vs JSON (`agent/TOON_BENCHMARK.md`).
+- **44 Python `pytest` tests** (`tests/` + `agent/tests/`) + **25 TypeScript Vitest tests** (`web/tests/`, 10 test files) pass 100% offline.
 
 ---
 
