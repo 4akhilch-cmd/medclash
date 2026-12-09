@@ -205,6 +205,14 @@ PERSON_KINSHIP_ALIASES: dict[str, str] = {
     "dada": "Grandpa",
     "nanaji": "Grandpa",
     "nana": "Grandpa",
+    "thatha": "Grandpa",
+    "thatayya": "Grandpa",
+    "tatayya": "Grandpa",
+    "thaatha": "Grandpa",
+    "tata": "Grandpa",
+    "dadajee": "Grandpa",
+    "grandpapa": "Grandpa",
+    "తాతగారు": "Grandpa",
     "दादाजी": "Grandpa",
     "दादा": "Grandpa",
     "नानाजी": "Grandpa",
@@ -218,6 +226,11 @@ PERSON_KINSHIP_ALIASES: dict[str, str] = {
     "dadiji": "Grandma",
     "nani": "Grandma",
     "naniji": "Grandma",
+    "ammamma": "Grandma",
+    "nanamma": "Grandma",
+    "nannamma": "Grandma",
+    "ammama": "Grandma",
+    "nanumma": "Grandma",
     "दादी": "Grandma",
     "दादीजी": "Grandma",
     "नानी": "Grandma",
@@ -232,6 +245,7 @@ PERSON_KINSHIP_ALIASES: dict[str, str] = {
     "maa": "Mom",
     "ammi": "Mom",
     "amma": "Mom",
+    "mummyji": "Mom",
     "माँ": "Mom",
     "मां": "Mom",
     "मम्मी": "Mom",
@@ -244,6 +258,9 @@ PERSON_KINSHIP_ALIASES: dict[str, str] = {
     "papa": "Dad",
     "pitaji": "Dad",
     "abba": "Dad",
+    "nanna": "Dad",
+    "nanna garu": "Dad",
+    "daddy": "Dad",
     "पापा": "Dad",
     "पिताजी": "Dad",
     "अब्बा": "Dad",
@@ -293,6 +310,7 @@ UNKNOWN_PERSON_RE = re.compile(
     r"\b(?:[Cc]an|[Cc]ould|[Ss]hould|[Mm]ay|[Dd]oes|[Ww]ill|[Kk]ya)\s+([A-Za-z][A-Za-z]{1,24})\s+"
     r"(?:take|have|drink|eat|use|start|add|le|kha|pee)\b"
     r"|\b([A-Z][A-Za-z]{1,24})'s\s+(?:cabinet|medicines?|pills?|tablets?)\b"
+    r"|\b(?:for|about|of)\s+([A-Z][a-z]{2,24})\b(?!\s*\d)"
 )
 
 
@@ -308,7 +326,7 @@ def _detect_unknown_person(question: str, known_people: list[str]) -> str | None
     m = UNKNOWN_PERSON_RE.search(question)
     if not m:
         return None
-    cand = (m.group(1) or m.group(2) or "").strip()
+    cand = (m.group(1) or m.group(2) or m.group(3) or "").strip()
     if not cand:
         return None
     if cand.lower() in STOP_WORDS and cand.lower() not in FAMILY_ROLE_NAMES:
@@ -554,6 +572,13 @@ def answer_offline(question: str, tools: MedClashTools) -> dict[str, Any]:
         cabinet_keys = [r["brand_key"] for r in cabinet_rows]
         cabinet_names = [r["brand"] for r in cabinet_rows]
 
+    unknown_note = (
+        f"Unknown household member '{unknown_person}'. Known household members: "
+        f"{', '.join(people) or 'none'}.\n"
+        if unknown_person
+        else ""
+    )
+
     # If the user asked about an unknown brand and we have no foods or cabinet-only intent
     if unresolved_phrases and not resolved_brands and not foods:
         missing = ", ".join(unresolved_phrases)
@@ -564,7 +589,7 @@ def answer_offline(question: str, tools: MedClashTools) -> dict[str, Any]:
         )
         return {
             "intent": "unknown_brand",
-            "verdict": "NOT_FOUND",
+            "verdict": "UNKNOWN_PERSON" if unknown_person else "NOT_FOUND",
             "person": person,
             "clashes": [],
             "swaps": {},
@@ -580,7 +605,7 @@ def answer_offline(question: str, tools: MedClashTools) -> dict[str, Any]:
         )
         return {
             "intent": "no_entities",
-            "verdict": "NOT_FOUND",
+            "verdict": "UNKNOWN_PERSON" if unknown_person else "NOT_FOUND",
             "clashes": [],
             "swaps": {},
             "text": text,
@@ -624,24 +649,29 @@ def answer_offline(question: str, tools: MedClashTools) -> dict[str, Any]:
         if swap_lines:
             lines.append("")
             lines.extend(swap_lines)
-    elif unknown_person:
-        verdict = "UNKNOWN_PERSON"
-        lines.append(
-            f"Verdict: Unknown household member '{unknown_person}' — no cabinet is stored in "
-            f"{tools.db_path.name}, so MedClash cannot check for clashes against their current "
-            "medicines. Record their medicines first (e.g. '<Name> started <Brand>')."
-        )
-    else:
+    elif not unknown_person:
         verdict = "NO_CLASH_FOUND"
         lines.append(
             "Verdict: No clash found in our data across duplicate ingredients, same drug class, "
             "CYP enzyme pathways, or documented direct interactions."
         )
 
+    if unknown_person:
+        verdict = "UNKNOWN_PERSON"
+        known = ", ".join(people) or "none"
+        lines.append("")
+        lines.append(
+            f"Verdict: Unknown household member '{unknown_person}' — no cabinet is stored in "
+            f"{tools.db_path.name}, so MedClash cannot check for clashes against their current "
+            f"medicines. Known household members: {known}. Ask about one of them, or record "
+            "this person's medicines first (e.g. '<Name> started <Brand>')."
+        )
+
     lines.extend(["", f"Disclaimer: {DISCLAIMER}"])
     return {
         "intent": "check",
         "verdict": verdict,
+        "known_people": people,
         "person": person,
         "brands_checked": [b["name"] for b in resolved_brands],
         "foods_checked": foods,

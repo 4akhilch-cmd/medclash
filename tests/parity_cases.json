@@ -105,7 +105,6 @@
     "foods": [],
     "expected_clash_keys": [
       "direct_interaction:clopilet75+omez20:clopidogrel+omeprazole",
-      "enzyme_clash:clopilet75:cyp1a2:omez20",
       "enzyme_clash:clopilet75:cyp2c19:omez20"
     ],
     "expected_types": [

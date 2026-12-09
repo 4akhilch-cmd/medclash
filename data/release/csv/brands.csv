@@ -823,3 +823,17 @@ zyloric300,Zyloric 300,Glaxo SmithKline Pharmaceuticals Ltd,Tablet,https://www.1
 zyncet,Zyncet,Torrent Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 zyncet-d,Zyncet-D,Torrent Pharmaceuticals Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
 zyrtec,Zyrtec,Dr Reddy's Laboratories Ltd,Tablet,https://raw.githubusercontent.com/junioralive/Indian-Medicine-Dataset/main/DATA/indian_medicine_data.csv
+cordarone200,Cordarone 200,Sanofi India,Tablet,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amiodarone
+viagra50,Viagra 50,Pfizer Ltd,Tablet,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sildenafil
+folitrax7.5,Folitrax 7.5,Pfizer Ltd,Tablet,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=methotrexate
+licab400,Licab 400,Intas Pharmaceuticals,Tablet,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lithium
+r-cin450,R-Cin 450,Lupin Ltd,Capsule,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rifampin
+tegretol200,Tegretol 200,Novartis India,Tablet,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=carbamazepine
+zycolchin0.5,Zycolchin 0.5,Zydus Cadila,Tablet,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=colchicine
+eptoin100,Eptoin 100,Abbott,Tablet,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=phenytoin
+domstal,Domstal,Torrent Pharmaceuticals,Tablet,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=domperidone
+azoran50,Azoran 50,GSK Pharmaceuticals,Tablet,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=azathioprine
+amaryl2,Amaryl 2,Sanofi India,Tablet,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=glimepiride
+eliquis2.5,Eliquis 2.5,Pfizer Ltd,Tablet,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=apixaban
+metolarxr50,Metolar XR 50,Cipla Ltd,Tablet,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=metoprolol
+amlong5,Amlong 5,Micro Labs Ltd,Tablet,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amlodipine

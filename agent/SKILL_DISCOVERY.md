@@ -74,7 +74,7 @@ constraints: 4
   person_name_unique: unique node :Person(name)
 ```
 
-Without even opening a write lease, the agent immediately learns that `medclash.rl` is a Parquet-backed `.rl` bundle with 921 nodes, 1,252 relationships, a full-text index (`brand_ft`), a 64-dim vector index (`brand_vec`), and 4 uniqueness constraints.
+Without even opening a write lease, the agent immediately learns that `medclash.rl` is a Parquet-backed `.rl` bundle with 982 nodes, 1,348 relationships, a full-text index (`brand_ft`), a 64-dim vector index (`brand_vec`), and 4 uniqueness constraints.
 
 ### Step 2 — Discover node labels in compact TOON format (4.96 ms)
 

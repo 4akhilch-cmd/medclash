@@ -5,25 +5,25 @@
   "relate_db_version": "1.6.0",
   "disclaimer": "Information only, not medical advice. Check with your doctor or pharmacist.",
   "graph_counts": {
-    "nodes": 982,
-    "relationships": 1348,
+    "nodes": 1013,
+    "relationships": 1384,
     "labels": {
-      "Brand": 824,
-      "Ingredient": 83,
+      "Brand": 838,
+      "Ingredient": 92,
       "Enzyme": 6,
       "Food": 7,
-      "DrugClass": 39,
+      "DrugClass": 47,
       "Condition": 20,
       "Person": 3
     },
     "relationship_types": {
-      "CONTAINS": 1063,
-      "METABOLIZED_BY": 56,
-      "INHIBITS": 15,
-      "INDUCES": 6,
-      "IN_CLASS": 80,
+      "CONTAINS": 1077,
+      "METABOLIZED_BY": 57,
+      "INHIBITS": 17,
+      "INDUCES": 8,
+      "IN_CLASS": 89,
       "USED_FOR": 39,
-      "INTERACTS_WITH": 67,
+      "INTERACTS_WITH": 75,
       "SPACE_APART": 11,
       "TAKES": 11
     },
@@ -31,24 +31,24 @@
   },
   "artifacts": {
     "medclash-india-graph.rl": {
-      "bytes": 1228800,
-      "sha256": "e5e20a286d5dc9d5d9f12050536de1ba0ef86dcd224b790f6c2721f032329c17"
+      "bytes": 1257472,
+      "sha256": "0f55c6832a3e60139e6c1fb38c8e77f44cc35f49a2d9fb26f36d5f305cfa9099"
     },
     "medclash-india-graph.cypher": {
-      "bytes": 647502,
-      "sha256": "a764092d0ed4ea1eac4d8400c23d9d12265c23a8f6c3dee93d23d66c62d682b6"
+      "bytes": 664386,
+      "sha256": "dbcfc94be484bf23bcc374de9f747435b23b2b4b77bb7fc92ad498798a4c89e8"
     }
   },
   "csv_files": {
     "brands.csv": {
-      "rows": 824,
-      "bytes": 121275,
-      "sha256": "6b59719211a1a88898b55a1fd335e8f70f06e8ba661c708101eb74019c7739b7"
+      "rows": 838,
+      "bytes": 123004,
+      "sha256": "488ef629f2ade0d1a38c99d431f6c01102e8286c815a4a0e29d018785c307bf2"
     },
     "classes.csv": {
-      "rows": 80,
-      "bytes": 2088,
-      "sha256": "f6a33a1742c7db64ec95c789b9c0074d2df40dc6b9e7e11470936cce348f5a27"
+      "rows": 89,
+      "bytes": 2339,
+      "sha256": "36346f18af51ee7e48caeaa6265827e920c54587bf83936c5f9479804e7eabb3"
     },
     "conditions.csv": {
       "rows": 39,
@@ -56,14 +56,14 @@
       "sha256": "7be44724d312e8cbe69dacce949fe72895ffb1169b0aa9e3b1b70f4633db8d0e"
     },
     "contains.csv": {
-      "rows": 1063,
-      "bytes": 26897,
-      "sha256": "ed170091d5109f7536b8227eb37fe62c35fdb0c44dddd12b0a9064425a5dfd4c"
+      "rows": 1077,
+      "bytes": 27259,
+      "sha256": "b8d119be26aa9d2d162114e559e5e69df9b561248cdbe08634967465e6c0d9b7"
     },
     "enzymes.csv": {
-      "rows": 80,
-      "bytes": 13894,
-      "sha256": "6b6b539748efd82b6a8bdf060f5dea7917c54c1c0ceae469a4f2ec58b3f293e2"
+      "rows": 84,
+      "bytes": 14728,
+      "sha256": "bce71fe001ef2c63b0d2f7abb2b6060bc6496c597e8634ddff23e6dcf0d13857"
     },
     "food_interactions.csv": {
       "rows": 9,
@@ -81,14 +81,14 @@
       "sha256": "b325b7cbbdd7db94b796ca608265d8a02a958768353136102c7f9cdae6c7752e"
     },
     "ingredients.csv": {
-      "rows": 83,
-      "bytes": 10460,
-      "sha256": "50f3138e55f92ff79f2dd380c3b3b04b6c00f2cbf68be03d28103cace9983e55"
+      "rows": 92,
+      "bytes": 11839,
+      "sha256": "1ef382a0d549e79b6321acdaf2c7c60e88ca422261c0699336c8a02d0a00346a"
     },
     "interactions.csv": {
-      "rows": 58,
-      "bytes": 13919,
-      "sha256": "8cf502137d8f90ab98d3ed27de2139878e98e9ee2cdb95a936e21f76f6c6469f"
+      "rows": 66,
+      "bytes": 16129,
+      "sha256": "d91032d69a4e36f1d077f69f3f35dd0cf1091f4a9ac41e001175697fd069ddb9"
     },
     "spacing.csv": {
       "rows": 11,

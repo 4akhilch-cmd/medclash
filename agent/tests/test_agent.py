@@ -248,6 +248,28 @@ def test_hindi_telugu_hinglish_kinship_person_resolution(temp_db: Path) -> None:
             _assert_medical_guardrails(r_unk["text"])
 
 
+def test_more_romanised_kinship_and_unknown_lists_members(temp_db: Path) -> None:
+    with MedClashTools(db_path=temp_db, queries_dir=FIXTURE_QUERIES_DIR) as tools:
+        r = answer_offline("Kya thatha brufen le sakte hain?", tools)
+        assert r["person"] == "Grandpa" and r["verdict"] == "CLASH_FOUND"
+        r = answer_offline("నాన్న Brufen వేసుకోవచ్చా?", tools)
+        assert r["person"] == "Dad"
+        r = answer_offline("అమ్మ Brufen", tools)
+        assert r["person"] == "Mom"
+        r = answer_offline("నానమ్మ Brufen", tools)
+        assert r["verdict"] == "UNKNOWN_PERSON"
+        for q in (
+            "Kya ammamma brufen le sakti hain?",
+            "Is Brufen safe for Ravi?",
+            "Can Ramesh take Brufen?",
+        ):
+            r = answer_offline(q, tools)
+            assert r["verdict"] == "UNKNOWN_PERSON", q
+            assert "No clash found" not in r["text"], q
+            assert "Known household members:" in r["text"], q
+            assert "Grandpa" in r["text"], q
+
+
 def test_hinglish_query_extracts_brand_and_person(temp_db: Path) -> None:
     with MedClashTools(db_path=temp_db, queries_dir=FIXTURE_QUERIES_DIR) as tools:
         res = answer_offline("क्या Grandpa Brufen ले सकते हैं?", tools)

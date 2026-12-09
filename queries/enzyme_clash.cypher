@@ -42,6 +42,8 @@ RETURN
 UNION ALL
 MATCH (b1:Brand)-[:CONTAINS]->(i1:Ingredient)-[m:METABOLIZED_BY]->(e:Enzyme)<-[r:INHIBITS|INDUCES]-(i2:Ingredient)<-[:CONTAINS]-(b2:Brand)
 WHERE b1.key IN $brands AND b2.key IN $brands AND b1.key <> b2.key AND i1.key <> i2.key
+  // Clinical noise filter: a weak inhibitor/inducer acting on a minor pathway is not a clash.
+  AND NOT (coalesce(m.role, '') = 'minor' AND coalesce(r.strength, '') = 'weak')
 RETURN
   'enzyme_clash' AS clash_type,
   b1.name AS brand1,

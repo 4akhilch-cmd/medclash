@@ -11,7 +11,7 @@
 > "Last month, I looked at my grandparent's medicine box. Three different strips — Dolo 650, Crocin Cold & Flu, and Sinarest. Different names, same paracetamol."
 
 ### `0:05 – 0:15` · Scene 1: Snap Two Strips (`demo/record-demo.mjs:173–196`)
-> "That's why I built MedClash. You just scan the strips right in your browser — offline OCR plus Relate's vector search matches 800 Indian brands with zero backend."
+> "That's why I built MedClash. You just scan the strips right in your browser — offline OCR plus Relate's vector search matches 838 Indian brands with zero backend."
 
 ### `0:15 – 0:24` · Scene 2: Hidden Clash Exposed + Hindi Toggle (`demo/record-demo.mjs:198–208`)
 > "Instantly, a red Relate graph path snaps open: both strips converge on paracetamol, easily crossing the 4,000-milligram daily limit. And one tap switches the whole explanation to Hindi or Telugu for family elders."

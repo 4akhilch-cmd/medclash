@@ -383,6 +383,16 @@ def run_benchmark(
         f"| **Latency p50 (ms)** | {flat_sum['p50_ms']} ms | **{rel_sum['p50_ms']} ms** |",
         f"| **Latency p95 (ms)** | {flat_sum['p95_ms']} ms | **{rel_sum['p95_ms']} ms** |",
         "",
+        *(
+            [
+                f"**Scores side by side:** main {rel_sum['passed']}/{rel_sum['total']} "
+                f"(tuned cases) | held-out {heldout_rel['passed']}/{heldout_rel['total']} "
+                f"({heldout_rel['pass_rate_pct']}%, unseen cases, see the Held-Out section below).",
+                "",
+            ]
+            if heldout_rel is not None
+            else []
+        ),
         "## Breakdown by Category",
         "",
         *cat_lines,
@@ -408,7 +418,7 @@ def run_benchmark(
                 "",
                 f"## Held-Out Benchmark (`{heldout_path.name}`, {len(heldout_rows)} Unseen Cases)",
                 "",
-                "Evaluated strictly as-is without modifying data or queries.",
+                "Evaluated strictly as-is without modifying data or queries. Misses are triaged in `eval/HELDOUT-MISSES.md`.",
                 "",
                 "| Metric | (a) Flat Pairwise Table | (b) MedClash on Relate |",
                 "|---|---:|---:|",
@@ -461,6 +471,11 @@ def main(argv: list[str] | None = None) -> int:
         cases_path=args.cases, db_path=args.db, out_path=args.out, heldout_path=heldout
     )
     print(json.dumps(summary, indent=2))
+    ho = summary.get("heldout")
+    line = f"MAIN {summary['relate']['passed']}/{summary['relate']['total']}"
+    if ho:
+        line += f" | HELD-OUT {ho['relate']['passed']}/{ho['relate']['total']} ({ho['relate']['pass_rate_pct']}%)"
+    print(line)
     return 0 if summary["relate"]["passed"] == summary["relate"]["total"] else 1
 
 

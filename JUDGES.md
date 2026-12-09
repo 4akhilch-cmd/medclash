@@ -21,7 +21,7 @@
 # 1. Install in a fresh venv
 python -m venv .venv
 .venv/Scripts/activate          # macOS/Linux: source .venv/bin/activate
-pip install -e . pytest mcp google-genai
+pip install relate-db==1.6.0 -e . pytest mcp google-genai
 
 # 2. Check all 3 demo household cabinets directly against data/medclash.rl
 python -m medclash household all
@@ -42,10 +42,13 @@ python agent/mcp_smoke.py
 
 ```bash
 # Python data, query, and caregiver agent tests (includes hallucination refusal + ACID memory)
-pytest tests agent/tests -v
+pytest tests agent/tests -v   # 72 tests: 48 in tests/ + 24 in agent/tests/
 
 # Browser Relate WASM tests, 10-cabinet parity check against data/medclash.rl, and production build
-cd web && npm install && npm test && npm run build
+cd web && npm install && npm test && npm run build   # 27 Vitest tests in 11 files
+
+# Benchmark: 40-case ablation (40/40 vs 9/40 flat) plus the 30-case held-out set (17/30, honest misses in eval/HELDOUT-MISSES.md)
+python eval/benchmark.py
 ```
 
 ---

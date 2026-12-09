@@ -8,7 +8,7 @@
 
 ## Use case
 
-In India, [49% of adults aged 60+ experience polypharmacy](https://pmc.ncbi.nlm.nih.gov/articles/PMC8173298/), [53.57% self-medicate](https://pmc.ncbi.nlm.nih.gov/articles/PMC7579319/), and CDSCO has banned hundreds of irrational fixed-dose combinations ([156 more in August 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11970505/)). In MedClash's curated dataset alone, **69 of 824 Indian brands** contain Paracetamol under different names — so buying **Dolo 650** and **Sinarest** at separate counters can quietly reach **4,100 mg/day** (above the [4,000 mg/day FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information)) unless a graph (`Brand → Ingredient → Enzyme / DrugClass`) exposes the path.
+In India, [49% of adults aged 60+ experience polypharmacy](https://pmc.ncbi.nlm.nih.gov/articles/PMC8173298/), [53.57% self-medicate](https://pmc.ncbi.nlm.nih.gov/articles/PMC7579319/), and CDSCO has banned hundreds of irrational fixed-dose combinations ([156 more in August 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11970505/)). In MedClash's curated dataset alone, **69 of 838 Indian brands** contain Paracetamol under different names — so buying **Dolo 650** and **Sinarest** at separate counters can quietly reach **4,100 mg/day** (above the [4,000 mg/day FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information)) unless a graph (`Brand → Ingredient → Enzyme / DrugClass`) exposes the path.
 
 MedClash solves this with a local, offline-first property graph built on **Relate by Neo4j**:
 - **Caregiver browser app (`@relate/relate-wasm`):** Fuzzy-search Indian brand names, toggle foods (grapefruit, alcohol), switch household members (Grandpa, Mom, Dad), inspect every clash as a Cytoscape.js graph path with **"Show Cypher"** and FDA source links, and view zero-clash alternatives.
@@ -17,7 +17,7 @@ MedClash solves this with a local, offline-first property graph built on **Relat
 
 ### How MedClash differs
 
-- **Indian brand-name resolution:** Maps 800 verified Indian brand names (`Dolo 650`, `Sinarest`, `Voveran 50`, `Telma-H`, `Ecosprin-AV 75`) directly to their active ingredients and strengths.
+- **Indian brand-name resolution:** Maps 838 verified Indian brand names (`Dolo 650`, `Sinarest`, `Voveran 50`, `Telma-H`, `Ecosprin-AV 75`) directly to their active ingredients and strengths.
 - **Duplicate-ingredient overdose sums:** Aggregates daily milligram totals across separate strips (e.g., `Dolo 650` + `Sinarest` reaching 4,100 mg/day vs. the 4,000 mg/day FDA adult paracetamol limit).
 - **Persistent household memory:** Stores `(:Person)-[:TAKES]->(:Brand)` edges inside the exact same `.rl` graph as the medical knowledge, updated in ACID transactions.
 - **Caregiver AI with path proofs:** Never writes free-form Cypher and never guesses from memory — every claim quotes a verified multi-hop Relate path and primary FDA/DailyMed source.
@@ -32,31 +32,31 @@ MedClash solves this with a local, offline-first property graph built on **Relat
   - `NOT EXISTS` negative pattern filtering (`safer_swap.cypher`) to verify alternatives with no clash found in our data
   - Dose-spacing & graph-generated daily pill timetable (`SPACE_APART` edges across medicines and Indian diet items: `spacing.cypher`, `timetable.cypher`)
   - Hybrid `FULLTEXT INDEX` (`brand_ft`) + `VECTOR INDEX` (`brand_vec`, 64-dim cosine char-trigram embeddings) for typo-tolerant Indian brand lookup (`find_brand_hybrid.cypher`, `find_brand.cypher`)
-  - 4 `UNIQUE` schema constraints + ACID WAL transactions (`commit` / `rollback`) with concurrent writer-lease sync (`scripts/family_sync.py`) for persistent household memory (`(:Person)-[:TAKES]->(:Brand)`)
+  - 4 `UNIQUE` constraints plus 65 `CREATE GRAPH TYPE` schema constraints (69 in total) + ACID WAL transactions (`commit` / `rollback`) with concurrent writer-lease sync (`scripts/family_sync.py`) for persistent household memory (`(:Person)-[:TAKES]->(:Brand)`)
   - Built-in **Relate MCP server** (`relate serve --mcp stdio --read-only --safe`, configs in `agent/mcp/` + live transcript in [`agent/mcp/TRANSCRIPT.md`](agent/mcp/TRANSCRIPT.md)), **TOON** compact LLM output (`--toon`), **`relate skill install`**, bidirectional **Neo4j Bolt bridge** (`scripts/push_to_neo4j.py`, `scripts/pull_from_neo4j.py`), and **`@relate/relate-wasm`** in-browser execution with OPFS persistence (`opfs://medclash`)
 
 > Full feature-by-feature Relate proof table with live commands: **[`docs/RELATE.md`](docs/RELATE.md)**
 
 ### What the graph models
 
-**Nodes (924 total)**
-- `(:Brand {name, key, manufacturer, form, source, vec})` (800) — Indian brand names with 64-dim `FLOAT32` char-trigram hash vectors (`brand_vec` cosine index) and full-text index (`brand_ft`)
-- `(:Ingredient {name, key, max_daily_mg, source})` (68) — Generic active ingredients (e.g. `Paracetamol`, `Ibuprofen`, `Atorvastatin`)
+**Nodes (1,013 total)**
+- `(:Brand {name, key, manufacturer, form, source, vec})` (838) — Indian brand names with 64-dim `FLOAT32` char-trigram hash vectors (`brand_vec` cosine index) and full-text index (`brand_ft`)
+- `(:Ingredient {name, key, max_daily_mg, source})` (92) — Generic active ingredients (e.g. `Paracetamol`, `Ibuprofen`, `Atorvastatin`)
 - `(:Enzyme {name})` (6) — Hepatic CYP enzymes (`CYP1A2`, `CYP2C9`, `CYP2C19`, `CYP2D6`, `CYP2E1`, `CYP3A4`)
 - `(:Food {name, key})` (7) — Interacting foods & Indian diet items (`Alcohol`, `Chai / coffee (caffeine)`, `Grapefruit juice`, `Leafy greens (palak / spinach / methi)`, `Milk curd & dairy (calcium)`, `St John's wort`, `Tobacco smoke`)
-- `(:DrugClass {name})` (27) — Pharmacological classes (`NSAID`, `Statin`, `PPI`, `ARB`, `Antiplatelet`, …)
-- `(:Condition {name})` (13) — Common uses (`Fever & Pain`, `Cold & Allergy`, `Acidity / GERD`, `Blood Pressure`, `Cholesterol`, …)
+- `(:DrugClass {name})` (47) — Pharmacological classes (`NSAID`, `Statin`, `PPI`, `ARB`, `Antiplatelet`, …)
+- `(:Condition {name})` (20) — Common uses (`Fever & Pain`, `Cold & Allergy`, `Acidity / GERD`, `Blood Pressure`, `Cholesterol`, …)
 - `(:Person {name, age})` (3) — Demo household members (`Grandpa`, `Mom`, `Dad`)
 
-**Relationships (1,271 total across 9 types)**
-- `(:Brand)-[:CONTAINS {mg}]->(:Ingredient)` (1,038)
-- `(:Ingredient)-[:METABOLIZED_BY {role: 'major'|'minor', source}]->(:Enzyme)` (48)
+**Relationships (1,384 total across 9 types)**
+- `(:Brand)-[:CONTAINS {mg}]->(:Ingredient)` (1,077)
+- `(:Ingredient)-[:METABOLIZED_BY {role: 'major'|'minor', source}]->(:Enzyme)` (56)
 - `(:Ingredient|Food)-[:INHIBITS {strength: 'strong'|'moderate'|'weak', source}]->(:Enzyme)` (15)
 - `(:Ingredient|Food)-[:INDUCES {strength, source}]->(:Enzyme)` (6)
-- `(:Ingredient)-[:IN_CLASS]->(:DrugClass)` (65)
-- `(:DrugClass)-[:USED_FOR]->(:Condition)` (27)
-- `(:Ingredient|Food)-[:INTERACTS_WITH {severity: 'major'|'moderate', effect, source}]->(:Ingredient)` (51: 42 drug-drug + 9 food-drug)
-- `(:Ingredient)-[:SPACE_APART {hours, reason, source}]->(:Ingredient|Food)` (10: 4 drug-drug + 6 drug-food)
+- `(:Ingredient)-[:IN_CLASS]->(:DrugClass)` (89)
+- `(:DrugClass)-[:USED_FOR]->(:Condition)` (39)
+- `(:Ingredient|Food)-[:INTERACTS_WITH {severity: 'major'|'moderate', effect, source}]->(:Ingredient)` (75: 66 drug-drug + 9 food-drug)
+- `(:Ingredient)-[:SPACE_APART {hours, reason, source}]->(:Ingredient|Food)` (11: 7 drug-drug + 4 drug-food)
 - `(:Person)-[:TAKES {dose, since}]->(:Brand)` (11)
 
 ## Setup and run
@@ -69,7 +69,7 @@ MedClash solves this with a local, offline-first property graph built on **Relat
 # 1. Create venv and install medclash + dependencies
 python -m venv .venv
 .venv/Scripts/activate          # macOS/Linux: source .venv/bin/activate
-pip install -e . pytest mcp google-genai
+pip install relate-db==1.6.0 -e . pytest mcp google-genai
 
 # 2. Inspect Grandpa's household cabinet, dose spacing, and daily timetable via the CLI
 python -m medclash household Grandpa
@@ -160,7 +160,7 @@ relate skill install
 
 ## Where the data lives
 
-- **Committed Relate store:** `data/medclash.rl` (single-file mode, 924 nodes, 1,271 relationships, ready to query immediately).
+- **Committed Relate store:** `data/medclash.rl` (single-file mode, 1,013 nodes, 1,384 relationships, ready to query immediately).
 - **Browser WASM export:** `data/export/medclash.cypher` and `data/export/stats.json`.
 - **Shared Cypher query set:** `queries/*.cypher` (**12 named queries** shared by CLI, MCP/agent, and browser).
 - **Rebuild deterministically from CSVs:**
@@ -172,7 +172,7 @@ relate skill install
 
 Flat lookup tables check one pair of generics at a time; vector search alone retrieves similar text without proving a mechanism. In MedClash, **every warning is a verifiable multi-hop path** in Relate.
 
-**Reproducible 40-case offline ablation benchmark (`python eval/benchmark.py`, [`eval/RESULTS.md`](eval/RESULTS.md)):** **MedClash on Relate scores 40/40 (100.0%)** — **34/34 clashes & spacing rules caught, 0 missed, 0 false alarms, 30/30 traps passed** (`p50 123.4 ms`) vs **9/40 (22.5%)** for a flat pairwise generic interaction table (**5/34 caught, 29 missed, 0/30 traps passed**).
+**Reproducible 40-case offline ablation benchmark (`python eval/benchmark.py`, [`eval/RESULTS.md`](eval/RESULTS.md)):** **MedClash on Relate scores 40/40 (100.0%)** — **34/34 clashes & spacing rules caught, 0 missed, 0 false alarms, 30/30 traps passed** (`p50` about 85 ms on a developer laptop; run it yourself for your machine) vs **9/40 (22.5%)** for a flat pairwise generic interaction table (**5/34 caught, 29 missed, 0/30 traps passed**). **Held-out (30 unseen cases, `eval/heldout.jsonl`): 17/30 (56.7%)** vs 8/30 (26.7%) flat, reported next to the tuned score on purpose. All 13 misses are brands or edges missing from the data, not rule failures; each is triaged in [`eval/HELDOUT-MISSES.md`](eval/HELDOUT-MISSES.md).
 
 Running `python -m medclash household all` against `data/medclash.rl` surfaces verifiable multi-hop paths across all 5 clash rules for the demo household (Mom, Grandpa, Dad):
 
@@ -222,7 +222,7 @@ Food-enzyme paths work through the same multi-label `Ingredient|Food` traversal 
 | **Obsidian Markdown vault export (`[[wikilinks]]`)** | `scripts/export_vault.py` exports a household to Obsidian Markdown notes with `[[wikilinks]]` (or full-graph native `relate clone --to-snapshot-format markdown` via `--native`). |
 | **`NOT EXISTS` filtering & `SPACE_APART` scheduling** | `queries/safer_swap.cypher` proves zero-clash alternatives; `queries/spacing.cypher` and `queries/timetable.cypher` schedule pills around Indian diet items (`dairy`, `caffeine`, `leafygreens`). |
 | **Parameterised Cypher (12 shared queries)** | All 12 queries in `queries/*.cypher` use named parameters (`$brands`, `$foods`, `$person`, `$qvec`) — the caregiver agent never writes free-form Cypher. |
-| **Bidirectional Neo4j Bolt bridge** | `scripts/push_to_neo4j.py` (all 924 nodes & 1,271 rels) and `scripts/pull_from_neo4j.py` (pull a scoped subgraph back into a standalone `.rl`). |
+| **Bidirectional Neo4j Bolt bridge** | `scripts/push_to_neo4j.py` (all 1,013 nodes & 1,384 rels) and `scripts/pull_from_neo4j.py` (pull a scoped subgraph back into a standalone `.rl`). |
 
 ## Architecture & Screenshots
 
@@ -247,6 +247,10 @@ Every enzyme and interaction edge in the graph carries a `source` property point
 - **CYP450 substrates, inhibitors, and inducers:** U.S. FDA *Drug Development and Drug Interactions: Table of Substrates, Inhibitors and Inducers* (`fda.gov`, public domain).
 - **Direct drug-drug interactions & `max_daily_mg`:** U.S. FDA Drug Labels / openFDA `drug/label` API (CC0 / public domain).
 - **Full source, licence, and clinical audit trails:** See [`data/raw/LICENSES.md`](data/raw/LICENSES.md), [`data/raw/SOURCES.md`](data/raw/SOURCES.md), and [`data/AUDIT.md`](data/AUDIT.md). Automated CI checks run via [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+
+## Disclosure
+
+MedClash uses only open, cited data (see above). No patient data is collected, stored remotely or sent anywhere: the default mode makes zero network calls and needs no API keys. The optional `--gemini` phrasing mode sends only the already-computed evidence payload (never free-form Cypher) to the Gemini API when you supply your own key. The `relate-db==1.6.0` package is pinned in `requirements.txt` and `pyproject.toml`; install it with `pip install -r requirements.txt` (or `pip install relate-db==1.6.0`).
 
 ## Disclaimer
 

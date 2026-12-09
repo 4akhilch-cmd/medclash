@@ -31,6 +31,10 @@ jobs:
       - name: Run data, query, parity, and agent tests
         run: pytest tests agent/tests -v
 
+      - name: Run ablation benchmark and held-out set (report only)
+        continue-on-error: true
+        run: python eval/benchmark.py | tail -1
+
   web-wasm:
     name: Web (npm ci + test + build)
     runs-on: ubuntu-latest

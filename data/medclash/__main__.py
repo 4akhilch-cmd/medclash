@@ -23,8 +23,12 @@ def _print_result(title: str, result: dict) -> None:
         print(f"Foods:  {', '.join(result['foods'])}")
 
     clashes = result["clashes"]
+    has_other = bool(result.get("spacing") or result.get("food_interactions"))
     if not clashes:
-        print("\nNo clash found in our data.")
+        if has_other:
+            print("\nNo medicine-to-medicine clash found; see the food and dose-spacing warnings below.")
+        else:
+            print("\nNo clash found in our data.")
     else:
         print(f"\nFound {len(clashes)} clash(es):")
         for idx, c in enumerate(clashes, start=1):
@@ -72,7 +76,7 @@ def _print_result(title: str, result: dict) -> None:
 
     food_rows = result.get("food_interactions") or []
     if food_rows:
-        print(f"\nIndian diet & food guidance ({len(food_rows)} item(s)):")
+        print(f"\nDiet & food warnings ({len(food_rows)} item(s)):")
         for idx, frow in enumerate(food_rows, start=1):
             sev = str(frow.get("severity") or "").upper()
             print(f"\n  {idx}. [FOOD_INTERACTION] ({sev})")
@@ -86,7 +90,7 @@ def _print_result(title: str, result: dict) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="python -m medclash",
-        description="MedClash CLI — Indian medicine interaction checker powered by Relate",
+        description="MedClash CLI — family medicine-cabinet clash checker (India + US packs) powered by Relate",
     )
     parser.add_argument("--db", type=Path, default=None, help="Path to medclash.rl")
     parser.add_argument(

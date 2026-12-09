@@ -82,3 +82,12 @@ calciumcarbonate,Calcium Carbonate,2500,https://dailymed.nlm.nih.gov/dailymed/se
 dextromethorphan,Dextromethorphan,120,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=dextromethorphan,false,
 loratadine,Loratadine,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=loratadine,false,
 ticagrelor,Ticagrelor,180,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ticagrelor,false,
+amiodarone,Amiodarone,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amiodarone,true,Narrow therapeutic index; specialist-initiated only; excluded from automated swap suggestions.
+sildenafil,Sildenafil,100,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sildenafil,false,
+methotrexate,Methotrexate,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=methotrexate,true,Narrow therapeutic index; specialist-initiated only; excluded from automated swap suggestions.
+lithium,Lithium,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lithium,true,Narrow therapeutic index; specialist-initiated only; excluded from automated swap suggestions.
+rifampicin,Rifampicin,600,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rifampin,false,
+carbamazepine,Carbamazepine,1200,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=carbamazepine,false,
+colchicine,Colchicine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=colchicine,false,
+phenytoin,Phenytoin,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=phenytoin,false,
+azathioprine,Azathioprine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=azathioprine,true,Narrow therapeutic index; specialist-initiated only; excluded from automated swap suggestions.
