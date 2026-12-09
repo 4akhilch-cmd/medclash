@@ -135,6 +135,30 @@ def generate_cypher_statements() -> list[str]:
     stmts.append("CREATE CONSTRAINT enzyme_name_unique IF NOT EXISTS FOR (e:Enzyme) REQUIRE e.name IS UNIQUE;")
     stmts.append("CREATE CONSTRAINT person_name_unique IF NOT EXISTS FOR (p:Person) REQUIRE p.name IS UNIQUE;")
 
+    # 0b. Declarative Graph Type schema (Relate 1.6.0 ISO GQL)
+    graph_type_body = (
+        "{ "
+        "(:Brand => {key :: STRING NOT NULL, name :: STRING NOT NULL}), "
+        "(:Ingredient => {key :: STRING NOT NULL, name :: STRING NOT NULL}), "
+        "(:Enzyme => {name :: STRING NOT NULL}), "
+        "(:Food => {key :: STRING NOT NULL, name :: STRING NOT NULL}), "
+        "(:DrugClass => {name :: STRING NOT NULL}), "
+        "(:Condition => {name :: STRING NOT NULL}), "
+        "(:Person => {name :: STRING NOT NULL}), "
+        "(:Brand =>)-[:CONTAINS =>]->(:Ingredient =>), "
+        "()-[:METABOLIZED_BY => {evidence_level :: STRING NOT NULL, source :: STRING NOT NULL}]->(:Enzyme =>), "
+        "()-[:INHIBITS => {strength :: STRING NOT NULL, evidence_level :: STRING NOT NULL, source :: STRING NOT NULL}]->(:Enzyme =>), "
+        "()-[:INDUCES => {strength :: STRING NOT NULL, evidence_level :: STRING NOT NULL, source :: STRING NOT NULL}]->(:Enzyme =>), "
+        "(:Ingredient =>)-[:IN_CLASS =>]->(:DrugClass =>), "
+        "(:DrugClass =>)-[:USED_FOR =>]->(:Condition =>), "
+        "()-[:INTERACTS_WITH => {severity :: STRING NOT NULL, evidence_level :: STRING NOT NULL, source :: STRING NOT NULL}]->(:Ingredient =>), "
+        "(:Ingredient =>)-[:SPACE_APART => {hours :: INTEGER NOT NULL, severity :: STRING NOT NULL, evidence_level :: STRING NOT NULL, source :: STRING NOT NULL}]->(), "
+        "(:Person =>)-[:TAKES =>]->(:Brand =>) "
+        "}"
+    )
+    stmts.append(f"CREATE GRAPH TYPE medclash_schema {graph_type_body};")
+    stmts.append(f"ALTER CURRENT GRAPH TYPE SET {graph_type_body};")
+
     # 1. Brands
     for row in sorted(brands, key=lambda r: r["key"]):
         vec = trigram_vector(row["name"])

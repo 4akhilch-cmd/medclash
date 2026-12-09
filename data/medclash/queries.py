@@ -124,27 +124,39 @@ class MedClashClient:
         self.db_path = Path(db_path) if db_path else DEFAULT_DB_PATH
         self.queries_dir = Path(queries_dir) if queries_dir else DEFAULT_QUERIES_DIR
 
-    def run_query(
-        self, name: str, params: dict[str, Any] | None = None
+    def execute_read_only(
+        self, cypher: str, params: dict[str, Any] | None = None
     ) -> list[dict[str, Any]]:
-        """Execute a named query from `queries/` against the `.rl` file."""
-        cypher = load_query(name, self.queries_dir)
+        """Execute a Cypher query only after Relate 1.6.0 `db.classify()` proves it is read-only (`r`)."""
         expected = set(re.findall(r"\$([A-Za-z_][A-Za-z0-9_]*)", cypher))
         bound = {k: v for k, v in (params or {}).items() if k in expected}
 
-        db = relate.connect(str(self.db_path))
+        db = relate.connect(str(self.db_path), read_only=True)
         try:
+            summary = db.classify(cypher, bound)
+            if summary.query_type != "r":
+                raise PermissionError(
+                    f"Read-only safety gate rejected non-read Cypher query (query_type={summary.query_type!r})."
+                )
             return [dict(r) for r in db.execute(cypher, bound)]
         finally:
             db.close()
+
+    def run_query(
+        self, name: str, params: dict[str, Any] | None = None
+    ) -> list[dict[str, Any]]:
+        """Execute a named query from `queries/` against the `.rl` file through the read-only safety gate."""
+        cypher = load_query(name, self.queries_dir)
+        return self.execute_read_only(cypher, params)
 
     def find_brand(self, query: str, limit: int = 8) -> list[dict[str, Any]]:
         """Hybrid brand search via Relate FULLTEXT (`brand_ft`) + VECTOR (`brand_vec`)."""
         vec = trigram_vector(query)
         clean = query.strip()
-        if clean and (self.queries_dir / "find_brand_hybrid.cypher").exists():
+        ft_query = re.sub(r"[^A-Za-z0-9\s]+", " ", clean).strip()
+        if ft_query and (self.queries_dir / "find_brand_hybrid.cypher").exists():
             rows = self.run_query(
-                "find_brand_hybrid", {"query": clean, "vec": vec, "limit": limit}
+                "find_brand_hybrid", {"query": ft_query, "vec": vec, "limit": limit}
             )
             return rows[:limit]
         rows = self.run_query("find_brand", {"vec": vec, "limit": limit})
@@ -278,4 +290,5 @@ class MedClashClient:
             "foods": unique_foods,
             "clashes": clashes,
             "swaps": swaps,
+            "disclaimer": DISCLAIMER,
         }
