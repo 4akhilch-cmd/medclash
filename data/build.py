@@ -1,0 +1,366 @@
+"""Build data/medclash.rl (single-file Relate DB) + browser export from data/curated/*.csv.
+
+Deterministic and idempotent: running `python data/build.py` twice produces
+identical node/relationship counts and identical export artifacts.
+
+Outputs:
+- data/medclash.rl
+- data/export/medclash.cypher
+- data/export/stats.json
+- queries/trigram_examples.json
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import sys
+from pathlib import Path
+
+import relate
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = REPO_ROOT / "data"
+CURATED_DIR = DATA_DIR / "curated"
+EXPORT_DIR = DATA_DIR / "export"
+QUERIES_DIR = REPO_ROOT / "queries"
+DEFAULT_DB_PATH = DATA_DIR / "medclash.rl"
+
+if str(DATA_DIR) not in sys.path:
+    sys.path.insert(0, str(DATA_DIR))
+
+from medclash.trigram import DIM, trigram_vector
+
+ENZYMES = ["CYP3A4", "CYP2D6", "CYP2C9", "CYP2C19", "CYP1A2", "CYP2E1"]
+
+# Popularity priority for recognizable Indian household brands (used by safer_swap ordering).
+POPULAR_BRAND_RANKS: dict[str, int] = {
+    # Tier 10: top single-ingredient household swaps
+    "crocinadvance": 10,
+    "calpol500": 10,
+    "dolo650": 10,
+    "rosuvas10": 10,
+    "pan40": 10,
+    "facid20": 10,
+    "allegra120": 10,
+    "cetzine": 10,
+    "okacet10": 10,
+    "clopilet75": 10,
+    "amlong": 10,
+    "telma40": 10,
+    "glycomet500": 10,
+    "azithral500": 10,
+    "augmentin625": 10,
+    "thyronorm50": 10,
+    "atorva10": 10,
+    "omez20": 10,
+    "ecosprin75": 10,
+    "brufen400": 10,
+    "lasix40": 10,
+    # Tier 5: other well-known Indian household/combo brands
+    "calpol650": 5,
+    "p-250": 5,
+    "combiflam": 5,
+    "saridon": 5,
+    "d-coldtotal": 5,
+    "vicksaction500advanced": 5,
+    "sinarest": 5,
+    "crocincoldandflu": 5,
+    "meftal-spas": 5,
+    "disprin": 5,
+    "ecosprin150": 5,
+    "zerodolp": 5,
+    "nise": 5,
+    "nimulid": 5,
+    "chestoncold": 5,
+    "pan-d": 5,
+    "telma-h": 5,
+    "glycomet-gp1": 5,
+    "ecosprin-av75": 5,
+    "atorva20": 5,
+    "voveran50": 5,
+}
+
+TRIGRAM_EXAMPLE_NAMES = [
+    "Dolo 650",
+    "Sinarest",
+    "Crocin Cold & Flu",
+    "Calpol 500",
+    "Ecosprin 75",
+    "Brufen 400",
+    "Atorva 10",
+    "Telma 40",
+    "Glycomet 500",
+    "Pan 40",
+]
+
+
+def _cypher_str(val: str) -> str:
+    """Escape a Python string for single-quoted Cypher literal."""
+    escaped = val.replace("\\", "\\\\").replace("'", "\\'")
+    return f"'{escaped}'"
+
+
+def _fmt_vec(vec: list[float]) -> str:
+    parts = [f"{v:g}" for v in vec]
+    return f"vector([{', '.join(parts)}], {DIM}, FLOAT32)"
+
+
+def _read_csv(name: str) -> list[dict[str, str]]:
+    with open(CURATED_DIR / name, encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def generate_cypher_statements() -> list[str]:
+    """Generate deterministic Cypher statements to construct the full MedClash graph."""
+    stmts: list[str] = []
+
+    brands = _read_csv("brands.csv")
+    ingredients = _read_csv("ingredients.csv")
+    contains = _read_csv("contains.csv")
+    enzymes = _read_csv("enzymes.csv")
+    foods = _read_csv("foods.csv")
+    classes = _read_csv("classes.csv")
+    conditions = _read_csv("conditions.csv")
+    interactions = _read_csv("interactions.csv")
+    household = _read_csv("household.csv")
+
+    # 0. Uniqueness constraints (enforced at build and runtime)
+    stmts.append("CREATE CONSTRAINT brand_key_unique IF NOT EXISTS FOR (b:Brand) REQUIRE b.key IS UNIQUE;")
+    stmts.append("CREATE CONSTRAINT ingredient_key_unique IF NOT EXISTS FOR (i:Ingredient) REQUIRE i.key IS UNIQUE;")
+    stmts.append("CREATE CONSTRAINT enzyme_name_unique IF NOT EXISTS FOR (e:Enzyme) REQUIRE e.name IS UNIQUE;")
+    stmts.append("CREATE CONSTRAINT person_name_unique IF NOT EXISTS FOR (p:Person) REQUIRE p.name IS UNIQUE;")
+
+    # 1. Brands
+    for row in sorted(brands, key=lambda r: r["key"]):
+        vec = trigram_vector(row["name"])
+        pop = POPULAR_BRAND_RANKS.get(row["key"], 0)
+        stmts.append(
+            f"CREATE (:Brand {{key: {_cypher_str(row['key'])}, "
+            f"name: {_cypher_str(row['name'])}, "
+            f"manufacturer: {_cypher_str(row['manufacturer'])}, "
+            f"form: {_cypher_str(row['form'])}, "
+            f"popular: {pop}, "
+            f"source: {_cypher_str(row['source'])}, "
+            f"vec: {_fmt_vec(vec)}}});"
+        )
+
+    # 2. Ingredients
+    for row in sorted(ingredients, key=lambda r: r["key"]):
+        max_mg = row.get("max_daily_mg", "").strip()
+        if max_mg:
+            mg_part = f"max_daily_mg: {float(max_mg) if '.' in max_mg else int(max_mg)}, "
+        else:
+            mg_part = ""
+        stmts.append(
+            f"CREATE (:Ingredient {{key: {_cypher_str(row['key'])}, "
+            f"name: {_cypher_str(row['name'])}, "
+            f"{mg_part}"
+            f"source: {_cypher_str(row['source'])}}});"
+        )
+
+    # 3. Enzymes
+    for enz in ENZYMES:
+        stmts.append(f"CREATE (:Enzyme {{name: {_cypher_str(enz)}}});")
+
+    # 4. Foods
+    for row in sorted(foods, key=lambda r: r["key"]):
+        stmts.append(
+            f"CREATE (:Food {{key: {_cypher_str(row['key'])}, name: {_cypher_str(row['name'])}}});"
+        )
+
+    # 5. DrugClasses & Conditions (deduplicated, sorted)
+    drug_classes = sorted(
+        {r["drug_class"] for r in classes} | {r["drug_class"] for r in conditions}
+    )
+    for dc in drug_classes:
+        stmts.append(f"CREATE (:DrugClass {{name: {_cypher_str(dc)}}});")
+
+    cond_names = sorted({r["condition"] for r in conditions})
+    for cond in cond_names:
+        stmts.append(f"CREATE (:Condition {{name: {_cypher_str(cond)}}});")
+
+    # 6. Persons (from household.csv)
+    people: dict[str, int] = {}
+    for row in household:
+        people[row["person"]] = int(row["age"])
+    for person in sorted(people.keys()):
+        stmts.append(
+            f"CREATE (:Person {{name: {_cypher_str(person)}, age: {people[person]}}});"
+        )
+
+    # 7. CONTAINS relationships
+    for row in sorted(contains, key=lambda r: (r["brand_key"], r["ingredient_key"])):
+        mg_raw = row["mg"].strip()
+        mg_val = float(mg_raw) if "." in mg_raw else int(mg_raw)
+        stmts.append(
+            f"MATCH (b:Brand {{key: {_cypher_str(row['brand_key'])}}}), "
+            f"(i:Ingredient {{key: {_cypher_str(row['ingredient_key'])}}}) "
+            f"CREATE (b)-[:CONTAINS {{mg: {mg_val}}}]->(i);"
+        )
+
+    # 8. IN_CLASS relationships
+    for row in sorted(classes, key=lambda r: (r["ingredient_key"], r["drug_class"])):
+        stmts.append(
+            f"MATCH (i:Ingredient {{key: {_cypher_str(row['ingredient_key'])}}}), "
+            f"(c:DrugClass {{name: {_cypher_str(row['drug_class'])}}}) "
+            f"CREATE (i)-[:IN_CLASS]->(c);"
+        )
+
+    # 9. USED_FOR relationships
+    for row in sorted(conditions, key=lambda r: (r["drug_class"], r["condition"])):
+        stmts.append(
+            f"MATCH (c:DrugClass {{name: {_cypher_str(row['drug_class'])}}}), "
+            f"(d:Condition {{name: {_cypher_str(row['condition'])}}}) "
+            f"CREATE (c)-[:USED_FOR]->(d);"
+        )
+
+    # 10. Enzyme relationships (METABOLIZED_BY, INHIBITS, INDUCES)
+    for row in sorted(
+        enzymes,
+        key=lambda r: (r["entity_type"], r["entity_key"], r["rel_type"], r["enzyme"]),
+    ):
+        etype = row["entity_type"].strip()
+        ekey = row["entity_key"].strip()
+        rtype = row["rel_type"].strip()
+        enz = row["enzyme"].strip()
+        src = row["source"].strip()
+        if rtype == "METABOLIZED_BY":
+            role = row["role"].strip() or "major"
+            props = f"{{role: {_cypher_str(role)}, source: {_cypher_str(src)}}}"
+        else:
+            strength = row["strength"].strip() or "moderate"
+            props = f"{{strength: {_cypher_str(strength)}, source: {_cypher_str(src)}}}"
+        stmts.append(
+            f"MATCH (x:{etype} {{key: {_cypher_str(ekey)}}}), "
+            f"(e:Enzyme {{name: {_cypher_str(enz)}}}) "
+            f"CREATE (x)-[:{rtype} {props}]->(e);"
+        )
+
+    # 11. INTERACTS_WITH relationships
+    for row in sorted(
+        interactions, key=lambda r: (r["ingredient1_key"], r["ingredient2_key"])
+    ):
+        stmts.append(
+            f"MATCH (a:Ingredient {{key: {_cypher_str(row['ingredient1_key'])}}}), "
+            f"(b:Ingredient {{key: {_cypher_str(row['ingredient2_key'])}}}) "
+            f"CREATE (a)-[:INTERACTS_WITH {{severity: {_cypher_str(row['severity'])}, "
+            f"effect: {_cypher_str(row['effect'])}, "
+            f"source: {_cypher_str(row['source'])}}}]->(b);"
+        )
+
+    # 12. TAKES relationships (household)
+    for row in sorted(household, key=lambda r: (r["person"], r["brand_key"])):
+        dpd_raw = (row.get("doses_per_day") or "").strip()
+        dpd_part = f", doses_per_day: {int(dpd_raw)}" if dpd_raw else ""
+        stmts.append(
+            f"MATCH (p:Person {{name: {_cypher_str(row['person'])}}}), "
+            f"(b:Brand {{key: {_cypher_str(row['brand_key'])}}}) "
+            f"CREATE (p)-[:TAKES {{dose: {_cypher_str(row['dose'])}, "
+            f"since: {_cypher_str(row['since'])}{dpd_part}}}]->(b);"
+        )
+
+    # 13. Fulltext index on Brand(name, manufacturer) for hybrid search
+    # (Person.name, Brand.key, Ingredient.key, Enzyme.name are already indexed by their UNIQUE constraints.)
+    stmts.append(
+        "CREATE FULLTEXT INDEX brand_ft IF NOT EXISTS FOR (b:Brand) ON EACH [b.name, b.manufacturer];"
+    )
+
+    # 14. Vector index on Brand.vec
+    stmts.append(
+        "CREATE VECTOR INDEX brand_vec IF NOT EXISTS FOR (b:Brand) ON (b.vec) "
+        "OPTIONS {indexConfig: {`vector.dimensions`: 64, `vector.similarity_function`: 'cosine'}};"
+    )
+
+    return stmts
+
+
+def collect_stats(db: relate.Database) -> dict:
+    """Query exact node and relationship counts per label/type from the built DB."""
+    labels = ["Brand", "Ingredient", "Enzyme", "Food", "DrugClass", "Condition", "Person"]
+    rels = [
+        "CONTAINS",
+        "METABOLIZED_BY",
+        "INHIBITS",
+        "INDUCES",
+        "IN_CLASS",
+        "USED_FOR",
+        "INTERACTS_WITH",
+        "TAKES",
+    ]
+
+    node_counts = {}
+    for lbl in labels:
+        row = next(iter(db.execute(f"MATCH (n:{lbl}) RETURN count(n) AS c")))
+        node_counts[lbl] = int(row["c"])
+
+    rel_counts = {}
+    for rel in rels:
+        row = next(iter(db.execute(f"MATCH ()-[r:{rel}]->() RETURN count(r) AS c")))
+        rel_counts[rel] = int(row["c"])
+
+    total_nodes = int(next(iter(db.execute("MATCH (n) RETURN count(n) AS c")))["c"])
+    total_rels = int(next(iter(db.execute("MATCH ()-[r]->() RETURN count(r) AS c")))["c"])
+
+    return {
+        "nodes": total_nodes,
+        "relationships": total_rels,
+        "labels": node_counts,
+        "relationship_types": rel_counts,
+    }
+
+
+def write_trigram_examples(out_path: Path | None = None) -> list[dict]:
+    """Write queries/trigram_examples.json for Python <-> TypeScript parity testing."""
+    target = out_path or (QUERIES_DIR / "trigram_examples.json")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    examples = [
+        {"text": name, "name": name, "vec": trigram_vector(name)}
+        for name in TRIGRAM_EXAMPLE_NAMES
+    ]
+    target.write_text(json.dumps(examples, indent=2) + "\n", encoding="utf-8")
+    return examples
+
+
+def build(db_path: Path | None = None, write_exports: bool = True) -> dict:
+    """Rebuild the Relate `.rl` database from curated CSVs and export browser artifacts."""
+    target_db = Path(db_path) if db_path else DEFAULT_DB_PATH
+    target_db.parent.mkdir(parents=True, exist_ok=True)
+
+    # Remove existing file(s) so rebuild is strictly idempotent
+    for suffix in ("", "-wal", "-shm", ".wal", ".lock"):
+        p = Path(str(target_db) + suffix)
+        if p.exists():
+            p.unlink()
+
+    stmts = generate_cypher_statements()
+
+    db = relate.connect(str(target_db))
+    try:
+        for stmt in stmts:
+            db.execute(stmt.rstrip(";"))
+        db.commit()
+        stats = collect_stats(db)
+    finally:
+        db.close()
+
+    if write_exports:
+        EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+        header = (
+            "// MedClash curated knowledge + household graph (generated by python data/build.py)\n"
+            "// Information only, not medical advice. Check with your doctor or pharmacist.\n\n"
+        )
+        (EXPORT_DIR / "medclash.cypher").write_text(
+            header + "\n".join(stmts) + "\n", encoding="utf-8"
+        )
+        (EXPORT_DIR / "stats.json").write_text(
+            json.dumps(stats, indent=2) + "\n", encoding="utf-8"
+        )
+        write_trigram_examples()
+
+    return stats
+
+
+if __name__ == "__main__":
+    result = build()
+    print(json.dumps(result, indent=2))

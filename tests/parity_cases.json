@@ -1,0 +1,156 @@
+[
+  {
+    "name": "Mom fever+cold duplicate paracetamol",
+    "brands": [
+      "dolo650",
+      "sinarest",
+      "pan40"
+    ],
+    "foods": [],
+    "expected_clash_keys": [
+      "duplicate_ingredient:dolo650+sinarest:paracetamol"
+    ],
+    "expected_types": [
+      "duplicate_ingredient"
+    ]
+  },
+  {
+    "name": "Crocin Cold & Flu + Dolo 650 duplicate paracetamol",
+    "brands": [
+      "dolo650",
+      "crocincoldandflu"
+    ],
+    "foods": [],
+    "expected_clash_keys": [
+      "duplicate_ingredient:crocincoldandflu+dolo650:paracetamol"
+    ],
+    "expected_types": [
+      "duplicate_ingredient"
+    ]
+  },
+  {
+    "name": "Grandpa full cabinet (direct + same_class)",
+    "brands": [
+      "ecosprin75",
+      "telma40",
+      "glycomet500",
+      "brufen400",
+      "lasix40"
+    ],
+    "foods": [],
+    "expected_clash_keys": [
+      "direct_interaction:brufen400+ecosprin75:aspirin+ibuprofen",
+      "direct_interaction:brufen400+lasix40:furosemide+ibuprofen",
+      "direct_interaction:brufen400+telma40:ibuprofen+telmisartan",
+      "same_class:brufen400+ecosprin75:nsaid"
+    ],
+    "expected_types": [
+      "direct_interaction",
+      "same_class"
+    ]
+  },
+  {
+    "name": "Aspirin + Ibuprofen direct + same_class",
+    "brands": [
+      "ecosprin75",
+      "brufen400"
+    ],
+    "foods": [],
+    "expected_clash_keys": [
+      "direct_interaction:brufen400+ecosprin75:aspirin+ibuprofen",
+      "same_class:brufen400+ecosprin75:nsaid"
+    ],
+    "expected_types": [
+      "direct_interaction",
+      "same_class"
+    ]
+  },
+  {
+    "name": "Atorva 10 + Grapefruit juice CYP3A4",
+    "brands": [
+      "atorva10"
+    ],
+    "foods": [
+      "grapefruitjuice"
+    ],
+    "expected_clash_keys": [
+      "enzyme_clash:atorva10:cyp3a4:grapefruitjuice"
+    ],
+    "expected_types": [
+      "enzyme_clash"
+    ]
+  },
+  {
+    "name": "Atorva 10 + St Johns wort CYP3A4 inducer",
+    "brands": [
+      "atorva10"
+    ],
+    "foods": [
+      "stjohnswort"
+    ],
+    "expected_clash_keys": [
+      "enzyme_clash:atorva10:cyp3a4:stjohnswort"
+    ],
+    "expected_types": [
+      "enzyme_clash"
+    ]
+  },
+  {
+    "name": "Dad cabinet: Clopilet 75 + Omez 20 + Atorva 10",
+    "brands": [
+      "atorva10",
+      "clopilet75",
+      "omez20"
+    ],
+    "foods": [],
+    "expected_clash_keys": [
+      "direct_interaction:clopilet75+omez20:clopidogrel+omeprazole",
+      "enzyme_clash:clopilet75:cyp1a2:omez20",
+      "enzyme_clash:clopilet75:cyp2c19:omez20"
+    ],
+    "expected_types": [
+      "direct_interaction",
+      "enzyme_clash"
+    ]
+  },
+  {
+    "name": "Atorva 10 + Claribid 500 CYP3A4 + direct",
+    "brands": [
+      "atorva10",
+      "claribid500"
+    ],
+    "foods": [],
+    "expected_clash_keys": [
+      "direct_interaction:atorva10+claribid500:atorvastatin+clarithromycin",
+      "enzyme_clash:atorva10:cyp3a4:claribid500"
+    ],
+    "expected_types": [
+      "direct_interaction",
+      "enzyme_clash"
+    ]
+  },
+  {
+    "name": "Warf 5 + Ecosprin 75 major bleeding",
+    "brands": [
+      "warf5",
+      "ecosprin75"
+    ],
+    "foods": [],
+    "expected_clash_keys": [
+      "direct_interaction:ecosprin75+warf5:aspirin+warfarin"
+    ],
+    "expected_types": [
+      "direct_interaction"
+    ]
+  },
+  {
+    "name": "Clean cabinet: Pan 40 + Glycomet 500",
+    "brands": [
+      "pan40",
+      "glycomet500"
+    ],
+    "foods": [],
+    "expected_clash_keys": [],
+    "expected_types": []
+  }
+]

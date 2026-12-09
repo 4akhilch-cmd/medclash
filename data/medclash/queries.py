@@ -1,0 +1,239 @@
+"""Load and run the 7 shared MedClash Cypher queries against `data/medclash.rl`."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Any
+
+import relate
+
+from .trigram import normalize_key, trigram_vector
+
+DISCLAIMER = "Information only, not medical advice. Check with your doctor or pharmacist."
+
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+DEFAULT_DB_PATH = REPO_ROOT / "data" / "medclash.rl"
+DEFAULT_QUERIES_DIR = REPO_ROOT / "queries"
+
+QUERY_NAMES = (
+    "duplicate_ingredient",
+    "same_class",
+    "enzyme_clash",
+    "direct_interaction",
+    "safer_swap",
+    "find_brand",
+    "household_cabinet",
+)
+
+FOOD_ALIASES: dict[str, str] = {
+    "grapefruit": "grapefruitjuice",
+    "grapefruitjuice": "grapefruitjuice",
+    "alcohol": "alcohol",
+    "stjohnswort": "stjohnswort",
+    "stjohn'swort": "stjohnswort",
+    "tobacco": "tobaccosmoke",
+    "smoking": "tobaccosmoke",
+    "tobaccosmoke": "tobaccosmoke",
+}
+
+
+def load_query(name: str, queries_dir: Path | None = None) -> str:
+    """Read a named `.cypher` file and strip `//` comment lines."""
+    qdir = queries_dir or DEFAULT_QUERIES_DIR
+    path = qdir / f"{name}.cypher"
+    if not path.exists():
+        raise FileNotFoundError(f"Query file not found: {path}")
+    lines = [
+        ln for ln in path.read_text(encoding="utf-8").splitlines()
+        if not ln.lstrip().startswith("//")
+    ]
+    return "\n".join(lines).strip()
+
+
+def format_path(steps: list[dict[str, Any]] | None) -> str:
+    """Render path step dicts into readable Cypher arrow text.
+
+    Example: `Dolo 650 -[CONTAINS]-> Paracetamol <-[CONTAINS]- Sinarest`
+    """
+    if not steps:
+        return ""
+    parts: list[str] = []
+    for step in steps:
+        if "name" in step:
+            parts.append(str(step["name"]))
+        elif "rel" in step:
+            rel = str(step["rel"])
+            if step.get("dir") == "in" or rel.endswith("_REV"):
+                clean_rel = rel[:-4] if rel.endswith("_REV") else rel
+                parts.append(f"<-[{clean_rel}]-")
+            else:
+                parts.append(f"-[{rel}]->")
+    return " ".join(parts)
+
+
+def compute_clash_key(row: dict[str, Any]) -> str:
+    """Compute canonical clash key matching `web/src/db.ts` for parity checks."""
+    ctype = str(row.get("clash_type", ""))
+    b1k = str(row.get("brand1_key") or normalize_key(str(row.get("brand1", ""))))
+    if ctype == "duplicate_ingredient":
+        b2k = str(row.get("brand2_key") or normalize_key(str(row.get("brand2", ""))))
+        ing = normalize_key(str(row.get("ingredient", "")))
+        return f"duplicate_ingredient:{'+'.join(sorted([b1k, b2k]))}:{ing}"
+    if ctype == "direct_interaction":
+        b2k = str(row.get("brand2_key") or normalize_key(str(row.get("brand2", ""))))
+        i1 = normalize_key(str(row.get("ingredient1", "")))
+        i2 = normalize_key(str(row.get("ingredient2", "")))
+        return f"direct_interaction:{'+'.join(sorted([b1k, b2k]))}:{'+'.join(sorted([i1, i2]))}"
+    if ctype == "enzyme_clash":
+        enz = normalize_key(str(row.get("enzyme", "")))
+        mod_key = str(row.get("modifier_key") or normalize_key(str(row.get("modifier_brand", ""))))
+        return f"enzyme_clash:{b1k}:{enz}:{mod_key}"
+    if ctype == "same_class":
+        b2k = str(row.get("brand2_key") or normalize_key(str(row.get("brand2", ""))))
+        dc = normalize_key(str(row.get("drug_class", "")))
+        return f"same_class:{'+'.join(sorted([b1k, b2k]))}:{dc}"
+    if ctype == "blocked_escape":
+        sub = normalize_key(str(row.get("substrate") or row.get("ingredient") or ""))
+        return f"blocked_escape:{b1k}:{sub}"
+    return f"{ctype}:{b1k}"
+
+
+class MedClashClient:
+    """Runner for MedClash's 7 shared Cypher queries against a `.rl` file."""
+
+    def __init__(
+        self,
+        db_path: Path | str | None = None,
+        queries_dir: Path | str | None = None,
+    ) -> None:
+        self.db_path = Path(db_path) if db_path else DEFAULT_DB_PATH
+        self.queries_dir = Path(queries_dir) if queries_dir else DEFAULT_QUERIES_DIR
+
+    def run_query(
+        self, name: str, params: dict[str, Any] | None = None
+    ) -> list[dict[str, Any]]:
+        """Execute a named query from `queries/` against the `.rl` file."""
+        cypher = load_query(name, self.queries_dir)
+        expected = set(re.findall(r"\$([A-Za-z_][A-Za-z0-9_]*)", cypher))
+        bound = {k: v for k, v in (params or {}).items() if k in expected}
+
+        db = relate.connect(str(self.db_path))
+        try:
+            return [dict(r) for r in db.execute(cypher, bound)]
+        finally:
+            db.close()
+
+    def find_brand(self, query: str, limit: int = 8) -> list[dict[str, Any]]:
+        """Hybrid brand search via Relate FULLTEXT (`brand_ft`) + VECTOR (`brand_vec`)."""
+        vec = trigram_vector(query)
+        clean = query.strip()
+        if clean and (self.queries_dir / "find_brand_hybrid.cypher").exists():
+            rows = self.run_query(
+                "find_brand_hybrid", {"query": clean, "vec": vec, "limit": limit}
+            )
+            return rows[:limit]
+        rows = self.run_query("find_brand", {"vec": vec, "limit": limit})
+        needle = clean.lower()
+        needle_key = normalize_key(query)
+
+        def sort_key(r: dict[str, Any]) -> float:
+            name_low = str(r.get("name", "")).lower()
+            key_low = str(r.get("key", "")).lower()
+            boost = (
+                0.35
+                if (name_low.startswith(needle) or key_low.startswith(needle_key))
+                else 0.15
+                if needle in name_low
+                else 0.0
+            )
+            return float(r.get("score") or 0.0) + boost
+
+        rows.sort(key=sort_key, reverse=True)
+        return rows[:limit]
+
+    def blocked_escape(
+        self, brands: list[str], foods: list[str] | None = None
+    ) -> list[dict[str, Any]]:
+        """Run the 5th clash rule (`blocked_escape.cypher`) checking if all CYP pathways are blocked."""
+        unique_brands = list(dict.fromkeys(b for b in brands if b))
+        unique_foods = list(
+            dict.fromkeys(self.normalize_food_key(f) for f in (foods or []) if f)
+        )
+        rows = self.run_query(
+            "blocked_escape", {"brands": unique_brands, "foods": unique_foods}
+        )
+        for row in rows:
+            row["path_str"] = format_path(row.get("path"))
+        return rows
+
+    def resolve_brand_key(self, text: str) -> str | None:
+        """Resolve a user-entered brand name or key to its canonical Brand key."""
+        key = normalize_key(text)
+        # Try vector search and match exact key first, then top hit
+        hits = self.find_brand(text, limit=5)
+        for h in hits:
+            if h.get("key") == key:
+                return str(h["key"])
+        if hits and float(hits[0].get("score") or 0.0) >= 0.45:
+            return str(hits[0]["key"])
+        return None
+
+    def normalize_food_key(self, text: str) -> str:
+        k = normalize_key(text)
+        return FOOD_ALIASES.get(k, k)
+
+    def household_cabinet(self, person: str = "") -> list[dict[str, Any]]:
+        return self.run_query("household_cabinet", {"person": person})
+
+    def check_cabinet(
+        self, brands: list[str], foods: list[str] | None = None
+    ) -> dict[str, Any]:
+        """Run all 4 clash queries + safer_swap on a list of brand keys and food keys."""
+        unique_brands = list(dict.fromkeys(b for b in brands if b))
+        unique_foods = list(
+            dict.fromkeys(self.normalize_food_key(f) for f in (foods or []) if f)
+        )
+
+        clashes: list[dict[str, Any]] = []
+        seen_keys: set[str] = set()
+
+        for qname, params in (
+            ("duplicate_ingredient", {"brands": unique_brands}),
+            ("direct_interaction", {"brands": unique_brands}),
+            ("enzyme_clash", {"brands": unique_brands, "foods": unique_foods}),
+            ("same_class", {"brands": unique_brands}),
+            ("blocked_escape", {"brands": unique_brands, "foods": unique_foods}),
+        ):
+            for row in self.run_query(qname, params):
+                ckey = compute_clash_key(row)
+                if ckey in seen_keys:
+                    continue
+                seen_keys.add(ckey)
+                row["clash_key"] = ckey
+                row["path_str"] = format_path(row.get("path"))
+                clashes.append(row)
+
+        # Safer swaps for flagged brands
+        flagged: list[str] = []
+        for c in clashes:
+            for k in ("brand1_key", "brand2_key"):
+                v = c.get(k)
+                if v and v not in flagged:
+                    flagged.append(str(v))
+
+        swaps: dict[str, list[dict[str, Any]]] = {}
+        for fkey in flagged[:4]:
+            found = self.run_query(
+                "safer_swap",
+                {"flagged_brand": fkey, "brands": unique_brands, "foods": unique_foods},
+            )
+            if found:
+                swaps[fkey] = found
+
+        return {
+            "brands": unique_brands,
+            "foods": unique_foods,
+            "clashes": clashes,
+            "swaps": swaps,
+        }

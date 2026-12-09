@@ -1,0 +1,168 @@
+=== MedClash Relate MCP Smoke Test ===
+Command: relate serve --database C:\dev\relate-hack\data\medclash.rl --mcp stdio --read-only --safe
+Database: medclash.rl (430080 bytes)
+
+Connected to MCP server: name='relate-mcp' title=None version='1.6.0' description=None website_url=None icons=None
+
+Discovered 2 MCP tool(s):
+  - read_cypher: Execute one read-only Cypher statement. Returns the result's rows. Write and schema (DDL) statements are rejected.
+    args: ['statement', 'parameters', 'timeout_seconds']
+  - get_schema: Get the schema of the graph store: node labels with their property keys and inferred types, and the relationship types between them. `sample_size` bounds how many nodes and relationships are examined per label (larger is slower but more accurate; -1 examines all).
+    args: ['sample_size']
+
+Calling MCP tool `read_cypher` with duplicate-ingredient check for Mom:
+  Cypher: MATCH (p:Person {name: 'Mom'})-[:TAKES]->(b1:Brand)-[c1:CONTAINS]->(i:Ingredient)<-[c2:CONTAINS]-(b2:Brand)<-[:TAKES]-(p) WHERE b1.key < b2.key RETURN p.name AS person, b1.name AS brand1, b2.name AS brand2, i.name AS ingredient, c1.mg + c2.mg AS total_mg, i.max_daily_mg AS max_daily_mg LIMIT 25
+
+Result:
+{
+  "columns": [
+    "person",
+    "brand1",
+    "brand2",
+    "ingredient",
+    "total_mg",
+    "max_daily_mg"
+  ],
+  "columnTypes": [
+    "STRING",
+    "STRING",
+    "STRING",
+    "STRING",
+    "INTEGER",
+    "INTEGER"
+  ],
+  "rows": [
+    {
+      "person": "Mom",
+      "brand1": "Dolo 650",
+      "brand2": "Sinarest",
+      "ingredient": "Paracetamol",
+      "total_mg": 1150,
+      "max_daily_mg": 4000
+    }
+  ],
+  "stats": {
+    "nodes_created": 0,
+    "nodes_deleted": 0,
+    "relationships_created": 0,
+    "relationships_deleted": 0,
+    "properties_set": 0,
+    "labels_added": 0,
+    "labels_removed": 0,
+    "indexes_added": 0,
+    "indexes_removed": 0,
+    "constraints_added": 0,
+    "constraints_removed": 0
+  },
+  "notifications": [],
+  "elapsed_ms": 29.058500000000002,
+  "parse_ms": 1.8809,
+  "plan_ms": 0.5941,
+  "execute_ms": 26.177200000000003,
+  "lex_parse_ms": 1.2445,
+  "rewrite_ms": 0.0173,
+  "lower_ms": 0.3689,
+  "result_generation_ms": 0.0097,
+  "plan_cache": "miss",
+  "error": null,
+  "plan": {
+    "schema": "relate.plan/v1",
+    "profiled": false,
+    "statement": "MATCH (p:Person {name: 'Mom'})-[:TAKES]->(b1:Brand)-[c1:CONTAINS]->(i:Ingredient)<-[c2:CONTAINS]-(b2:Brand)<-[:TAKES]-(p) WHERE b1.key < b2.key RETURN p.name AS person, b1.name AS brand1, b2.name AS brand2, i.name AS ingredient, c1.mg + c2.mg AS total_mg, i.max_daily_mg AS max_daily_mg LIMIT 25",
+    "root": {
+      "operator": "ProduceResults",
+      "details": "6 item(s), limit",
+      "identifiers": [],
+      "estimated_rows": null,
+      "estimate_provenance": null,
+      "actual": null,
+      "fused_into": null,
+      "fused_metrics": null,
+      "body_of": null,
+      "children": [
+        {
+          "operator": "NodeIndexSeek",
+          "details": "RANGE INDEX p:Person(name) WHERE name = 'Mom', (p:Person)-[:TAKES]->(b1:Brand)-[c1:CONTAINS]->(i:Ingredient)<-[c2:CONTAINS]-(b2:Brand)<-[:TAKES]-(p), WHERE filter, strategy: WcojIntersect",
+          "identifiers": [],
+          "estimated_rows": 1,
+          "estimate_provenance": "measured",
+          "actual": null,
+          "fused_into": null,
+          "fused_metrics": null,
+          "body_of": null,
+          "children": [
+            {
+              "operator": "NodeIndexSeek",
+              "details": "RANGE INDEX p:Person(name) WHERE name = 'Mom'",
+              "identifiers": [],
+              "estimated_rows": 1,
+              "estimate_provenance": "measured",
+              "actual": null,
+              "fused_into": 1,
+              "fused_metrics": null,
+              "body_of": null,
+              "children": [],
+              "warnings": []
+            },
+            {
+              "operator": "Expand",
+              "details": "(p:Person)-[:TAKES]->(b1:Brand)",
+              "identifiers": [],
+              "estimated_rows": 4,
+              "estimate_provenance": "measured",
+              "actual": null,
+              "fused_into": 1,
+              "fused_metrics": null,
+              "body_of": null,
+              "children": [],
+              "warnings": []
+            },
+            {
+              "operator": "Expand",
+              "details": "(b1:Brand)-[c1:CONTAINS]->(i:Ingredient)",
+              "identifiers": [],
+              "estimated_rows": 5,
+              "estimate_provenance": "measured",
+              "actual": null,
+              "fused_into": 1,
+              "fused_metrics": null,
+              "body_of": null,
+              "children": [],
+              "warnings": []
+            },
+            {
+              "operator": "Expand",
+              "details": "(i:Ingredient)<-[c2:CONTAINS]-(b2:Brand)",
+              "identifiers": [],
+              "estimated_rows": 25,
+              "estimate_provenance": "measured",
+              "actual": null,
+              "fused_into": 1,
+              "fused_metrics": null,
+              "body_of": null,
+              "children": [],
+              "warnings": []
+            },
+            {
+              "operator": "Expand",
+              "details": "(b2:Brand)<-[:TAKES]-(p)",
+              "identifiers": [],
+              "estimated_rows": 1,
+              "estimate_provenance": "measured",
+              "actual": null,
+              "fused_into": 1,
+              "fused_metrics": null,
+              "body_of": null,
+              "children": [],
+              "warnings": []
+            }
+          ],
+          "warnings": []
+        }
+      ],
+      "warnings": []
+    }
+  }
+}
+
+Status: PASS (Relate MCP stdio server listed tools and executed Cypher query)

@@ -1,0 +1,145 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import { Plus, Search, Sparkles } from 'lucide-react';
+import type { MedClashDb } from '../db';
+import type { BrandSummary } from '../types';
+
+import { STRINGS, type Lang } from '../i18n';
+
+interface BrandSearchProps {
+  db: MedClashDb;
+  selectedKeys: string[];
+  onAddBrand: (brand: BrandSummary) => void;
+  lang?: Lang;
+}
+
+export function BrandSearch({ db, selectedKeys, onAddBrand, lang = 'en' }: BrandSearchProps) {
+  const t = STRINGS[lang];
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [results, setResults] = useState<BrandSummary[]>([]);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const listboxId = useId();
+
+  useEffect(() => {
+    const { results: found } = db.searchBrands(query, 8);
+    setResults(found);
+    setActiveIndex(0);
+  }, [db, query]);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, []);
+
+  const selectBrand = (brand: BrandSummary) => {
+    if (!selectedKeys.includes(brand.key)) {
+      onAddBrand(brand);
+    }
+    setQuery('');
+    setOpen(false);
+    inputRef.current?.focus();
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setOpen(true);
+      setActiveIndex((i) => (results.length > 0 ? (i + 1) % results.length : 0));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setOpen(true);
+      setActiveIndex((i) => (results.length > 0 ? (i - 1 + results.length) % results.length : 0));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (results.length > 0) {
+        const pick = results[activeIndex] ?? results[0];
+        if (pick) selectBrand(pick);
+      }
+    } else if (e.key === 'Escape') {
+      setOpen(false);
+    }
+  };
+
+  return (
+    <div className="brand-search" ref={containerRef}>
+      <label htmlFor="brand-search-input" className="field-label">
+        {t.searchLabel}
+        <span className="vector-tag">
+          <Sparkles size={11} />
+          Relate vector SEARCH (64-dim trigram)
+        </span>
+      </label>
+
+      <div className="search-input-wrap">
+        <Search size={17} className="search-icon" aria-hidden="true" />
+        <input
+          ref={inputRef}
+          id="brand-search-input"
+          type="text"
+          className="search-input"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          onKeyDown={handleKeyDown}
+          placeholder={t.searchPlaceholder}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={open}
+          aria-controls={listboxId}
+          aria-activedescendant={open && results[activeIndex] ? `${listboxId}-${activeIndex}` : undefined}
+          autoComplete="off"
+        />
+      </div>
+
+      {open && results.length > 0 && (
+        <ul id={listboxId} role="listbox" className="search-dropdown">
+          {results.map((brand, idx) => {
+            const alreadyAdded = selectedKeys.includes(brand.key);
+            const ingSummary = brand.ingredients
+              .map((i) => (i.mg ? `${i.name} ${i.mg}mg` : i.name))
+              .join(' + ');
+            return (
+              <li
+                key={brand.key}
+                id={`${listboxId}-${idx}`}
+                role="option"
+                aria-selected={idx === activeIndex}
+                className={`search-option ${idx === activeIndex ? 'is-active' : ''} ${alreadyAdded ? 'is-added' : ''}`}
+                onMouseEnter={() => setActiveIndex(idx)}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  selectBrand(brand);
+                }}
+              >
+                <div className="option-main">
+                  <span className="option-name">{brand.name}</span>
+                  <span className="option-ings">{ingSummary || brand.form}</span>
+                </div>
+                <div className="option-right">
+                  {typeof brand.score === 'number' && query.trim().length > 0 && (
+                    <span className="option-score" title="Cosine similarity score from Relate vector index">
+                      {(brand.score * 100).toFixed(0)}%
+                    </span>
+                  )}
+                  <span className="option-action">
+                    {alreadyAdded ? t.inCabinetTag : <Plus size={14} />}
+                  </span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}

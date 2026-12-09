@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 420" width="980" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">MedClash Architecture</title>
+  <desc id="desc">Curated CSVs build into one Relate medclash.rl single-file graph serving CLI, Relate MCP plus Caregiver Agent, and WASM Browser over one shared Cypher query set.</desc>
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .box { fill: #1e293b; stroke: #38bdf8; stroke-width: 2; rx: 10; }
+      .core { fill: #172554; stroke: #60a5fa; stroke-width: 2.5; rx: 12; }
+      .qbox { fill: #1e1b4b; stroke: #a78bfa; stroke-width: 2; rx: 10; }
+      .fe { fill: #064e3b; stroke: #34d399; stroke-width: 2; rx: 10; }
+      .title { font: 700 20px system-ui, -apple-system, Segoe UI, sans-serif; fill: #f8fafc; }
+      .h { font: 700 14px system-ui, -apple-system, Segoe UI, sans-serif; fill: #f8fafc; }
+      .s { font: 400 12px system-ui, -apple-system, Segoe UI, sans-serif; fill: #cbd5e1; }
+      .tag { font: 600 11px ui-monospace, SFMono-Regular, Consolas, monospace; fill: #93c5fd; }
+      .arrow { stroke: #94a3b8; stroke-width: 2; fill: none; marker-end: url(#ah); }
+      .qarrow { stroke: #a78bfa; stroke-width: 1.8; stroke-dasharray: 5 4; fill: none; marker-end: url(#ahp); }
+    </style>
+    <marker id="ah" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#94a3b8" />
+    </marker>
+    <marker id="ahp" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#a78bfa" />
+    </marker>
+  </defs>
+
+  <rect class="bg" width="980" height="420" rx="14" />
+  <text x="32" y="40" class="title">MedClash: One Relate .rl File + One Query Set → Three Front-Ends</text>
+
+  <!-- Sources -->
+  <rect class="box" x="32" y="88" width="175" height="118" />
+  <text x="50" y="114" class="h">Curated Open Data</text>
+  <text x="50" y="136" class="s">• Indian Brands CSV</text>
+  <text x="50" y="155" class="s">• FDA CYP Table</text>
+  <text x="50" y="174" class="s">• openFDA Labels</text>
+  <text x="50" y="193" class="tag">data/raw/*.csv</text>
+
+  <!-- Build -->
+  <rect class="box" x="248" y="106" width="145" height="82" />
+  <text x="266" y="134" class="h">Deterministic Build</text>
+  <text x="266" y="154" class="s">64-dim trigram vecs</text>
+  <text x="266" y="174" class="tag">data/build.py</text>
+
+  <!-- Core Relate .rl -->
+  <rect class="core" x="434" y="76" width="210" height="142" />
+  <text x="454" y="104" class="h">Relate Single-File Store</text>
+  <text x="454" y="126" class="tag">data/medclash.rl</text>
+  <text x="454" y="148" class="s">• Brands → Ingredients → CYP</text>
+  <text x="454" y="167" class="s">• Person -[:TAKES]-> Brand</text>
+  <text x="454" y="186" class="s">• brand_vec Cosine Index</text>
+  <text x="454" y="205" class="s">• ACID WAL Transactions</text>
+
+  <!-- Shared Query Set -->
+  <rect class="qbox" x="434" y="274" width="210" height="112" />
+  <text x="454" y="300" class="h">Shared Cypher Query Set</text>
+  <text x="454" y="320" class="tag">queries/*.cypher (7 files)</text>
+  <text x="454" y="340" class="s">duplicate · same_class · enzyme</text>
+  <text x="454" y="358" class="s">direct · safer_swap (NOT EXISTS)</text>
+  <text x="454" y="376" class="s">find_brand · household_cabinet</text>
+
+  <!-- Front-end 1: CLI -->
+  <rect class="fe" x="708" y="62" width="240" height="84" />
+  <text x="726" y="88" class="h">1. Python CLI</text>
+  <text x="726" y="108" class="tag">python -m medclash check ...</text>
+  <text x="726" y="128" class="s">Direct relate-db (offline, zero keys)</text>
+
+  <!-- Front-end 2: MCP + Agent -->
+  <rect class="fe" x="708" y="170" width="240" height="96" />
+  <text x="726" y="196" class="h">2. Relate MCP + Caregiver Agent</text>
+  <text x="726" y="216" class="tag">relate serve --mcp stdio</text>
+  <text x="726" y="236" class="tag">agent/ask.py (--offline | --gemini)</text>
+  <text x="726" y="254" class="s">Named tools only · quotes graph paths</text>
+
+  <!-- Front-end 3: WASM Browser -->
+  <rect class="fe" x="708" y="290" width="240" height="96" />
+  <text x="726" y="316" class="h">3. Static Browser App</text>
+  <text x="726" y="336" class="tag">@relate/relate-wasm + Cytoscape</text>
+  <text x="726" y="356" class="s">Loads data/export/medclash.cypher</text>
+  <text x="726" y="374" class="s">Interactive path graph + Show Cypher</text>
+
+  <!-- Arrows -->
+  <line class="arrow" x1="207" y1="147" x2="246" y2="147" />
+  <line class="arrow" x1="393" y1="147" x2="432" y2="147" />
+
+  <path class="arrow" d="M 644 115 C 676 115, 676 104, 706 104" />
+  <path class="arrow" d="M 644 150 C 676 150, 676 218, 706 218" />
+  <path class="arrow" d="M 644 188 C 676 188, 676 338, 706 338" />
+
+  <!-- Query set arrows -->
+  <path class="qarrow" d="M 644 310 C 685 310, 685 130, 706 130" />
+  <path class="qarrow" d="M 644 330 C 682 330, 682 240, 706 240" />
+  <path class="qarrow" d="M 644 352 C 676 352, 676 352, 706 352" />
+</svg>

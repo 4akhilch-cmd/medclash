@@ -1,0 +1,216 @@
+id,name,price(₹),Is_discontinued,manufacturer_name,type,pack_size_label,short_composition1,short_composition2
+4250,Acvin Tablet,46.5,FALSE,Vintas Pharmaceuticals Pvt. Ltd.,allopathy,strip of 10 tablets,Aceclofenac (100mg) , Paracetamol (325mg)
+66,Amlong Tablet,48.55,FALSE,Micro Labs Ltd,allopathy,strip of 15 tablets,Amlodipine (5mg),
+45478,Clavwok Tablet,99,FALSE,Wockhardt Ltd,allopathy,strip of 6 tablets,Amoxycillin  (500mg) ,  Clavulanic Acid (125mg)
+1395,Apigy 5 Tablet,190,FALSE,Cipla Ltd,allopathy,strip of 10 tablets,Apixaban (5mg),
+1465,ASA 50mg Tablet,3.7,FALSE,Zydus Cadila,allopathy,strip of 14 tablets,Aspirin (50mg),
+215,Aten 25 Tablet,27.9,FALSE,Zydus Cadila,allopathy,strip of 14 tablets,Atenolol (25mg),
+58,Atorva Tablet,102.31,FALSE,Zydus Cadila,allopathy,strip of 15 tablets,Atorvastatin (10mg),
+324,Azax 250 Tablet,71.02,FALSE,Sun Pharmaceutical Industries Ltd,allopathy,strip of 6 tablets,Azithromycin (250mg),
+34038,Corbis 5 Tablet,101.75,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 15 tablets,Bisoprolol (5mg),
+40895,Colpep Tablet,20.18,FALSE,Alkem Laboratories Ltd,allopathy,strip of 10 tablets,Caffeine (20mg) , Chlorpheniramine Maleate (2mg) 
+34230,Cefix-O  Tablet,242,FALSE,Cipla Ltd,allopathy,strip of 10 tablets,Cefixime (200mg) , Ofloxacin (200mg)
+34115,CZ 3 Tablet,20.38,FALSE,Lupin Ltd,allopathy,strip of 10 tablets,Cetirizine (10mg),
+36776,CC GO Tablet,25.5,FALSE,Intas Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Chlorpheniramine Maleate (2mg) , Paracetamol (500mg) 
+33998,CTD 12.5 Tablet,120,FALSE,Ipca Laboratories Ltd,allopathy,strip of 15 tablets,Chlorthalidone (12.5mg),
+35421,Cilny 5 Tablet,100,FALSE,Intas Pharmaceuticals Ltd,allopathy,strip of 15 tablets,Cilnidipine (5mg),
+38839,Cod 500mg Tablet,35.5,FALSE,Glaxo SmithKline Pharmaceuticals Ltd,allopathy,strip of 5 tablets,Ciprofloxacin (500mg),
+34353,Cloff 500 Tablet,602.32,FALSE,Alembic Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Clarithromycin (500mg),
+173994,Preva Tablet,81.65,FALSE,Intas Pharmaceuticals Ltd,allopathy,strip of 15 tablets,Clopidogrel (75mg),
+247724,Zita-D Tablet,223.5,FALSE,Glenmark Pharmaceuticals Ltd,allopathy,strip of 15 tablets,Dapagliflozin (10mg) , Teneligliptin (20mg)
+59327,Dipane Tablet,6.25,FALSE,Wockhardt Ltd,allopathy,strip of 10 tablets,Diclofenac (50mg) , Paracetamol (500mg)
+166104,Omp D Capsule,964.6,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 10 capsules,Domperidone (10mg) , Omeprazole (20mg)
+233378,Vicra 10 Tablet,150,FALSE,Dr Reddy's Laboratories Ltd,allopathy,strip of 10 tablets,Empagliflozin (10mg),
+72515,Enam 5 Tablet,59.13,FALSE,Dr Reddy's Laboratories Ltd,allopathy,strip of 15 tablets,Enalapril (5mg),
+95170,Galop 5 Tablet,53.58,FALSE,Emcure Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Escitalopram Oxalate (5mg),
+248019,Zoreso Tablet,72.5,FALSE,Emcure Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Esomeprazole (40mg),
+72528,Etrik P Tablet,117.7,FALSE,Alembic Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Etoricoxib (60mg) , Paracetamol (325mg)
+85259,Facid 20 Tablet,3.75,FALSE,Intas Pharmaceuticals Ltd,allopathy,strip of 14 tablets,Famotidine (20mg),
+84334,Fexy 120 Tablet,181.1,FALSE,Lupin Ltd,allopathy,strip of 10 tablets,Fexofenadine (120mg),
+84361,FCN 150 Tablet,29.46,FALSE,Intas Pharmaceuticals Ltd,allopathy,strip of 2 tablets,Fluconazole (150mg),
+84052,Fludac Capsule,67.97,FALSE,Cadila Pharmaceuticals Ltd,allopathy,strip of 15 capsules,Fluoxetine (20mg),
+120796,Lasix Tablet,13.94,FALSE,Sanofi India  Ltd,allopathy,strip of 15 tablets,Furosemide (40mg),
+3014,Azukon Tablet,85.9,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Gliclazide (80mg),
+94259,GP 1 Tablet,44.69,FALSE,USV Ltd,allopathy,strip of 10 tablets,Glimepiride (1mg),
+162398,Olmy-H Tablet,221.1,FALSE,Zydus Cadila,allopathy,strip of 10 tablets,Hydrochlorothiazide (12.5mg) , Olmesartan Medoxomil (20mg)
+84034,Flexon Tablet,26.3,FALSE,Aristo Pharmaceuticals Pvt Ltd,allopathy,strip of 15 tablets,Ibuprofen (400mg) , Paracetamol (325mg)
+134072,MTnL Tablet,181.93,FALSE,Centaur Pharmaceuticals Pvt Ltd,allopathy,strip of 10 tablets,Levocetirizine (5mg) , Montelukast (10mg)
+120910,Leon 500 Tablet,99.94,FALSE,Dr Reddy's Laboratories Ltd,allopathy,strip of 10 tablets,Levofloxacin (500mg),
+218774,Thyrocip Tablet,176,FALSE,Cipla Ltd,allopathy,bottle of 120 tablets,Thyroxine (25mcg),
+215640,Tozam Tablet,153.7,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Losartan (50mg) , Amlodipine (5mg)
+142561,Mafnagesic Tablet,25.03,FALSE,Wockhardt Ltd,allopathy,strip of 10 tablets,Mefenamic Acid (250mg) , Paracetamol (500mg)
+134791,Metfor Tablet,34.22,FALSE,Cipla Ltd,allopathy,strip of 20 tablets,Metformin (500mg),
+72813,Embeta 25 Tablet,19.25,FALSE,Intas Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Metoprolol Tartrate (25mg),
+84288,FM 24 Tablet,204.25,FALSE,Dr Reddy's Laboratories Ltd,allopathy,strip of 10 tablets,Montelukast (10mg) , Fexofenadine (120mg)
+74333,Espra XN Tablet,132.8,FALSE,Zydus Cadila,allopathy,strip of 10 tablets,Naproxen (375mg) , Esomeprazole (20mg)
+150261,Nise Tablet,108,FALSE,Dr Reddy's Laboratories Ltd,allopathy,strip of 15 tablets,Nimesulide (100mg),
+163663,OX 100mg Tablet,78.9,FALSE,Cipla Ltd,allopathy,strip of 6 tablets,Ofloxacin (100mg),
+162420,Olmy-A Tablet,204.7,FALSE,Zydus Cadila,allopathy,strip of 10 tablets,Olmesartan Medoxomil (20mg) , Amlodipine (5mg)
+161636,Omee Capsule,61.87,FALSE,Alkem Laboratories Ltd,allopathy,packet of 20 capsules,Omeprazole (20mg),
+173753,PAN 20 Tablet,105,FALSE,Alkem Laboratories Ltd,allopathy,strip of 15 tablets,Pantoprazole (20mg),
+150694,Nicip Cold Tablet,56,FALSE,Cipla Ltd,allopathy,strip of 10 tablets,Phenylephrine (5mg) , Nimesulide (100mg) 
+59823,Drego Tablet,117.75,FALSE,USV Ltd,allopathy,strip of 10 tablets,Rabeprazole (20mg),
+129548,LR H Tablet,69.95,FALSE,Zydus Cadila,allopathy,strip of 10 tablets,Ramipril (2.5mg) , Losartan (50mg) 
+186553,Rivaxon Tablet,133,FALSE,Glenmark Pharmaceuticals Ltd,allopathy,strip of 7 tablets,Rivaroxaban (15mg),
+187013,R2 5 Tablet,105.89,FALSE,Abbott,allopathy,strip of 10 tablets,Rosuvastatin (5mg),
+199566,Serta 25 Tablet,100,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 15 tablets,Sertraline (25mg),
+174141,Polycap  Capsule,463,FALSE,Cadila Pharmaceuticals Ltd,allopathy,strip of 15 capsules,Simvastatin (20mg) , Ramipril (5mg) 
+200778,Stig 50 Tablet,105,FALSE,Dr Reddy's Laboratories Ltd,allopathy,strip of 15 tablets,Sitagliptin (50mg),
+215280,Tah 40 Tablet,254,FALSE,Intas Pharmaceuticals Ltd,allopathy,strip of 15 tablets,Telmisartan (40mg) , Amlodipine (5mg) 
+216061,Ten20 Tablet,144.42,FALSE,Centaur Pharmaceuticals Pvt Ltd,allopathy,strip of 10 tablets,Teneligliptin (20mg),
+216135,TOR 5 Tablet,31.75,FALSE,Intas Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Torasemide (5mg),
+246582,Zava Tablet,89.51,FALSE,Intas Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Vildagliptin (50mg),
+241490,Warf 1 Tablet,90.04,FALSE,Cipla Ltd,allopathy,strip of 30 tablets,Warfarin (1mg),
+311,Aceclo Tablet,52.55,FALSE,Aristo Pharmaceuticals Pvt Ltd,allopathy,strip of 10 tablets,Aceclofenac (100mg),
+96,Amlip 5 Tablet,32.36,FALSE,Cipla Ltd,allopathy,strip of 10 tablets,Amlodipine (5mg),
+146234,Mymox R Capsule,331.25,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 10 capsules,Amoxycillin (250mg),
+174532,Paxiba 5 Tablet,200,FALSE,Glenmark Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Apixaban (5mg),
+34478,Ceruvin A Capsule,88,FALSE,Sun Pharmaceutical Industries Ltd,allopathy,strip of 15 capsules,Aspirin (75mg) , Clopidogrel (75mg)
+178,Aten 50 Tablet,31.04,FALSE,Zydus Cadila,allopathy,strip of 14 tablets,Atenolol (50mg),
+1905,Avas 5 Tablet,184,FALSE,Micro Labs Ltd,allopathy,strip of 30 tablets,Atorvastatin (5mg),
+79,Azax 500 Tablet,79.3,FALSE,Sun Pharmaceutical Industries Ltd,allopathy,strip of 3 tablets,Azithromycin (500mg),
+26051,Biselect 5 Tablet,42.5,FALSE,Intas Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Bisoprolol (5mg),
+87022,Flutik Tablet,45,FALSE,Asterisk Laboratories India Pvt Ltd,allopathy,strip of 10 tablets,Caffeine (30mg) , Paracetamol (325mg) 
+162216,Olficef Tablet,163.4,FALSE,Ipca Laboratories Ltd,allopathy,strip of 10 tablets,Cefixime (200mg) , Ofloxacin (200mg)
+37124,Cope Tablet,18.04,FALSE,Mankind Pharma Ltd,allopathy,strip of 10 tablets,Cetirizine (10mg),
+44677,C.P. Mol Tablet,6.85,FALSE,Sun Pharmaceutical Industries Ltd,allopathy,strip of 10 tablets,Chlorpheniramine Maleate (2mg) , Paracetamol (500mg)
+33981,CTD 6.25 Tablet,93.55,FALSE,Ipca Laboratories Ltd,allopathy,strip of 15 tablets,Chlorthalidone (6.25mg),
+156263,Neual 5 Tablet,41.65,FALSE,Emcure Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Cilnidipine (5mg),
+37980,Cifran 100 Tablet,25.2,FALSE,Sun Pharmaceutical Industries Ltd,allopathy,strip of 10 tablets,Ciprofloxacin (100mg),
+38991,Clar 250mg Tablet,74.93,FALSE,Hetero Drugs Ltd,allopathy,strip of 4 tablets,Clarithromycin (250mg),
+34129,Clavix Tablet,126.87,FALSE,Intas Pharmaceuticals Ltd,allopathy,strip of 15 tablets,Clopidogrel (75mg),
+59027,Daplo 5 Tablet,137.5,FALSE,Dr Reddy's Laboratories Ltd,allopathy,strip of 10 tablets,Dapagliflozin (5mg),
+72407,Ebility Tablet,164.97,FALSE,Abbott,allopathy,strip of 10 tablets,Diclofenac (50mg) , Paracetamol (325mg) 
+173904,P2i-D Capsule PR,151.7,FALSE,Lupin Ltd,allopathy,strip of 10 capsule pr,Domperidone (30mg) , Pantoprazole (40mg)
+233273,Vicra 25 Tablet,180,FALSE,Dr Reddy's Laboratories Ltd,allopathy,strip of 10 tablets,Empagliflozin (25mg),
+32198,Bql 5mg Tablet,17.54,FALSE,Zydus Cadila,allopathy,strip of 10 tablets,Enalapril (5mg),
+94667,Galop 10 Tablet,94.43,FALSE,Emcure Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Escitalopram Oxalate (10mg),
+72716,Esoz 20 Tablet,111,FALSE,Glenmark Pharmaceuticals Ltd,allopathy,strip of 15 tablets,Esomeprazole (20mg),
+72733,Etody 60 Tablet,137.62,FALSE,Abbott,allopathy,strip of 10 tablets,Etoricoxib (60mg),
+84919,Facid 40 Tablet,6.75,FALSE,Intas Pharmaceuticals Ltd,allopathy,strip of 14 tablets,Famotidine (40mg),
+84648,Fexy 180 Tablet,240.2,FALSE,Lupin Ltd,allopathy,strip of 10 tablets,Fexofenadine (180mg),
+84552,Fusys DT Tablet,54.25,FALSE,Zydus Cadila,allopathy,strip of 4 tablet dt,Fluconazole (50mg),
+173635,Prodep Capsule,45.25,FALSE,Sun Pharmaceutical Industries Ltd,allopathy,strip of 10 capsules,Fluoxetine (20mg),
+94421,Glz XR Tablet,217.9,FALSE,Alembic Pharmaceuticals Ltd,allopathy,strip of 15 tablet er,Gliclazide (60mg),
+94317,GP 2 Tablet,71.01,FALSE,USV Ltd,allopathy,strip of 10 tablets,Glimepiride (2mg),
+161983,Olmat-H Tablet,146,FALSE,Micro Labs Ltd,allopathy,strip of 10 tablets,Hydrochlorothiazide (12.5mg) , Olmesartan Medoxomil (20mg)
+217554,Tolfen Tablet,7.21,FALSE,Micro Labs Ltd,allopathy,strip of 10 tablets,Ibuprofen (400mg) , Paracetamol (500mg)
+162053,Oriel Tablet,58,FALSE,Intas Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Levocetirizine (5mg),
+121974,Leon 750 Tablet,60.55,FALSE,Dr Reddy's Laboratories Ltd,allopathy,strip of 5 tablets,Levofloxacin (750mg),
+214846,Thyrox 25 Tablet,162.13,FALSE,Macleods Pharmaceuticals Pvt Ltd,allopathy,bottle of 100 tablets,Thyroxine (25mcg),
+35730,Covamlo Tablet,150,FALSE,Sun Pharmaceutical Industries Ltd,allopathy,strip of 10 tablets,Losartan (50mg) , Amlodipine (5mg)
+135093,Maxi 500mg Tablet,65,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Mefenamic Acid (500mg),
+215639,Tagon-M Tablet ER,240,FALSE,Intas Pharmaceuticals Ltd,allopathy,strip of 15 tablet er,Metformin (500mg) , Teneligliptin (20mg)
+72841,Embeta 50 Tablet,33.64,FALSE,Intas Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Metoprolol Tartrate (50mg),
+84588,Fexona Tablet,115,FALSE,Hetero Drugs Ltd,allopathy,strip of 10 tablets,Montelukast (10mg) , Fexofenadine (120mg)
+150316,Naxdom 250 Tablet,104,FALSE,Sun Pharmaceutical Industries Ltd,allopathy,strip of 15 tablets,Naproxen (250mg) , Domperidone (10mg)
+199520,Sumo Tablet,136,FALSE,Alkem Laboratories Ltd,allopathy,strip of 15 tablets,Nimesulide (100mg) , Paracetamol (325mg)
+161994,Oflin 200 Tablet,150.15,FALSE,Zydus Cadila,allopathy,strip of 15 tablets,Ofloxacin (200mg),
+162315,Olmy 10 Tablet,124.35,FALSE,Zydus Cadila,allopathy,strip of 10 tablets,Olmesartan Medoxomil (10mg),
+161640,Omez Capsule,61.48,FALSE,Dr Reddy's Laboratories Ltd,allopathy,strip of 20 capsules,Omeprazole (20mg),
+173923,Pansec Tablet,217.87,FALSE,Cipla Ltd,allopathy,strip of 15 tablets,Pantoprazole (40mg),
+58571,Deletus  Pearls  Capsule,79.78,FALSE,Abbott,allopathy,strip of 10 capsules,Phenylephrine (5mg) , Chlorpheniramine Maleate (2mg) 
+3209,Above 5 Tablet,41.1,FALSE,Pfizer Ltd,allopathy,strip of 7 tablets,Rabeprazole (20mg),
+247246,Zorem 5 Capsule,124.49,FALSE,Intas Pharmaceuticals Ltd,allopathy,strip of 15 capsules,Ramipril (5mg),
+184581,Rovor 10 Tablet,175,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Rivaroxaban (10mg),
+185422,R2 10 Tablet,204.12,FALSE,Abbott,allopathy,strip of 10 tablets,Rosuvastatin (10mg),
+199572,Serta 50 Tablet,184.2,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 15 tablets,Sertraline (50mg),
+248048,Zosta 10 Tablet,107.16,FALSE,USV Ltd,allopathy,strip of 10 tablets,Simvastatin (10mg),
+200306,Stig 100 Tablet,165,FALSE,Dr Reddy's Laboratories Ltd,allopathy,strip of 15 tablets,Sitagliptin (100mg),
+215910,Tah 80 Tablet,306,FALSE,Intas Pharmaceuticals Ltd,allopathy,strip of 15 tablets,Telmisartan (80mg) , Amlodipine (5mg) 
+225386,Tytin Tablet,115,FALSE,Wockhardt Ltd,allopathy,strip of 10 tablets,Teneligliptin (20mg),
+215335,TOR 10 Tablet,63.5,FALSE,Intas Pharmaceuticals Ltd,allopathy,strip of 15 tablets,Torasemide (10mg),
+94539,Glipy Tablet,113.3,FALSE,Alembic Pharmaceuticals Ltd,allopathy,strip of 15 tablets,Vildagliptin (50mg),
+241458,Warf 2 Tablet,99.45,FALSE,Cipla Ltd,allopathy,strip of 30 tablets,Warfarin (2mg),
+246748,Zulu-P Tablet,66.9,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Aceclofenac (100mg) , Paracetamol (325mg)
+58537,Duet 625 Tablet,215.63,FALSE,Lupin Ltd,allopathy,strip of 10 tablets,Amoxycillin  (500mg) ,  Clavulanic Acid (125mg)
+1044,Apigy 2.5 Tablet,150,FALSE,Cipla Ltd,allopathy,strip of 10 tablets,Apixaban (2.5mg),
+121160,Loprin 75 Tablet,4.73,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 14 tablets,Aspirin (75mg),
+184996,Repalol Tablet,157,FALSE,Sun Pharmaceutical Industries Ltd,allopathy,strip of 10 tablets,Atenolol (50mg) , Losartan (50mg)
+243904,Xtor 5 Tablet,73.45,FALSE,Ipca Laboratories Ltd,allopathy,strip of 10 tablets,Atorvastatin (5mg),
+236,Azee 250 Tablet,78.75,FALSE,Cipla Ltd,allopathy,strip of 6 tablets,Azithromycin (250mg),
+26325,Bisosafe 5 Tablet,84.69,FALSE,Abbott,allopathy,strip of 10 tablets,Bisoprolol (5mg),
+150371,Nocold Tablet,39,FALSE,Cipla Ltd,allopathy,strip of 10 tablets,Caffeine (25mg) , Chlorpheniramine Maleate (2mg) 
+161861,Omnix O Tablet,193.25,FALSE,Cipla Ltd,allopathy,strip of 10 tablets,Cefixime (200mg) , Ofloxacin (200mg)
+103784,Hicet Tablet,20.6,FALSE,Micro Labs Ltd,allopathy,strip of 10 tablets,Cetirizine (10mg),
+249550,Zukarest Tablet,7.5,FALSE,Alkem Laboratories Ltd,allopathy,strip of 10 tablets,Chlorpheniramine Maleate (2mg) , Paracetamol (325mg) 
+122021,Lupiclor 12.5 Tablet,53.5,FALSE,Lupin Ltd,allopathy,strip of 10 tablets,Chlorthalidone (12.5mg),
+214957,Telplus Tablet,104,FALSE,Micro Labs Ltd,allopathy,strip of 10 tablets,Cilnidipine (10mg) , Telmisartan (40mg)
+34682,Cifran 250 Tablet,25.75,FALSE,Sun Pharmaceutical Industries Ltd,allopathy,strip of 10 tablets,Ciprofloxacin (250mg),
+34506,Crixan 250 Tablet,221.2,FALSE,Sun Pharmaceutical Industries Ltd,allopathy,strip of 10 tablets,Clarithromycin (250mg),
+152043,Noklot Tablet,77.75,FALSE,Bayer Zydus Pharma Pvt Ltd,allopathy,strip of 10 tablets,Clopidogrel (75mg),
+58653,Daplo V Tablet SR,167.4,FALSE,Dr Reddy's Laboratories Ltd,allopathy,strip of 10 tablet sr,Dapagliflozin (10mg) , Vildagliptin (100mg)
+108101,Inac 50 Tablet,23.03,FALSE,Zydus Cadila,allopathy,strip of 10 tablets,Diclofenac (50mg),
+173579,Pan-D Capsule PR,199,FALSE,Alkem Laboratories Ltd,allopathy,strip of 15 capsule pr,Domperidone (30mg) , Pantoprazole (40mg)
+162085,Oboravo 10mg Tablet,513,FALSE,Cipla Ltd,allopathy,strip of 10 tablets,Empagliflozin (10mg),
+77134,Ena 5mg Tablet,18.75,FALSE,Alkem Laboratories Ltd,allopathy,strip of 10 tablets,Enalapril (5mg),
+95719,Galop 20 Tablet,143.62,FALSE,Emcure Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Escitalopram Oxalate (20mg),
+108313,Izra 20 Tablet,80.45,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 15 tablets,Esomeprazole (20mg),
+72461,Etody 90 Tablet,215.94,FALSE,Abbott,allopathy,strip of 10 tablets,Etoricoxib (90mg),
+90499,Facid-AC Tablet,2.24,FALSE,Intas Pharmaceuticals Ltd,allopathy,strip of 14 tablets,Famotidine (10mg),
+84529,Fexo 120mg Tablet,33,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 6 tablets,Fexofenadine (120mg),
+200386,Surfaz-O Tablet,13.25,FALSE,Franco-Indian Pharmaceuticals Pvt Ltd,allopathy,strip of 1 Tablet,Fluconazole (150mg),
+84158,Fludac 10 Capsule,36.91,FALSE,Cadila Pharmaceuticals Ltd,allopathy,strip of 10 capsules,Fluoxetine (10mg),
+184389,Reclide Tablet,109.25,FALSE,Dr Reddy's Laboratories Ltd,allopathy,strip of 15 tablets,Gliclazide (80mg),
+94682,GP 3 Tablet,125.25,FALSE,USV Ltd,allopathy,strip of 10 tablets,Glimepiride (3mg),
+163092,Olmax-H Tablet,243,FALSE,Glenmark Pharmaceuticals Ltd,allopathy,strip of 15 tablets,Hydrochlorothiazide (12.5mg) , Olmesartan Medoxomil (20mg)
+140875,Multigon Tablet,5.68,FALSE,Sun Pharmaceutical Industries Ltd,allopathy,strip of 10 tablets,Ibuprofen (400mg) , Paracetamol (500mg)
+233248,Vozet Tablet,84.75,FALSE,Dr Reddy's Laboratories Ltd,allopathy,strip of 10 tablets,Levocetirizine (5mg),
+182855,Qure 500 Tablet,90.05,FALSE,Aristo Pharmaceuticals Pvt Ltd,allopathy,strip of 10 tablets,Levofloxacin (500mg),
+214823,Thyrox 50 Tablet,121.97,FALSE,Macleods Pharmaceuticals Pvt Ltd,allopathy,bottle of 100 tablets,Thyroxine (50mcg),
+121001,Losar-A Tablet,249.95,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 15 tablets,Losartan (50mg) , Amlodipine (5mg)
+173843,Pacimol MF Tablet,37.75,FALSE,Ipca Laboratories Ltd,allopathy,strip of 10 tablets,Mefenamic Acid (500mg) , Paracetamol (325mg)
+243892,Xmet-SR Tablet,33.56,FALSE,Glenmark Pharmaceuticals Ltd,allopathy,strip of 15 tablet sr,Metformin (500mg),
+134438,Metpure H Tablet,149.1,FALSE,Emcure Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Metoprolol Succinate (25mg) , Hydrochlorothiazide (12.5mg)
+108221,Ibrex-MT Tablet,110,FALSE,Cadila Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Montelukast (10mg) , Fexofenadine (120mg)
+150250,Naxdom 500 Tablet,142,FALSE,Sun Pharmaceutical Industries Ltd,allopathy,strip of 15 tablets,Naproxen (500mg) , Domperidone (10mg)
+150270,Nicip Tablet,43.45,FALSE,Cipla Ltd,allopathy,strip of 10 tablets,Nimesulide (100mg),
+162757,Oflin 400 Tablet,208.85,FALSE,Zydus Cadila,allopathy,strip of 10 tablets,Ofloxacin (400mg),
+161923,Olmy 20 Tablet,155.2,FALSE,Zydus Cadila,allopathy,strip of 10 tablets,Olmesartan Medoxomil (20mg),
+163912,Ozole Capsule,37.9,FALSE,Abbott,allopathy,strip of 15 capsules,Omeprazole (20mg),
+150412,Nupenta Tablet,50,FALSE,Macleods Pharmaceuticals Pvt Ltd,allopathy,strip of 10 tablets,Pantoprazole (40mg),
+241615,Wocof Soft Gelatin Capsule,11.25,FALSE,Wockhardt Ltd,allopathy,strip of 10 soft gelatin capsules,Phenylephrine (5mg) , Chlorpheniramine Maleate (2mg) 
+184950,Rabitop Tablet,70.65,FALSE,Aristo Pharmaceuticals Pvt Ltd,allopathy,strip of 10 tablets,Rabeprazole (20mg),
+103912,Hopace 5 Tablet,292.32,FALSE,Micro Labs Ltd,allopathy,strip of 30 tablets,Ramipril (5mg),
+184718,Rovor 20 Tablet,275,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Rivaroxaban (20mg),
+187914,R2 20 Tablet,371.6,FALSE,Abbott,allopathy,strip of 10 tablets,Rosuvastatin (20mg),
+199761,Serta 100 Tablet,312.4,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 15 tablets,Sertraline (100mg),
+205610,Satin 10mg Tablet,50.37,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Simvastatin (10mg),
+202445,Siglyn 50 Tablet,99,FALSE,Zydus Cadila,allopathy,strip of 10 tablets,Sitagliptin (50mg),
+218312,Teli D Tablet,97.45,FALSE,Cadila Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Telmisartan (40mg) , Chlorthalidone (12.5mg)
+246471,Ziten Tablet,232,FALSE,Glenmark Pharmaceuticals Ltd,allopathy,strip of 15 tablets,Teneligliptin (20mg),
+215042,Tide 5 Tablet,39.25,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Torasemide (5mg),
+233386,Vylda Tablet,161.8,FALSE,Emcure Pharmaceuticals Ltd,allopathy,strip of 15 tablets,Vildagliptin (50mg),
+241473,Warf 3 Tablet,116.59,FALSE,Cipla Ltd,allopathy,strip of 30 tablets,Warfarin (3mg),
+3737,Acefe-P Tablet,29,FALSE,Asterisk Laboratories India Pvt Ltd,allopathy,strip of 10 tablets,Aceclofenac (100mg) , Paracetamol (325mg)
+96654,Gericlav Tablet,147.61,FALSE,Gerrysun Pharmaceuticals Pvt Ltd,allopathy,strip of 6 tablets,Amoxycillin  (500mg) ,  Clavulanic Acid (125mg)
+1608,Apigy 5mg Tablet,266,FALSE,Cipla Ltd,allopathy,strip of 14 tablets,Apixaban (5mg),
+121635,Loprin-DS Tablet,6.3,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 14 tablets,Aspirin (150mg),
+2158,Aten 100 Tablet,60.57,FALSE,Zydus Cadila,allopathy,strip of 14 tablets,Atenolol (100mg),
+536,Avas 20 Tablet,495.6,FALSE,Micro Labs Ltd,allopathy,strip of 30 tablets,Atorvastatin (20mg),
+8,Azee 500 Tablet,132.38,FALSE,Cipla Ltd,allopathy,strip of 5 tablets,Azithromycin (500mg),
+34013,Corbis 2.5 Tablet,84.55,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 15 tablets,Bisoprolol (2.5mg),
+210526,Sinago Tablet,28.5,FALSE,Wockhardt Ltd,allopathy,strip of 10 tablets,Caffeine (30mg) , Chlorpheniramine Maleate (2mg) 
+246619,Zifexim Tablet,130,FALSE,Sun Pharmaceutical Industries Ltd,allopathy,strip of 10 tablets,Cefixime (200mg) , Ofloxacin (200mg)
+102,Alerid Tablet,20.48,FALSE,Cipla Ltd,allopathy,strip of 10 tablets,Cetirizine (10mg),
+122449,Lupiclor 6.25 Tablet,99.75,FALSE,Lupin Ltd,allopathy,strip of 15 tablets,Chlorthalidone (6.25mg),
+34459,Cilny 10 Tablet,165,FALSE,Intas Pharmaceuticals Ltd,allopathy,strip of 15 tablets,Cilnidipine (10mg),
+33948,Cifran 500 Tablet,45.3,FALSE,Sun Pharmaceutical Industries Ltd,allopathy,strip of 10 tablets,Ciprofloxacin (500mg),
+34290,Crixan 500 Tablet,310.4,FALSE,Sun Pharmaceutical Industries Ltd,allopathy,strip of 10 tablets,Clarithromycin (500mg),
+154505,Nugrel Tablet,55.23,FALSE,Micro Labs Ltd,allopathy,strip of 10 tablets,Clopidogrel (75mg),
+94419,Glipy D Tablet SR,168,FALSE,Alembic Pharmaceuticals Ltd,allopathy,strip of 10 tablet sr,Dapagliflozin (10mg) , Vildagliptin (100mg)
+142763,Molifen Tablet,25,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Diclofenac (50mg) , Paracetamol (500mg)
+201126,Setgi Capsule SR,171.03,FALSE,Abbott,allopathy,strip of 10 capsule sr,Domperidone (30mg) , Rabeprazole (20mg)
+161926,Oboravo 25mg Tablet,622,FALSE,Cipla Ltd,allopathy,strip of 10 tablets,Empagliflozin (25mg),
+73867,Enace 5 Tablet,35.05,FALSE,Abbott,allopathy,strip of 10 tablets,Enalapril (5mg),
+150265,Nexito 5 Tablet,56.65,FALSE,Sun Pharmaceutical Industries Ltd,allopathy,strip of 10 tablets,Escitalopram Oxalate (5mg),
+108126,Izra 40 Tablet,155.8,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 15 tablets,Esomeprazole (40mg),
+72988,Etrik 60 Tablet,115.8,FALSE,Alembic Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Etoricoxib (60mg),
+84983,Fadine 40 Tablet,4.64,FALSE,Aristo Pharmaceuticals Pvt Ltd,allopathy,strip of 14 tablets,Famotidine (40mg),
+85198,Fexo 180mg Tablet,45,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 6 tablets,Fexofenadine (180mg),
+84536,FCN 200mg Tablet,88,FALSE,Intas Pharmaceuticals Ltd,allopathy,strip of 2 tablets,Fluconazole (200mg),
+84592,Fludac 60 Capsule,121.7,FALSE,Cadila Pharmaceuticals Ltd,allopathy,strip of 10 capsules,Fluoxetine (60mg),
+1871,Azukon-M  Tablet,139.55,FALSE,Torrent Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Gliclazide (80mg) , Metformin (500mg)
+94598,GP 4 Tablet,155.5,FALSE,USV Ltd,allopathy,strip of 10 tablets,Glimepiride (4mg),
+164928,Olvas-H Tablet,117,FALSE,Cadila Pharmaceuticals Ltd,allopathy,strip of 10 tablets,Hydrochlorothiazide (12.5mg) , Olmesartan Medoxomil (20mg)
+201187,Spontrel Tablet,8.1,FALSE,Dr Reddy's Laboratories Ltd,allopathy,strip of 10 tablets,Ibuprofen (400mg) , Paracetamol (325mg) 

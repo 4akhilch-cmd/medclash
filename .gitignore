@@ -1,0 +1,12 @@
+.venv/
+node_modules/
+web/dist/
+__pycache__/
+*.pyc
+.env*
+spike/
+
+briefs/
+AGENTS.md
+demo/out/
+.pytest_cache/

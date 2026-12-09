@@ -1,0 +1,836 @@
+import init, { initSync, RelateDb } from '@relate/relate-wasm';
+import {
+  CYPHER_SOURCE,
+  GRAPH_CYPHER,
+  HAS_REAL_DATA,
+  QUERY_SOURCES,
+  SHARED_QUERIES,
+} from 'virtual:medclash-assets';
+import { FALLBACK_QUERIES } from './fallbackQueries';
+import { normalizeBrandKey, trigramVector } from './trigram';
+import type {
+  BrandSummary,
+  ClashItem,
+  FoodItem,
+  GraphStats,
+  PathStep,
+  PersonItem,
+  QueryTelemetry,
+  SaferSwapItem,
+  SubgraphData,
+} from './types';
+
+export const RELATE_WASM_OPTIONS = {
+  maxTraversalDepth: 6,
+  logicalGraphSizeLimit: 64 * 1024 * 1024,
+} as const;
+
+interface PlanNode {
+  operator?: string;
+  details?: string;
+  children?: PlanNode[];
+}
+
+export interface WireEnvelope {
+  columns: string[];
+  rows: Record<string, unknown>[];
+  stats?: Record<string, unknown>;
+  error?: string | null;
+  elapsed_ms?: number;
+  parse_ms?: number;
+  plan_ms?: number;
+  execute_ms?: number;
+  plan?: {
+    root?: PlanNode;
+  };
+}
+
+function extractOperators(node: PlanNode | undefined, out: Set<string>): void {
+  if (!node) return;
+  if (node.details && node.details.includes('WcojIntersect')) {
+    out.add('WcojIntersect');
+  }
+  if (node.operator && node.operator !== 'ProduceResults') {
+    out.add(node.operator);
+  }
+  if (Array.isArray(node.children)) {
+    for (const child of node.children) {
+      extractOperators(child, out);
+    }
+  }
+}
+
+export function extractTelemetry(env: WireEnvelope): QueryTelemetry {
+  const ops = new Set<string>();
+  extractOperators(env.plan?.root, ops);
+  const round2 = (n: unknown) =>
+    typeof n === 'number' && Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
+  return {
+    elapsedMs: round2(env.elapsed_ms),
+    parseMs: round2(env.parse_ms),
+    planMs: round2(env.plan_ms),
+    executeMs: round2(env.execute_ms),
+    operators: Array.from(ops).slice(0, 4),
+  };
+}
+
+export class MedClashDb {
+  private db: RelateDb;
+  public readonly stats: GraphStats;
+  private planCache = new Map<string, string[]>();
+
+  constructor(db: RelateDb, stats: GraphStats) {
+    this.db = db;
+    this.stats = stats;
+  }
+
+  public getQuery(name: string): { cypher: string; source: string } {
+    if (SHARED_QUERIES[name]) {
+      return {
+        cypher: SHARED_QUERIES[name],
+        source: QUERY_SOURCES[name] || `queries/${name}.cypher`,
+      };
+    }
+    return {
+      cypher: FALLBACK_QUERIES[name] || '',
+      source: `web/src/fallbackQueries.ts (${name})`,
+    };
+  }
+
+  public run(cypher: string, params?: Record<string, unknown>): WireEnvelope {
+    const paramsJson = params ? JSON.stringify(params) : null;
+    const raw = this.db.execute(cypher, paramsJson);
+    const parsed = JSON.parse(raw) as WireEnvelope;
+    if (parsed.error) {
+      throw new Error(`Relate Cypher error: ${parsed.error}`);
+    }
+    return parsed;
+  }
+
+  public runWithTelemetry(
+    queryName: string,
+    cypher: string,
+    params?: Record<string, unknown>
+  ): { env: WireEnvelope; telemetry: QueryTelemetry } {
+    const env = this.run(cypher, params);
+    const telemetry = extractTelemetry(env);
+    if (telemetry.operators.length === 0) {
+      const cached = this.planCache.get(queryName);
+      if (cached) {
+        telemetry.operators = cached;
+      } else {
+        try {
+          const paramsJson = params ? JSON.stringify(params) : null;
+          const classified = JSON.parse(this.db.classify(cypher, paramsJson)) as WireEnvelope;
+          const clsTel = extractTelemetry(classified);
+          this.planCache.set(queryName, clsTel.operators);
+          telemetry.operators = clsTel.operators;
+        } catch {
+          this.planCache.set(queryName, []);
+        }
+      }
+    }
+    return { env, telemetry };
+  }
+
+  public getAllBrands(): BrandSummary[] {
+    const res = this.run(`
+      MATCH (b:Brand)
+      OPTIONAL MATCH (b)-[c:CONTAINS]->(i:Ingredient)
+      RETURN b.key AS key, b.name AS name, b.manufacturer AS manufacturer, b.form AS form, b.source AS source,
+             collect({name: i.name, mg: c.mg}) AS ingredients
+      ORDER BY b.name ASC
+    `);
+    return res.rows.map(parseBrandRow);
+  }
+
+  public searchBrands(query: string, limit = 8): {
+    results: BrandSummary[];
+    cypher: string;
+    querySource: string;
+    vectorPreview: number[];
+  } {
+    const trimmed = query.trim();
+    const hybrid = this.getQuery('find_brand_hybrid');
+    const useHybrid = Boolean(hybrid.cypher);
+    const { cypher, source } = useHybrid ? hybrid : this.getQuery('find_brand');
+
+    if (!trimmed) {
+      return {
+        results: this.getAllBrands().slice(0, limit),
+        cypher,
+        querySource: source,
+        vectorPreview: [],
+      };
+    }
+
+    const vec = trigramVector(trimmed);
+    let rows: BrandSummary[] = [];
+    if (useHybrid) {
+      try {
+        const res = this.run(cypher, { query: trimmed, vec, limit });
+        rows = res.rows.map(parseBrandRow);
+      } catch {
+        const fb = this.getQuery('find_brand');
+        const res = this.run(fb.cypher, { vec, limit });
+        rows = res.rows.map(parseBrandRow);
+      }
+    } else {
+      const res = this.run(cypher, { vec, limit });
+      rows = res.rows.map(parseBrandRow);
+    }
+
+    return {
+      results: rows.slice(0, limit),
+      cypher,
+      querySource: source,
+      vectorPreview: vec.slice(0, 8),
+    };
+  }
+
+  public listFoods(): FoodItem[] {
+    const res = this.run(`MATCH (f:Food) RETURN f.key AS key, f.name AS name ORDER BY f.name ASC`);
+    return res.rows.map((r) => ({
+      key: String(r.key ?? ''),
+      name: String(r.name ?? ''),
+    }));
+  }
+
+  public listPeople(): PersonItem[] {
+    const peopleRes = this.run(`MATCH (p:Person) RETURN p.name AS name, p.age AS age ORDER BY p.age DESC`);
+    const { cypher } = this.getQuery('household_cabinet');
+    return peopleRes.rows.map((p) => {
+      const name = String(p.name ?? '');
+      const age = typeof p.age === 'number' ? p.age : null;
+      const cabRes = this.run(cypher, { person: name });
+      const brands = cabRes.rows
+        .filter((r) => r.brand_key || r.key)
+        .map((r) => ({
+          key: String(r.brand_key ?? r.key ?? ''),
+          name: String(r.brand_name ?? r.brand ?? r.name ?? ''),
+          dose: r.dose ? String(r.dose) : undefined,
+          since: r.since ? String(r.since) : undefined,
+        }));
+      return { name, age, brands };
+    });
+  }
+
+  public checkCabinet(
+    brandKeys: string[],
+    foodKeys: string[]
+  ): { clashes: ClashItem[]; swaps: SaferSwapItem[]; elapsedMs: number } {
+    const t0 = performance.now();
+    const uniqueBrands = Array.from(new Set(brandKeys.filter(Boolean)));
+    const uniqueFoods = Array.from(new Set(foodKeys.filter(Boolean)));
+
+    if (uniqueBrands.length === 0) {
+      return { clashes: [], swaps: [], elapsedMs: 0 };
+    }
+
+    const clashes: ClashItem[] = [];
+    const seenKeys = new Set<string>();
+
+    // 1. Duplicate ingredient
+    {
+      const { cypher, source } = this.getQuery('duplicate_ingredient');
+      const params = { brands: uniqueBrands };
+      const { env: res, telemetry } = this.runWithTelemetry('duplicate_ingredient', cypher, params);
+      for (const r of res.rows) {
+        const b1 = String(r.brand1 ?? '');
+        const b2 = String(r.brand2 ?? '');
+        const b1k = String(r.brand1_key ?? normalizeBrandKey(b1));
+        const b2k = String(r.brand2_key ?? normalizeBrandKey(b2));
+        const ing = String(r.ingredient ?? '');
+        const mg1 = typeof r.mg1 === 'number' ? r.mg1 : null;
+        const mg2 = typeof r.mg2 === 'number' ? r.mg2 : null;
+        const maxMg = typeof r.max_daily_mg === 'number' ? r.max_daily_mg : null;
+        const totalMg = (mg1 ?? 0) + (mg2 ?? 0);
+        const clashKey = `duplicate_ingredient:${[b1k, b2k].sort().join('+')}:${normalizeBrandKey(ing)}`;
+        if (seenKeys.has(clashKey)) continue;
+        seenKeys.add(clashKey);
+
+        const doseNote =
+          mg1 && mg2
+            ? `${mg1} mg + ${mg2} mg = ${totalMg} mg per combined dose${maxMg ? ` (adult max ${maxMg} mg/day)` : ''}.`
+            : `Both medicines contain ${ing}${maxMg ? ` (adult max ${maxMg} mg/day)` : ''}.`;
+
+        clashes.push({
+          id: clashKey,
+          clashKey,
+          type: 'duplicate_ingredient',
+          severity: 'major',
+          title: `Duplicate ${ing} in ${b1} & ${b2}`,
+          summary: `Both ${b1} and ${b2} contain ${ing}, risking accidental double-dosing.`,
+          detail: doseNote,
+          brands: [b1, b2],
+          brandKeys: [b1k, b2k],
+          source: String(r.source ?? 'FDA OTC Label'),
+          path: parsePath(r.path, [
+            { label: 'Brand', name: b1 },
+            { rel: 'CONTAINS', dir: 'out', meta: mg1 ? `${mg1} mg` : undefined },
+            { label: 'Ingredient', name: ing },
+            { rel: 'CONTAINS', dir: 'in', meta: mg2 ? `${mg2} mg` : undefined },
+            { label: 'Brand', name: b2 },
+          ]),
+          cypher,
+          querySource: source,
+          params,
+          telemetry,
+        });
+      }
+    }
+
+    // 2. Direct interaction
+    {
+      const { cypher, source } = this.getQuery('direct_interaction');
+      const params = { brands: uniqueBrands };
+      const { env: res, telemetry } = this.runWithTelemetry('direct_interaction', cypher, params);
+      for (const r of res.rows) {
+        const b1 = String(r.brand1 ?? '');
+        const b2 = String(r.brand2 ?? '');
+        const b1k = String(r.brand1_key ?? normalizeBrandKey(b1));
+        const b2k = String(r.brand2_key ?? normalizeBrandKey(b2));
+        const i1 = String(r.ingredient1 ?? '');
+        const i2 = String(r.ingredient2 ?? '');
+        const sev = String(r.severity ?? 'moderate').toLowerCase() === 'major' ? 'major' : 'moderate';
+        const effect = String(r.effect ?? `${i1} interacts with ${i2}.`);
+        const clashKey = `direct_interaction:${[b1k, b2k].sort().join('+')}:${[normalizeBrandKey(i1), normalizeBrandKey(i2)].sort().join('+')}`;
+        if (seenKeys.has(clashKey)) continue;
+        seenKeys.add(clashKey);
+
+        clashes.push({
+          id: clashKey,
+          clashKey,
+          type: 'direct_interaction',
+          severity: sev,
+          title: `${b1} × ${b2} direct interaction`,
+          summary: `${i1} (in ${b1}) directly interacts with ${i2} (in ${b2}).`,
+          detail: effect,
+          brands: [b1, b2],
+          brandKeys: [b1k, b2k],
+          source: String(r.source ?? 'FDA Drug Label'),
+          path: parsePath(r.path, [
+            { label: 'Brand', name: b1 },
+            { rel: 'CONTAINS', dir: 'out' },
+            { label: 'Ingredient', name: i1 },
+            { rel: 'INTERACTS_WITH', dir: 'out', meta: sev },
+            { label: 'Ingredient', name: i2 },
+            { rel: 'CONTAINS', dir: 'in' },
+            { label: 'Brand', name: b2 },
+          ]),
+          cypher,
+          querySource: source,
+          params,
+          telemetry,
+        });
+      }
+    }
+
+    // 3. Enzyme clash (drug-drug or drug-food)
+    {
+      const { cypher, source } = this.getQuery('enzyme_clash');
+      const params = { brands: uniqueBrands, foods: uniqueFoods };
+      const { env: res, telemetry } = this.runWithTelemetry('enzyme_clash', cypher, params);
+      for (const r of res.rows) {
+        const b1 = String(r.brand1 ?? '');
+        const b1k = String(r.brand1_key ?? normalizeBrandKey(b1));
+        const substrate = String(r.substrate ?? '');
+        const enzyme = String(r.enzyme ?? '');
+        const action = String(r.action ?? 'INHIBITS');
+        const strength = String(r.strength ?? 'moderate');
+        const modBrand = String(r.modifier_brand ?? r.modifier_name ?? '');
+        const modKey = String(r.modifier_key ?? normalizeBrandKey(modBrand));
+        const modType = String(r.modifier_type ?? 'Food');
+        const clashKey = `enzyme_clash:${b1k}:${normalizeBrandKey(enzyme)}:${modKey}`;
+        if (seenKeys.has(clashKey)) continue;
+        seenKeys.add(clashKey);
+
+        const verb = action === 'INDUCES' ? 'induces (speeds up)' : 'inhibits (blocks)';
+        const actionNoun = action === 'INDUCES' ? 'induction' : 'inhibition';
+        const sev = strength.toLowerCase() === 'strong' ? 'major' : 'moderate';
+
+        clashes.push({
+          id: clashKey,
+          clashKey,
+          type: 'enzyme_clash',
+          severity: sev,
+          title: `${enzyme} enzyme clash: ${b1} & ${modBrand}`,
+          summary: `${modBrand} ${verb} ${enzyme}, which processes ${substrate} in ${b1}.`,
+          detail: `${strength[0]!.toUpperCase() + strength.slice(1)} ${actionNoun} of ${enzyme} can alter ${substrate} levels in the body.`,
+          brands: modType === 'Food' ? [b1] : [b1, modBrand],
+          brandKeys: modType === 'Food' ? [b1k] : [b1k, modKey],
+          source: String(r.source ?? 'FDA CYP Enzyme Table'),
+          path: parsePath(r.path, [
+            { label: 'Brand', name: b1 },
+            { rel: 'CONTAINS', dir: 'out' },
+            { label: 'Ingredient', name: substrate },
+            { rel: 'METABOLIZED_BY', dir: 'out' },
+            { label: 'Enzyme', name: enzyme },
+            { rel: action, dir: 'in' },
+            { label: modType, name: modBrand },
+          ]),
+          cypher,
+          querySource: source,
+          params,
+          telemetry,
+        });
+      }
+    }
+
+    // 4. Same drug class
+    {
+      const { cypher, source } = this.getQuery('same_class');
+      const params = { brands: uniqueBrands };
+      const { env: res, telemetry } = this.runWithTelemetry('same_class', cypher, params);
+      for (const r of res.rows) {
+        const b1 = String(r.brand1 ?? '');
+        const b2 = String(r.brand2 ?? '');
+        const b1k = String(r.brand1_key ?? normalizeBrandKey(b1));
+        const b2k = String(r.brand2_key ?? normalizeBrandKey(b2));
+        const i1 = String(r.ingredient1 ?? '');
+        const i2 = String(r.ingredient2 ?? '');
+        const dc = String(r.drug_class ?? '');
+        const sev = String(r.severity ?? 'moderate').toLowerCase() === 'major' ? 'major' : 'moderate';
+        const clashKey = `same_class:${[b1k, b2k].sort().join('+')}:${normalizeBrandKey(dc)}`;
+        if (seenKeys.has(clashKey)) continue;
+        seenKeys.add(clashKey);
+
+        clashes.push({
+          id: clashKey,
+          clashKey,
+          type: 'same_class',
+          severity: sev,
+          title: `Two ${dc} medicines: ${b1} & ${b2}`,
+          summary: `${b1} (${i1}) and ${b2} (${i2}) belong to the same drug class (${dc}).`,
+          detail: `Stacking two ${dc} medicines increases overlapping side-effect risk without extra benefit.`,
+          brands: [b1, b2],
+          brandKeys: [b1k, b2k],
+          source: String(r.source ?? 'FDA Drug Class Guidance'),
+          path: parsePath(r.path, [
+            { label: 'Brand', name: b1 },
+            { rel: 'CONTAINS', dir: 'out' },
+            { label: 'Ingredient', name: i1 },
+            { rel: 'IN_CLASS', dir: 'out' },
+            { label: 'DrugClass', name: dc },
+            { rel: 'IN_CLASS', dir: 'in' },
+            { label: 'Ingredient', name: i2 },
+            { rel: 'CONTAINS', dir: 'in' },
+            { label: 'Brand', name: b2 },
+          ]),
+          cypher,
+          querySource: source,
+          params,
+          telemetry,
+        });
+      }
+    }
+
+    // 5. Blocked Escape Route (5th rule: every CYP clearance enzyme of a drug is inhibited)
+    {
+      const { cypher, source } = this.getQuery('blocked_escape');
+      if (cypher) {
+        const params = { brands: uniqueBrands, foods: uniqueFoods };
+        try {
+          const { env: res, telemetry } = this.runWithTelemetry('blocked_escape', cypher, params);
+          for (const r of res.rows) {
+            const b1 = String(r.brand1 ?? r.brand ?? '');
+            const b1k = String(r.brand1_key ?? r.brand_key ?? normalizeBrandKey(b1));
+            const sub = String(r.substrate ?? r.ingredient ?? '');
+            const enzymes = Array.isArray(r.enzymes)
+              ? r.enzymes.map(String)
+              : r.enzyme
+                ? [String(r.enzyme)]
+                : [];
+            const blockers = Array.isArray(r.blockers)
+              ? r.blockers.map(String)
+              : r.blocker
+                ? [String(r.blocker)]
+                : [];
+            const clashKey = `blocked_escape:${b1k}:${normalizeBrandKey(sub)}`;
+            if (!b1 || seenKeys.has(clashKey)) continue;
+            seenKeys.add(clashKey);
+
+            const enzLabel = enzymes.join(' + ') || 'CYP enzymes';
+            const blkLabel = blockers.join(', ') || 'cabinet inhibitors';
+            clashes.push({
+              id: clashKey,
+              clashKey,
+              type: 'blocked_escape',
+              severity: 'major',
+              title: `Blocked escape route: ${b1} (${sub})`,
+              summary: `Every documented clearance pathway for ${sub} (${enzLabel}) is inhibited by ${blkLabel}.`,
+              detail: `When all metabolic escape routes are simultaneously blocked, drug accumulation risk rises sharply — a multi-drug graph pattern pairwise tables miss.`,
+              brands: [b1],
+              brandKeys: [b1k],
+              source: String(r.source ?? 'FDA CYP Enzyme Table (fda.gov)'),
+              path: parsePath(r.path, [
+                { label: 'Brand', name: b1 },
+                { rel: 'CONTAINS', dir: 'out' },
+                { label: 'Ingredient', name: sub },
+                { rel: 'METABOLIZED_BY', dir: 'out' },
+                { label: 'Enzyme', name: enzLabel },
+                { rel: 'INHIBITS', dir: 'in' },
+                { label: 'Brand', name: blkLabel },
+              ]),
+              cypher,
+              querySource: source,
+              params,
+              telemetry,
+            });
+          }
+        } catch {
+          // Optional 5th rule query — ignore if not yet present in older query set
+        }
+      }
+    }
+
+    // Sort: major first, then by type priority
+    const typeOrder: Record<string, number> = {
+      blocked_escape: 0,
+      duplicate_ingredient: 1,
+      direct_interaction: 2,
+      enzyme_clash: 3,
+      same_class: 4,
+    };
+    clashes.sort((a, b) => {
+      if (a.severity !== b.severity) return a.severity === 'major' ? -1 : 1;
+      return (typeOrder[a.type] ?? 9) - (typeOrder[b.type] ?? 9);
+    });
+
+    // 5. Safer swaps (NOT EXISTS clash path to rest of cabinet)
+    const swaps: SaferSwapItem[] = [];
+    const flaggedBrandKeys = Array.from(new Set(clashes.flatMap((c) => c.brandKeys)));
+    const { cypher: swapCypher, source: swapSource } = this.getQuery('safer_swap');
+    const seenSwaps = new Set<string>();
+
+    for (const flaggedKey of flaggedBrandKeys.slice(0, 4)) {
+      const params = {
+        flagged_brand: flaggedKey,
+        brands: uniqueBrands,
+        foods: uniqueFoods,
+      };
+      try {
+        const res = this.run(swapCypher, params);
+        for (const r of res.rows) {
+          const swapKey = String(r.swap_brand_key ?? '');
+          const dedup = `${flaggedKey}->${swapKey}`;
+          if (!swapKey || seenSwaps.has(dedup)) continue;
+          seenSwaps.add(dedup);
+          swaps.push({
+            forBrand: String(r.flagged_brand ?? flaggedKey),
+            forBrandKey: flaggedKey,
+            swapBrand: String(r.swap_brand ?? swapKey),
+            swapBrandKey: swapKey,
+            ingredient: String(r.ingredient ?? ''),
+            drugClass: String(r.drug_class ?? ''),
+            condition: String(r.condition ?? ''),
+            reason: `Also used for ${String(r.condition ?? 'this condition')} (${String(r.ingredient ?? '')}, ${String(r.drug_class ?? '')}) with no clash path to the rest of this cabinet in our data.`,
+            cypher: swapCypher,
+            querySource: swapSource,
+            params,
+          });
+        }
+      } catch {
+        // Ignore if optional swap query has no match
+      }
+    }
+
+    return {
+      clashes,
+      swaps: swaps.slice(0, 6),
+      elapsedMs: Math.round((performance.now() - t0) * 10) / 10,
+    };
+  }
+
+  public getCabinetSubgraph(brandKeys: string[], foodKeys: string[]): SubgraphData {
+    const nodeMap = new Map<string, SubgraphData['nodes'][number]>();
+    const edgeMap = new Map<string, SubgraphData['edges'][number]>();
+
+    const addNode = (label: string, name: string, props: Record<string, unknown> = {}) => {
+      const id = `${label}:${name}`;
+      if (!nodeMap.has(id)) {
+        nodeMap.set(id, { id, label, name, props });
+      }
+      return id;
+    };
+
+    const addEdge = (source: string, target: string, rel: string, props: Record<string, unknown> = {}) => {
+      const id = `${source}-[${rel}]->${target}`;
+      if (!edgeMap.has(id)) {
+        edgeMap.set(id, { id, source, target, rel, props });
+      }
+    };
+
+    if (brandKeys.length > 0) {
+      const brandIng = this.run(
+        `MATCH (b:Brand)-[c:CONTAINS]->(i:Ingredient)
+         WHERE b.key IN $brands
+         RETURN b.name AS bname, b.key AS bkey, b.manufacturer AS mfg, c.mg AS mg, i.name AS iname, i.max_daily_mg AS max_mg`,
+        { brands: brandKeys }
+      );
+      for (const r of brandIng.rows) {
+        const bId = addNode('Brand', String(r.bname), { key: r.bkey, manufacturer: r.mfg });
+        const iId = addNode('Ingredient', String(r.iname), { max_daily_mg: r.max_mg });
+        addEdge(bId, iId, 'CONTAINS', { mg: r.mg });
+      }
+
+      const ingClass = this.run(
+        `MATCH (b:Brand)-[:CONTAINS]->(i:Ingredient)-[:IN_CLASS]->(dc:DrugClass)
+         WHERE b.key IN $brands
+         RETURN DISTINCT i.name AS iname, dc.name AS dcname`,
+        { brands: brandKeys }
+      );
+      for (const r of ingClass.rows) {
+        const iId = addNode('Ingredient', String(r.iname));
+        const cId = addNode('DrugClass', String(r.dcname));
+        addEdge(iId, cId, 'IN_CLASS');
+      }
+
+      const ingEnz = this.run(
+        `MATCH (b:Brand)-[:CONTAINS]->(i:Ingredient)-[m:METABOLIZED_BY|INHIBITS|INDUCES]->(e:Enzyme)
+         WHERE b.key IN $brands
+         RETURN DISTINCT i.name AS iname, type(m) AS rel, e.name AS ename`,
+        { brands: brandKeys }
+      );
+      for (const r of ingEnz.rows) {
+        const iId = addNode('Ingredient', String(r.iname));
+        const eId = addNode('Enzyme', String(r.ename));
+        addEdge(iId, eId, String(r.rel));
+      }
+
+      const direct = this.run(
+        `MATCH (b1:Brand)-[:CONTAINS]->(i1:Ingredient)-[r:INTERACTS_WITH]->(i2:Ingredient)<-[:CONTAINS]-(b2:Brand)
+         WHERE b1.key IN $brands AND b2.key IN $brands AND b1.key <> b2.key
+         RETURN DISTINCT i1.name AS i1, i2.name AS i2, r.severity AS severity, r.effect AS effect`,
+        { brands: brandKeys }
+      );
+      for (const r of direct.rows) {
+        const i1 = addNode('Ingredient', String(r.i1));
+        const i2 = addNode('Ingredient', String(r.i2));
+        addEdge(i1, i2, 'INTERACTS_WITH', { severity: r.severity, effect: r.effect });
+      }
+    }
+
+    if (foodKeys.length > 0) {
+      const foodEnz = this.run(
+        `MATCH (f:Food)-[r:INHIBITS|INDUCES]->(e:Enzyme)
+         WHERE f.key IN $foods
+         RETURN DISTINCT f.name AS fname, type(r) AS rel, r.strength AS strength, e.name AS ename`,
+        { foods: foodKeys }
+      );
+      for (const r of foodEnz.rows) {
+        const fId = addNode('Food', String(r.fname));
+        const eId = addNode('Enzyme', String(r.ename));
+        addEdge(fId, eId, String(r.rel), { strength: r.strength });
+      }
+    }
+
+    return {
+      nodes: Array.from(nodeMap.values()),
+      edges: Array.from(edgeMap.values()),
+    };
+  }
+
+  public expandNodeNeighbours(label: string, name: string): SubgraphData {
+    const allowedLabels = new Set(['Brand', 'Ingredient', 'Enzyme', 'Food', 'DrugClass', 'Condition', 'Person']);
+    if (!allowedLabels.has(label)) return { nodes: [], edges: [] };
+
+    const res = this.run(
+      `MATCH (n:${label} {name: $name})-[r]-(m)
+       RETURN
+         labels(n)[0] AS nlabel, n.name AS nname,
+         type(r) AS rel,
+         labels(m)[0] AS mlabel, m.name AS mname,
+         startNode(r) = n AS outgoing
+       LIMIT 24`,
+      { name }
+    );
+
+    const nodeMap = new Map<string, SubgraphData['nodes'][number]>();
+    const edgeMap = new Map<string, SubgraphData['edges'][number]>();
+
+    for (const r of res.rows) {
+      const nLabel = String(r.nlabel ?? label);
+      const nName = String(r.nname ?? name);
+      const mLabel = String(r.mlabel ?? 'Node');
+      const mName = String(r.mname ?? '');
+      if (!mName) continue;
+
+      const nId = `${nLabel}:${nName}`;
+      const mId = `${mLabel}:${mName}`;
+      nodeMap.set(nId, { id: nId, label: nLabel, name: nName, props: {} });
+      nodeMap.set(mId, { id: mId, label: mLabel, name: mName, props: {} });
+
+      const outgoing = Boolean(r.outgoing);
+      const src = outgoing ? nId : mId;
+      const dst = outgoing ? mId : nId;
+      const rel = String(r.rel ?? 'RELATED');
+      const eId = `${src}-[${rel}]->${dst}`;
+      edgeMap.set(eId, { id: eId, source: src, target: dst, rel, props: {} });
+    }
+
+    return {
+      nodes: Array.from(nodeMap.values()),
+      edges: Array.from(edgeMap.values()),
+    };
+  }
+  public recordPersonTakes(
+    personName: string,
+    brandKey: string,
+    dose = 'as directed',
+    since = '2026-12'
+  ): { person: string; brand: string; brandKey: string } {
+    this.db.begin();
+    try {
+      const res = this.run(
+        `MATCH (b:Brand {key: $brandKey})
+         MERGE (p:Person {name: $person})
+         MERGE (p)-[t:TAKES]->(b)
+         SET t.dose = $dose, t.since = $since
+         RETURN p.name AS person, b.name AS brand, b.key AS brand_key`,
+        { person: personName, brandKey, dose, since }
+      );
+      this.db.commit();
+      const row = res.rows[0];
+      if (!row) {
+        throw new Error(`Brand key '${brandKey}' not found.`);
+      }
+      return {
+        person: String(row.person ?? personName),
+        brand: String(row.brand ?? brandKey),
+        brandKey: String(row.brand_key ?? brandKey),
+      };
+    } catch (err) {
+      try {
+        this.db.rollback();
+      } catch {
+        // ignore rollback error
+      }
+      throw err;
+    }
+  }
+
+  public exportHouseholdCypher(): string {
+    const people = this.listPeople();
+    const lines: string[] = [
+      '// MedClash Household Memory Export (Relate Cypher 25)',
+      `// Exported: ${new Date().toISOString()}`,
+      '',
+    ];
+    for (const p of people) {
+      const agePart = p.age !== null ? `, age: ${p.age}` : '';
+      lines.push(`MERGE (:Person {name: ${JSON.stringify(p.name)}${agePart}});`);
+      for (const b of p.brands) {
+        const dose = b.dose ?? 'as directed';
+        const since = b.since ?? '2026-12';
+        lines.push(
+          `MATCH (p:Person {name: ${JSON.stringify(p.name)}}), (b:Brand {key: ${JSON.stringify(b.key)}}) ` +
+            `MERGE (p)-[t:TAKES]->(b) SET t.dose = ${JSON.stringify(dose)}, t.since = ${JSON.stringify(since)};`
+        );
+      }
+      lines.push('');
+    }
+    return lines.join('\n');
+  }
+}
+
+function parseBrandRow(r: Record<string, unknown>): BrandSummary {
+  const rawIngs = Array.isArray(r.ingredients) ? r.ingredients : [];
+  const ingredients = rawIngs
+    .filter((x): x is Record<string, unknown> => Boolean(x && typeof x === 'object' && (x as Record<string, unknown>).name))
+    .map((x) => ({
+      name: String(x.name),
+      mg: typeof x.mg === 'number' ? x.mg : null,
+    }));
+
+  return {
+    key: String(r.key ?? ''),
+    name: String(r.name ?? ''),
+    manufacturer: String(r.manufacturer ?? ''),
+    form: String(r.form ?? 'Tablet'),
+    source: String(r.source ?? ''),
+    ingredients,
+    score: typeof r.score === 'number' ? r.score : undefined,
+  };
+}
+
+function parsePath(raw: unknown, fallback: PathStep[]): PathStep[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const steps: PathStep[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    if (typeof obj.rel === 'string') {
+      const dir = obj.dir === 'in' ? 'in' : obj.dir === 'out' ? 'out' : undefined;
+      steps.push({ rel: obj.rel, dir, meta: obj.meta ? String(obj.meta) : undefined });
+    } else if (typeof obj.label === 'string' && typeof obj.name === 'string') {
+      steps.push({ label: obj.label, name: obj.name, meta: obj.meta ? String(obj.meta) : undefined });
+    }
+  }
+  return steps.length > 0 ? steps : fallback;
+}
+
+function buildStats(db: RelateDb, loadMs: number, cypherSource: string, hasRealData: boolean): GraphStats {
+  const count = (q: string) => {
+    const parsed = JSON.parse(db.execute(q, null)) as WireEnvelope;
+    if (parsed.error || !parsed.rows[0]) return 0;
+    const val = Object.values(parsed.rows[0])[0];
+    return typeof val === 'number' ? val : 0;
+  };
+  return {
+    nodes: count('MATCH (n) RETURN count(n) AS c'),
+    relationships: count('MATCH ()-[r]->() RETURN count(r) AS c'),
+    brands: count('MATCH (b:Brand) RETURN count(b) AS c'),
+    ingredients: count('MATCH (i:Ingredient) RETURN count(i) AS c'),
+    enzymes: count('MATCH (e:Enzyme) RETURN count(e) AS c'),
+    loadMs: Math.round(loadMs),
+    cypherSource,
+    hasRealData,
+  };
+}
+
+function loadScriptIntoDb(db: RelateDb, cypherScript: string): void {
+  const envelopes = db.executeScript(cypherScript, null);
+  for (let i = 0; i < envelopes.length; i++) {
+    const parsed = JSON.parse(envelopes[i]) as WireEnvelope;
+    if (parsed.error) {
+      throw new Error(`Graph load failed at statement #${i + 1}: ${parsed.error}`);
+    }
+  }
+}
+
+let cachedPromise: Promise<MedClashDb> | null = null;
+
+/**
+ * Boot Relate WASM in the browser using Vite's ?url wasm asset.
+ */
+export function bootBrowserDb(): Promise<MedClashDb> {
+  if (cachedPromise) return cachedPromise;
+  cachedPromise = (async () => {
+    const t0 = performance.now();
+    const { default: wasmUrl } = await import('@relate/relate-wasm/relate_bg.wasm?url');
+    await init({ module_or_path: wasmUrl });
+    const db = new RelateDb(false, null, RELATE_WASM_OPTIONS);
+    loadScriptIntoDb(db, GRAPH_CYPHER);
+    const loadMs = performance.now() - t0;
+    const stats = { ...buildStats(db, loadMs, CYPHER_SOURCE, HAS_REAL_DATA), storageMode: 'memory' as const };
+    return new MedClashDb(db, stats);
+  })();
+  return cachedPromise;
+}
+
+/**
+ * Boot Relate WASM synchronously in Node / Vitest using raw wasm bytes.
+ */
+export function bootNodeDb(wasmBytes: BufferSource, customCypher?: string): MedClashDb {
+  const t0 = performance.now();
+  initSync({ module: wasmBytes });
+  const db = new RelateDb(false, null, RELATE_WASM_OPTIONS);
+  loadScriptIntoDb(db, customCypher ?? GRAPH_CYPHER);
+  const loadMs = performance.now() - t0;
+  const stats = {
+    ...buildStats(db, loadMs, customCypher ? 'custom' : CYPHER_SOURCE, HAS_REAL_DATA),
+    storageMode: 'memory' as const,
+  };
+  return new MedClashDb(db, stats);
+}

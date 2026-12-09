@@ -1,0 +1,239 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Check, ClipboardList, Copy, Printer, ShieldAlert, X } from 'lucide-react';
+import { buildDoctorQuestions, buildWhatsAppSummary, formatPathText } from '../doctorSheet';
+import { STRINGS, localizeClash, type Lang } from '../i18n';
+import type { BrandSummary, ClashItem, FoodItem, SaferSwapItem } from '../types';
+
+interface DoctorVisitSheetProps {
+  personName: string;
+  brands: BrandSummary[];
+  foods: FoodItem[];
+  clashes: ClashItem[];
+  swaps: SaferSwapItem[];
+  lang: Lang;
+}
+
+export function DoctorVisitSheet({
+  personName,
+  brands,
+  foods,
+  clashes,
+  swaps,
+  lang,
+}: DoctorVisitSheetProps) {
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const t = STRINGS[lang];
+
+  const dateStr = useMemo(() => {
+    const now = new Date();
+    return now.toLocaleDateString('en-IN', {
+      year: 'numeric',
+      month: 'short',
+      day: '2-digit',
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  const sheetData = useMemo(
+    () => ({ personName, dateStr, brands, foods, clashes, swaps, lang }),
+    [personName, dateStr, brands, foods, clashes, swaps, lang]
+  );
+
+  const questions = useMemo(() => buildDoctorQuestions(sheetData), [sheetData]);
+
+  const handleCopyWhatsApp = async () => {
+    const text = buildWhatsAppSummary(sheetData);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // Fallback for restricted clipboard contexts
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    }
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        className="doctor-sheet-trigger"
+        data-testid="doctor-sheet-btn"
+        disabled={brands.length === 0}
+        onClick={() => setOpen(true)}
+      >
+        <ClipboardList size={15} aria-hidden="true" />
+        <span>{t.doctorSheetBtn}</span>
+      </button>
+
+      {open && (
+        <div
+          className="modal-backdrop print-sheet-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="doctor-sheet-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setOpen(false);
+          }}
+        >
+          <div className="doctor-sheet-modal" id="doctor-visit-sheet-printable">
+            <div className="sheet-toolbar no-print">
+              <div className="sheet-toolbar-left">
+                <ClipboardList size={17} />
+                <span>{t.doctorSheetTitle}</span>
+              </div>
+              <div className="sheet-toolbar-actions">
+                <button
+                  type="button"
+                  className="sheet-action-btn sheet-copy-btn"
+                  data-testid="copy-whatsapp-btn"
+                  onClick={() => void handleCopyWhatsApp()}
+                >
+                  {copied ? <Check size={14} /> : <Copy size={14} />}
+                  {copied ? t.copiedWhatsAppBtn : t.copyWhatsAppBtn}
+                </button>
+                <button
+                  type="button"
+                  className="sheet-action-btn sheet-print-btn"
+                  data-testid="print-sheet-btn"
+                  onClick={() => window.print()}
+                >
+                  <Printer size={14} />
+                  {t.printSheetBtn}
+                </button>
+                <button
+                  type="button"
+                  className="modal-close-btn"
+                  onClick={() => setOpen(false)}
+                  aria-label={t.closeBtn}
+                >
+                  <X size={18} />
+                </button>
+              </div>
+            </div>
+
+            <div className="sheet-page">
+              <header className="sheet-page-header">
+                <div>
+                  <h2 id="doctor-sheet-title" className="sheet-page-title">
+                    MedClash — {t.doctorSheetTitle}
+                  </h2>
+                  <p className="sheet-page-sub">{t.doctorSheetSubtitle}</p>
+                </div>
+                <div className="sheet-meta-box">
+                  <div>
+                    <strong>{t.sheetPatientLabel}:</strong> {personName}
+                  </div>
+                  <div>
+                    <strong>{t.sheetDateLabel}:</strong> {dateStr}
+                  </div>
+                </div>
+              </header>
+
+              <section className="sheet-section">
+                <h3>{t.sheetMedsHeading} ({brands.length})</h3>
+                <table className="sheet-table">
+                  <thead>
+                    <tr>
+                      <th>Brand</th>
+                      <th>Active Ingredients</th>
+                      <th>Form</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {brands.map((b) => (
+                      <tr key={b.key}>
+                        <td><strong>{b.name}</strong></td>
+                        <td>
+                          {b.ingredients
+                            .map((i) => (i.mg ? `${i.name} ${i.mg} mg` : i.name))
+                            .join(' + ')}
+                        </td>
+                        <td>{b.form}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {foods.length > 0 && (
+                  <p className="sheet-foods-line">
+                    <strong>{t.sheetFoodsHeading}:</strong> {foods.map((f) => f.name).join(', ')}
+                  </p>
+                )}
+              </section>
+
+              <section className="sheet-section">
+                <h3>{t.sheetClashesHeading} ({clashes.length})</h3>
+                {clashes.length === 0 ? (
+                  <p className="sheet-no-clash">{t.sheetNoClashes}</p>
+                ) : (
+                  <div className="sheet-clash-list">
+                    {clashes.map((c, idx) => {
+                      const loc = localizeClash(c, lang);
+                      return (
+                        <div
+                          key={c.id}
+                          className={`sheet-clash-item ${c.severity === 'major' ? 'is-major' : 'is-moderate'}`}
+                        >
+                          <div className="sheet-clash-head">
+                            <span className="sheet-clash-num">#{idx + 1}</span>
+                            <span className="sheet-clash-sev">
+                              {c.severity === 'major' ? t.majorClashBadge : t.moderateClashBadge}
+                            </span>
+                            <strong>{loc.title}</strong>
+                          </div>
+                          <p className="sheet-clash-summary">{loc.summary}</p>
+                          <div className="sheet-clash-path">
+                            <strong>{t.sheetPathLabel}:</strong>{' '}
+                            <code>{formatPathText(c.path)}</code>
+                          </div>
+                          <div className="sheet-clash-source">
+                            <strong>{t.sourceLabel}</strong> {c.source}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+
+              <section className="sheet-section">
+                <h3>{t.sheetQuestionsHeading}</h3>
+                <ul className="sheet-questions-list">
+                  {questions.map((q, idx) => (
+                    <li key={idx}>
+                      <span className="sheet-checkbox" aria-hidden="true">☐</span>
+                      <span>{q}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <footer className="sheet-disclaimer-box">
+                <ShieldAlert size={15} aria-hidden="true" />
+                <span>
+                  <strong>{t.disclaimerStrong}</strong> {t.disclaimerRest}
+                </span>
+              </footer>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

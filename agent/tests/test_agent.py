@@ -1,0 +1,164 @@
+"""Offline test suite for MedClash caregiver assistant (`agent/ask.py`).
+
+Tests 5+ caregiver questions, transactional household memory persistence (`remember`),
+named-query-only tool execution, and medical disclaimer/no-"safe" guardrails.
+Runs fully offline with zero API keys or network calls.
+"""
+
+from __future__ import annotations
+
+import re
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from agent.ask import answer_offline, answer_with_gemini
+from agent.fixture.build_fixture import build_fixture
+from agent.tools import DISCLAIMER, FIXTURE_QUERIES_DIR, REQUIRED_QUERIES, MedClashTools
+
+ALLOWED_TOOL_NAMES = {q[:-7] for q in REQUIRED_QUERIES} | {"remember_medicine"}
+
+
+@pytest.fixture()
+def temp_db(tmp_path: Path) -> Path:
+    """Create an isolated copy of the fixture Relate DB per test."""
+    db_path = tmp_path / "medclash_test.rl"
+    build_fixture(db_path)
+    return db_path
+
+
+def _assert_medical_guardrails(text: str) -> None:
+    """Every answer must include the disclaimer and must never call anything 'safe'."""
+    assert DISCLAIMER in text
+    assert re.search(r"\bsafe\b", text, re.IGNORECASE) is None, (
+        f"Forbidden word 'safe' appeared in answer:\n{text}"
+    )
+
+
+def _assert_named_tools_only(trace: list[dict]) -> None:
+    """Agent may only call named queries (or transactional remember_medicine)."""
+    assert len(trace) > 0
+    for call in trace:
+        assert call["tool"] in ALLOWED_TOOL_NAMES, f"Unexpected tool call: {call}"
+
+
+def test_q1_grandpa_brufen_same_class_and_direct_interaction(temp_db: Path) -> None:
+    tools = MedClashTools(db_path=temp_db, queries_dir=FIXTURE_QUERIES_DIR)
+    res = answer_offline("Can Grandpa take Brufen for knee pain?", tools)
+
+    assert res["verdict"] == "CLASH_FOUND"
+    assert (
+        "Brufen 400 -[CONTAINS]-> Ibuprofen -[IN_CLASS]-> NSAID <-[IN_CLASS]- Aspirin <-[CONTAINS]- Ecosprin 75"
+        in res["text"]
+    )
+    assert "FDA" in res["text"]
+    assert "Instead of Brufen 400" in res["text"]
+    assert "Crocin Advance" in res["text"] or "Dolo 650" in res["text"]
+    _assert_medical_guardrails(res["text"])
+    _assert_named_tools_only(res["tool_trace"])
+
+
+def test_q2_mom_cabinet_duplicate_paracetamol(temp_db: Path) -> None:
+    tools = MedClashTools(db_path=temp_db, queries_dir=FIXTURE_QUERIES_DIR)
+    res = answer_offline("Check Mom's medicines", tools)
+
+    assert res["verdict"] == "CLASH_FOUND"
+    assert (
+        "Dolo 650 -[CONTAINS]-> Paracetamol <-[CONTAINS]- Sinarest" in res["text"]
+    )
+    assert "1150 mg" in res["text"]
+    assert "4000 mg" in res["text"]
+    _assert_medical_guardrails(res["text"])
+    _assert_named_tools_only(res["tool_trace"])
+
+
+def test_q3_dad_grapefruit_enzyme_clash_and_swap(temp_db: Path) -> None:
+    tools = MedClashTools(db_path=temp_db, queries_dir=FIXTURE_QUERIES_DIR)
+    res = answer_offline("Can Dad have grapefruit juice with Atorva 10?", tools)
+
+    assert res["verdict"] == "CLASH_FOUND"
+    assert (
+        "Atorva 10 -[CONTAINS]-> Atorvastatin -[METABOLIZED_BY]-> CYP3A4 <-[INHIBITS]- Grapefruit juice"
+        in res["text"]
+    )
+    assert "Rosuvas 10" in res["text"]
+    _assert_medical_guardrails(res["text"])
+    _assert_named_tools_only(res["tool_trace"])
+
+
+def test_q4_dad_pan40_no_clash_found(temp_db: Path) -> None:
+    tools = MedClashTools(db_path=temp_db, queries_dir=FIXTURE_QUERIES_DIR)
+    res = answer_offline("Can Dad take Pan 40?", tools)
+
+    assert res["verdict"] == "NO_CLASH_FOUND"
+    assert "No clash found in our data" in res["text"]
+    assert res["clashes"] == []
+    _assert_medical_guardrails(res["text"])
+    _assert_named_tools_only(res["tool_trace"])
+
+
+def test_q5_unknown_brand_refuses_to_hallucinate(temp_db: Path) -> None:
+    tools = MedClashTools(db_path=temp_db, queries_dir=FIXTURE_QUERIES_DIR)
+    res = answer_offline("Can Mom take Xylobanzene 9000?", tools)
+
+    assert res["verdict"] == "NOT_FOUND"
+    assert "I found no path" in res["text"]
+    _assert_medical_guardrails(res["text"])
+    _assert_named_tools_only(res["tool_trace"])
+
+
+def test_q6_direct_brand_pair_omez_clopilet_enzyme_clash(temp_db: Path) -> None:
+    tools = MedClashTools(db_path=temp_db, queries_dir=FIXTURE_QUERIES_DIR)
+    res = answer_offline("Can I take Omez 20 and Clopilet 75 together?", tools)
+
+    assert res["verdict"] == "CLASH_FOUND"
+    assert "CYP2C19" in res["text"]
+    assert "Clopidogrel" in res["text"]
+    assert "Omeprazole" in res["text"]
+    _assert_medical_guardrails(res["text"])
+    _assert_named_tools_only(res["tool_trace"])
+
+
+def test_remember_persists_takes_edge_across_runs_and_rechecks(temp_db: Path) -> None:
+    # Run 1: record "Mom started Crocin Cold & Flu"
+    tools1 = MedClashTools(db_path=temp_db, queries_dir=FIXTURE_QUERIES_DIR)
+    res1 = answer_offline("Mom started Crocin Cold & Flu", tools1)
+
+    assert res1["intent"] == "remember"
+    assert res1["verdict"] == "CLASH_FOUND"
+    assert "Recorded: (Mom)-[:TAKES]->(Crocin Cold & Flu)" in res1["text"]
+    assert (
+        "Crocin Cold & Flu -[CONTAINS]-> Paracetamol <-[CONTAINS]- Dolo 650"
+        in res1["text"]
+    )
+    assert (
+        "Crocin Cold & Flu -[CONTAINS]-> Paracetamol <-[CONTAINS]- Sinarest"
+        in res1["text"]
+    )
+    _assert_medical_guardrails(res1["text"])
+    _assert_named_tools_only(res1["tool_trace"])
+
+    # Run 2: brand-new process/connection reads persisted household memory from the .rl file
+    tools2 = MedClashTools(db_path=temp_db, queries_dir=FIXTURE_QUERIES_DIR)
+    cabinet = tools2.household_cabinet("Mom")
+    brand_names = {row["brand"] for row in cabinet}
+    assert "Crocin Cold & Flu" in brand_names
+    assert {"Dolo 650", "Sinarest", "Pan 40", "Crocin Cold & Flu"} <= brand_names
+
+
+def test_gemini_mode_without_key_falls_back_cleanly(
+    temp_db: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    tools = MedClashTools(db_path=temp_db, queries_dir=FIXTURE_QUERIES_DIR)
+    res = answer_with_gemini("Can Grandpa take Brufen for knee pain?", tools)
+
+    assert res["verdict"] == "CLASH_FOUND"
+    assert res["mode"].startswith("offline_fallback")
+    _assert_medical_guardrails(res["text"])

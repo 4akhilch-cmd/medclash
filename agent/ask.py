@@ -1,0 +1,606 @@
+"""MedClash Caregiver Assistant: answers household medicine questions by quoting Relate paths.
+
+Runs offline by default (zero API keys, zero network calls). Optional `--gemini` mode uses
+`GEMINI_API_KEY` (free tier) with function calling restricted strictly to the named query tools.
+
+Examples:
+    python agent/ask.py "Can Grandpa take Brufen for knee pain?"
+    python agent/ask.py "Can Dad have grapefruit juice with Atorva 10?"
+    python agent/ask.py "Mom started Crocin Cold & Flu"
+    python agent/ask.py --gemini "Can Grandpa take Brufen for knee pain?"
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+# Allow running both as `python agent/ask.py` and `python -m agent.ask`
+if str(Path(__file__).resolve().parent.parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from agent.tools import DISCLAIMER, MedClashTools, normalize_key
+
+FOOD_ALIASES: dict[str, str] = {
+    "grapefruit": "grapefruit",
+    "grapefruit juice": "grapefruit",
+    "alcohol": "alcohol",
+    "wine": "alcohol",
+    "beer": "alcohol",
+    "whisky": "alcohol",
+    "whiskey": "alcohol",
+    "st john's wort": "stjohnswort",
+    "st johns wort": "stjohnswort",
+}
+
+REMEMBER_RE = re.compile(
+    r"^(?:remember\s*[:\-]?\s*)?(?P<person>[A-Za-z]+)\s+"
+    r"(?:started|began|is\s+now\s+taking|now\s+takes|added|takes)\s+"
+    r"(?P<brand>.+?)(?:\s+(?:for|since|daily|twice|once)\b.*)?[\.\!\?]?$",
+    re.IGNORECASE,
+)
+
+STOP_WORDS = {
+    "can",
+    "could",
+    "should",
+    "may",
+    "is",
+    "it",
+    "ok",
+    "okay",
+    "safe",
+    "to",
+    "take",
+    "have",
+    "drink",
+    "eat",
+    "give",
+    "for",
+    "with",
+    "and",
+    "or",
+    "a",
+    "an",
+    "the",
+    "of",
+    "in",
+    "on",
+    "my",
+    "what",
+    "check",
+    "medicines",
+    "medicine",
+    "cabinet",
+    "pills",
+    "tablets",
+    "together",
+    "clash",
+    "clashes",
+    "interaction",
+    "interactions",
+    "pain",
+    "knee",
+    "headache",
+    "fever",
+    "cold",
+    "flu",
+    "acidity",
+    "bp",
+    "cholesterol",
+    "diabetes",
+    "juice",
+    "taking",
+    "started",
+    "remember",
+    "mom",
+    "dad",
+    "grandpa",
+    "grandma",
+    "does",
+    "do",
+    "i",
+    "her",
+    "his",
+    "their",
+    "she",
+    "he",
+    "get",
+    "use",
+    "any",
+}
+
+BRAND_SIMILARITY_THRESHOLD = 0.52
+
+
+def _trigrams(text: str) -> set[str]:
+    """Return the set of 3-character trigrams of a normalized string."""
+    s = f" {text.strip().lower()} "
+    if len(s) < 3:
+        return {s}
+    return {s[i : i + 3] for i in range(len(s) - 2)}
+
+
+def _resolve_brand_phrase(
+    tools: MedClashTools, phrase: str
+) -> dict[str, Any] | None:
+    """Resolve a free-text brand phrase using Relate's `find_brand` vector search."""
+    candidates = tools.find_brand(phrase, limit=5)
+    if not candidates:
+        return None
+
+    phrase_key = normalize_key(phrase)
+    # 1. Prefer exact key or strong prefix match among vector results
+    for cand in candidates:
+        ckey = str(cand.get("key", ""))
+        if ckey == phrase_key or (len(phrase_key) >= 4 and ckey.startswith(phrase_key)):
+            return cand
+
+    # 2. Fuzzy match: require both cosine score and real trigram overlap (prevents 64-dim hash collisions)
+    top = candidates[0]
+    score = float(top.get("score") or 0.0)
+    if score >= BRAND_SIMILARITY_THRESHOLD:
+        q_tri = _trigrams(phrase)
+        c_tri = _trigrams(str(top.get("name", "")))
+        overlap = len(q_tri & c_tri) / max(1, min(len(q_tri), len(c_tri)))
+        if overlap >= 0.35:
+            return top
+    return None
+
+
+def _known_people(tools: MedClashTools) -> list[str]:
+    """Read known household person names from the Relate graph via `household_cabinet`."""
+    rows = tools.household_cabinet("")
+    return list(dict.fromkeys(str(r["person"]) for r in rows if r.get("person")))
+
+
+def _detect_person(question: str, people: list[str]) -> str | None:
+    """Find a household member mentioned in the question."""
+    q_lower = question.lower()
+    for person in people:
+        if re.search(rf"\b{re.escape(person.lower())}(?:'s)?\b", q_lower):
+            return person
+    return None
+
+
+def _detect_foods(question: str) -> list[str]:
+    """Detect any known food/substance triggers mentioned in the question."""
+    q_lower = question.lower()
+    found: list[str] = []
+    for phrase, key in FOOD_ALIASES.items():
+        if re.search(rf"\b{re.escape(phrase)}\b", q_lower):
+            if key not in found:
+                found.append(key)
+    return found
+
+
+def _extract_candidate_phrases(
+    question: str, person: str | None, foods: list[str]
+) -> list[str]:
+    """Extract candidate brand-name phrases from a natural-language question."""
+    cleaned = re.sub(r"[?!.,;()]", " ", question)
+    if person:
+        cleaned = re.sub(rf"\b{re.escape(person)}(?:'s)?\b", " ", cleaned, flags=re.IGNORECASE)
+    for phrase in FOOD_ALIASES:
+        cleaned = re.sub(rf"\b{re.escape(phrase)}\b", " ", cleaned, flags=re.IGNORECASE)
+
+    # First check explicit "take X for/with" or "with X" patterns
+    phrases: list[str] = []
+    m_take = re.search(
+        r"\b(?:take|taking|started|give|use|add)\s+([A-Za-z0-9 &\-]+?)(?:\s+(?:for|with|and|if|when|daily|today|tonight)\b|$)",
+        cleaned,
+        re.IGNORECASE,
+    )
+    if m_take:
+        cand = m_take.group(1).strip()
+        if cand:
+            phrases.append(cand)
+
+    # Split remaining tokens into contiguous non-stopword spans (brand names like "Crocin Cold & Flu", "Atorva 10", "Brufen")
+    tokens = cleaned.split()
+    span: list[str] = []
+    for tok in tokens:
+        low = tok.lower()
+        if low in STOP_WORDS and tok != "&":
+            if span:
+                phrases.append(" ".join(span))
+                span = []
+        else:
+            span.append(tok)
+    if span:
+        phrases.append(" ".join(span))
+
+    # Deduplicate while preserving order; drop pure "&" or empty
+    out: list[str] = []
+    for p in phrases:
+        p = p.strip(" &-")
+        if p and p.lower() not in STOP_WORDS and p not in out:
+            out.append(p)
+    return out
+
+
+def _render_clash_lines(clashes: list[dict[str, Any]]) -> list[str]:
+    """Format clash rows into plain-English evidence lines with exact Relate paths and sources."""
+    lines: list[str] = []
+    for idx, c in enumerate(clashes, start=1):
+        ctype = c.get("clash_type", "clash")
+        path_str = c.get("path_str", "")
+        source = c.get("source") or "Curated graph source"
+
+        if ctype == "duplicate_ingredient":
+            total_mg = c.get("total_mg")
+            max_mg = c.get("max_daily_mg")
+            dose_note = (
+                f" ({c.get('mg1')} mg + {c.get('mg2')} mg = {total_mg} mg combined; "
+                f"max daily {max_mg} mg)"
+                if max_mg
+                else f" ({total_mg} mg combined)"
+            )
+            lines.append(
+                f"{idx}. [DUPLICATE INGREDIENT] {c['brand1']} and {c['brand2']} both contain "
+                f"{c['ingredient']}{dose_note}."
+            )
+        elif ctype == "same_class":
+            lines.append(
+                f"{idx}. [SAME DRUG CLASS] {c['brand1']} ({c['ingredient1']}) and "
+                f"{c['brand2']} ({c['ingredient2']}) are both in class {c['drug_class']}."
+            )
+        elif ctype == "enzyme_clash":
+            lines.append(
+                f"{idx}. [ENZYME CLASH] {c['brand1']} ({c['substrate']}) is metabolized by "
+                f"{c['enzyme']}, which {c['perpetrator']} {str(c.get('action', '')).lower()} "
+                f"({c.get('strength', 'documented')})."
+            )
+        elif ctype == "direct_interaction":
+            sev = str(c.get("severity", "documented")).upper()
+            effect = c.get("effect", "Documented interaction.")
+            lines.append(
+                f"{idx}. [DIRECT INTERACTION - {sev}] {c['brand1']} ({c['ingredient1']}) + "
+                f"{c['brand2']} ({c['ingredient2']}): {effect}"
+            )
+        else:
+            lines.append(f"{idx}. [CLASH] {c}")
+
+        lines.append(f"   Path:   {path_str}")
+        lines.append(f"   Source: {source}")
+    return lines
+
+
+def _render_swap_lines(
+    swaps: dict[str, list[dict[str, Any]]],
+    key_to_name: dict[str, str] | None = None,
+) -> list[str]:
+    """Format `safer_swap` results (zero-clash alternatives via NOT EXISTS)."""
+    if not swaps:
+        return []
+    key_to_name = key_to_name or {}
+    lines = ["Alternatives with no clash found in our data (verified via NOT EXISTS):"]
+    for flagged_key, cand_list in swaps.items():
+        grouped: dict[str, dict[str, Any]] = {}
+        for s in cand_list:
+            bname = str(s["swap_brand"])
+            if bname not in grouped:
+                grouped[bname] = {
+                    "ingredient": s.get("ingredient", ""),
+                    "conditions": [],
+                }
+            cond = str(s.get("condition", ""))
+            if cond and cond not in grouped[bname]["conditions"]:
+                grouped[bname]["conditions"].append(cond)
+        formatted = []
+        for bname, info in list(grouped.items())[:3]:
+            conds = "/".join(info["conditions"])
+            formatted.append(f"{bname} ({info['ingredient']}, for {conds})")
+        display_target = key_to_name.get(flagged_key, flagged_key)
+        lines.append(f"  - Instead of {display_target}: {', '.join(formatted)}")
+    return lines
+
+
+def answer_offline(question: str, tools: MedClashTools) -> dict[str, Any]:
+    """Answer a caregiver question deterministically using ONLY Relate named queries."""
+    q = question.strip()
+
+    # 1. Check `remember` / household update intent ("Mom started Crocin Cold & Flu")
+    m_rem = REMEMBER_RE.match(q)
+    if m_rem:
+        person_raw = m_rem.group("person").strip()
+        brand_phrase = m_rem.group("brand").strip()
+        people = _known_people(tools)
+        person = next(
+            (p for p in people if p.lower() == person_raw.lower()),
+            person_raw.capitalize(),
+        )
+        matched = _resolve_brand_phrase(tools, brand_phrase)
+        if not matched:
+            text = (
+                f"Verdict: I found no path for '{brand_phrase}' in my data, so nothing was recorded.\n\n"
+                f"Disclaimer: {DISCLAIMER}"
+            )
+            return {
+                "intent": "remember",
+                "verdict": "NOT_FOUND",
+                "text": text,
+                "clashes": [],
+                "swaps": {},
+                "tool_trace": tools.tool_trace,
+            }
+
+        recorded = tools.remember_medicine(person, matched["key"])
+        cabinet = tools.household_cabinet(person)
+        brand_keys = [r["brand_key"] for r in cabinet]
+        brand_names = [r["brand"] for r in cabinet]
+        check = tools.check_cabinet(brand_keys, foods=[], candidate_brand=matched["key"])
+
+        lines = [
+            f"Recorded: ({recorded['person']})-[:TAKES]->({recorded['brand']}) persisted in {tools.db_path.name}.",
+            f"{person}'s updated cabinet: {', '.join(brand_names)}",
+            "",
+        ]
+        key_to_name = {r["brand_key"]: r["brand"] for r in cabinet}
+        if check["clashes"]:
+            lines.append(
+                f"Verdict: CLASH FOUND ({len(check['clashes'])} graph path(s) after adding {recorded['brand']})."
+            )
+            lines.extend(_render_clash_lines(check["clashes"]))
+            swap_lines = _render_swap_lines(check["swaps"], key_to_name)
+            if swap_lines:
+                lines.append("")
+                lines.extend(swap_lines)
+            verdict = "CLASH_FOUND"
+        else:
+            lines.append(
+                f"Verdict: No clash found in our data after adding {recorded['brand']} to {person}'s cabinet."
+            )
+            verdict = "NO_CLASH_FOUND"
+
+        lines.extend(["", f"Disclaimer: {DISCLAIMER}"])
+        return {
+            "intent": "remember",
+            "verdict": verdict,
+            "person": person,
+            "recorded": recorded,
+            "clashes": check["clashes"],
+            "swaps": check["swaps"],
+            "text": "\n".join(lines),
+            "tool_trace": tools.tool_trace,
+        }
+
+    # 2. General caregiver question: identify person, foods, and candidate brands
+    people = _known_people(tools)
+    person = _detect_person(q, people)
+    foods = _detect_foods(q)
+    phrases = _extract_candidate_phrases(q, person, foods)
+
+    resolved_brands: list[dict[str, Any]] = []
+    unresolved_phrases: list[str] = []
+    for ph in phrases:
+        match = _resolve_brand_phrase(tools, ph)
+        if match:
+            if not any(b["key"] == match["key"] for b in resolved_brands):
+                resolved_brands.append(match)
+        else:
+            unresolved_phrases.append(ph)
+
+    cabinet_rows: list[dict[str, Any]] = []
+    cabinet_keys: list[str] = []
+    cabinet_names: list[str] = []
+    if person:
+        cabinet_rows = tools.household_cabinet(person)
+        cabinet_keys = [r["brand_key"] for r in cabinet_rows]
+        cabinet_names = [r["brand"] for r in cabinet_rows]
+
+    # If the user asked about an unknown brand and we have no foods or cabinet-only intent
+    if unresolved_phrases and not resolved_brands and not foods:
+        missing = ", ".join(unresolved_phrases)
+        text = (
+            f"Verdict: I found no path for '{missing}' in my data.\n"
+            f"MedClash only answers from verified graph paths in {tools.db_path.name}.\n\n"
+            f"Disclaimer: {DISCLAIMER}"
+        )
+        return {
+            "intent": "unknown_brand",
+            "verdict": "NOT_FOUND",
+            "person": person,
+            "clashes": [],
+            "swaps": {},
+            "text": text,
+            "tool_trace": tools.tool_trace,
+        }
+
+    all_brand_keys = list(dict.fromkeys(cabinet_keys + [b["key"] for b in resolved_brands]))
+    if not all_brand_keys:
+        text = (
+            "Verdict: I found no path for that in my data (no recognized household member or medicine brand).\n\n"
+            f"Disclaimer: {DISCLAIMER}"
+        )
+        return {
+            "intent": "no_entities",
+            "verdict": "NOT_FOUND",
+            "clashes": [],
+            "swaps": {},
+            "text": text,
+            "tool_trace": tools.tool_trace,
+        }
+
+    candidate_key = resolved_brands[0]["key"] if resolved_brands else None
+    check = tools.check_cabinet(all_brand_keys, foods=foods, candidate_brand=candidate_key)
+
+    header_lines: list[str] = []
+    if person:
+        header_lines.append(
+            f"Household member: {person} (currently takes: {', '.join(cabinet_names) or 'none'})"
+        )
+    if resolved_brands:
+        checked_str = ", ".join(b["name"] for b in resolved_brands)
+        header_lines.append(f"Medicine(s) checked: {checked_str}")
+    if foods:
+        header_lines.append(f"Food/substance checked: {', '.join(foods)}")
+
+    lines = list(header_lines)
+    if lines:
+        lines.append("")
+
+    key_to_name = {r["brand_key"]: r["brand"] for r in cabinet_rows}
+    for b in resolved_brands:
+        key_to_name[b["key"]] = b["name"]
+
+    if check["clashes"]:
+        verdict = "CLASH_FOUND"
+        lines.append(
+            f"Verdict: CLASH FOUND — {len(check['clashes'])} graph path(s) detected."
+        )
+        lines.extend(_render_clash_lines(check["clashes"]))
+        swap_lines = _render_swap_lines(check["swaps"], key_to_name)
+        if swap_lines:
+            lines.append("")
+            lines.extend(swap_lines)
+    else:
+        verdict = "NO_CLASH_FOUND"
+        lines.append(
+            "Verdict: No clash found in our data across duplicate ingredients, same drug class, "
+            "CYP enzyme pathways, or documented direct interactions."
+        )
+
+    lines.extend(["", f"Disclaimer: {DISCLAIMER}"])
+    return {
+        "intent": "check",
+        "verdict": verdict,
+        "person": person,
+        "brands_checked": [b["name"] for b in resolved_brands],
+        "foods_checked": foods,
+        "clashes": check["clashes"],
+        "swaps": check["swaps"],
+        "text": "\n".join(lines),
+        "tool_trace": tools.tool_trace,
+    }
+
+
+def answer_with_gemini(question: str, tools: MedClashTools) -> dict[str, Any]:
+    """Optional `--gemini` mode: Gemini phrases the answer strictly from named-query tool results."""
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        res = answer_offline(question, tools)
+        res["mode"] = "offline_fallback (GEMINI_API_KEY not set)"
+        return res
+
+    # Run deterministic graph queries first so every fact is 100% tool-grounded,
+    # then ask Gemini to phrase a warm, concise caregiver explanation from the JSON evidence.
+    grounded = answer_offline(question, tools)
+
+    try:
+        from google import genai
+        from google.genai import types
+
+        client = genai.Client(api_key=api_key)
+        evidence_payload = {
+            "verdict": grounded.get("verdict"),
+            "person": grounded.get("person"),
+            "brands_checked": grounded.get("brands_checked", []),
+            "foods_checked": grounded.get("foods_checked", []),
+            "recorded": grounded.get("recorded"),
+            "clashes": [
+                {
+                    "clash_type": c.get("clash_type"),
+                    "path": c.get("path_str"),
+                    "source": c.get("source"),
+                    "effect": c.get("effect"),
+                    "total_mg": c.get("total_mg"),
+                    "max_daily_mg": c.get("max_daily_mg"),
+                }
+                for c in grounded.get("clashes", [])
+            ],
+            "swaps": grounded.get("swaps", {}),
+        }
+
+        system_instruction = (
+            "You are MedClash, a careful Indian household caregiver assistant. "
+            "Rules you MUST obey without exception:\n"
+            "1. Only state facts present in the JSON tool output. Never invent medical facts.\n"
+            "2. Quote every graph path verbatim from the `path` field and cite its `source`.\n"
+            "3. Never use the word 'safe'. Say 'no clash found in our data' when clashes is empty.\n"
+            "4. If verdict is NOT_FOUND, say 'I found no path for that in my data.'\n"
+            f"5. End with the exact disclaimer: {DISCLAIMER}"
+        )
+
+        prompt = (
+            f"<caregiver_question>{question}</caregiver_question>\n"
+            f"<relate_tool_results>{json.dumps(evidence_payload, indent=2)}</relate_tool_results>\n"
+            "Write a clear, concise plain-English caregiver response quoting the exact paths and sources."
+        )
+
+        resp = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=system_instruction,
+                temperature=0.1,
+            ),
+        )
+        model_text = (resp.text or "").strip()
+        if model_text and DISCLAIMER.lower() in model_text.lower():
+            grounded["text"] = model_text
+            grounded["mode"] = "gemini"
+        elif model_text:
+            grounded["text"] = f"{model_text}\n\nDisclaimer: {DISCLAIMER}"
+            grounded["mode"] = "gemini"
+        else:
+            grounded["mode"] = "offline_fallback (empty Gemini response)"
+    except Exception as exc:
+        grounded["mode"] = f"offline_fallback ({type(exc).__name__})"
+
+    return grounded
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="MedClash Caregiver Assistant (grounded in Relate graph paths)."
+    )
+    parser.add_argument(
+        "question",
+        nargs="+",
+        help='Caregiver question or remember command, e.g. "Can Grandpa take Brufen for knee pain?"',
+    )
+    mode_group = parser.add_mutually_exclusive_group()
+    mode_group.add_argument(
+        "--offline",
+        action="store_true",
+        default=True,
+        help="Run fully offline with deterministic intent + templates (default, no API key).",
+    )
+    mode_group.add_argument(
+        "--gemini",
+        action="store_true",
+        help="Use free-tier Gemini (GEMINI_API_KEY) to phrase tool-grounded answers.",
+    )
+    parser.add_argument("--db", default=None, help="Path to Relate .rl database file.")
+    parser.add_argument("--queries-dir", default=None, help="Path to queries/ directory.")
+    parser.add_argument("--json", action="store_true", help="Print full JSON result including tool trace.")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    question = " ".join(args.question).strip()
+
+    tools = MedClashTools(db_path=args.db, queries_dir=args.queries_dir)
+    if args.gemini:
+        result = answer_with_gemini(question, tools)
+    else:
+        result = answer_offline(question, tools)
+        result["mode"] = "offline"
+
+    if args.json:
+        print(json.dumps(result, indent=2))
+    else:
+        print(result["text"])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

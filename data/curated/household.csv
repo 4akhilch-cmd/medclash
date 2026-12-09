@@ -1,0 +1,12 @@
+person,age,brand_key,dose,doses_per_day,since
+Grandpa,72,ecosprin75,1 tab after lunch,1,2022
+Grandpa,72,telma40,1 tab morning,1,2021
+Grandpa,72,glycomet500,1 tab twice daily,2,2020
+Grandpa,72,voveran50,1 tab twice daily for joint pain,2,2026
+Grandpa,72,lasix40,1 tab morning,1,2024
+Mom,64,dolo650,1 tab 4 times daily for fever,4,2026
+Mom,64,sinarest,1 tab 3 times daily for cold,3,2026
+Mom,64,pan40,1 tab before breakfast,1,2025
+Dad,67,atorva10,1 tab at night,1,2023
+Dad,67,clopilet75,1 tab morning,1,2024
+Dad,67,omez20,1 cap before breakfast,1,2025

@@ -1,0 +1,58 @@
+name: MedClash CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  python-data-and-agent:
+    name: Python (build.py + pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies and medclash package
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+
+      - name: Rebuild Relate database and browser export
+        run: python data/build.py
+
+      - name: Run data, query, parity, and agent tests
+        run: pytest tests agent/tests -v
+
+  web-wasm:
+    name: Web (npm ci + test + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Run Vitest + Relate WASM parity & OCR tests
+        run: npm test
+
+      - name: Type-check and build static bundle
+        run: npm run build

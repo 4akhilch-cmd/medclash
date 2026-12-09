@@ -1,0 +1,66 @@
+ingredient_key,drug_class
+paracetamol,Analgesic / Antipyretic
+ibuprofen,NSAID
+diclofenac,NSAID
+aceclofenac,NSAID
+naproxen,NSAID
+mefenamicacid,NSAID
+nimesulide,NSAID
+etoricoxib,NSAID
+aspirin,NSAID
+aspirin,Antiplatelet
+clopidogrel,Antiplatelet
+warfarin,Anticoagulant
+apixaban,Anticoagulant
+rivaroxaban,Anticoagulant
+chlorpheniramine,Antihistamine
+cetirizine,Antihistamine
+levocetirizine,Antihistamine
+fexofenadine,Antihistamine
+phenylephrine,Decongestant
+montelukast,Leukotriene Antagonist
+omeprazole,PPI
+pantoprazole,PPI
+rabeprazole,PPI
+esomeprazole,PPI
+famotidine,H2 Blocker
+atorvastatin,Statin
+rosuvastatin,Statin
+simvastatin,Statin
+telmisartan,ARB
+losartan,ARB
+olmesartan,ARB
+ramipril,ACE Inhibitor
+enalapril,ACE Inhibitor
+amlodipine,Calcium Channel Blocker
+cilnidipine,Calcium Channel Blocker
+metoprolol,Beta Blocker
+atenolol,Beta Blocker
+bisoprolol,Beta Blocker
+hydrochlorothiazide,Thiazide Diuretic
+chlorthalidone,Thiazide Diuretic
+furosemide,Loop Diuretic
+torasemide,Loop Diuretic
+metformin,Biguanide
+glimepiride,Sulfonylurea
+gliclazide,Sulfonylurea
+sitagliptin,DPP-4 Inhibitor
+vildagliptin,DPP-4 Inhibitor
+teneligliptin,DPP-4 Inhibitor
+dapagliflozin,SGLT2 Inhibitor
+empagliflozin,SGLT2 Inhibitor
+levothyroxine,Thyroid Hormone
+azithromycin,Macrolide Antibiotic
+clarithromycin,Macrolide Antibiotic
+amoxycillin,Penicillin Antibiotic
+ciprofloxacin,Fluoroquinolone Antibiotic
+levofloxacin,Fluoroquinolone Antibiotic
+ofloxacin,Fluoroquinolone Antibiotic
+cefixime,Cephalosporin Antibiotic
+fluoxetine,SSRI
+escitalopram,SSRI
+sertraline,SSRI
+diphenhydramine,Antihistamine
+dicyclomine,Antispasmodic
+ranitidine,H2 Blocker
+propyphenazone,NSAID

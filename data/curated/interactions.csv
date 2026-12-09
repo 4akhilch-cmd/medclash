@@ -1,0 +1,36 @@
+ingredient1_key,ingredient2_key,severity,effect,source
+aspirin,ibuprofen,major,Ibuprofen can block aspirin heart-protective antiplatelet effect and increases GI bleeding risk.,https://www.fda.gov/drugs/postmarket-drug-safety-information-patients-and-providers/information-healthcare-professionals-concomitant-use-ibuprofen-and-aspirin
+aspirin,diclofenac,major,Combining aspirin with diclofenac increases gastrointestinal bleeding and ulceration risk.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diclofenac
+aspirin,naproxen,major,Concomitant naproxen and aspirin increases GI bleeding risk and may interfere with low-dose aspirin antiplatelet activity.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=naproxen
+aspirin,warfarin,major,Combined antiplatelet and anticoagulant therapy markedly elevates major bleeding risk.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=warfarin
+aspirin,clopidogrel,moderate,Dual antiplatelet therapy increases bleeding risk and requires close medical supervision.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=clopidogrel
+ibuprofen,warfarin,major,NSAIDs with warfarin substantially increase serious gastrointestinal and systemic bleeding risk.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=warfarin
+diclofenac,warfarin,major,Diclofenac combined with warfarin elevates risk of severe gastrointestinal bleeding.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diclofenac
+naproxen,warfarin,major,Naproxen combined with warfarin elevates risk of severe bleeding.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=naproxen
+ibuprofen,telmisartan,moderate,NSAIDs can blunt blood-pressure lowering of ARBs and stress kidney function (especially with diuretics).,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=telmisartan
+ibuprofen,losartan,moderate,NSAIDs can reduce antihypertensive effect of losartan and impair renal function.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=losartan
+ibuprofen,ramipril,moderate,NSAIDs reduce ACE inhibitor blood-pressure lowering and increase risk of acute kidney injury.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ramipril
+ibuprofen,enalapril,moderate,NSAIDs reduce ACE inhibitor blood-pressure lowering and increase risk of acute kidney injury.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=enalapril
+ibuprofen,furosemide,moderate,NSAIDs reduce diuretic efficacy and increase risk of acute kidney injury (part of triple whammy).,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=furosemide
+ibuprofen,hydrochlorothiazide,moderate,NSAIDs blunt thiazide diuretic effect and increase kidney injury risk.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=hydrochlorothiazide
+diclofenac,telmisartan,moderate,NSAIDs can blunt ARB blood-pressure control and increase acute kidney injury risk.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=telmisartan
+diclofenac,ramipril,moderate,NSAIDs can blunt ACE inhibitor effect and increase acute kidney injury risk.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ramipril
+diclofenac,furosemide,moderate,NSAIDs reduce loop diuretic efficacy and raise kidney injury risk.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=furosemide
+aceclofenac,telmisartan,moderate,NSAIDs can blunt ARB blood-pressure lowering and stress kidney function.,https://www.medicines.org.uk/emc/search?q=aceclofenac
+aceclofenac,ramipril,moderate,NSAIDs can blunt ACE inhibitor effect and increase acute kidney injury risk.,https://www.medicines.org.uk/emc/search?q=aceclofenac
+omeprazole,clopidogrel,major,Omeprazole inhibits CYP2C19 activation of clopidogrel reducing antiplatelet protection.,https://www.fda.gov/drugs/drug-safety-and-availability/fda-drug-safety-communication-reduced-effectiveness-plavix-clopidogrel-patients-who-are-poor
+esomeprazole,clopidogrel,major,Esomeprazole inhibits CYP2C19 activation of clopidogrel reducing antiplatelet protection.,https://www.fda.gov/drugs/drug-safety-and-availability/fda-drug-safety-communication-reduced-effectiveness-plavix-clopidogrel-patients-who-are-poor
+atorvastatin,clarithromycin,major,Strong CYP3A4 inhibition raises atorvastatin blood levels and risk of myopathy or rhabdomyolysis.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=atorvastatin
+simvastatin,clarithromycin,major,Contraindicated: strong CYP3A4 inhibition sharply elevates simvastatin levels and rhabdomyolysis risk.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=simvastatin
+simvastatin,amlodipine,moderate,Amlodipine increases simvastatin exposure; FDA limits simvastatin to 20 mg daily with amlodipine.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=simvastatin
+warfarin,fluconazole,major,Fluconazole inhibits CYP2C9 metabolism of warfarin causing elevated INR and bleeding risk.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fluconazole
+warfarin,clarithromycin,major,Clarithromycin can potentiate warfarin anticoagulation and increase bleeding risk.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=clarithromycin
+warfarin,ciprofloxacin,major,Ciprofloxacin may enhance warfarin anticoagulant effect and increase bleeding risk.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ciprofloxacin
+apixaban,clarithromycin,major,Strong CYP3A4 and P-gp inhibition increases apixaban exposure and bleeding risk.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=apixaban
+rivaroxaban,clarithromycin,major,Strong CYP3A4 and P-gp inhibition increases rivaroxaban exposure and bleeding risk.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rivaroxaban
+clarithromycin,domperidone,major,Contraindicated: combined CYP3A4 inhibition and QT prolongation risk can cause serious cardiac arrhythmias.,https://www.ema.europa.eu/en/medicines/human/referrals/domperidone-containing-medicines
+fluoxetine,metoprolol,moderate,Fluoxetine strongly inhibits CYP2D6 raising metoprolol levels and risk of bradycardia or hypotension.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fluoxetine
+aspirin,fluoxetine,moderate,Combining SSRIs with aspirin or NSAIDs increases upper gastrointestinal bleeding risk.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fluoxetine
+ibuprofen,fluoxetine,moderate,Combining SSRIs with NSAIDs increases upper gastrointestinal bleeding risk.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fluoxetine
+telmisartan,ramipril,major,Dual RAS blockade (ARB + ACE inhibitor) increases risk of hypotension hyperkalemia and kidney injury.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=telmisartan
+losartan,ramipril,major,Dual RAS blockade (ARB + ACE inhibitor) increases risk of hypotension hyperkalemia and kidney injury.,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=losartan

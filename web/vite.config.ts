@@ -1,0 +1,112 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import react from '@vitejs/plugin-react';
+import { defineConfig, type Plugin } from 'vite';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(__dirname, '..');
+
+function medclashAssetsPlugin(): Plugin {
+  const virtualId = 'virtual:medclash-assets';
+  const resolvedVirtualId = '\0' + virtualId;
+
+  const queryNames = [
+    'duplicate_ingredient',
+    'same_class',
+    'enzyme_clash',
+    'direct_interaction',
+    'blocked_escape',
+    'safer_swap',
+    'find_brand',
+    'find_brand_hybrid',
+    'household_cabinet',
+  ];
+
+  return {
+    name: 'medclash-assets',
+    resolveId(id) {
+      if (id === virtualId) return resolvedVirtualId;
+      return null;
+    },
+    load(id) {
+      if (id !== resolvedVirtualId) return null;
+
+      const exportCypherPath = path.join(repoRoot, 'data', 'export', 'medclash.cypher');
+      const exportStatsPath = path.join(repoRoot, 'data', 'export', 'stats.json');
+      const queriesDir = path.join(repoRoot, 'queries');
+
+      const hasRealData = fs.existsSync(exportCypherPath);
+      const cypherSource = hasRealData ? 'data/export/medclash.cypher' : 'web/src/fixture.cypher';
+      const cypherText = hasRealData
+        ? fs.readFileSync(exportCypherPath, 'utf-8')
+        : fs.readFileSync(path.join(__dirname, 'src', 'fixture.cypher'), 'utf-8');
+
+      let stats: Record<string, unknown> | null = null;
+      if (fs.existsSync(exportStatsPath)) {
+        try {
+          stats = JSON.parse(fs.readFileSync(exportStatsPath, 'utf-8'));
+        } catch {
+          stats = null;
+        }
+      }
+
+      const queries: Record<string, string> = {};
+      const querySources: Record<string, string> = {};
+      for (const name of queryNames) {
+        const qPath = path.join(queriesDir, `${name}.cypher`);
+        if (fs.existsSync(qPath)) {
+          queries[name] = fs.readFileSync(qPath, 'utf-8');
+          querySources[name] = `queries/${name}.cypher`;
+        }
+      }
+
+      return [
+        `export const HAS_REAL_DATA = ${JSON.stringify(hasRealData)};`,
+        `export const CYPHER_SOURCE = ${JSON.stringify(cypherSource)};`,
+        `export const GRAPH_CYPHER = ${JSON.stringify(cypherText)};`,
+        `export const EXPORT_STATS = ${JSON.stringify(stats)};`,
+        `export const SHARED_QUERIES = ${JSON.stringify(queries)};`,
+        `export const QUERY_SOURCES = ${JSON.stringify(querySources)};`,
+      ].join('\n');
+    },
+  };
+}
+
+export default defineConfig({
+  plugins: [react(), medclashAssetsPlugin()],
+  worker: {
+    format: 'es',
+  },
+  server: {
+    headers: {
+      'Cross-Origin-Opener-Policy': 'same-origin',
+      'Cross-Origin-Embedder-Policy': 'credentialless',
+    },
+  },
+  preview: {
+    headers: {
+      'Cross-Origin-Opener-Policy': 'same-origin',
+      'Cross-Origin-Embedder-Policy': 'credentialless',
+    },
+  },
+  optimizeDeps: {
+    exclude: ['@relate/relate-wasm'],
+  },
+  assetsInclude: ['**/*.wasm', '**/*.cypher'],
+  build: {
+    target: 'es2022',
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          cytoscape: ['cytoscape'],
+          react: ['react', 'react-dom'],
+        },
+      },
+    },
+  },
+  test: {
+    environment: 'node',
+    include: ['tests/**/*.test.ts'],
+  },
+});

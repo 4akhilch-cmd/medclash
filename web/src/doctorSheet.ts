@@ -1,0 +1,117 @@
+import { STRINGS, localizeClash, type Lang } from './i18n';
+import type { BrandSummary, ClashItem, FoodItem, PathStep, SaferSwapItem } from './types';
+
+export function formatPathText(path: PathStep[]): string {
+  const parts: string[] = [];
+  for (let i = 0; i < path.length; i++) {
+    const step = path[i]!;
+    if ('label' in step && 'name' in step) {
+      parts.push(step.name);
+    } else if ('rel' in step) {
+      const rel = step.rel;
+      if (step.dir === 'in' || rel.endsWith('_REV')) {
+        const clean = rel.endsWith('_REV') ? rel.slice(0, -4) : rel;
+        parts.push(`<-[${clean}]-`);
+      } else {
+        parts.push(`-[${rel}]->`);
+      }
+    }
+  }
+  return parts.join(' ');
+}
+
+export interface DoctorSheetData {
+  personName: string;
+  dateStr: string;
+  brands: BrandSummary[];
+  foods: FoodItem[];
+  clashes: ClashItem[];
+  swaps: SaferSwapItem[];
+  lang: Lang;
+}
+
+export function buildDoctorQuestions(data: DoctorSheetData): string[] {
+  const t = STRINGS[data.lang];
+  const questions: string[] = [];
+
+  for (const c of data.clashes.slice(0, 3)) {
+    const pair = c.brands.join(' + ');
+    if (data.lang === 'hi') {
+      questions.push(`${pair} के बीच दिखाए गए टकराव के लिए क्या खुराक या दवा बदलनी चाहिए?`);
+    } else if (data.lang === 'te') {
+      questions.push(`${pair} మధ్య చూపిన ఘర్షణ కోసం మోతాదు లేదా మందు మార్చాలా?`);
+    } else {
+      questions.push(`For the flagged clash involving ${pair}, should the dose, timing, or brand be changed?`);
+    }
+  }
+
+  for (const s of data.swaps.slice(0, 2)) {
+    if (data.lang === 'hi') {
+      questions.push(`क्या ${s.forBrand} के स्थान पर ${s.swapBrand} (${s.ingredient}) इस स्थिति के लिए उपयुक्त हो सकता है?`);
+    } else if (data.lang === 'te') {
+      questions.push(`${s.forBrand} కు బదులుగా ${s.swapBrand} (${s.ingredient}) తగిన ప్రత్యామ్నాయమా?`);
+    } else {
+      questions.push(`Could ${s.swapBrand} (${s.ingredient}) be considered instead of ${s.forBrand} for ${s.condition}?`);
+    }
+  }
+
+  for (const q of t.sheetDefaultQuestions) {
+    if (!questions.includes(q)) questions.push(q);
+  }
+  return questions.slice(0, 5);
+}
+
+/**
+ * Format the entire Doctor Visit Sheet as clean plain text ready to paste into WhatsApp.
+ */
+export function buildWhatsAppSummary(data: DoctorSheetData): string {
+  const t = STRINGS[data.lang];
+  const lines: string[] = [];
+
+  lines.push(`*MedClash — ${t.doctorSheetTitle}*`);
+  lines.push(`${t.sheetPatientLabel}: ${data.personName} | ${t.sheetDateLabel}: ${data.dateStr}`);
+  lines.push('');
+
+  lines.push(`*${t.sheetMedsHeading} (${data.brands.length}):*`);
+  if (data.brands.length === 0) {
+    lines.push('• (none)');
+  } else {
+    for (const b of data.brands) {
+      const ings = b.ingredients
+        .map((i) => (i.mg ? `${i.name} ${i.mg} mg` : i.name))
+        .join(' + ');
+      lines.push(`• ${b.name}${ings ? ` (${ings})` : ''}`);
+    }
+  }
+
+  if (data.foods.length > 0) {
+    lines.push('');
+    lines.push(`*${t.sheetFoodsHeading}:* ${data.foods.map((f) => f.name).join(', ')}`);
+  }
+
+  lines.push('');
+  lines.push(`*${t.sheetClashesHeading} (${data.clashes.length}):*`);
+  if (data.clashes.length === 0) {
+    lines.push(`• ${t.sheetNoClashes}`);
+  } else {
+    data.clashes.forEach((c, idx) => {
+      const loc = localizeClash(c, data.lang);
+      const badge = c.severity === 'major' ? t.majorClashBadge : t.moderateClashBadge;
+      lines.push(`${idx + 1}. [${badge}] ${loc.title}`);
+      lines.push(`   ${t.sheetPathLabel}: ${formatPathText(c.path)}`);
+      lines.push(`   ${t.sourceLabel} ${c.source}`);
+    });
+  }
+
+  const questions = buildDoctorQuestions(data);
+  lines.push('');
+  lines.push(`*${t.sheetQuestionsHeading}:*`);
+  questions.forEach((q, idx) => {
+    lines.push(`${idx + 1}. ${q}`);
+  });
+
+  lines.push('');
+  lines.push(`_${t.disclaimerStrong} ${t.disclaimerRest}_`);
+
+  return lines.join('\n');
+}

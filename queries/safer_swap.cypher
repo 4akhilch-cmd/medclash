@@ -1,0 +1,51 @@
+// Purpose: Suggest alternative brands sharing a Condition with a flagged brand that have NO clash path to the rest of the cabinet (verified via NOT EXISTS). Uses split MATCH clauses so same-class swaps (e.g. Atorva 10 -> Rosuvas 10) work, separates low-dose antiplatelet aspirin from fever/pain swaps, and returns at most 2 popular brands per distinct ingredient.
+// Params: $flagged_brand (brand key), $brands (list of cabinet brand keys), $foods (list of food keys)
+// Example: { "flagged_brand": "atorva10", "brands": ["atorva10"], "foods": ["grapefruitjuice"] }
+MATCH (flagged:Brand {key: $flagged_brand})-[cf:CONTAINS]->(fi:Ingredient)-[:IN_CLASS]->(fc:DrugClass)-[:USED_FOR]->(cond:Condition)
+WHERE NOT (fi.key = 'aspirin' AND coalesce(cf.mg, 0) <= 150 AND fc.name = 'NSAID')
+MATCH (cond)<-[:USED_FOR]-(sc:DrugClass)<-[:IN_CLASS]-(si:Ingredient)<-[ca:CONTAINS]-(alt:Brand)
+WHERE alt.key <> $flagged_brand
+  AND NOT alt.key IN $brands
+  AND NOT (si.key = 'aspirin' AND coalesce(ca.mg, 0) <= 150 AND sc.name = 'NSAID')
+  AND NOT (fc.name = 'Antiplatelet' AND sc.name <> 'Antiplatelet')
+  AND NOT (cond.name = 'Fever & Pain' AND EXISTS {
+    MATCH (alt)-[cap:CONTAINS]->(api:Ingredient)-[:IN_CLASS]->(:DrugClass {name: 'Antiplatelet'})
+    WHERE api.key <> 'aspirin' OR coalesce(cap.mg, 0) <= 150
+  })
+  AND NOT EXISTS {
+    MATCH (alt)-[:CONTAINS]->(ai:Ingredient)<-[:CONTAINS]-(other:Brand)
+    WHERE other.key IN $brands AND other.key <> $flagged_brand
+  }
+  AND NOT EXISTS {
+    MATCH (alt)-[:CONTAINS]->(ai:Ingredient)-[:INTERACTS_WITH]-(oi:Ingredient)<-[:CONTAINS]-(other:Brand)
+    WHERE other.key IN $brands AND other.key <> $flagged_brand
+  }
+  AND NOT EXISTS {
+    MATCH (alt)-[:CONTAINS]->(ai:Ingredient)-[:IN_CLASS]->(dc:DrugClass)<-[:IN_CLASS]-(oi:Ingredient)<-[:CONTAINS]-(other:Brand)
+    WHERE other.key IN $brands AND other.key <> $flagged_brand AND ai.key <> oi.key
+  }
+  AND NOT EXISTS {
+    MATCH (alt)-[:CONTAINS]->(ai:Ingredient)-[:METABOLIZED_BY]->(e:Enzyme)<-[:INHIBITS|INDUCES]-(f:Food)
+    WHERE f.key IN $foods OR (f.key = 'grapefruitjuice' AND 'grapefruit' IN $foods)
+  }
+  AND NOT EXISTS {
+    MATCH (alt)-[:CONTAINS]->(ai:Ingredient)-[:METABOLIZED_BY]->(e:Enzyme)<-[:INHIBITS|INDUCES]-(oi:Ingredient)<-[:CONTAINS]-(other:Brand)
+    WHERE other.key IN $brands AND other.key <> $flagged_brand AND ai.key <> oi.key
+  }
+WITH flagged, cond, sc, si, alt
+ORDER BY coalesce(alt.popular, 0) DESC, alt.name ASC
+WITH flagged, si, sc, cond, collect(DISTINCT alt)[0..2] AS top_alts
+UNWIND top_alts AS alt
+RETURN DISTINCT
+  flagged.name AS flagged_brand,
+  flagged.key AS flagged_brand_key,
+  alt.name AS swap_brand,
+  alt.key AS swap_brand_key,
+  alt.key AS swap_key,
+  si.name AS ingredient,
+  sc.name AS drug_class,
+  cond.name AS condition,
+  alt.source AS source,
+  coalesce(alt.popular, 0) AS popular
+ORDER BY popular DESC, alt.name ASC
+LIMIT 5

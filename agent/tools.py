@@ -1,0 +1,325 @@
+"""Named-query tool layer over a single-file Relate database for MedClash.
+
+Every read operation executes ONLY one of the 7 named `.cypher` queries in `queries/`
+(falling back to `agent/fixture/queries/`). Free-form Cypher is never generated.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+import relate
+
+DISCLAIMER = "Information only, not medical advice. Check with your doctor or pharmacist."
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = REPO_ROOT / "data"
+if str(DATA_DIR) not in sys.path:
+    sys.path.insert(0, str(DATA_DIR))
+
+from medclash.trigram import DIM, normalize_key, trigram_vector
+
+DEFAULT_DB_PATH = DATA_DIR / "medclash.rl"
+FIXTURE_DB_PATH = Path(__file__).resolve().parent / "fixture" / "medclash.rl"
+DEFAULT_QUERIES_DIR = REPO_ROOT / "queries"
+FIXTURE_QUERIES_DIR = Path(__file__).resolve().parent / "fixture" / "queries"
+
+REQUIRED_QUERIES = (
+    "duplicate_ingredient.cypher",
+    "same_class.cypher",
+    "enzyme_clash.cypher",
+    "direct_interaction.cypher",
+    "safer_swap.cypher",
+    "find_brand.cypher",
+    "household_cabinet.cypher",
+)
+
+
+def trigram_vec(text: str, dim: int = DIM) -> list[float]:
+    """Compute the 64-dim L2-normalised character-trigram hash vector via `data/medclash/trigram.py`."""
+    return trigram_vector(text, dims=dim)
+
+
+def format_path(steps: list[dict[str, Any]] | None) -> str:
+    """Render a list of `{label, name}` / `{rel}` path steps as readable Cypher arrow text.
+
+    Example:
+        Brufen 400 -[CONTAINS]-> Ibuprofen -[IN_CLASS]-> NSAID <-[IN_CLASS]- Aspirin <-[CONTAINS]- Ecosprin 75
+    """
+    if not steps:
+        return ""
+    parts: list[str] = []
+    for step in steps:
+        if "name" in step:
+            parts.append(str(step["name"]))
+        elif "rel" in step:
+            rel = str(step["rel"])
+            direction = step.get("dir", "")
+            if rel.endswith("_REV") or direction == "in":
+                clean_rel = rel[:-4] if rel.endswith("_REV") else rel
+                parts.append(f"<-[{clean_rel}]-")
+            else:
+                parts.append(f"-[{rel}]->")
+    return " ".join(parts)
+
+
+def resolve_db_path(explicit: str | Path | None = None) -> Path:
+    """Resolve the `.rl` database path (explicit > data/medclash.rl > agent/fixture/medclash.rl)."""
+    if explicit is not None:
+        p = Path(explicit).resolve()
+        if not p.exists():
+            raise FileNotFoundError(f"Relate database not found: {p}")
+        return p
+    if DEFAULT_DB_PATH.exists():
+        return DEFAULT_DB_PATH
+    if FIXTURE_DB_PATH.exists():
+        return FIXTURE_DB_PATH
+    raise FileNotFoundError(
+        "No MedClash .rl database found. Run `python data/build.py` or `python agent/fixture/build_fixture.py`."
+    )
+
+
+def resolve_queries_dir(explicit: str | Path | None = None) -> Path:
+    """Resolve the shared Cypher queries directory."""
+    if explicit is not None:
+        p = Path(explicit).resolve()
+        if not p.is_dir():
+            raise FileNotFoundError(f"Queries directory not found: {p}")
+        return p
+    if DEFAULT_QUERIES_DIR.is_dir() and all(
+        (DEFAULT_QUERIES_DIR / q).exists() for q in REQUIRED_QUERIES
+    ):
+        return DEFAULT_QUERIES_DIR
+    if FIXTURE_QUERIES_DIR.is_dir():
+        return FIXTURE_QUERIES_DIR
+    raise FileNotFoundError("No queries/ directory with MedClash .cypher files found.")
+
+
+def _strip_leading_comments(cypher: str) -> str:
+    """Strip `//` comment lines from a .cypher file while preserving the query body."""
+    lines = [ln for ln in cypher.splitlines() if not ln.lstrip().startswith("//")]
+    return "\n".join(lines).strip()
+
+
+def _extract_param_names(cypher: str) -> set[str]:
+    """Return all `$param` names referenced in a Cypher statement."""
+    return set(re.findall(r"\$([A-Za-z_][A-Za-z0-9_]*)", cypher))
+
+
+class MedClashTools:
+    """Deterministic toolset executing ONLY the named MedClash Cypher queries on a `.rl` file."""
+
+    def __init__(
+        self,
+        db_path: str | Path | None = None,
+        queries_dir: str | Path | None = None,
+    ) -> None:
+        self.db_path = resolve_db_path(db_path)
+        self.queries_dir = resolve_queries_dir(queries_dir)
+        self._queries: dict[str, str] = {}
+        self.tool_trace: list[dict[str, Any]] = []
+        for filename in REQUIRED_QUERIES:
+            qpath = self.queries_dir / filename
+            if qpath.exists():
+                self._queries[filename[:-7]] = _strip_leading_comments(
+                    qpath.read_text(encoding="utf-8")
+                )
+
+    def _run_named_query(self, query_name: str, params: dict[str, Any]) -> list[dict[str, Any]]:
+        """Execute one named `.cypher` query against the `.rl` file and log it in `tool_trace`."""
+        if query_name not in self._queries:
+            raise KeyError(f"Named query '{query_name}.cypher' not found in {self.queries_dir}")
+        cypher = self._queries[query_name]
+        expected = _extract_param_names(cypher)
+        bound = {k: v for k, v in params.items() if k in expected}
+
+        db = relate.connect(str(self.db_path))
+        try:
+            rows = [dict(r) for r in db.execute(cypher, bound)]
+        finally:
+            db.close()
+
+        trace_params = {
+            k: ("<64-dim vec>" if k in ("vec", "query_vec") else v) for k, v in bound.items()
+        }
+        self.tool_trace.append(
+            {"tool": query_name, "params": trace_params, "row_count": len(rows)}
+        )
+        return rows
+
+    def find_brand(self, query: str, limit: int = 5) -> list[dict[str, Any]]:
+        """Fuzzy-search Indian medicine brands using Relate's `brand_vec` trigram vector index."""
+        vec = trigram_vec(query)
+        rows = self._run_named_query(
+            "find_brand",
+            {"vec": vec, "query_vec": vec, "limit": limit, "query": query},
+        )
+        return rows
+
+    def household_cabinet(self, person: str = "") -> list[dict[str, Any]]:
+        """Return all medicines taken by `person` (or the entire household if empty)."""
+        return self._run_named_query("household_cabinet", {"person": person})
+
+    def duplicate_ingredient(self, brands: list[str]) -> list[dict[str, Any]]:
+        """Find duplicate active ingredients across cabinet brands."""
+        if len(brands) < 2:
+            return []
+        return self._run_named_query("duplicate_ingredient", {"brands": brands})
+
+    def same_class(self, brands: list[str]) -> list[dict[str, Any]]:
+        """Find two different ingredients belonging to the same DrugClass."""
+        if len(brands) < 2:
+            return []
+        return self._run_named_query("same_class", {"brands": brands})
+
+    def enzyme_clash(self, brands: list[str], foods: list[str] | None = None) -> list[dict[str, Any]]:
+        """Find CYP enzyme substrate vs inhibitor/inducer clashes (drug-food and drug-drug)."""
+        if not brands:
+            return []
+        return self._run_named_query(
+            "enzyme_clash", {"brands": brands, "foods": foods or []}
+        )
+
+    def direct_interaction(self, brands: list[str]) -> list[dict[str, Any]]:
+        """Find documented direct drug-drug interactions between cabinet ingredients."""
+        if len(brands) < 2:
+            return []
+        return self._run_named_query("direct_interaction", {"brands": brands})
+
+    def safer_swap(
+        self,
+        flagged_brand: str,
+        other_brands: list[str],
+        foods: list[str] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Find swap brands sharing DrugClass/Condition with zero clash paths (`NOT EXISTS`)."""
+        return self._run_named_query(
+            "safer_swap",
+            {
+                "flagged_brand": flagged_brand,
+                "brand": flagged_brand,
+                "other_brands": other_brands,
+                "brands": other_brands,
+                "foods": foods or [],
+            },
+        )
+
+    def remember_medicine(
+        self,
+        person: str,
+        brand_key: str,
+        dose: str = "as directed",
+        since: str = "2026-12",
+    ) -> dict[str, Any]:
+        """Persist a `(Person)-[:TAKES]->(Brand)` edge inside a Relate transaction."""
+        cypher = (
+            "MATCH (b:Brand {key: $brand_key}) "
+            "MERGE (p:Person {name: $person}) "
+            "MERGE (p)-[t:TAKES]->(b) "
+            "SET t.dose = $dose, t.since = $since "
+            "RETURN p.name AS person, b.name AS brand, b.key AS brand_key, "
+            "t.dose AS dose, t.since AS since"
+        )
+        db = relate.connect(str(self.db_path))
+        try:
+            rows = [
+                dict(r)
+                for r in db.execute(
+                    cypher,
+                    {
+                        "person": person,
+                        "brand_key": brand_key,
+                        "dose": dose,
+                        "since": since,
+                    },
+                )
+            ]
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            db.close()
+
+        self.tool_trace.append(
+            {
+                "tool": "remember_medicine",
+                "params": {"person": person, "brand_key": brand_key, "dose": dose, "since": since},
+                "row_count": len(rows),
+            }
+        )
+        if not rows:
+            raise ValueError(f"Brand key '{brand_key}' not found in database.")
+        return rows[0]
+
+    def check_cabinet(
+        self,
+        brands: list[str],
+        foods: list[str] | None = None,
+        candidate_brand: str | None = None,
+    ) -> dict[str, Any]:
+        """Run all 4 clash queries + safer_swap on a set of brand keys and food keys."""
+        unique_brands = list(dict.fromkeys(brands))
+        unique_foods = list(dict.fromkeys(foods or []))
+
+        duplicates = self.duplicate_ingredient(unique_brands)
+        same_cls = self.same_class(unique_brands)
+        enzymes = self.enzyme_clash(unique_brands, unique_foods)
+        direct = self.direct_interaction(unique_brands)
+
+        clashes: list[dict[str, Any]] = []
+        flagged_keys: list[str] = []
+
+        for row in duplicates:
+            row["path_str"] = format_path(row.get("path")) or (
+                f"{row['brand1']} -[CONTAINS]-> {row['ingredient']} <-[CONTAINS]- {row['brand2']}"
+            )
+            clashes.append(row)
+            flagged_keys.extend([row.get("brand1_key", ""), row.get("brand2_key", "")])
+
+        for row in same_cls:
+            row["path_str"] = format_path(row.get("path")) or (
+                f"{row['brand1']} -[CONTAINS]-> {row['ingredient1']} -[IN_CLASS]-> "
+                f"{row['drug_class']} <-[IN_CLASS]- {row['ingredient2']} <-[CONTAINS]- {row['brand2']}"
+            )
+            clashes.append(row)
+            flagged_keys.extend([row.get("brand1_key", ""), row.get("brand2_key", "")])
+
+        for row in enzymes:
+            row["path_str"] = format_path(row.get("path")) or (
+                f"{row['brand1']} -[CONTAINS]-> {row['substrate']} -[METABOLIZED_BY]-> "
+                f"{row['enzyme']} <-[{row['action']}]- {row['perpetrator']}"
+            )
+            clashes.append(row)
+            flagged_keys.append(row.get("brand1_key", ""))
+
+        for row in direct:
+            row["path_str"] = format_path(row.get("path")) or (
+                f"{row['brand1']} -[CONTAINS]-> {row['ingredient1']} -[INTERACTS_WITH]- "
+                f"{row['ingredient2']} <-[CONTAINS]- {row['brand2']}"
+            )
+            clashes.append(row)
+            flagged_keys.extend([row.get("brand1_key", ""), row.get("brand2_key", "")])
+
+        swaps: dict[str, list[dict[str, Any]]] = {}
+        if clashes:
+            swap_targets: list[str] = []
+            if candidate_brand and candidate_brand in flagged_keys:
+                swap_targets = [candidate_brand]
+            else:
+                swap_targets = [k for k in dict.fromkeys(flagged_keys) if k][:2]
+            for target in swap_targets:
+                others = [b for b in unique_brands if b != target]
+                found_swaps = self.safer_swap(target, others, unique_foods)
+                if found_swaps:
+                    swaps[target] = found_swaps
+
+        return {
+            "brands": unique_brands,
+            "foods": unique_foods,
+            "clashes": clashes,
+            "swaps": swaps,
+        }

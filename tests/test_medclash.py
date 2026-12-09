@@ -1,0 +1,404 @@
+"""Pytest suite for MedClash data, build determinism, shared Cypher queries, CLI, and parity."""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+import relate
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = REPO_ROOT / "data"
+QUERIES_DIR = REPO_ROOT / "queries"
+TESTS_DIR = REPO_ROOT / "tests"
+
+if str(DATA_DIR) not in sys.path:
+    sys.path.insert(0, str(DATA_DIR))
+
+from build import build as build_db
+from medclash.queries import DISCLAIMER, MedClashClient
+from medclash.trigram import DIM, trigram_vector
+
+
+@pytest.fixture(scope="module")
+def client() -> MedClashClient:
+    return MedClashClient()
+
+
+def test_graph_scale_and_sourced_edges() -> None:
+    """Graph has >= 200 Indian brands and every enzyme/interaction edge carries a source."""
+    db = relate.connect(str(DATA_DIR / "medclash.rl"))
+    try:
+        brand_count = int(next(iter(db.execute("MATCH (b:Brand) RETURN count(b) AS c")))["c"])
+        assert brand_count >= 200
+
+        for rel in ("METABOLIZED_BY", "INHIBITS", "INDUCES", "INTERACTS_WITH"):
+            missing = int(
+                next(
+                    iter(
+                        db.execute(
+                            f"MATCH ()-[r:{rel}]->() "
+                            "WHERE r.source IS NULL OR trim(r.source) = '' "
+                            "RETURN count(r) AS c"
+                        )
+                    )
+                )["c"]
+            )
+            assert missing == 0, f"Found {missing} {rel} edges without source citation"
+    finally:
+        db.close()
+
+
+def test_demo_household_covers_all_four_clash_types(client: MedClashClient) -> None:
+    """Demo household (Grandpa, Mom, Dad) finds >= 1 clash of each type 1-4."""
+    rows = client.household_cabinet("")
+    by_person: dict[str, list[str]] = {}
+    for r in rows:
+        by_person.setdefault(str(r["person"]), []).append(str(r["brand_key"]))
+
+    assert {"Grandpa", "Mom", "Dad"} <= set(by_person.keys())
+
+    found_types: set[str] = set()
+    for person, bkeys in by_person.items():
+        res = client.check_cabinet(bkeys, [])
+        for c in res["clashes"]:
+            found_types.add(str(c["clash_type"]))
+
+    expected = {"duplicate_ingredient", "same_class", "enzyme_clash", "direct_interaction"}
+    assert expected <= found_types, f"Missing clash types: {expected - found_types}"
+
+
+def test_safer_swap_returns_zero_clash_candidate(client: MedClashClient) -> None:
+    """safer_swap returns alternatives that have zero clash paths with the rest of the cabinet."""
+    other_brands = ["ecosprin75", "telma40", "glycomet500", "lasix40"]
+    swaps = client.run_query(
+        "safer_swap",
+        {
+            "flagged_brand": "brufen400",
+            "brands": other_brands + ["brufen400"],
+            "foods": [],
+        },
+    )
+    assert len(swaps) > 0
+    for s in swaps:
+        swap_key = str(s["swap_brand_key"])
+        recheck = client.check_cabinet(other_brands + [swap_key], [])
+        assert recheck["clashes"] == [], (
+            f"Swap {swap_key} unexpectedly clashed: {recheck['clashes']}"
+        )
+
+
+def test_find_brand_exact_and_misspelling(client: MedClashClient) -> None:
+    """find_brand('dolo') -> Dolo 650 and find_brand('crocine') finds Crocin."""
+    dolo_hits = client.find_brand("dolo")
+    assert len(dolo_hits) > 0
+    assert dolo_hits[0]["name"] == "Dolo 650"
+
+    crocin_hits = client.find_brand("crocine")
+    assert len(crocin_hits) > 0
+    top_names = [h["name"] for h in crocin_hits[:3]]
+    assert any("Crocin" in n for n in top_names), f"Expected Crocin in {top_names}"
+
+
+def test_build_is_deterministic(tmp_path: Path) -> None:
+    """Rebuilding the .rl file twice produces identical counts across all labels and rels."""
+    stats1 = build_db(db_path=tmp_path / "run1.rl", write_exports=False)
+    stats2 = build_db(db_path=tmp_path / "run2.rl", write_exports=False)
+    assert stats1 == stats2
+    assert stats1["labels"]["Brand"] >= 260
+    assert stats1["relationship_types"]["METABOLIZED_BY"] >= 45
+    assert (
+        stats1["relationship_types"]["INHIBITS"] + stats1["relationship_types"]["INDUCES"]
+    ) >= 20
+
+
+def test_trigram_examples_match() -> None:
+    """queries/trigram_examples.json has 10 examples matching both data/medclash and agent.tools."""
+    from agent.tools import trigram_vec as agent_trigram_vec
+
+    examples = json.loads((QUERIES_DIR / "trigram_examples.json").read_text(encoding="utf-8"))
+    assert len(examples) == 10
+    for ex in examples:
+        vec = trigram_vector(ex["text"])
+        assert len(vec) == DIM
+        norm = math.sqrt(sum(v * v for v in vec))
+        assert math.isclose(norm, 1.0, abs_tol=1e-4)
+        assert vec == ex["vec"]
+        assert agent_trigram_vec(ex["text"]) == ex["vec"]
+
+
+def test_parity_cases_against_rl(client: MedClashClient) -> None:
+    """All 10 cabinets in tests/parity_cases.json produce exact expected_clash_keys."""
+    cases = json.loads((TESTS_DIR / "parity_cases.json").read_text(encoding="utf-8"))
+    assert len(cases) == 10
+    for case in cases:
+        res = client.check_cabinet(case["brands"], case.get("foods", []))
+        got_keys = sorted(c["clash_key"] for c in res["clashes"])
+        assert got_keys == sorted(case["expected_clash_keys"]), (
+            f"Mismatch for {case['name']}: got={got_keys}, expected={case['expected_clash_keys']}"
+        )
+
+
+def test_cli_check_and_household_guardrails() -> None:
+    """CLI outputs readable paths, mandatory disclaimer, and never uses the word 'safe'."""
+    for args in (
+        ["-m", "medclash", "check", "Dolo 650", "Sinarest", "--food", "grapefruit"],
+        ["-m", "medclash", "household", "Grandpa"],
+    ):
+        proc = subprocess.run(
+            [sys.executable, *args],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        out = proc.stdout
+        assert DISCLAIMER in out
+        assert re.search(r"\bsafe\b", out, re.IGNORECASE) is None, (
+            f"Forbidden word 'safe' in CLI output:\n{out}"
+        )
+        assert "-[CONTAINS]->" in out
+
+
+def test_clash_rows_have_explain_severity_and_daily_totals(client: MedClashClient) -> None:
+    """Every clash row returns caregiver-friendly explain + severity; Mom crosses 4000 mg/day."""
+    # Mom: Dolo 650 (4x/day = 2600 mg) + Sinarest (3x/day = 1500 mg) = 4100 mg/day > 4000 mg/day
+    mom = client.check_cabinet(["dolo650", "sinarest", "pan40"], ["alcohol"])
+    dup_rows = [c for c in mom["clashes"] if c["clash_type"] == "duplicate_ingredient"]
+    assert len(dup_rows) == 1
+    dup = dup_rows[0]
+    assert dup["total_daily_mg"] == 4100
+    assert dup["max_daily_mg"] == 4000
+    assert dup["exceeds_max_daily"] is True
+    assert dup["severity"] == "major"
+    assert "4100" in str(dup["explain"])
+    assert "4000" in str(dup["explain"])
+
+    # Alcohol + Paracetamol CYP2E1 enzyme clash
+    enz_rows = [c for c in mom["clashes"] if c["clash_type"] == "enzyme_clash"]
+    assert any(r["enzyme"] == "CYP2E1" and r["modifier_key"] == "alcohol" for r in enz_rows)
+
+    # Grandpa: Triple whammy (NSAID + ARB + Loop Diuretic) + Aspirin/Ibuprofen
+    grandpa = client.check_cabinet(["ecosprin75", "telma40", "glycomet500", "brufen400", "lasix40"], [])
+    grandpa_keys = {c["clash_key"] for c in grandpa["clashes"]}
+    assert "direct_interaction:brufen400+telma40:ibuprofen+telmisartan" in grandpa_keys
+    assert "direct_interaction:brufen400+lasix40:furosemide+ibuprofen" in grandpa_keys
+
+    # Dad + grapefruit covers enzyme_clash (food & drug) + direct_interaction
+    dad = client.check_cabinet(["atorva10", "clopilet75", "omez20"], ["grapefruitjuice"])
+
+    all_clashes = mom["clashes"] + grandpa["clashes"] + dad["clashes"]
+    assert len(all_clashes) >= 8
+    for row in all_clashes:
+        assert row.get("severity") in {"major", "moderate"}, f"Bad severity: {row}"
+        explain = str(row.get("explain") or "").strip()
+        assert len(explain) >= 20, f"Missing/short explain: {row}"
+        assert re.search(r"\bsafe\b", explain, re.IGNORECASE) is None, (
+            f"Forbidden word 'safe' in explain: {explain}"
+        )
+
+
+def test_famous_indian_brands_and_specific_citations() -> None:
+    """All famous Indian household/combo brands exist and zero generic DailyMed homepage URLs remain."""
+    db = relate.connect(str(DATA_DIR / "medclash.rl"))
+    try:
+        brand_keys = {
+            str(r["k"]) for r in db.execute("MATCH (b:Brand) RETURN b.key AS k")
+        }
+        required = [
+            "combiflam",
+            "saridon",
+            "d-coldtotal",
+            "vicksaction500advanced",
+            "sinarest",
+            "crocincoldandflu",
+            "dolo650",
+            "calpol500",
+            "p-250",
+            "crocinadvance",
+            "meftal-spas",
+            "disprin",
+            "ecosprin75",
+            "zerodolp",
+            "nise",
+            "nimulid",
+            "chestoncold",
+            "allegra120",
+            "cetzine",
+            "okacet10",
+            "pan-d",
+            "rantac150",
+            "telma-h",
+            "amlong",
+            "glycomet-gp1",
+            "thyronorm50",
+            "clopilet75",
+            "ecosprin-av75",
+            "atorva10",
+            "rosuvas10",
+            "azithral500",
+            "augmentin625",
+        ]
+        missing = [k for k in required if k not in brand_keys]
+        assert missing == [], f"Missing famous Indian brands: {missing}"
+
+        generic = int(
+            next(
+                iter(
+                    db.execute(
+                        "MATCH ()-[r]->() WHERE r.source = 'https://dailymed.nlm.nih.gov/' RETURN count(r) AS c"
+                    )
+                )
+            )["c"]
+        )
+        assert generic == 0, f"Found {generic} edges still using generic DailyMed homepage URL"
+    finally:
+        db.close()
+
+
+def test_safer_swap_same_class_antiplatelet_and_popularity(client: MedClashClient) -> None:
+    """Task 5 regressions: same-class Statin swap works, Ecosprin 75 <-> Paracetamol never cross-swap, popular brands first."""
+    # 1. Same-class swap: Dad + Atorva 10 + Grapefruit juice -> Rosuvas 10
+    statin_swaps = client.run_query(
+        "safer_swap",
+        {"flagged_brand": "atorva10", "brands": ["atorva10"], "foods": ["grapefruitjuice"]},
+    )
+    statin_names = [str(r["swap_brand"]) for r in statin_swaps]
+    assert "Rosuvas 10" in statin_names, f"Expected Rosuvas 10 in {statin_names}"
+
+    # 2. Never suggest Ecosprin 75 (low-dose cardiac antiplatelet) for Dolo 650 (fever/pain)
+    dolo_swaps = client.run_query(
+        "safer_swap",
+        {"flagged_brand": "dolo650", "brands": ["dolo650", "sinarest"], "foods": []},
+    )
+    dolo_swap_keys = {str(r["swap_brand_key"]) for r in dolo_swaps}
+    assert "ecosprin75" not in dolo_swap_keys
+    assert "ecosprin150" not in dolo_swap_keys
+    assert "ecosprin-av75" not in dolo_swap_keys
+
+    # 3. Never suggest Paracetamol for Ecosprin 75 (low-dose cardiac antiplatelet)
+    ecosprin_swaps = client.run_query(
+        "safer_swap",
+        {"flagged_brand": "ecosprin75", "brands": ["ecosprin75", "brufen400"], "foods": []},
+    )
+    ecosprin_ings = {str(r["ingredient"]) for r in ecosprin_swaps}
+    assert "Paracetamol" not in ecosprin_ings, f"Paracetamol suggested for Ecosprin 75: {ecosprin_swaps}"
+
+    # 4. Popularity & diversity: Brufen swap surfaces recognizable household brands first, <=2 per ingredient
+    brufen_swaps = client.run_query(
+        "safer_swap",
+        {
+            "flagged_brand": "brufen400",
+            "brands": ["ecosprin75", "telma40", "glycomet500", "lasix40", "brufen400"],
+            "foods": [],
+        },
+    )
+    assert len(brufen_swaps) > 0
+    assert brufen_swaps[0]["swap_brand"] in {"Calpol 500", "Crocin Advance", "Dolo 650"}
+    by_ing: dict[str, int] = {}
+    for row in brufen_swaps:
+        ing = str(row["ingredient"])
+        by_ing[ing] = by_ing.get(ing, 0) + 1
+    assert all(cnt <= 2 for cnt in by_ing.values()), f"More than 2 brands per ingredient: {by_ing}"
+
+
+def test_grandpa_does_not_pretake_brufen_and_keeps_strong_clashes(client: MedClashClient) -> None:
+    """Task 6: Grandpa does not pre-take Brufen 400, yet still has >=3 clashes including triple whammy."""
+    rows = client.household_cabinet("Grandpa")
+    bkeys = [str(r["brand_key"]) for r in rows]
+    assert "brufen400" not in bkeys
+    assert "voveran50" in bkeys
+    res = client.check_cabinet(bkeys, [])
+    assert len(res["clashes"]) >= 3
+
+
+def test_uniqueness_constraints_reject_duplicates(tmp_path: Path) -> None:
+    """Task 7: Uniqueness constraints on Brand.key, Ingredient.key, Enzyme.name, Person.name reject duplicates."""
+    db_path = tmp_path / "constraints.rl"
+    build_db(db_path=db_path, write_exports=False)
+    db = relate.connect(str(db_path))
+    try:
+        for cypher in (
+            "CREATE (:Brand {key: 'dolo650', name: 'Duplicate Dolo'})",
+            "CREATE (:Ingredient {key: 'paracetamol', name: 'Duplicate Paracetamol'})",
+            "CREATE (:Enzyme {name: 'CYP3A4'})",
+            "CREATE (:Person {name: 'Grandpa', age: 72})",
+        ):
+            with pytest.raises(Exception, match="Constraint|unique|Unique"):
+                db.execute(cypher)
+    finally:
+        db.close()
+
+
+def test_hybrid_fulltext_and_vector_search(client: MedClashClient) -> None:
+    """Task 7: Hybrid FULLTEXT (brand_ft) + VECTOR (brand_vec) search works for exact, manufacturer, and typo queries."""
+    exact_hits = client.find_brand("Dolo 650")
+    assert len(exact_hits) > 0
+    assert exact_hits[0]["name"] == "Dolo 650"
+
+    typo_hits = client.find_brand("crocine")
+    assert any("Crocin" in str(h["name"]) for h in typo_hits[:3])
+
+    mfg_hits = client.find_brand("Micro Labs")
+    assert len(mfg_hits) > 0
+    assert any("Micro Labs" in str(h.get("manufacturer", "")) for h in mfg_hits)
+
+
+def test_blocked_escape_rule_and_demo_household(client: MedClashClient) -> None:
+    """Task 7 + Judge-3 #5: blocked_escape.cypher requires >=2 CYP enzymes all inhibited (no 1-enzyme overlap)."""
+    # Multi-enzyme case: Nexito 5 (Escitalopram: CYP2C19 + CYP3A4) blocked by Omez 20 (CYP2C19) + Claribid 500 (CYP3A4)
+    blocked = client.blocked_escape(["nexito5", "omez20", "claribid500"], [])
+    assert any(
+        r["brand1_key"] == "nexito5" and int(r["enzyme_count"]) == 2 and r["severity"] == "major"
+        for r in blocked
+    ), f"Expected Nexito 5 multi-enzyme blocked_escape, got: {blocked}"
+
+    # Remove Omez 20 -> CYP2C19 escape route is open, so Nexito 5 must NOT be flagged
+    partial = client.blocked_escape(["nexito5", "claribid500"], [])
+    assert not any(r["brand1_key"] == "nexito5" for r in partial), (
+        f"Nexito 5 should have open CYP2C19 escape route: {partial}"
+    )
+
+    # Single-enzyme case: Atorva 10 (CYP3A4 only) + Grapefruit juice must NOT duplicate enzyme_clash
+    dad_rows = client.household_cabinet("Dad")
+    dad_brands = [str(r["brand_key"]) for r in dad_rows]
+    dad_single = client.blocked_escape(dad_brands, ["grapefruitjuice"])
+    assert not any(r["brand1_key"] == "atorva10" for r in dad_single)
+
+    # Demo household + multi-enzyme drug: Dad + Nexito 5 + Grapefruit juice blocks BOTH CYP2C19 (Omez 20) & CYP3A4 (Grapefruit)
+    dad_multi = client.blocked_escape(dad_brands + ["nexito5"], ["grapefruitjuice"])
+    assert any(
+        r["brand1_key"] == "nexito5" and int(r["enzyme_count"]) == 2 for r in dad_multi
+    ), f"Expected Nexito 5 multi-enzyme blocked_escape with Dad + grapefruit: {dad_multi}"
+    for row in dad_multi:
+        explain = str(row.get("explain") or "")
+        assert len(explain) >= 20
+        assert re.search(r"\bsafe\b", explain, re.IGNORECASE) is None
+
+    # Judge-3 #5: Omez 20 acidity swaps rank Facid 20 / Pan 40 ahead of withdrawn Ranitidine (Rantac 150)
+    acidity_swaps = client.run_query(
+        "safer_swap",
+        {"flagged_brand": "omez20", "brands": ["atorva10", "clopilet75", "omez20"], "foods": []},
+    )
+    swap_keys = [str(r["swap_brand_key"]) for r in acidity_swaps]
+    assert len(swap_keys) > 0
+    assert swap_keys[0] in {"facid20", "pan40"}, f"Expected Facid 20 or Pan 40 first, got {swap_keys}"
+
+
+def test_fresh_build_matches_committed_stats_json(tmp_path: Path) -> None:
+    """INBOX-E #3: A fresh build from an empty .rl path produces the exact committed data/export/stats.json."""
+    committed_stats = json.loads(
+        (DATA_DIR / "export" / "stats.json").read_text(encoding="utf-8")
+    )
+    fresh_db = tmp_path / "fresh_medclash.rl"
+    assert not fresh_db.exists()
+    fresh_stats = build_db(db_path=fresh_db, write_exports=False)
+    assert fresh_stats == committed_stats, (
+        f"Fresh build stats diverged from data/export/stats.json:\n"
+        f"fresh={fresh_stats}\ncommitted={committed_stats}"
+    )

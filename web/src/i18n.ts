@@ -1,0 +1,476 @@
+import type { StripScannerStrings } from './components/StripScanner';
+import type { ClashItem, ClashType, PathNodeStep, SaferSwapItem } from './types';
+
+export type Lang = 'en' | 'hi' | 'te';
+
+export const LANG_OPTIONS: { code: Lang; label: string; nativeLabel: string }[] = [
+  { code: 'en', label: 'English', nativeLabel: 'English' },
+  { code: 'hi', label: 'Hindi', nativeLabel: 'हिन्दी' },
+  { code: 'te', label: 'Telugu', nativeLabel: 'తెలుగు' },
+];
+
+export interface UiStrings {
+  disclaimerStrong: string;
+  disclaimerRest: string;
+  subtitle: string;
+  localEnginePill: string;
+  householdTitle: string;
+  householdHint: string;
+  customTab: string;
+  searchLabel: string;
+  searchPlaceholder: string;
+  inCabinet: (count: number) => string;
+  clearAll: string;
+  emptyCabinetHint: string;
+  alsoHas: string;
+  tabClashPaths: string;
+  tabGraphExplorer: string;
+  metricMajor: string;
+  metricModerate: string;
+  metricSwaps: string;
+  checkedIn: (ms: number) => string;
+  emptyStateTitle: string;
+  emptyStateDesc: string;
+  demoGrandpa: string;
+  demoMom: string;
+  demoAtorva: string;
+  noClashTitle: string;
+  noClashBody: (medCount: number, foodCount: number) => string;
+  noClashNote: string;
+  swapsHeading: string;
+  footerText: string;
+  majorClashBadge: string;
+  moderateClashBadge: string;
+  hopPath: (hops: number) => string;
+  sourceLabel: string;
+  showCypher: string;
+  hideCypher: string;
+  copyLabel: string;
+  copiedLabel: string;
+  swapBadge: string;
+  trySwapBtn: string;
+  inCabinetTag: string;
+  clashTypes: Record<ClashType, string>;
+  scanner: StripScannerStrings;
+  doctorSheetBtn: string;
+  doctorSheetTitle: string;
+  doctorSheetSubtitle: string;
+  printSheetBtn: string;
+  copyWhatsAppBtn: string;
+  copiedWhatsAppBtn: string;
+  closeBtn: string;
+  sheetDateLabel: string;
+  sheetPatientLabel: string;
+  sheetMedsHeading: string;
+  sheetFoodsHeading: string;
+  sheetClashesHeading: string;
+  sheetQuestionsHeading: string;
+  sheetNoClashes: string;
+  sheetPathLabel: string;
+  sheetDefaultQuestions: string[];
+}
+
+export const STRINGS: Record<Lang, UiStrings> = {
+  en: {
+    disclaimerStrong: 'Information only, not medical advice.',
+    disclaimerRest:
+      'Check with your doctor or pharmacist before starting, stopping, or changing any medicine.',
+    subtitle: 'See the hidden clashes in your Indian medicine cabinet',
+    localEnginePill: 'Relate WASM · 100% local',
+    householdTitle: 'Household cabinet',
+    householdHint: 'Loads Person ─TAKES→ Brand from Relate',
+    customTab: 'Custom',
+    searchLabel: 'Add Indian brand medicine',
+    searchPlaceholder: 'Type e.g. Dolo 650, Sinarest, Crocin, Ecosprin, Atorva…',
+    inCabinet: (n) => `In this cabinet (${n})`,
+    clearAll: 'Clear all',
+    emptyCabinetHint:
+      'Search for Indian brand names above, scan a medicine strip, or pick Grandpa, Mom, or Dad.',
+    alsoHas: 'Also has (food & lifestyle CYP modifiers)',
+    tabClashPaths: 'Clash Paths',
+    tabGraphExplorer: 'Graph Explorer',
+    metricMajor: 'Major',
+    metricModerate: 'Moderate',
+    metricSwaps: 'Swaps',
+    checkedIn: (ms) => `Checked in ${ms} ms`,
+    emptyStateTitle: 'Build a cabinet to inspect multi-hop graph paths',
+    emptyStateDesc:
+      'Type Indian brand names like Dolo 650 + Sinarest, scan a strip, or click a demo scenario below:',
+    demoGrandpa: "Load Grandpa's cabinet (3+ clashes)",
+    demoMom: "Load Mom's fever + cold (duplicate Paracetamol)",
+    demoAtorva: 'Atorva 10 + Grapefruit juice (CYP3A4)',
+    noClashTitle: 'No clash found in our data',
+    noClashBody: (meds, foods) =>
+      `Relate ran all 5 multi-hop clash queries across ${meds} ${meds === 1 ? 'medicine' : 'medicines'}${foods > 0 ? ` and ${foods} food item(s)` : ''} and found no documented clash path in this dataset.`,
+    noClashNote:
+      'Information only, not medical advice. Absence of a clash in our data does not guarantee there is no risk — always confirm with your doctor or pharmacist.',
+    swapsHeading: 'Alternative swap candidates (verified via Relate NOT EXISTS)',
+    footerText:
+      'MedClash · Powered by Relate by Neo4j (WASM) · Built with Google Antigravity · Information only, not medical advice.',
+    majorClashBadge: 'Major clash',
+    moderateClashBadge: 'Moderate clash',
+    hopPath: (h) => `${h}-hop Relate path`,
+    sourceLabel: 'Source:',
+    showCypher: 'Show Cypher',
+    hideCypher: 'Hide Cypher',
+    copyLabel: 'Copy',
+    copiedLabel: 'Copied',
+    swapBadge: 'No clash found in our data',
+    trySwapBtn: 'Apply swap',
+    inCabinetTag: 'In cabinet',
+    clashTypes: {
+      duplicate_ingredient: 'Duplicate Ingredient',
+      direct_interaction: 'Direct Interaction',
+      enzyme_clash: 'CYP Enzyme Clash',
+      same_class: 'Same Drug Class',
+      blocked_escape: 'Blocked Escape Route',
+    },
+    scanner: {
+      scanBtn: 'Scan strip / box',
+      modalTitle: 'Scan a medicine strip or box',
+      modalSubtitle:
+        '100% local in-browser OCR (Tesseract.js) + Relate 64-dim trigram vector search. No photo leaves your device.',
+      uploadPhoto: 'Take photo / upload image',
+      useWebcam: 'Use laptop webcam',
+      capturePhoto: 'Capture & scan',
+      stopWebcam: 'Cancel camera',
+      trySample: 'Or try a sample strip',
+      scanningStatus: 'Reading medicine strip locally…',
+      foundHeading: 'Matched brands — tap to confirm',
+      noBrandsFound:
+        'No matching Indian brand found in our data. Try a clearer photo or search by name.',
+      addSelected: 'Add to cabinet',
+      alreadyInCabinet: 'In cabinet',
+      rawTextToggle: 'Show recognized OCR text',
+      webcamError:
+        'Could not access webcam. Use "Take photo / upload image" or try a sample strip below.',
+      closeLabel: 'Close scanner',
+    },
+    doctorSheetBtn: 'Doctor visit sheet',
+    doctorSheetTitle: 'Doctor Visit Medicine Sheet',
+    doctorSheetSubtitle: 'One-page summary to print or share with your doctor or pharmacist',
+    printSheetBtn: 'Print / Save PDF',
+    copyWhatsAppBtn: 'Copy as text (WhatsApp)',
+    copiedWhatsAppBtn: 'Copied for WhatsApp!',
+    closeBtn: 'Close',
+    sheetDateLabel: 'Date',
+    sheetPatientLabel: 'Household member',
+    sheetMedsHeading: 'Current Medicines in Cabinet',
+    sheetFoodsHeading: 'Food / Lifestyle Items Noted',
+    sheetClashesHeading: 'Flagged Graph Clashes & Sources',
+    sheetQuestionsHeading: 'Questions to Ask the Doctor / Pharmacist',
+    sheetNoClashes: 'No clash found in our data for the listed medicines.',
+    sheetPathLabel: 'Graph path',
+    sheetDefaultQuestions: [
+      'Are any of these medicines duplicating the same active ingredient or drug class?',
+      'Should the timing, dose, or brand of any flagged medicine be adjusted?',
+      'Are there specific foods or over-the-counter pain/cold strips to avoid with this list?',
+    ],
+  },
+
+  hi: {
+    disclaimerStrong: 'केवल जानकारी के लिए, चिकित्सकीय सलाह नहीं।',
+    disclaimerRest:
+      'कोई भी दवा शुरू करने, बंद करने या बदलने से पहले अपने डॉक्टर या फार्मासिस्ट से सलाह लें।',
+    subtitle: 'अपने घर की भारतीय दवाइयों में छिपे टकराव को ग्राफ़ पथ से देखें',
+    localEnginePill: 'Relate WASM · 100% लोकल',
+    householdTitle: 'परिवार की दवाइयों की अलमारी',
+    householdHint: 'Relate से Person ─TAKES→ Brand लोड होता है',
+    customTab: 'कस्टम',
+    searchLabel: 'भारतीय ब्रांड दवा जोड़ें',
+    searchPlaceholder: 'जैसे Dolo 650, Sinarest, Crocin, Ecosprin, Atorva लिखें…',
+    inCabinet: (n) => `इस अलमारी में (${n})`,
+    clearAll: 'सब हटाएँ',
+    emptyCabinetHint:
+      'ऊपर भारतीय दवा का नाम खोजें, दवा का पत्ता स्कैन करें, या Grandpa, Mom, या Dad चुनें।',
+    alsoHas: 'साथ में लिया (भोजन व CYP प्रभावक)',
+    tabClashPaths: 'टकराव के पथ',
+    tabGraphExplorer: 'ग्राफ़ एक्सप्लोरर',
+    metricMajor: 'गंभीर',
+    metricModerate: 'मध्यम',
+    metricSwaps: 'विकल्प',
+    checkedIn: (ms) => `${ms} ms में जाँचा गया`,
+    emptyStateTitle: 'मल्टी-हॉप ग्राफ़ पथ देखने के लिए दवाइयाँ जोड़ें',
+    emptyStateDesc:
+      'Dolo 650 + Sinarest जैसे ब्रांड लिखें, पत्ता स्कैन करें, या नीचे दिया डेमो चुनें:',
+    demoGrandpa: 'Grandpa की दवाइयाँ देखें (3+ टकराव)',
+    demoMom: 'Mom की बुखार + सर्दी की दवा (दोहरा Paracetamol)',
+    demoAtorva: 'Atorva 10 + Grapefruit juice (CYP3A4)',
+    noClashTitle: 'हमारे डेटा में कोई टकराव नहीं मिला',
+    noClashBody: (meds, foods) =>
+      `Relate ने ${meds} दवाइयों${foods > 0 ? ` और ${foods} खाद्य पदार्थ(ों)` : ''} पर सभी 5 मल्टी-हॉप क्वेरी चलाईं और इस डेटासेट में कोई दर्ज टकराव पथ नहीं मिला।`,
+    noClashNote:
+      'केवल जानकारी के लिए, चिकित्सकीय सलाह नहीं। हमारे डेटा में टकराव न मिलने का अर्थ जोखिम न होना नहीं है — हमेशा डॉक्टर या फार्मासिस्ट से पुष्टि करें।',
+    swapsHeading: 'वैकल्पिक सुझाव (Relate NOT EXISTS से सत्यापित)',
+    footerText:
+      'MedClash · Relate by Neo4j (WASM) द्वारा संचालित · Google Antigravity से निर्मित · केवल जानकारी के लिए, चिकित्सकीय सलाह नहीं।',
+    majorClashBadge: 'गंभीर टकराव',
+    moderateClashBadge: 'मध्यम टकराव',
+    hopPath: (h) => `${h}-हॉप Relate पथ`,
+    sourceLabel: 'स्रोत:',
+    showCypher: 'Cypher देखें',
+    hideCypher: 'Cypher छुपाएँ',
+    copyLabel: 'कॉपी',
+    copiedLabel: 'कॉपी हुआ',
+    swapBadge: 'हमारे डेटा में बिना टकराव विकल्प',
+    trySwapBtn: 'विकल्प लागू करें',
+    inCabinetTag: 'अलमारी में है',
+    clashTypes: {
+      duplicate_ingredient: 'एक ही घटक दो बार',
+      direct_interaction: 'सीधा दवा टकराव',
+      enzyme_clash: 'CYP एंजाइम टकराव',
+      same_class: 'एक ही दवा वर्ग',
+      blocked_escape: 'सभी एंजाइम मार्ग अवरुद्ध',
+    },
+    scanner: {
+      scanBtn: 'दवा का पत्ता स्कैन करें',
+      modalTitle: 'दवा का पत्ता या डिब्बा स्कैन करें',
+      modalSubtitle:
+        '100% लोकल ब्राउज़र OCR (Tesseract.js) + Relate ट्राइग्राम वेक्टर सर्च। कोई फ़ोटो बाहर नहीं जाती।',
+      uploadPhoto: 'फ़ोटो लें / इमेज अपलोड करें',
+      useWebcam: 'लैपटॉप वेबकैम उपयोग करें',
+      capturePhoto: 'कैप्चर व स्कैन करें',
+      stopWebcam: 'कैमरा बंद करें',
+      trySample: 'या सैंपल पत्ता आज़माएँ',
+      scanningStatus: 'दवा का पत्ता लोकल पढ़ा जा रहा है…',
+      foundHeading: 'मिले ब्रांड — पुष्टि के लिए टैप करें',
+      noBrandsFound:
+        'हमारे डेटा में कोई मिलता भारतीय ब्रांड नहीं मिला। साफ़ फ़ोटो लें या नाम से खोजें।',
+      addSelected: 'अलमारी में जोड़ें',
+      alreadyInCabinet: 'अलमारी में है',
+      rawTextToggle: 'पढ़ा गया OCR टेक्स्ट देखें',
+      webcamError:
+        'वेबकैम उपलब्ध नहीं है। "फ़ोटो लें / इमेज अपलोड करें" या नीचे सैंपल पत्ता चुनें।',
+      closeLabel: 'स्कैनर बंद करें',
+    },
+    doctorSheetBtn: 'डॉक्टर विज़िट शीट',
+    doctorSheetTitle: 'डॉक्टर विज़िट दवा सूची',
+    doctorSheetSubtitle: 'डॉक्टर या फार्मासिस्ट को दिखाने के लिए एक पेज का प्रिंट या व्हाट्सऐप सारांश',
+    printSheetBtn: 'प्रिंट / PDF सहेजें',
+    copyWhatsAppBtn: 'टेक्स्ट कॉपी करें (WhatsApp)',
+    copiedWhatsAppBtn: 'WhatsApp के लिए कॉपी हुआ!',
+    closeBtn: 'बंद करें',
+    sheetDateLabel: 'दिनांक',
+    sheetPatientLabel: 'परिवार के सदस्य',
+    sheetMedsHeading: 'अलमारी में मौजूदा दवाइयाँ',
+    sheetFoodsHeading: 'दर्ज भोजन / जीवनशैली',
+    sheetClashesHeading: 'पाए गए ग्राफ़ टकराव व स्रोत',
+    sheetQuestionsHeading: 'डॉक्टर / फार्मासिस्ट से पूछने योग्य प्रश्न',
+    sheetNoClashes: 'इस सूची के लिए हमारे डेटा में कोई टकराव नहीं मिला।',
+    sheetPathLabel: 'ग्राफ़ पथ',
+    sheetDefaultQuestions: [
+      'क्या इनमें से कोई दवा एक ही सक्रिय घटक या दवा वर्ग को दोहरा रही है?',
+      'क्या किसी चिह्नित दवा का समय, खुराक या ब्रांड बदलना चाहिए?',
+      'इस सूची के साथ किन खाद्य पदार्थों या बुखार/सर्दी की ओवर-द-काउंटर दवाओं से बचना चाहिए?',
+    ],
+  },
+
+  te: {
+    disclaimerStrong: 'ఇది కేవలం సమాచారం మాత్రమే, వైద్య సలహా కాదు.',
+    disclaimerRest:
+      'ఏదైనా మందు ప్రారంభించే, ఆపే లేదా మార్చే ముందు మీ డాక్టర్ లేదా ఫార్మసిస్ట్‌ను సంప్రదించండి.',
+    subtitle: 'మీ ఇంటి భారతీయ మందుల్లోని దాగి ఉన్న ఘర్షణలను గ్రాఫ్ మార్గాలుగా చూడండి',
+    localEnginePill: 'Relate WASM · 100% లోకల్',
+    householdTitle: 'కుటుంబ మందుల పెట్టె',
+    householdHint: 'Relate నుండి Person ─TAKES→ Brand లోడ్ అవుతుంది',
+    customTab: 'కస్టమ్',
+    searchLabel: 'భారతీయ బ్రాండ్ మందు జోడించండి',
+    searchPlaceholder: 'ఉదా: Dolo 650, Sinarest, Crocin, Ecosprin, Atorva…',
+    inCabinet: (n) => `ఈ పెట్టెలో (${n})`,
+    clearAll: 'అన్నీ తొలగించు',
+    emptyCabinetHint:
+      'పైన భారతీయ బ్రాండ్ పేరు వెతకండి, మందు స్ట్రిప్ స్కాన్ చేయండి, లేదా Grandpa, Mom, Dad ఎంచుకోండి.',
+    alsoHas: 'అదనంగా తీసుకునేవి (ఆహారం & CYP ప్రభావకాలు)',
+    tabClashPaths: 'ఘర్షణ మార్గాలు',
+    tabGraphExplorer: 'గ్రాఫ్ ఎక్స్‌ప్లోరర్',
+    metricMajor: 'ప్రధాన',
+    metricModerate: 'మధ్యస్థ',
+    metricSwaps: 'ప్రత్యామ్నాయాలు',
+    checkedIn: (ms) => `${ms} ms లో తనిఖీ చేయబడింది`,
+    emptyStateTitle: 'మల్టీ-హాప్ గ్రాఫ్ మార్గాలను చూడటానికి మందులను జోడించండి',
+    emptyStateDesc:
+      'Dolo 650 + Sinarest వంటి బ్రాండ్లు టైప్ చేయండి, స్ట్రిప్ స్కాన్ చేయండి, లేదా క్రింది డెమో ఎంచుకోండి:',
+    demoGrandpa: 'Grandpa మందులు చూడండి (3+ ఘర్షణలు)',
+    demoMom: 'Mom జ్వరం + జలుబు మందులు (రెండుసార్లు Paracetamol)',
+    demoAtorva: 'Atorva 10 + Grapefruit juice (CYP3A4)',
+    noClashTitle: 'మా డేటాలో ఎటువంటి ఔషధ ఘర్షణ కనబడలేదు',
+    noClashBody: (meds, foods) =>
+      `Relate ${meds} మందులపై${foods > 0 ? ` మరియు ${foods} ఆహార అంశాలపై` : ''} మొత్తం 5 మల్టీ-హాప్ క్వెరీలను అమలు చేసి ఈ డేటాసెట్‌లో నమోదైన ఘర్షణ మార్గం కనుగొనలేదు.`,
+    noClashNote:
+      'ఇది కేవలం సమాచారం మాత్రమే, వైద్య సలహా కాదు. మా డేటాలో ఘర్షణ లేకపోవడం ప్రమాదం లేదని హామీ కాదు — ఎల్లప్పుడూ డాక్టర్ లేదా ఫార్మసిస్ట్‌ను నిర్ధారించుకోండి.',
+    swapsHeading: 'ప్రత్యామ్నాయ సూచనలు (Relate NOT EXISTS ద్వారా ధృవీకరించబడింది)',
+    footerText:
+      'MedClash · Relate by Neo4j (WASM) ఆధారితం · Google Antigravity తో నిర్మించబడింది · కేవలం సమాచారం మాత్రమే, వైద్య సలహా కాదు.',
+    majorClashBadge: 'ప్రధాన ఘర్షణ',
+    moderateClashBadge: 'మధ్యస్థ ఘర్షణ',
+    hopPath: (h) => `${h}-హాప్ Relate మార్గం`,
+    sourceLabel: 'ఆధారం:',
+    showCypher: 'Cypher చూపించు',
+    hideCypher: 'Cypher దాచు',
+    copyLabel: 'కాపీ',
+    copiedLabel: 'కాపీ అయింది',
+    swapBadge: 'మా డేటాలో ఘర్షణ లేని ప్రత్యామ్నాయం',
+    trySwapBtn: 'ప్రత్యామ్నాయం అమలు చేయండి',
+    inCabinetTag: 'పెట్టెలో ఉంది',
+    clashTypes: {
+      duplicate_ingredient: 'ఒకే మూలపదార్థం పునరావృతం',
+      direct_interaction: 'నేరుగా ఔషధ ఘర్షణ',
+      enzyme_clash: 'CYP ఎంజైమ్ ఘర్షణ',
+      same_class: 'ఒకే ఔషధ వర్గం',
+      blocked_escape: 'అన్ని ఎంజైమ్ మార్గాలు నిరోధించబడ్డాయి',
+    },
+    scanner: {
+      scanBtn: 'మందు స్ట్రిప్ స్కాన్ చేయండి',
+      modalTitle: 'మందు స్ట్రిప్ లేదా బాక్స్ స్కాన్ చేయండి',
+      modalSubtitle:
+        '100% లోకల్ బ్రౌజర్ OCR (Tesseract.js) + Relate ట్రైగ్రామ్ వెక్టర్ సెర్చ్. ఏ ఫోటో బయటకు వెళ్లదు.',
+      uploadPhoto: 'ఫోటో తీయండి / అప్‌లోడ్ చేయండి',
+      useWebcam: 'ల్యాప్‌టాప్ వెబ్‌క్యామ్ వాడండి',
+      capturePhoto: 'క్యాప్చర్ & స్కాన్',
+      stopWebcam: 'కెమెరా ఆపండి',
+      trySample: 'లేదా నమూనా స్ట్రిప్ ప్రయత్నించండి',
+      scanningStatus: 'మందు స్ట్రిప్ లోకల్‌గా చదువుతోంది…',
+      foundHeading: 'గుర్తించిన బ్రాండ్లు — నిర్ధారించడానికి ట్యాప్ చేయండి',
+      noBrandsFound:
+        'మా డేటాలో సరిపోలే భారతీయ బ్రాండ్ కనబడలేదు. స్పష్టమైన ఫోటో తీయండి లేదా పేరుతో వెతకండి.',
+      addSelected: 'పెట్టెలో జోడించండి',
+      alreadyInCabinet: 'పెట్టెలో ఉంది',
+      rawTextToggle: 'గుర్తించిన OCR టెక్స్ట్ చూపించు',
+      webcamError:
+        'వెబ్‌క్యామ్ అందుబాటులో లేదు. "ఫోటో తీయండి / అప్‌లోడ్ చేయండి" లేదా క్రింది నమూనాను ఎంచుకోండి.',
+      closeLabel: 'స్కానర్ మూసివేయి',
+    },
+    doctorSheetBtn: 'డాక్టర్ విజిట్ షీట్',
+    doctorSheetTitle: 'డాక్టర్ సందర్శన మందుల జాబితా',
+    doctorSheetSubtitle: 'మీ డాక్టర్ లేదా ఫార్మసిస్ట్‌కు చూపించడానికి ప్రింట్ లేదా WhatsApp సారాంశం',
+    printSheetBtn: 'ప్రింట్ / PDF సేవ్ చేయండి',
+    copyWhatsAppBtn: 'టెక్స్ట్ కాపీ (WhatsApp)',
+    copiedWhatsAppBtn: 'WhatsApp కోసం కాపీ అయింది!',
+    closeBtn: 'మూసివేయి',
+    sheetDateLabel: 'తేదీ',
+    sheetPatientLabel: 'కుటుంబ సభ్యుడు',
+    sheetMedsHeading: 'ప్రస్తుతం తీసుకుంటున్న మందులు',
+    sheetFoodsHeading: 'నమోదు చేసిన ఆహారం / జీవనశైలి',
+    sheetClashesHeading: 'గుర్తించిన గ్రాఫ్ ఘర్షణలు & ఆధారాలు',
+    sheetQuestionsHeading: 'డాక్టర్ / ఫార్మసిస్ట్‌ను అడగవలసిన ప్రశ్నలు',
+    sheetNoClashes: 'ఈ జాబితాకు మా డేటాలో ఎటువంటి ఘర్షణ కనబడలేదు.',
+    sheetPathLabel: 'గ్రాఫ్ మార్గం',
+    sheetDefaultQuestions: [
+      'ఈ మందుల్లో ఏవైనా ఒకే క్రియాశీల పదార్థం లేదా ఒకే ఔషధ వర్గాన్ని పునరావృతం చేస్తున్నాయా?',
+      'గుర్తించిన ఏదైనా మందు సమయం, మోతాదు లేదా బ్రాండ్ మార్చాలా?',
+      'ఈ జాబితాతో పాటు ఏ ఆహారాలు లేదా జ్వరం/జలుబు మందులను నివారించాలి?',
+    ],
+  },
+};
+
+function isNodeStep(step: ClashItem['path'][number]): step is PathNodeStep {
+  return 'label' in step && 'name' in step;
+}
+
+/**
+ * Localize clash title, summary, and detail while preserving brand, ingredient,
+ * enzyme, and drug class names verbatim.
+ */
+export function localizeClash(
+  clash: ClashItem,
+  lang: Lang
+): { title: string; summary: string; detail: string } {
+  if (lang === 'en') {
+    return { title: clash.title, summary: clash.summary, detail: clash.detail };
+  }
+
+  const nodes = clash.path.filter(isNodeStep);
+  const b1 = clash.brands[0] ?? nodes[0]?.name ?? '';
+  const b2 = clash.brands[1] ?? nodes[nodes.length - 1]?.name ?? '';
+  const ingredients = nodes.filter((n) => n.label === 'Ingredient').map((n) => n.name);
+  const enzyme = nodes.find((n) => n.label === 'Enzyme')?.name;
+  const drugClass = nodes.find((n) => n.label === 'DrugClass')?.name;
+  const food = nodes.find((n) => n.label === 'Food')?.name;
+
+  if (lang === 'hi') {
+    if (clash.type === 'duplicate_ingredient') {
+      const ing = ingredients[0] ?? 'active ingredient';
+      return {
+        title: `${b1} और ${b2} दोनों में ${ing} है`,
+        summary: `दो अलग ब्रांडों से एक ही सक्रिय घटक (${ing}) दो बार लिया जा रहा है।`,
+        detail: `${clash.detail}`,
+      };
+    }
+    if (clash.type === 'same_class') {
+      const cls = drugClass ?? 'DrugClass';
+      return {
+        title: `${b1} और ${b2} दोनों ${cls} वर्ग की दवाएँ हैं`,
+        summary: `${ingredients[0] ?? b1} और ${ingredients[1] ?? b2} एक ही ${cls} वर्ग में आते हैं, जिससे दुष्प्रभाव का जोखिम बढ़ सकता है।`,
+        detail: `${clash.detail}`,
+      };
+    }
+    if (clash.type === 'enzyme_clash') {
+      const perp = food ?? b2;
+      return {
+        title: `${b1} और ${perp} के बीच ${enzyme ?? 'CYP'} एंजाइम टकराव`,
+        summary: `${b1} (${ingredients[0] ?? ''}) ${enzyme ?? 'CYP'} एंजाइम से पचती है, जिसे ${perp} प्रभावित करता है।`,
+        detail: `${clash.detail}`,
+      };
+    }
+    if (clash.type === 'blocked_escape') {
+      const sub = ingredients[0] ?? b1;
+      return {
+        title: `${b1} (${sub}) के सभी CYP निकासी मार्ग अवरुद्ध हैं`,
+        summary: `${sub} को शरीर से निकालने वाले सभी CYP एंजाइम मार्ग (${enzyme ?? 'CYP'}) इस अलमारी की अन्य दवाइयों या भोजन से अवरुद्ध हैं।`,
+        detail: `${clash.detail}`,
+      };
+    }
+    return {
+      title: `${b1} और ${b2} के बीच सीधा दवा टकराव`,
+      summary: `${ingredients[0] ?? b1} और ${ingredients[1] ?? b2} के बीच दर्ज चिकित्सकीय टकराव है।`,
+      detail: `${clash.detail}`,
+    };
+  }
+
+  // Telugu ('te')
+  if (clash.type === 'duplicate_ingredient') {
+    const ing = ingredients[0] ?? 'active ingredient';
+    return {
+      title: `${b1} మరియు ${b2} రెండింటిలోనూ ${ing} ఉంది`,
+      summary: `రెండు వేర్వేరు బ్రాండ్ల ద్వారా ఒకే మూలపదార్థం (${ing}) రెండుసార్లు తీసుకుంటున్నారు.`,
+      detail: `${clash.detail}`,
+    };
+  }
+  if (clash.type === 'same_class') {
+    const cls = drugClass ?? 'DrugClass';
+    return {
+      title: `${b1} మరియు ${b2} రెండూ ${cls} వర్గానికి చెందినవి`,
+      summary: `${ingredients[0] ?? b1} మరియు ${ingredients[1] ?? b2} ఒకే ${cls} వర్గంలో ఉన్నాయి; దుష్ప్రభావాల ప్రమాదం పెరగవచ్చు.`,
+      detail: `${clash.detail}`,
+    };
+  }
+  if (clash.type === 'enzyme_clash') {
+    const perp = food ?? b2;
+    return {
+      title: `${b1} మరియు ${perp} మధ్య ${enzyme ?? 'CYP'} ఎంజైమ్ ఘర్షణ`,
+      summary: `${b1} (${ingredients[0] ?? ''}) ${enzyme ?? 'CYP'} ఎంజైమ్ ద్వారా జీర్ణమవుతుంది, దీనిని ${perp} ప్రభావితం చేస్తుంది.`,
+      detail: `${clash.detail}`,
+    };
+  }
+  if (clash.type === 'blocked_escape') {
+    const sub = ingredients[0] ?? b1;
+    return {
+      title: `${b1} (${sub}) యొక్క అన్ని CYP ఎంజైమ్ మార్గాలు నిరోధించబడ్డాయి`,
+      summary: `${sub} ను విచ్ఛిన్నం చేసే అన్ని CYP ఎంజైమ్ మార్గాలు (${enzyme ?? 'CYP'}) ఈ పెట్టెలోని ఇతర మందులు లేదా ఆహారంతో అడ్డుకోబడ్డాయి.`,
+      detail: `${clash.detail}`,
+    };
+  }
+  return {
+    title: `${b1} మరియు ${b2} మధ్య నేరుగా ఔషధ ఘర్షణ`,
+    summary: `${ingredients[0] ?? b1} మరియు ${ingredients[1] ?? b2} మధ్య నమోదైన ఔషధ ఘర్షణ ఉంది.`,
+    detail: `${clash.detail}`,
+  };
+}
+
+export function localizeSwapReason(swap: SaferSwapItem, lang: Lang): string {
+  if (lang === 'en') return swap.reason;
+  if (lang === 'hi') {
+    return `${swap.swapBrand} (${swap.ingredient}) ${swap.condition} के लिए उपयोग होता है और Relate NOT EXISTS जाँच में शेष अलमारी से कोई टकराव नहीं मिला।`;
+  }
+  return `${swap.swapBrand} (${swap.ingredient}) ${swap.condition} కోసం ఉపయోగించబడుతుంది మరియు Relate NOT EXISTS తనిఖీలో మిగిలిన మందులతో ఎటువంటి ఘర్షణ కనబడలేదు.`;
+}
