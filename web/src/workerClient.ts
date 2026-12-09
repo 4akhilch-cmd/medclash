@@ -3,6 +3,7 @@ import type { OcrBrandMatch } from './ocr';
 import type {
   BrandSummary,
   ClashItem,
+  CountryCode,
   FoodItem,
   GraphStats,
   NamedQueryPreset,
@@ -21,6 +22,7 @@ export interface CheckCabinetResult {
 }
 
 export interface BootPayload {
+  country: CountryCode;
   stats: GraphStats;
   foods: FoodItem[];
   people: PersonItem[];
@@ -39,7 +41,9 @@ export interface SearchBrandsResult {
 }
 
 export interface MedClashWorkerClient {
+  country: CountryCode;
   stats: GraphStats;
+  switchCountry(country: CountryCode): Promise<BootPayload>;
   getAllBrands(): Promise<BrandSummary[]>;
   getBrandsByKeys(keys: string[]): Promise<BrandSummary[]>;
   searchBrands(query: string, limit?: number): Promise<SearchBrandsResult>;
@@ -72,7 +76,9 @@ let cachedBoot: Promise<{ client: MedClashWorkerClient; boot: BootPayload }> | n
  * WASM compilation, Cypher execution, and multi-hop traversals stay 100% off
  * the main UI thread (0 ms main-thread TBT).
  */
-export function bootWorkerClient(): Promise<{ client: MedClashWorkerClient; boot: BootPayload }> {
+export function bootWorkerClient(
+  initialCountry: CountryCode = 'in'
+): Promise<{ client: MedClashWorkerClient; boot: BootPayload }> {
   if (cachedBoot) return cachedBoot;
 
   cachedBoot = (async () => {
@@ -110,10 +116,17 @@ export function bootWorkerClient(): Promise<{ client: MedClashWorkerClient; boot
         worker.postMessage({ id, method, args });
       });
 
-    const boot = await call<BootPayload>('boot');
+    const boot = await call<BootPayload>('boot', initialCountry);
 
     const client: MedClashWorkerClient = {
+      country: boot.country,
       stats: boot.stats,
+      switchCountry: async (nextCountry: CountryCode) => {
+        const nextBoot = await call<BootPayload>('switchCountry', nextCountry);
+        client.country = nextBoot.country;
+        client.stats = nextBoot.stats;
+        return nextBoot;
+      },
       getAllBrands: () => call<BrandSummary[]>('getAllBrands'),
       getBrandsByKeys: (keys) => call<BrandSummary[]>('getBrandsByKeys', keys),
       searchBrands: (query, limit = 8) => call<SearchBrandsResult>('searchBrands', query, limit),

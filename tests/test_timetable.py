@@ -99,7 +99,9 @@ def test_timetable_impossible_schedule_explains_conflict_instead_of_guessing(
     try:
         db.execute(
             "MATCH (a:Ingredient {key: 'atorvastatin'}), (b:Ingredient {key: 'omeprazole'}) "
-            "CREATE (a)-[:SPACE_APART {hours: 20, reason: 'Simulated 20h separation conflict for impossible-schedule test.', "
+            "CREATE (a)-[:SPACE_APART {hours: 20, severity: 'major', "
+            "evidence_level: 'FDA Drug Label (DailyMed)', "
+            "reason: 'Simulated 20h separation conflict for impossible-schedule test.', "
             "source: 'https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=atorvastatin'}]->(b)"
         )
         db.commit()

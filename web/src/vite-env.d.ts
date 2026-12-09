@@ -5,6 +5,15 @@ declare module 'virtual:medclash-assets' {
   export const CYPHER_SOURCE: string;
   export const GRAPH_CYPHER: string;
   export const EXPORT_STATS: Record<string, unknown> | null;
+  export const COUNTRY_PACKS: Record<
+    'in' | 'us',
+    {
+      cypher: string;
+      source: string;
+      stats: Record<string, unknown> | null;
+      hasRealData: boolean;
+    }
+  >;
   export const SHARED_QUERIES: Record<string, string>;
   export const QUERY_SOURCES: Record<string, string>;
 }

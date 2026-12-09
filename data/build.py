@@ -111,13 +111,25 @@ def _read_csv(name: str) -> list[dict[str, str]]:
         return list(csv.DictReader(f))
 
 
-def generate_cypher_statements() -> list[str]:
-    """Generate deterministic Cypher statements to construct the full MedClash graph."""
+PACKS_DIR = DATA_DIR / "packs"
+
+
+def _read_pack_csv(country: str, name: str) -> list[dict[str, str]]:
+    pack_path = PACKS_DIR / country / name
+    if pack_path.exists():
+        with open(pack_path, encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+    return _read_csv(name)
+
+
+def generate_cypher_statements(country: str = "in") -> list[str]:
+    """Generate deterministic Cypher statements to construct the full MedClash graph for a country pack."""
+    country = country.strip().lower()
     stmts: list[str] = []
 
-    brands = _read_csv("brands.csv")
+    brands = _read_pack_csv(country, "brands.csv")
     ingredients = _read_csv("ingredients.csv")
-    contains = _read_csv("contains.csv")
+    contains = _read_pack_csv(country, "contains.csv")
     enzymes = _read_csv("enzymes.csv")
     foods = _read_csv("foods.csv")
     classes = _read_csv("classes.csv")
@@ -127,18 +139,13 @@ def generate_cypher_statements() -> list[str]:
         _read_csv("food_interactions.csv") if (CURATED_DIR / "food_interactions.csv").exists() else []
     )
     spacing_rows = _read_csv("spacing.csv") if (CURATED_DIR / "spacing.csv").exists() else []
-    household = _read_csv("household.csv")
+    household = _read_pack_csv(country, "household.csv")
 
-    # 0. Uniqueness constraints (enforced at build and runtime)
-    stmts.append("CREATE CONSTRAINT brand_key_unique IF NOT EXISTS FOR (b:Brand) REQUIRE b.key IS UNIQUE;")
-    stmts.append("CREATE CONSTRAINT ingredient_key_unique IF NOT EXISTS FOR (i:Ingredient) REQUIRE i.key IS UNIQUE;")
-    stmts.append("CREATE CONSTRAINT enzyme_name_unique IF NOT EXISTS FOR (e:Enzyme) REQUIRE e.name IS UNIQUE;")
-    stmts.append("CREATE CONSTRAINT person_name_unique IF NOT EXISTS FOR (p:Person) REQUIRE p.name IS UNIQUE;")
-
-    # 0b. Declarative Graph Type schema (Relate 1.6.0 ISO GQL)
+    # 0a. Declarative Graph Type schema (Relate 1.6.0 ISO GQL)
+    # Applied BEFORE UNIQUE constraints because ALTER CURRENT GRAPH TYPE SET resets existing constraints.
     graph_type_body = (
         "{ "
-        "(:Brand => {key :: STRING NOT NULL, name :: STRING NOT NULL}), "
+        "(:Brand => {key :: STRING NOT NULL, name :: STRING NOT NULL, country :: STRING NOT NULL}), "
         "(:Ingredient => {key :: STRING NOT NULL, name :: STRING NOT NULL}), "
         "(:Enzyme => {name :: STRING NOT NULL}), "
         "(:Food => {key :: STRING NOT NULL, name :: STRING NOT NULL}), "
@@ -159,13 +166,22 @@ def generate_cypher_statements() -> list[str]:
     stmts.append(f"CREATE GRAPH TYPE medclash_schema {graph_type_body};")
     stmts.append(f"ALTER CURRENT GRAPH TYPE SET {graph_type_body};")
 
+    # 0b. Uniqueness constraints & range index (enforced at build and runtime, coexisting with Graph Type)
+    stmts.append("CREATE CONSTRAINT brand_key_unique IF NOT EXISTS FOR (b:Brand) REQUIRE b.key IS UNIQUE;")
+    stmts.append("CREATE CONSTRAINT ingredient_key_unique IF NOT EXISTS FOR (i:Ingredient) REQUIRE i.key IS UNIQUE;")
+    stmts.append("CREATE CONSTRAINT enzyme_name_unique IF NOT EXISTS FOR (e:Enzyme) REQUIRE e.name IS UNIQUE;")
+    stmts.append("CREATE CONSTRAINT person_name_unique IF NOT EXISTS FOR (p:Person) REQUIRE p.name IS UNIQUE;")
+    stmts.append("CREATE INDEX person_name_idx IF NOT EXISTS FOR (p:Person) ON (p.name);")
+
     # 1. Brands
     for row in sorted(brands, key=lambda r: r["key"]):
         vec = trigram_vector(row["name"])
         pop = POPULAR_BRAND_RANKS.get(row["key"], 0)
+        row_country = (row.get("country") or country).strip().lower()
         stmts.append(
             f"CREATE (:Brand {{key: {_cypher_str(row['key'])}, "
             f"name: {_cypher_str(row['name'])}, "
+            f"country: {_cypher_str(row_country)}, "
             f"manufacturer: {_cypher_str(row['manufacturer'])}, "
             f"form: {_cypher_str(row['form'])}, "
             f"popular: {pop}, "
@@ -180,10 +196,16 @@ def generate_cypher_statements() -> list[str]:
             mg_part = f"max_daily_mg: {float(max_mg) if '.' in max_mg else int(max_mg)}, "
         else:
             mg_part = ""
+        excluded = (row.get("excluded_from_swaps") or "").strip().lower() == "true"
+        reason = (row.get("exclusion_reason") or "").strip()
+        excl_part = f"excluded_from_swaps: {'true' if excluded else 'false'}, "
+        if reason:
+            excl_part += f"exclusion_reason: {_cypher_str(reason)}, "
         stmts.append(
             f"CREATE (:Ingredient {{key: {_cypher_str(row['key'])}, "
             f"name: {_cypher_str(row['name'])}, "
             f"{mg_part}"
+            f"{excl_part}"
             f"source: {_cypher_str(row['source'])}}});"
         )
 
@@ -385,9 +407,15 @@ def write_trigram_examples(out_path: Path | None = None) -> list[dict]:
     return examples
 
 
-def build(db_path: Path | None = None, write_exports: bool = True) -> dict:
-    """Rebuild the Relate `.rl` database from curated CSVs and export browser artifacts."""
-    target_db = Path(db_path) if db_path else DEFAULT_DB_PATH
+def build(db_path: Path | None = None, write_exports: bool = True, country: str = "in") -> dict:
+    """Rebuild the Relate `.rl` database from curated CSVs + country pack and export browser artifacts."""
+    country = country.strip().lower()
+    if db_path is not None:
+        target_db = Path(db_path)
+    elif country == "in":
+        target_db = DEFAULT_DB_PATH
+    else:
+        target_db = DATA_DIR / f"medclash-{country}.rl"
     target_db.parent.mkdir(parents=True, exist_ok=True)
 
     # Remove existing file(s) so rebuild is strictly idempotent
@@ -396,7 +424,7 @@ def build(db_path: Path | None = None, write_exports: bool = True) -> dict:
         if p.exists():
             p.unlink()
 
-    stmts = generate_cypher_statements()
+    stmts = generate_cypher_statements(country=country)
 
     db = relate.connect(str(target_db))
     try:
@@ -404,26 +432,46 @@ def build(db_path: Path | None = None, write_exports: bool = True) -> dict:
             db.execute(stmt.rstrip(";"))
         db.commit()
         stats = collect_stats(db)
+        stats["country"] = country
     finally:
         db.close()
 
     if write_exports:
-        EXPORT_DIR.mkdir(parents=True, exist_ok=True)
         header = (
-            "// MedClash curated knowledge + household graph (generated by python data/build.py)\n"
+            f"// MedClash curated knowledge + household graph (country={country}, generated by python data/build.py)\n"
             "// Information only, not medical advice. Check with your doctor or pharmacist.\n\n"
         )
-        (EXPORT_DIR / "medclash.cypher").write_text(
-            header + "\n".join(stmts) + "\n", encoding="utf-8"
-        )
-        (EXPORT_DIR / "stats.json").write_text(
-            json.dumps(stats, indent=2) + "\n", encoding="utf-8"
-        )
-        write_trigram_examples()
+        cypher_text = header + "\n".join(stmts) + "\n"
+        stats_text = json.dumps(stats, indent=2) + "\n"
+
+        pack_export_dir = EXPORT_DIR / "packs" / country
+        pack_export_dir.mkdir(parents=True, exist_ok=True)
+        (pack_export_dir / "medclash.cypher").write_text(cypher_text, encoding="utf-8")
+        (pack_export_dir / "stats.json").write_text(stats_text, encoding="utf-8")
+
+        if country == "in":
+            EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+            (EXPORT_DIR / "medclash.cypher").write_text(cypher_text, encoding="utf-8")
+            (EXPORT_DIR / "stats.json").write_text(stats_text, encoding="utf-8")
+            write_trigram_examples()
 
     return stats
 
 
 if __name__ == "__main__":
-    result = build()
-    print(json.dumps(result, indent=2))
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Build MedClash Relate graph for a country pack")
+    parser.add_argument(
+        "--country",
+        choices=["in", "us", "all"],
+        default="in",
+        help="Country pack to build (default: in)",
+    )
+    args = parser.parse_args()
+    if args.country == "all":
+        results = {c: build(country=c) for c in ("in", "us")}
+        print(json.dumps(results, indent=2))
+    else:
+        result = build(country=args.country)
+        print(json.dumps(result, indent=2))

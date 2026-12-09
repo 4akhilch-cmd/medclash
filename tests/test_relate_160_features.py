@@ -99,16 +99,30 @@ def test_all_named_queries_classify_as_read_only() -> None:
 @pytest.mark.parametrize(
     "write_cypher",
     [
-        "CREATE (:Brand {key: 'evil', name: 'Evil'})",
+        "CREATE (:Brand {key: 'evil', name: 'Evil', country: 'in'})",
+        "INSERT (:Brand {key: 'evil_gql', name: 'EvilGQL', country: 'in'})",
         "MERGE (:Person {name: 'Intruder'})",
         "MATCH (b:Brand {key: 'dolo650'}) SET b.name = 'Hacked'",
         "MATCH (p:Person {name: 'Grandpa'}) DETACH DELETE p",
-        "PROFILE CREATE (:Brand {key: 'evil2', name: 'Evil2'})",
+        "PROFILE CREATE (:Brand {key: 'evil2', name: 'Evil2', country: 'in'})",
         "DROP CONSTRAINT brand_key_unique IF EXISTS",
     ],
 )
 def test_read_only_safety_gate_rejects_write_and_schema_queries(write_cypher: str) -> None:
-    """Prove MedClashClient.execute_read_only() rejects write/schema Cypher via db.classify()."""
+    """Prove MedClashClient.execute_read_only() rejects write/schema/GQL INSERT Cypher via db.classify()."""
     client = MedClashClient(DB_PATH)
     with pytest.raises(PermissionError, match="Read-only safety gate rejected"):
         client.execute_read_only(write_cypher)
+
+
+def test_person_name_index_has_no_missing_index_notification() -> None:
+    """Verify (:Person {name}) is indexed and household_cabinet emits zero MissingIndex notifications."""
+    db = relate.connect(str(DB_PATH), read_only=True)
+    try:
+        cypher = load_query("household_cabinet", QUERIES_DIR)
+        summary = db.classify(cypher, {"person": "Grandpa"})
+        assert summary.query_type == "r"
+        notifs = [str(n) for n in (getattr(summary, "notifications", None) or [])]
+        assert not any("MissingIndex" in n for n in notifs), f"Unexpected MissingIndex: {notifs}"
+    finally:
+        db.close()

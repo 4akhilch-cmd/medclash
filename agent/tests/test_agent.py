@@ -200,9 +200,52 @@ def test_explain_flag_prints_queries_and_timings(
 def test_unknown_person_warns_explicitly(temp_db: Path) -> None:
     with MedClashTools(db_path=temp_db, queries_dir=FIXTURE_QUERIES_DIR) as tools:
         res = answer_offline("Can UncleBob take Dolo 650?", tools)
+    assert res["verdict"] == "UNKNOWN_PERSON"
     assert "No household cabinet found for 'UncleBob'" in res["text"]
+    assert "No clash found" not in res["text"]
     _assert_medical_guardrails(res["text"])
     _assert_named_tools_only(res["tool_trace"])
+
+
+def test_hindi_telugu_hinglish_kinship_person_resolution(temp_db: Path) -> None:
+    with MedClashTools(db_path=temp_db, queries_dir=FIXTURE_QUERIES_DIR) as tools:
+        # Hindi Devanagari (दादाजी -> Grandpa)
+        r_hi = answer_offline("दादाजी Brufen ले सकते हैं क्या?", tools)
+        assert r_hi["person"] == "Grandpa"
+        assert r_hi["verdict"] == "CLASH_FOUND"
+        assert "Brufen" in r_hi["text"]
+        _assert_medical_guardrails(r_hi["text"])
+
+        # Telugu script (తాతయ్య -> Grandpa)
+        r_te = answer_offline("తాతయ్య Brufen వేసుకోవచ్చా?", tools)
+        assert r_te["person"] == "Grandpa"
+        assert r_te["verdict"] == "CLASH_FOUND"
+        assert "Brufen" in r_te["text"]
+        _assert_medical_guardrails(r_te["text"])
+
+        # Hinglish (dadaji -> Grandpa, mummy -> Mom, papa -> Dad)
+        r_hg = answer_offline("Kya dadaji brufen le sakte hain?", tools)
+        assert r_hg["person"] == "Grandpa"
+        assert r_hg["verdict"] == "CLASH_FOUND"
+        _assert_medical_guardrails(r_hg["text"])
+
+        r_mom = answer_offline("Kya mummy Dolo 650 le sakti hain?", tools)
+        assert r_mom["person"] == "Mom"
+        assert r_mom["verdict"] == "CLASH_FOUND"
+        _assert_medical_guardrails(r_mom["text"])
+
+        r_dad = answer_offline("Kya papa grapefruit juice le sakte hain?", tools)
+        assert r_dad["person"] == "Dad"
+        assert r_dad["verdict"] == "CLASH_FOUND"
+        _assert_medical_guardrails(r_dad["text"])
+
+        # Unknown kinship (dadi / nani -> Grandma not in household DB): MUST warn, never "No clash found"
+        for q in ("Can dadi take Dolo 650?", "Can nani take Dolo 650?", "दादी Dolo 650 ले सकती हैं?"):
+            r_unk = answer_offline(q, tools)
+            assert r_unk["verdict"] == "UNKNOWN_PERSON"
+            assert "No household cabinet found for" in r_unk["text"]
+            assert "No clash found" not in r_unk["text"]
+            _assert_medical_guardrails(r_unk["text"])
 
 
 def test_hinglish_query_extracts_brand_and_person(temp_db: Path) -> None:

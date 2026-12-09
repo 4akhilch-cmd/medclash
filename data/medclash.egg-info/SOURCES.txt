@@ -1,0 +1,13 @@
+LICENSE
+README.md
+pyproject.toml
+data/medclash/__init__.py
+data/medclash/__main__.py
+data/medclash/queries.py
+data/medclash/trigram.py
+data/medclash.egg-info/PKG-INFO
+data/medclash.egg-info/SOURCES.txt
+data/medclash.egg-info/dependency_links.txt
+data/medclash.egg-info/requires.txt
+data/medclash.egg-info/top_level.txt
+tests/test_medclash.py

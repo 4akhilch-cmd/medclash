@@ -34,7 +34,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from agent.ask import answer_offline
-from agent.tools import DISCLAIMER, MedClashTools
+from agent.tools import DISCLAIMER, MedClashTools, normalize_key
 
 DEFAULT_CASES = Path(__file__).resolve().parent / "cases.jsonl"
 DEFAULT_OUT = Path(__file__).resolve().parent / "RESULTS.md"
@@ -81,7 +81,7 @@ class FlatPairwiseBaseline:
     def evaluate(self, case: dict[str, Any]) -> tuple[str, list[str], float]:
         t0 = time.perf_counter()
         kind = case["kind"]
-        brands = list(case.get("brands") or [])
+        brands = [normalize_key(b) for b in (case.get("brands") or [])]
 
         if kind == "ask":
             q = case["question"]
@@ -126,29 +126,48 @@ def _evaluate_relate(
     text = ""
 
     if kind == "cabinet":
-        res = tools.check_cabinet(case["brands"], foods=case.get("foods") or [])
-        clashes = res["clashes"]
+        norm_brands = [normalize_key(b) for b in case["brands"]]
+        norm_foods = [normalize_key(f) for f in (case.get("foods") or [])]
+        res = tools.check_cabinet(norm_brands, foods=norm_foods)
+        clashes = list(res["clashes"])
         rules_fired = list(dict.fromkeys(str(c.get("clash_type", "")) for c in clashes))
+        # Also check spacing & food_interaction rules when evaluating general cabinet/held-out cases
+        db = tools._get_db()
+        if norm_foods:
+            f_rows = [dict(r) for r in db.execute(food_cypher, {"brands": norm_brands, "foods": norm_foods})]
+            if f_rows:
+                clashes.extend(f_rows)
+                if "food_interaction" not in rules_fired:
+                    rules_fired.append("food_interaction")
+        s_rows = [dict(r) for r in db.execute(spacing_cypher, {"brands": norm_brands, "foods": norm_foods})]
+        if s_rows:
+            clashes.extend(s_rows)
+            if "spacing" not in rules_fired:
+                rules_fired.append("spacing")
         verdict = "CLASH_FOUND" if clashes else "NO_CLASH_FOUND"
     elif kind == "spacing":
+        norm_brands = [normalize_key(b) for b in case["brands"]]
+        norm_foods = [normalize_key(f) for f in (case.get("foods") or [])]
         db = tools._get_db()
         rows = [
             dict(r)
             for r in db.execute(
                 spacing_cypher,
-                {"brands": case["brands"], "foods": case.get("foods") or []},
+                {"brands": norm_brands, "foods": norm_foods},
             )
         ]
         verdict = "CLASH_FOUND" if rows else "NO_CLASH_FOUND"
         if rows:
             rules_fired = ["spacing"]
     elif kind == "food_interaction":
+        norm_brands = [normalize_key(b) for b in case["brands"]]
+        norm_foods = [normalize_key(f) for f in (case.get("foods") or [])]
         db = tools._get_db()
         rows = [
             dict(r)
             for r in db.execute(
                 food_cypher,
-                {"brands": case["brands"], "foods": case.get("foods") or []},
+                {"brands": norm_brands, "foods": norm_foods},
             )
         ]
         verdict = "CLASH_FOUND" if rows else "NO_CLASH_FOUND"
@@ -174,12 +193,42 @@ def _evaluate_relate(
     return verdict, rules_fired, text, elapsed
 
 
+def _normalize_case(raw: dict[str, Any], idx: int) -> dict[str, Any]:
+    """Normalize both internal cases.jsonl and external heldout.jsonl schemas."""
+    case = dict(raw)
+    case.setdefault("id", f"H{idx:02d}")
+    case.setdefault("category", case.get("rule") or case.get("type") or "heldout")
+    if "kind" not in case:
+        if case.get("question"):
+            case["kind"] = "ask"
+        elif case.get("category") in ("spacing", "space_apart") or case.get("expected_rule") == "spacing":
+            case["kind"] = "spacing"
+        elif case.get("category") == "food_interaction" or case.get("expected_rule") == "food_interaction":
+            case["kind"] = "food_interaction"
+        else:
+            case["kind"] = "cabinet"
+    if "expected_verdict" not in case:
+        if "expected_clash" in case:
+            case["expected_verdict"] = "CLASH_FOUND" if case["expected_clash"] else "NO_CLASH_FOUND"
+        elif "expected" in case:
+            val = str(case["expected"]).upper()
+            case["expected_verdict"] = val if val in ("CLASH_FOUND", "NO_CLASH_FOUND", "NOT_FOUND") else "CLASH_FOUND"
+        else:
+            case["expected_verdict"] = "CLASH_FOUND"
+    case.setdefault("expected_rule", "any" if case["expected_verdict"] == "CLASH_FOUND" else "none")
+    case.setdefault("brands", [])
+    case.setdefault("foods", [])
+    case.setdefault("trap", False)
+    case.setdefault("note", case.get("title") or case.get("question") or ", ".join(case["brands"]))
+    return case
+
+
 def _is_pass(case: dict[str, Any], verdict: str, rules_fired: list[str]) -> bool:
     exp_v = case["expected_verdict"]
     exp_r = case["expected_rule"]
     if verdict != exp_v:
         return False
-    if exp_r == "none":
+    if exp_r in ("none", "any", ""):
         return True
     return exp_r in rules_fired
 
@@ -192,69 +241,57 @@ def _percentile(values: list[float], p: float) -> float:
     return round(ordered[idx], 2)
 
 
-def run_benchmark(
-    cases_path: Path = DEFAULT_CASES,
-    db_path: Path = DEFAULT_DB,
-    out_path: Path = DEFAULT_OUT,
-) -> dict[str, Any]:
-    cases = [
+def _run_suite(
+    cases_path: Path,
+    db_path: Path,
+    flat: FlatPairwiseBaseline,
+    tools: MedClashTools,
+    spacing_cypher: str,
+    food_cypher: str,
+) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
+    raw_cases = [
         json.loads(line)
         for line in cases_path.read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
-    spacing_cypher = "\n".join(
-        ln
-        for ln in (DEFAULT_QUERIES / "spacing.cypher").read_text(encoding="utf-8").splitlines()
-        if not ln.lstrip().startswith("//")
-    ).strip()
-    food_cypher = "\n".join(
-        ln
-        for ln in (DEFAULT_QUERIES / "food_interaction.cypher").read_text(encoding="utf-8").splitlines()
-        if not ln.lstrip().startswith("//")
-    ).strip()
-
-    flat = FlatPairwiseBaseline(db_path)
+    cases = [_normalize_case(c, idx) for idx, c in enumerate(raw_cases, start=1)]
 
     rows: list[dict[str, Any]] = []
     flat_lat: list[float] = []
     rel_lat: list[float] = []
 
-    with MedClashTools(db_path=db_path, queries_dir=DEFAULT_QUERIES) as tools:
-        # Warm up connection & plan cache once (not counted in benchmark cases)
-        tools.household_cabinet("Mom")
-
-        for case in cases:
-            f_verdict, f_rules, f_ms = flat.evaluate(case)
-            r_verdict, r_rules, _r_text, r_ms = _evaluate_relate(
-                case, tools, spacing_cypher, food_cypher
-            )
-            f_pass = _is_pass(case, f_verdict, f_rules)
-            r_pass = _is_pass(case, r_verdict, r_rules)
-            flat_lat.append(f_ms)
-            rel_lat.append(r_ms)
-            rows.append(
-                {
-                    "id": case["id"],
-                    "category": case["category"],
-                    "trap": bool(case.get("trap", False)),
-                    "expected_verdict": case["expected_verdict"],
-                    "expected_rule": case["expected_rule"],
-                    "flat_verdict": f_verdict,
-                    "flat_pass": f_pass,
-                    "flat_ms": round(f_ms, 2),
-                    "relate_verdict": r_verdict,
-                    "relate_rules": r_rules,
-                    "relate_pass": r_pass,
-                    "relate_ms": round(r_ms, 2),
-                    "note": case["note"],
-                }
-            )
+    for case in cases:
+        f_verdict, f_rules, f_ms = flat.evaluate(case)
+        r_verdict, r_rules, _r_text, r_ms = _evaluate_relate(
+            case, tools, spacing_cypher, food_cypher
+        )
+        f_pass = _is_pass(case, f_verdict, f_rules)
+        r_pass = _is_pass(case, r_verdict, r_rules)
+        flat_lat.append(f_ms)
+        rel_lat.append(r_ms)
+        rows.append(
+            {
+                "id": case["id"],
+                "category": case["category"],
+                "trap": bool(case.get("trap", False)),
+                "expected_verdict": case["expected_verdict"],
+                "expected_rule": case["expected_rule"],
+                "flat_verdict": f_verdict,
+                "flat_pass": f_pass,
+                "flat_ms": round(f_ms, 2),
+                "relate_verdict": r_verdict,
+                "relate_rules": r_rules,
+                "relate_pass": r_pass,
+                "relate_ms": round(r_ms, 2),
+                "note": case["note"],
+            }
+        )
 
     def _summarize(prefix: str, lats: list[float]) -> dict[str, Any]:
         total = len(rows)
         passed = sum(1 for r in rows if r[f"{prefix}_pass"])
         positives = [r for r in rows if r["expected_verdict"] == "CLASH_FOUND"]
-        negatives = [r for r in rows if r["expected_verdict"] == "NO_CLASH_FOUND" and r["category"] == "true_negative"]
+        negatives = [r for r in rows if r["expected_verdict"] == "NO_CLASH_FOUND" and r["expected_rule"] == "none"]
         traps = [r for r in rows if r["trap"]]
 
         caught = sum(1 for r in positives if r[f"{prefix}_pass"])
@@ -272,12 +309,45 @@ def run_benchmark(
             "false_alarms": false_alarms,
             "traps_total": len(traps),
             "traps_passed": traps_passed,
-            "p50_ms": round(statistics.median(lats), 2),
+            "p50_ms": round(statistics.median(lats), 2) if lats else 0.0,
             "p95_ms": _percentile(lats, 95.0),
         }
 
-    flat_sum = _summarize("flat", flat_lat)
-    rel_sum = _summarize("relate", rel_lat)
+    return rows, _summarize("flat", flat_lat), _summarize("relate", rel_lat)
+
+
+def run_benchmark(
+    cases_path: Path = DEFAULT_CASES,
+    db_path: Path = DEFAULT_DB,
+    out_path: Path = DEFAULT_OUT,
+    heldout_path: Path | None = None,
+) -> dict[str, Any]:
+    spacing_cypher = "\n".join(
+        ln
+        for ln in (DEFAULT_QUERIES / "spacing.cypher").read_text(encoding="utf-8").splitlines()
+        if not ln.lstrip().startswith("//")
+    ).strip()
+    food_cypher = "\n".join(
+        ln
+        for ln in (DEFAULT_QUERIES / "food_interaction.cypher").read_text(encoding="utf-8").splitlines()
+        if not ln.lstrip().startswith("//")
+    ).strip()
+
+    flat = FlatPairwiseBaseline(db_path)
+
+    with MedClashTools(db_path=db_path, queries_dir=DEFAULT_QUERIES) as tools:
+        # Warm up connection & plan cache once (not counted in benchmark cases)
+        tools.household_cabinet("Mom")
+        rows, flat_sum, rel_sum = _run_suite(
+            cases_path, db_path, flat, tools, spacing_cypher, food_cypher
+        )
+        heldout_rows: list[dict[str, Any]] = []
+        heldout_flat: dict[str, Any] | None = None
+        heldout_rel: dict[str, Any] | None = None
+        if heldout_path is not None and heldout_path.exists():
+            heldout_rows, heldout_flat, heldout_rel = _run_suite(
+                heldout_path, db_path, flat, tools, spacing_cypher, food_cypher
+            )
 
     categories = list(dict.fromkeys(r["category"] for r in rows))
     cat_lines = [
@@ -330,20 +400,66 @@ def run_benchmark(
             f"| {r['id']} | `{r['category']}` | {trap_str} | `{r['expected_rule']}` | "
             f"{f_badge} | **{r_badge}** | {r['relate_ms']} | {r['note']} |"
         )
+    if heldout_rows and heldout_flat is not None and heldout_rel is not None:
+        md.extend(
+            [
+                "",
+                "---",
+                "",
+                f"## Held-Out Benchmark (`{heldout_path.name}`, {len(heldout_rows)} Unseen Cases)",
+                "",
+                "Evaluated strictly as-is without modifying data or queries.",
+                "",
+                "| Metric | (a) Flat Pairwise Table | (b) MedClash on Relate |",
+                "|---|---:|---:|",
+                f"| **Overall Pass Rate** | {heldout_flat['passed']}/{heldout_flat['total']} ({heldout_flat['pass_rate_pct']}%) | **{heldout_rel['passed']}/{heldout_rel['total']} ({heldout_rel['pass_rate_pct']}%)** |",
+                f"| **Clashes / Spacing Caught** | {heldout_flat['caught']}/{heldout_flat['positives_total']} | **{heldout_rel['caught']}/{heldout_rel['positives_total']}** |",
+                f"| **Clashes / Spacing Missed** | {heldout_flat['missed']} | **{heldout_rel['missed']}** |",
+                f"| **False Alarms** | {heldout_flat['false_alarms']} | **{heldout_rel['false_alarms']}** |",
+                f"| **Latency p50 / p95 (ms)** | {heldout_flat['p50_ms']} / {heldout_flat['p95_ms']} ms | **{heldout_rel['p50_ms']} / {heldout_rel['p95_ms']} ms** |",
+                "",
+                "| ID | Category | Expected | Flat Table | MedClash Relate | Relate ms | Scenario |",
+                "|---|---|---|---|---|---:|---|",
+            ]
+        )
+        for r in heldout_rows:
+            f_badge = "PASS" if r["flat_pass"] else "MISS"
+            r_badge = "PASS" if r["relate_pass"] else "MISS"
+            md.append(
+                f"| {r['id']} | `{r['category']}` | `{r['expected_rule']}` | "
+                f"{f_badge} | **{r_badge}** | {r['relate_ms']} | {r['note']} |"
+            )
+
     md.append("")
 
     out_path.write_text("\n".join(md), encoding="utf-8")
-    return {"flat": flat_sum, "relate": rel_sum, "cases": len(rows)}
+    result: dict[str, Any] = {"flat": flat_sum, "relate": rel_sum, "cases": len(rows)}
+    if heldout_flat is not None and heldout_rel is not None:
+        result["heldout"] = {
+            "flat": heldout_flat,
+            "relate": heldout_rel,
+            "cases": len(heldout_rows),
+        }
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run MedClash 40-case offline ablation benchmark.")
     parser.add_argument("--cases", type=Path, default=DEFAULT_CASES)
+    parser.add_argument("--heldout", type=Path, default=None, help="Optional held-out JSONL benchmark file.")
     parser.add_argument("--db", type=Path, default=DEFAULT_DB)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     args = parser.parse_args(argv)
 
-    summary = run_benchmark(cases_path=args.cases, db_path=args.db, out_path=args.out)
+    heldout = args.heldout
+    if heldout is None:
+        default_heldout = Path(__file__).resolve().parent / "heldout.jsonl"
+        if default_heldout.exists():
+            heldout = default_heldout
+
+    summary = run_benchmark(
+        cases_path=args.cases, db_path=args.db, out_path=args.out, heldout_path=heldout
+    )
     print(json.dumps(summary, indent=2))
     return 0 if summary["relate"]["passed"] == summary["relate"]["total"] else 1
 

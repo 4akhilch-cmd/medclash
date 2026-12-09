@@ -54,6 +54,31 @@ function medclashAssetsPlugin(): Plugin {
         }
       }
 
+      const loadPack = (code: 'in' | 'us') => {
+        const packCypherPath = path.join(repoRoot, 'data', 'export', 'packs', code, 'medclash.cypher');
+        const packStatsPath = path.join(repoRoot, 'data', 'export', 'packs', code, 'stats.json');
+        const packExists = fs.existsSync(packCypherPath);
+        let packStats: Record<string, unknown> | null = null;
+        if (fs.existsSync(packStatsPath)) {
+          try {
+            packStats = JSON.parse(fs.readFileSync(packStatsPath, 'utf-8'));
+          } catch {
+            packStats = null;
+          }
+        }
+        return {
+          cypher: packExists ? fs.readFileSync(packCypherPath, 'utf-8') : cypherText,
+          source: packExists ? `data/export/packs/${code}/medclash.cypher` : cypherSource,
+          stats: packStats ?? stats,
+          hasRealData: packExists || hasRealData,
+        };
+      };
+
+      const countryPacks = {
+        in: loadPack('in'),
+        us: loadPack('us'),
+      };
+
       const queries: Record<string, string> = {};
       const querySources: Record<string, string> = {};
       for (const name of queryNames) {
@@ -69,6 +94,7 @@ function medclashAssetsPlugin(): Plugin {
         `export const CYPHER_SOURCE = ${JSON.stringify(cypherSource)};`,
         `export const GRAPH_CYPHER = ${JSON.stringify(cypherText)};`,
         `export const EXPORT_STATS = ${JSON.stringify(stats)};`,
+        `export const COUNTRY_PACKS = ${JSON.stringify(countryPacks)};`,
         `export const SHARED_QUERIES = ${JSON.stringify(queries)};`,
         `export const QUERY_SOURCES = ${JSON.stringify(querySources)};`,
       ].join('\n');

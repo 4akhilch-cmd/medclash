@@ -16,11 +16,11 @@ import {
 import type { MedClashWorkerClient } from '../workerClient';
 import {
   recognizeStripImage,
-  SAMPLE_STRIPS,
+  SAMPLE_STRIPS_BY_COUNTRY,
   type OcrBrandMatch,
   type SampleStrip,
 } from '../ocr';
-import type { BrandSummary } from '../types';
+import type { BrandSummary, CountryCode } from '../types';
 
 export interface StripScannerStrings {
   scanBtn: string;
@@ -77,6 +77,7 @@ interface StripScannerProps {
   selectedKeys: string[];
   onAddBrands: (brands: BrandSummary[]) => void;
   strings?: StripScannerStrings;
+  country?: CountryCode;
 }
 
 export function StripScanner({
@@ -84,6 +85,7 @@ export function StripScanner({
   selectedKeys,
   onAddBrands,
   strings = DEFAULT_SCANNER_STRINGS,
+  country = 'in',
 }: StripScannerProps) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -388,7 +390,7 @@ export function StripScanner({
                 {strings.trySample}
               </span>
               <div className="samples-grid">
-                {SAMPLE_STRIPS.map((sample) => (
+                {SAMPLE_STRIPS_BY_COUNTRY[country].map((sample) => (
                   <button
                     key={sample.id}
                     type="button"

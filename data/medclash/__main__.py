@@ -89,6 +89,12 @@ def main(argv: list[str] | None = None) -> int:
         description="MedClash CLI — Indian medicine interaction checker powered by Relate",
     )
     parser.add_argument("--db", type=Path, default=None, help="Path to medclash.rl")
+    parser.add_argument(
+        "--country",
+        choices=["in", "us"],
+        default="in",
+        help="Country brand pack to query: 'in' (India, default) or 'us' (United States)",
+    )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_check = sub.add_parser("check", help="Check a list of brand names for clashes")
@@ -138,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     args = parser.parse_args(argv)
-    client = MedClashClient(db_path=args.db)
+    client = MedClashClient(db_path=args.db, country=args.country)
 
     if args.cmd == "check":
         resolved: list[str] = []

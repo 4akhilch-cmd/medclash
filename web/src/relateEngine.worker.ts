@@ -2,46 +2,65 @@
 import { askCaregiverInBrowser } from './caregiverAsk';
 import { bootBrowserDb, type MedClashDb } from './db';
 import { extractBrandCandidatesFromText } from './ocr';
+import type { CountryCode } from './types';
 
+let activeCountry: CountryCode = 'in';
 let dbInstance: MedClashDb | null = null;
 
-async function ensureDb(): Promise<MedClashDb> {
-  if (!dbInstance) {
-    dbInstance = await bootBrowserDb();
+async function ensureDb(country: CountryCode = activeCountry): Promise<MedClashDb> {
+  if (!dbInstance || activeCountry !== country) {
+    activeCountry = country;
+    dbInstance = await bootBrowserDb(country);
   }
   return dbInstance;
+}
+
+function buildBootPayload(db: MedClashDb, country: CountryCode) {
+  const foods = db.listFoods();
+  const people = db.listPeople();
+  // In US pack, Mom showcases Tylenol + NyQuil duplicate acetaminophen; in India, Grandpa showcases 5-med clashes
+  const preferredName = country === 'us' ? 'Mom' : 'Grandpa';
+  const defaultPerson =
+    people.find((p) => p.name === preferredName) ??
+    people.find((p) => p.name === 'Grandpa') ??
+    people[0] ??
+    null;
+  const initialBrandKeys = defaultPerson ? defaultPerson.brands.map((b) => b.key) : [];
+  const initialBrands = db.getBrandsByKeys(initialBrandKeys);
+  const initialCheck = db.checkCabinet(initialBrandKeys, []);
+  const initialTimetable = db.buildDailyTimetable(
+    defaultPerson?.name ?? '',
+    initialBrandKeys
+  );
+  return {
+    country,
+    stats: db.stats,
+    foods,
+    people,
+    initialPerson: defaultPerson?.name ?? 'Custom',
+    initialBrandKeys,
+    initialBrands,
+    initialCheck,
+    initialTimetable,
+  };
 }
 
 self.onmessage = async (event: MessageEvent<{ id: number; method: string; args?: unknown[] }>) => {
   const { id, method, args = [] } = event.data;
   try {
-    const db = await ensureDb();
     let result: unknown;
 
+    if (method === 'boot' || method === 'switchCountry') {
+      const requested = (args[0] as CountryCode | undefined) ?? activeCountry;
+      const db = await ensureDb(requested);
+      result = buildBootPayload(db, requested);
+      self.postMessage({ id, ok: true, result });
+      return;
+    }
+
+    const db = await ensureDb();
+
     switch (method) {
-      case 'boot': {
-        const foods = db.listFoods();
-        const people = db.listPeople();
-        const defaultPerson = people.find((p) => p.name === 'Grandpa') ?? people[0] ?? null;
-        const initialBrandKeys = defaultPerson ? defaultPerson.brands.map((b) => b.key) : [];
-        const initialBrands = db.getBrandsByKeys(initialBrandKeys);
-        const initialCheck = db.checkCabinet(initialBrandKeys, []);
-        const initialTimetable = db.buildDailyTimetable(
-          defaultPerson?.name ?? '',
-          initialBrandKeys
-        );
-        result = {
-          stats: db.stats,
-          foods,
-          people,
-          initialPerson: defaultPerson?.name ?? 'Custom',
-          initialBrandKeys,
-          initialBrands,
-          initialCheck,
-          initialTimetable,
-        };
-        break;
-      }
       case 'buildDailyTimetable':
         result = db.buildDailyTimetable(args[0] as string, args[1] as string[]);
         break;

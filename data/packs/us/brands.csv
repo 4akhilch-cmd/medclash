@@ -1,0 +1,412 @@
+key,name,manufacturer,form,country,source
+tylenolregularstrength325,Tylenol Regular Strength 325,Kenvue (McNeil),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tylenol
+tylenolextrastrength500,Tylenol Extra Strength 500,Kenvue (McNeil),caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tylenol
+tylenol8hourarthritis650,Tylenol 8 Hour Arthritis 650,Kenvue (McNeil),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tylenol
+tylenolrapidrelease500,Tylenol Rapid Release 500,Kenvue (McNeil),gelcap,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tylenol
+tylenolpmextrastrength,Tylenol PM Extra Strength,Kenvue (McNeil),caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tylenol+pm
+tylenolcoldflusevere,Tylenol Cold + Flu Severe,Kenvue (McNeil),caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tylenol+cold
+tylenolsinussevere,Tylenol Sinus Severe,Kenvue (McNeil),caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tylenol+sinus
+tylenolcoldmultisymptom,Tylenol Cold Multi-Symptom,Kenvue (McNeil),caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tylenol+cold
+nyquilcoldflu,NyQuil Cold & Flu,Procter & Gamble (Vicks),liquicap,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=nyquil
+nyquilseverecoldflu,NyQuil Severe Cold & Flu,Procter & Gamble (Vicks),caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=nyquil+severe
+dayquilcoldflu,DayQuil Cold & Flu,Procter & Gamble (Vicks),liquicap,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=dayquil
+dayquilseverecoldflu,DayQuil Severe Cold & Flu,Procter & Gamble (Vicks),caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=dayquil+severe
+excedrinextrastrength,Excedrin Extra Strength,Haleon,caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=excedrin
+excedrinmigraine,Excedrin Migraine,Haleon,caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=excedrin+migraine
+excedrintensionheadache,Excedrin Tension Headache,Haleon,caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=excedrin+tension
+excedrinpmheadache,Excedrin PM Headache,Haleon,caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=excedrin+pm
+theraflumultisymptomseverecold,Theraflu Multi-Symptom Severe Cold,Haleon,packet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=theraflu
+therafludaytimeseverecold,Theraflu Daytime Severe Cold,Haleon,packet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=theraflu
+mucinexfastmaxcoldflu,Mucinex Fast-Max Cold & Flu,Reckitt,caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=mucinex+fast+max
+mucinexsinusmaxsevere,Mucinex Sinus-Max Severe,Reckitt,caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=mucinex+sinus
+robitussinseveremultisymptom,Robitussin Severe Multi-Symptom,Haleon,liquid,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=robitussin
+alkaseltzerpluscoldflu,Alka-Seltzer Plus Cold & Flu,Bayer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=alka+seltzer+plus
+midolcomplete,Midol Complete,Bayer,caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=midol+complete
+pamprinmultisymptom,Pamprin Multi-Symptom,Focus Consumer,caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pamprin
+sudafedpepressurepain,Sudafed PE Pressure + Pain,Kenvue,caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sudafed+pe
+coricidinhbpcoldflu,Coricidin HBP Cold & Flu,Bayer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=coricidin
+equateextrastrengthpainreliever500,Equate Extra Strength Pain Reliever 500,Walmart (Equate),caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=acetaminophen
+cvshealthextrastrengthacetaminophen500,CVS Health Extra Strength Acetaminophen 500,CVS Pharmacy,caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=acetaminophen
+walgreensextrastrengthpainreliever500,Walgreens Extra Strength Pain Reliever 500,Walgreens,caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=acetaminophen
+kirklandsignatureextrastrengthacetaminophen500,Kirkland Signature Extra Strength Acetaminophen 500,Costco (Kirkland),caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=acetaminophen
+goodysextrastrengthheadachepowder,Goody's Extra Strength Headache Powder,Prestige Consumer,powder,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=goodys
+bcpowderoriginal,BC Powder Original,Prestige Consumer,powder,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=bc+powder
+advildualaction,Advil Dual Action,Haleon,caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=advil+dual+action
+advil200,Advil 200,Haleon,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=advil
+advilliquigels200,Advil Liqui-Gels 200,Haleon,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=advil
+advilpm,Advil PM,Haleon,caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=advil+pm
+advilcoldsinus,Advil Cold & Sinus,Haleon,caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=advil+cold+sinus
+motrinib200,Motrin IB 200,Kenvue,caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=motrin
+motrinpm,Motrin PM,Kenvue,caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=motrin+pm
+ibuprofenrx400,Ibuprofen Rx 400,Amneal,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ibuprofen
+ibuprofenrx600,Ibuprofen Rx 600,Amneal,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ibuprofen
+ibuprofenrx800,Ibuprofen Rx 800,Amneal,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ibuprofen
+equateibuprofen200,Equate Ibuprofen 200,Walmart (Equate),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ibuprofen
+kirklandsignatureibuprofen200,Kirkland Signature Ibuprofen 200,Costco (Kirkland),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ibuprofen
+cvshealthibuprofen200,CVS Health Ibuprofen 200,CVS Pharmacy,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ibuprofen
+aleve220,Aleve 220,Bayer,caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=aleve
+aleveliquidgels220,Aleve Liquid Gels 220,Bayer,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=aleve
+alevepm,Aleve PM,Bayer,caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=aleve+pm
+naprosyn250,Naprosyn 250,Athenex,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=naprosyn
+naprosyn500,Naprosyn 500,Athenex,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=naprosyn
+anaproxds550,Anaprox DS 550,Roche,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=anaprox
+equatenaproxensodium220,Equate Naproxen Sodium 220,Walmart (Equate),caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=naproxen
+cvshealthnaproxensodium220,CVS Health Naproxen Sodium 220,CVS Pharmacy,caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=naproxen
+voltaren50,Voltaren 50,Novartis,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diclofenac
+voltarenxr100,Voltaren XR 100,Novartis,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diclofenac
+cataflam50,Cataflam 50,Novartis,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cataflam
+zipsor25,Zipsor 25,Assertio,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=zipsor
+cambia50,Cambia 50,Assertio,packet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cambia
+diclofenacsodiumdr75,Diclofenac Sodium DR 75,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diclofenac
+bayerlowdoseaspirin81,Bayer Low Dose Aspirin 81,Bayer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=bayer+aspirin
+bayergenuineaspirin325,Bayer Genuine Aspirin 325,Bayer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=bayer+aspirin
+bayerbackbody500,Bayer Back & Body 500,Bayer,caplet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=bayer+aspirin
+ecotrinlowstrength81,Ecotrin Low Strength 81,Prestige Consumer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ecotrin
+ecotrinregularstrength325,Ecotrin Regular Strength 325,Prestige Consumer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ecotrin
+stjosephlowdoseaspirin81,St. Joseph Low Dose Aspirin 81,Foundation Consumer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=aspirin
+bufferin325,Bufferin 325,Dr. Reddy's US,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=aspirin
+equatelowdoseaspirin81,Equate Low Dose Aspirin 81,Walmart (Equate),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=aspirin
+kirklandsignaturelowdoseaspirin81,Kirkland Signature Low Dose Aspirin 81,Costco (Kirkland),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=aspirin
+alkaseltzeroriginal,Alka-Seltzer Original,Bayer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=alka+seltzer
+zyrtec10,Zyrtec 10,Kenvue,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=zyrtec
+zyrtecliquidgels10,Zyrtec Liquid Gels 10,Kenvue,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=zyrtec
+allertec10,Aller-Tec 10,Costco (Kirkland),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cetirizine
+equateallergyreliefcetirizine10,Equate Allergy Relief Cetirizine 10,Walmart (Equate),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cetirizine
+xyzalallergy24hr5,Xyzal Allergy 24HR 5,Sanofi,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=xyzal
+levocetirizinedihydrochloride5,Levocetirizine Dihydrochloride 5,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levocetirizine
+allegraallergy180,Allegra Allergy 180,Sanofi,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=allegra
+allegraallergy60,Allegra Allergy 60,Sanofi,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=allegra
+allerfex180,Aller-Fex 180,Costco (Kirkland),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fexofenadine
+claritin10,Claritin 10,Bayer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=claritin
+claritinliquigels10,Claritin Liqui-Gels 10,Bayer,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=claritin
+alavert10,Alavert 10,Haleon,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=loratadine
+allerclear10,AllerClear 10,Costco (Kirkland),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=loratadine
+benadrylultratabs25,Benadryl Ultratabs 25,Kenvue,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=benadryl
+benadrylallergyliquigels25,Benadryl Allergy Liqui-Gels 25,Kenvue,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=benadryl
+zzzquil25,ZzzQuil 25,Procter & Gamble (Vicks),liquicap,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=zzzquil
+unisomsleepmelts25,Unisom SleepMelts 25,Sanofi,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diphenhydramine
+sominex25,Sominex 25,Prestige Consumer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diphenhydramine
+chlortrimeton4,Chlor-Trimeton 4,Bayer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=chlorpheniramine
+sudafedpecongestion10,Sudafed PE Congestion 10,Kenvue,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=phenylephrine
+delsym30,Delsym 30,Reckitt,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=delsym
+robitussincoughgels15,Robitussin CoughGels 15,Haleon,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=dextromethorphan
+singulair10,Singulair 10,Organon,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=singulair
+montelukastsodium10,Montelukast Sodium 10,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=montelukast
+prilosecotc20,Prilosec OTC 20,Procter & Gamble,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=prilosec
+prilosecrx40,Prilosec Rx 40,AstraZeneca,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=prilosec
+omeprazoledr20,Omeprazole DR 20,Dr. Reddy's US,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=omeprazole
+omeprazoledr40,Omeprazole DR 40,Dr. Reddy's US,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=omeprazole
+zegeridotc20,Zegerid OTC 20,Bayer,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=zegerid
+equateomeprazole20,Equate Omeprazole 20,Walmart (Equate),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=omeprazole
+kirklandsignatureomeprazole20,Kirkland Signature Omeprazole 20,Costco (Kirkland),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=omeprazole
+nexium24hr20,Nexium 24HR 20,Haleon,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=nexium
+nexiumrx40,Nexium Rx 40,AstraZeneca,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=nexium
+esomeprazolemagnesium20,Esomeprazole Magnesium 20,Mylan,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=esomeprazole
+esomeprazolemagnesium40,Esomeprazole Magnesium 40,Mylan,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=esomeprazole
+protonix40,Protonix 40,Pfizer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=protonix
+protonix20,Protonix 20,Pfizer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=protonix
+pantoprazolesodiumdr40,Pantoprazole Sodium DR 40,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pantoprazole
+pantoprazolesodiumdr20,Pantoprazole Sodium DR 20,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pantoprazole
+aciphex20,AcipHex 20,Eisai,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=aciphex
+rabeprazolesodium20,Rabeprazole Sodium 20,Mylan,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rabeprazole
+pepcidacoriginal10,Pepcid AC Original 10,Kenvue,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pepcid
+pepcidacmaximumstrength20,Pepcid AC Maximum Strength 20,Kenvue,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pepcid
+pepcidcomplete,Pepcid Complete,Kenvue,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pepcid+complete
+pepcidrx40,Pepcid Rx 40,Bausch Health,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=famotidine
+famotidine20,Famotidine 20,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=famotidine
+equateacidcontroller20,Equate Acid Controller 20,Walmart (Equate),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=famotidine
+lipitor10,Lipitor 10,Viatris (Pfizer),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lipitor
+lipitor20,Lipitor 20,Viatris (Pfizer),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lipitor
+lipitor40,Lipitor 40,Viatris (Pfizer),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lipitor
+lipitor80,Lipitor 80,Viatris (Pfizer),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lipitor
+atorvastatincalcium10,Atorvastatin Calcium 10,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=atorvastatin
+atorvastatincalcium20,Atorvastatin Calcium 20,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=atorvastatin
+atorvastatincalcium40,Atorvastatin Calcium 40,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=atorvastatin
+caduet510,Caduet 5/10,Viatris,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=caduet
+caduet1020,Caduet 10/20,Viatris,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=caduet
+crestor5,Crestor 5,AstraZeneca,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=crestor
+crestor10,Crestor 10,AstraZeneca,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=crestor
+crestor20,Crestor 20,AstraZeneca,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=crestor
+crestor40,Crestor 40,AstraZeneca,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=crestor
+rosuvastatincalcium10,Rosuvastatin Calcium 10,Aurobindo USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rosuvastatin
+rosuvastatincalcium20,Rosuvastatin Calcium 20,Aurobindo USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rosuvastatin
+zocor10,Zocor 10,Organon (Merck),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=zocor
+zocor20,Zocor 20,Organon (Merck),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=zocor
+zocor40,Zocor 40,Organon (Merck),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=zocor
+simvastatin20,Simvastatin 20,Lupin USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=simvastatin
+simvastatin40,Simvastatin 40,Lupin USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=simvastatin
+plavix75,Plavix 75,Sanofi / BMS,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=plavix
+clopidogrelbisulfate75,Clopidogrel Bisulfate 75,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=clopidogrel
+brilinta90,Brilinta 90,AstraZeneca,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=brilinta
+brilinta60,Brilinta 60,AstraZeneca,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=brilinta
+coumadin1,Coumadin 1,Bristol Myers Squibb,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=coumadin
+coumadin2,Coumadin 2,Bristol Myers Squibb,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=coumadin
+coumadin25,Coumadin 2.5,Bristol Myers Squibb,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=coumadin
+coumadin5,Coumadin 5,Bristol Myers Squibb,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=coumadin
+coumadin10,Coumadin 10,Bristol Myers Squibb,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=coumadin
+jantoven5,Jantoven 5,Upsher-Smith,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=jantoven
+jantoven2,Jantoven 2,Upsher-Smith,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=jantoven
+warfarinsodium5,Warfarin Sodium 5,Taro USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=warfarin
+eliquis25,Eliquis 2.5,BMS / Pfizer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=eliquis
+eliquis5,Eliquis 5,BMS / Pfizer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=eliquis
+xarelto10,Xarelto 10,Janssen,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=xarelto
+xarelto15,Xarelto 15,Janssen,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=xarelto
+xarelto20,Xarelto 20,Janssen,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=xarelto
+micardis40,Micardis 40,Boehringer Ingelheim,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=micardis
+micardis80,Micardis 80,Boehringer Ingelheim,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=micardis
+micardishct40125,Micardis HCT 40/12.5,Boehringer Ingelheim,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=micardis+hct
+twynsta405,Twynsta 40/5,Boehringer Ingelheim,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=twynsta
+telmisartan40,Telmisartan 40,Mylan,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=telmisartan
+cozaar25,Cozaar 25,Organon,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cozaar
+cozaar50,Cozaar 50,Organon,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cozaar
+cozaar100,Cozaar 100,Organon,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cozaar
+hyzaar50125,Hyzaar 50/12.5,Organon,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=hyzaar
+hyzaar10025,Hyzaar 100/25,Organon,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=hyzaar
+losartanpotassium50,Losartan Potassium 50,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=losartan
+benicar20,Benicar 20,Daiichi Sankyo,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=benicar
+benicar40,Benicar 40,Daiichi Sankyo,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=benicar
+benicarhct20125,Benicar HCT 20/12.5,Daiichi Sankyo,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=benicar+hct
+azor520,Azor 5/20,Daiichi Sankyo,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=azor
+olmesartanmedoxomil20,Olmesartan Medoxomil 20,Mylan,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=olmesartan
+altace25,Altace 2.5,Pfizer,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=altace
+altace5,Altace 5,Pfizer,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=altace
+altace10,Altace 10,Pfizer,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=altace
+ramipril5,Ramipril 5,Aurobindo USA,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ramipril
+vasotec5,Vasotec 5,Bausch Health,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=vasotec
+vasotec10,Vasotec 10,Bausch Health,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=vasotec
+vasotec20,Vasotec 20,Bausch Health,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=vasotec
+vaseretic1025,Vaseretic 10/25,Bausch Health,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=vaseretic
+enalaprilmaleate10,Enalapril Maleate 10,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=enalapril
+norvasc25,Norvasc 2.5,Viatris (Pfizer),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=norvasc
+norvasc5,Norvasc 5,Viatris (Pfizer),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=norvasc
+norvasc10,Norvasc 10,Viatris (Pfizer),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=norvasc
+amlodipinebesylate5,Amlodipine Besylate 5,Lupin USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amlodipine
+amlodipinebesylate10,Amlodipine Besylate 10,Lupin USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amlodipine
+toprolxl25,Toprol-XL 25,AstraZeneca,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=toprol+xl
+toprolxl50,Toprol-XL 50,AstraZeneca,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=toprol+xl
+toprolxl100,Toprol-XL 100,AstraZeneca,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=toprol+xl
+lopressor50,Lopressor 50,Novartis,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lopressor
+lopressor100,Lopressor 100,Novartis,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lopressor
+metoprololsuccinateer50,Metoprolol Succinate ER 50,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=metoprolol
+tenormin25,Tenormin 25,Alvogen,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tenormin
+tenormin50,Tenormin 50,Alvogen,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tenormin
+tenormin100,Tenormin 100,Alvogen,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tenormin
+tenoretic5025,Tenoretic 50/25,Alvogen,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tenoretic
+atenolol50,Atenolol 50,Mylan,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=atenolol
+zebeta5,Zebeta 5,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=zebeta
+zebeta10,Zebeta 10,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=zebeta
+ziac5625,Ziac 5/6.25,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ziac
+bisoprololfumarate5,Bisoprolol Fumarate 5,Unichem USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=bisoprolol
+microzide125,Microzide 12.5,Allergan,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=microzide
+hydrochlorothiazide25,Hydrochlorothiazide 25,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=hydrochlorothiazide
+hydrochlorothiazide50,Hydrochlorothiazide 50,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=hydrochlorothiazide
+thalitone15,Thalitone 15,Casper Pharma,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=chlorthalidone
+chlorthalidone25,Chlorthalidone 25,Mylan,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=chlorthalidone
+lasix20,Lasix 20,Validus (Sanofi),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lasix
+lasix40,Lasix 40,Validus (Sanofi),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lasix
+lasix80,Lasix 80,Validus (Sanofi),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lasix
+furosemide40,Furosemide 40,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=furosemide
+demadex10,Demadex 10,Meda,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=torsemide
+demadex20,Demadex 20,Meda,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=torsemide
+torsemide20,Torsemide 20,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=torsemide
+aldactone25,Aldactone 25,Pfizer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=aldactone
+aldactone50,Aldactone 50,Pfizer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=aldactone
+aldactone100,Aldactone 100,Pfizer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=aldactone
+aldactazide2525,Aldactazide 25/25,Pfizer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=aldactazide
+spironolactone25,Spironolactone 25,Amneal,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=spironolactone
+lanoxin0125,Lanoxin 0.125,Covis Pharma,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lanoxin
+lanoxin025,Lanoxin 0.25,Covis Pharma,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lanoxin
+digox0125,Digox 0.125,Lannett,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=digoxin
+digoxin025,Digoxin 0.25,Lannett,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=digoxin
+imdur30,Imdur 30,Key Pharma,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=imdur
+imdur60,Imdur 60,Key Pharma,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=imdur
+monoket20,Monoket 20,UCB,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=isosorbide+mononitrate
+isosorbidemononitrateer30,Isosorbide Mononitrate ER 30,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=isosorbide+mononitrate
+glucophage500,Glucophage 500,Bristol Myers Squibb,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=glucophage
+glucophage850,Glucophage 850,Bristol Myers Squibb,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=glucophage
+glucophage1000,Glucophage 1000,Bristol Myers Squibb,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=glucophage
+glucophagexr500,Glucophage XR 500,Bristol Myers Squibb,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=glucophage+xr
+glumetza500,Glumetza 500,Bausch Health,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=glumetza
+fortamet500,Fortamet 500,Mylan,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fortamet
+metforminhcl500,Metformin HCl 500,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=metformin
+metforminhcler500,Metformin HCl ER 500,Amneal,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=metformin
+amaryl1,Amaryl 1,Sanofi,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amaryl
+amaryl2,Amaryl 2,Sanofi,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amaryl
+amaryl4,Amaryl 4,Sanofi,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amaryl
+glimepiride2,Glimepiride 2,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=glimepiride
+duetact302,Duetact 30/2,Takeda,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=duetact
+januvia25,Januvia 25,Merck,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=januvia
+januvia50,Januvia 50,Merck,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=januvia
+januvia100,Januvia 100,Merck,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=januvia
+janumet50500,Janumet 50/500,Merck,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=janumet
+janumet501000,Janumet 50/1000,Merck,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=janumet
+janumetxr1001000,Janumet XR 100/1000,Merck,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=janumet+xr
+farxiga5,Farxiga 5,AstraZeneca,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=farxiga
+farxiga10,Farxiga 10,AstraZeneca,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=farxiga
+xigduoxr101000,Xigduo XR 10/1000,AstraZeneca,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=xigduo+xr
+jardiance10,Jardiance 10,Boehringer Ingelheim,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=jardiance
+jardiance25,Jardiance 25,Boehringer Ingelheim,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=jardiance
+synjardy1251000,Synjardy 12.5/1000,Boehringer Ingelheim,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=synjardy
+synjardyxr101000,Synjardy XR 10/1000,Boehringer Ingelheim,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=synjardy
+actos15,Actos 15,Takeda,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=actos
+actos30,Actos 30,Takeda,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=actos
+actos45,Actos 45,Takeda,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=actos
+actoplusmet15500,Actoplus Met 15/500,Takeda,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=actoplus+met
+pioglitazonehcl30,Pioglitazone HCl 30,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pioglitazone
+synthroid25,Synthroid 25,AbbVie,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=synthroid
+synthroid50,Synthroid 50,AbbVie,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=synthroid
+synthroid75,Synthroid 75,AbbVie,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=synthroid
+synthroid100,Synthroid 100,AbbVie,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=synthroid
+synthroid125,Synthroid 125,AbbVie,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=synthroid
+levoxyl50,Levoxyl 50,Pfizer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levoxyl
+levoxyl100,Levoxyl 100,Pfizer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levoxyl
+unithroid50,Unithroid 50,Amneal,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=unithroid
+tirosint50,Tirosint 50,IBSA,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tirosint
+euthyrox50,Euthyrox 50,Provell,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=euthyrox
+levothyroxinesodium50,Levothyroxine Sodium 50,Mylan,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levothyroxine
+zithromax250zpak,Zithromax 250 (Z-Pak),Pfizer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=zithromax
+zithromax500,Zithromax 500,Pfizer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=zithromax
+azithromycin250,Azithromycin 250,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=azithromycin
+azithromycin500,Azithromycin 500,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=azithromycin
+biaxin250,Biaxin 250,AbbVie,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=biaxin
+biaxin500,Biaxin 500,AbbVie,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=biaxin
+biaxinxl500,Biaxin XL 500,AbbVie,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=biaxin+xl
+clarithromycin500,Clarithromycin 500,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=clarithromycin
+amoxil500,Amoxil 500,GlaxoSmithKline,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amoxicillin
+amoxicillin500,Amoxicillin 500,Aurobindo USA,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amoxicillin
+amoxicillin875,Amoxicillin 875,Aurobindo USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amoxicillin
+augmentin500125,Augmentin 500/125,GlaxoSmithKline,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=augmentin
+augmentin875125,Augmentin 875/125,GlaxoSmithKline,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=augmentin
+augmentinxr1000625,Augmentin XR 1000/62.5,GlaxoSmithKline,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=augmentin+xr
+amoxicillinclavulanate875125,Amoxicillin-Clavulanate 875/125,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=augmentin
+cipro250,Cipro 250,Bayer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cipro
+cipro500,Cipro 500,Bayer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cipro
+cipro750,Cipro 750,Bayer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cipro
+ciprofloxacinhcl500,Ciprofloxacin HCl 500,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ciprofloxacin
+levaquin250,Levaquin 250,Janssen,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levaquin
+levaquin500,Levaquin 500,Janssen,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levaquin
+levaquin750,Levaquin 750,Janssen,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levaquin
+levofloxacin500,Levofloxacin 500,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levofloxacin
+floxin200,Floxin 200,Ortho-McNeil,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ofloxacin
+floxin400,Floxin 400,Ortho-McNeil,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ofloxacin
+ofloxacin400,Ofloxacin 400,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ofloxacin
+suprax400,Suprax 400,Lupin USA,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=suprax
+cefixime400,Cefixime 400,Lupin USA,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cefixime
+diflucan100,Diflucan 100,Pfizer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diflucan
+diflucan150,Diflucan 150,Pfizer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diflucan
+diflucan200,Diflucan 200,Pfizer,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diflucan
+fluconazole150,Fluconazole 150,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fluconazole
+prozac10,Prozac 10,Eli Lilly,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=prozac
+prozac20,Prozac 20,Eli Lilly,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=prozac
+prozac40,Prozac 40,Eli Lilly,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=prozac
+sarafem20,Sarafem 20,Allergan,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fluoxetine
+fluoxetinehcl20,Fluoxetine HCl 20,Teva USA,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fluoxetine
+lexapro5,Lexapro 5,AbbVie,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lexapro
+lexapro10,Lexapro 10,AbbVie,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lexapro
+lexapro20,Lexapro 20,AbbVie,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lexapro
+escitalopramoxalate10,Escitalopram Oxalate 10,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=escitalopram
+zoloft25,Zoloft 25,Viatris (Pfizer),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=zoloft
+zoloft50,Zoloft 50,Viatris (Pfizer),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=zoloft
+zoloft100,Zoloft 100,Viatris (Pfizer),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=zoloft
+sertralinehcl50,Sertraline HCl 50,Teva USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sertraline
+elavil10,Elavil 10,AstraZeneca,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amitriptyline
+elavil25,Elavil 25,AstraZeneca,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amitriptyline
+elavil50,Elavil 50,AstraZeneca,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amitriptyline
+amitriptylinehcl25,Amitriptyline HCl 25,Mylan,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amitriptyline
+ultram50,Ultram 50,Janssen,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ultram
+ultramer100,Ultram ER 100,Janssen,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ultram+er
+ultracet375325,Ultracet 37.5/325,Janssen,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ultracet
+conzip100,ConZip 100,Vertical Pharma,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tramadol
+tramadolhcl50,Tramadol HCl 50,Amneal,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tramadol
+xanax025,Xanax 0.25,Viatris (Pfizer),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=xanax
+xanax05,Xanax 0.5,Viatris (Pfizer),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=xanax
+xanax1,Xanax 1,Viatris (Pfizer),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=xanax
+xanaxxr05,Xanax XR 0.5,Viatris (Pfizer),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=xanax+xr
+alprazolam05,Alprazolam 0.5,Greenstone,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=alprazolam
+lyrica50,Lyrica 50,Viatris (Pfizer),capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lyrica
+lyrica75,Lyrica 75,Viatris (Pfizer),capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lyrica
+lyrica150,Lyrica 150,Viatris (Pfizer),capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lyrica
+pregabalin75,Pregabalin 75,Amneal,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pregabalin
+neurontin100,Neurontin 100,Viatris (Pfizer),capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=neurontin
+neurontin300,Neurontin 300,Viatris (Pfizer),capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=neurontin
+neurontin600,Neurontin 600,Viatris (Pfizer),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=neurontin
+gralise300,Gralise 300,Almatica,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=gralise
+gabapentin300,Gabapentin 300,Teva USA,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=gabapentin
+flomax04,Flomax 0.4,Boehringer Ingelheim,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=flomax
+tamsulosinhcl04,Tamsulosin HCl 0.4,Teva USA,capsule,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tamsulosin
+zyloprim100,Zyloprim 100,Casper Pharma,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=zyloprim
+zyloprim300,Zyloprim 300,Casper Pharma,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=zyloprim
+allopurinol100,Allopurinol 100,Mylan,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=allopurinol
+allopurinol300,Allopurinol 300,Mylan,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=allopurinol
+tumsregularstrength500,Tums Regular Strength 500,Haleon,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tums
+tumsextrastrength750,Tums Extra Strength 750,Haleon,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tums
+tumsultra1000,Tums Ultra 1000,Haleon,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tums
+oscal500,Os-Cal 500,Haleon,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=calcium+carbonate
+caltrate600,Caltrate 600,Haleon,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=caltrate
+rolaidsultrastrength1000,Rolaids Ultra Strength 1000,Chattem,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=calcium+carbonate
+equatecalciumcarbonate500,Equate Calcium Carbonate 500,Walmart (Equate),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=calcium+carbonate
+kirklandsignaturecalcium600,Kirkland Signature Calcium 600,Costco (Kirkland),tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=calcium+carbonate
+cvshealthacetaminophen325,CVS Health Acetaminophen 325,CVS Health,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=acetaminophen
+walgreensacetaminophen325,Walgreens Acetaminophen 325,Walgreens,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=acetaminophen
+targetupupextrastrengthacetaminophen500,Target Up&Up Extra Strength Acetaminophen 500,Target Up&Up,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=acetaminophen
+targetupupibuprofen200,Target Up&Up Ibuprofen 200,Target Up&Up,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ibuprofen
+walgreensibuprofen200,Walgreens Ibuprofen 200,Walgreens,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ibuprofen
+targetupupnaproxensodium220,Target Up&Up Naproxen Sodium 220,Target Up&Up,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=naproxen
+walgreensnaproxensodium220,Walgreens Naproxen Sodium 220,Walgreens,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=naproxen
+cvshealthlowdoseaspirin81,CVS Health Low Dose Aspirin 81,CVS Health,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=aspirin
+walgreenslowdoseaspirin81,Walgreens Low Dose Aspirin 81,Walgreens,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=aspirin
+cvshealthallergyreliefcetirizine10,CVS Health Allergy Relief Cetirizine 10,CVS Health,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cetirizine
+walgreenswalzyr10,Walgreens Wal-Zyr 10,Walgreens,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cetirizine
+cvshealthallergyreliefloratadine10,CVS Health Allergy Relief Loratadine 10,CVS Health,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=loratadine
+walgreenswalitin10,Walgreens Wal-itin 10,Walgreens,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=loratadine
+cvshealthallergyrelieffexofenadine180,CVS Health Allergy Relief Fexofenadine 180,CVS Health,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fexofenadine
+walgreenswalfex180,Walgreens Wal-Fex 180,Walgreens,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fexofenadine
+cvshealthallergyreliefdiphenhydramine25,CVS Health Allergy Relief Diphenhydramine 25,CVS Health,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diphenhydramine
+walgreenswaldryl25,Walgreens Wal-Dryl 25,Walgreens,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diphenhydramine
+equateallergyreliefdiphenhydramine25,Equate Allergy Relief Diphenhydramine 25,Equate,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diphenhydramine
+cvshealthomeprazole20,CVS Health Omeprazole 20,CVS Health,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=omeprazole
+walgreensomeprazole20,Walgreens Omeprazole 20,Walgreens,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=omeprazole
+cvshealthesomeprazole20,CVS Health Esomeprazole 20,CVS Health,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=esomeprazole
+walgreensesomeprazole20,Walgreens Esomeprazole 20,Walgreens,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=esomeprazole
+equateesomeprazolemagnesium20,Equate Esomeprazole Magnesium 20,Equate,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=esomeprazole
+cvshealthacidcontrollerfamotidine20,CVS Health Acid Controller Famotidine 20,CVS Health,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=famotidine
+walgreensacidcontrollerfamotidine20,Walgreens Acid Controller Famotidine 20,Walgreens,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=famotidine
+cvshealthantacidcalciumcarbonate500,CVS Health Antacid Calcium Carbonate 500,CVS Health,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=calcium+carbonate
+walgreenssmoothantacidcalcium750,Walgreens Smooth Antacid Calcium 750,Walgreens,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=calcium+carbonate
+cvshealthnighttimecoldflu,CVS Health Nighttime Cold & Flu,CVS Health,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=acetaminophen
+walgreensnighttimeseverecoldflu,Walgreens Nighttime Severe Cold & Flu,Walgreens,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=acetaminophen
+equatedaytimecoldflu,Equate Daytime Cold & Flu,Equate,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=acetaminophen
+equatenighttimecoldflu,Equate Nighttime Cold & Flu,Equate,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=acetaminophen
+cvshealthmigrainerelief,CVS Health Migraine Relief,CVS Health,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=excedrin+migraine
+equatemigrainerelief,Equate Migraine Relief,Equate,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=excedrin+migraine
+walgreensheadachereliefextrastrength,Walgreens Headache Relief Extra Strength,Walgreens,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=excedrin
+cvshealthpainreliefpm,CVS Health Pain Relief PM,CVS Health,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tylenol+pm
+equatepainrelieverpm,Equate Pain Reliever PM,Equate,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tylenol+pm
+cvshealthibuprofenpm,CVS Health Ibuprofen PM,CVS Health,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=advil+pm
+equateibuprofenpm,Equate Ibuprofen PM,Equate,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=advil+pm
+sandozusaatorvastatin20,Sandoz USA Atorvastatin 20,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=atorvastatin
+sandozusalosartan50,Sandoz USA Losartan 50,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=losartan
+sandozusametformin500,Sandoz USA Metformin 500,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=metformin
+sandozusametoprolol50,Sandoz USA Metoprolol 50,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=metoprolol
+sandozusaamlodipine5,Sandoz USA Amlodipine 5,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amlodipine
+sandozusaclopidogrel75,Sandoz USA Clopidogrel 75,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=clopidogrel
+sandozusapantoprazole40,Sandoz USA Pantoprazole 40,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pantoprazole
+sandozusalevothyroxine50,Sandoz USA Levothyroxine 50,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levothyroxine
+sandozusasertraline50,Sandoz USA Sertraline 50,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sertraline
+sandozusaescitalopram10,Sandoz USA Escitalopram 10,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=escitalopram
+sandozusagabapentin300,Sandoz USA Gabapentin 300,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=gabapentin
+sandozusatamsulosin04,Sandoz USA Tamsulosin 0.4,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tamsulosin
+sandozusafurosemide40,Sandoz USA Furosemide 40,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=furosemide
+sandozusaspironolactone25,Sandoz USA Spironolactone 25,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=spironolactone
+sandozusahydrochlorothiazide25,Sandoz USA Hydrochlorothiazide 25,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=hydrochlorothiazide
+sandozusarosuvastatin10,Sandoz USA Rosuvastatin 10,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rosuvastatin
+sandozusasimvastatin20,Sandoz USA Simvastatin 20,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=simvastatin
+sandozusawarfarin5,Sandoz USA Warfarin 5,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=warfarin
+sandozusafluoxetine20,Sandoz USA Fluoxetine 20,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fluoxetine
+sandozusatramadol50,Sandoz USA Tramadol 50,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tramadol
+sandozusaalprazolam025,Sandoz USA Alprazolam 0.25,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=alprazolam
+sandozusapregabalin75,Sandoz USA Pregabalin 75,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pregabalin
+sandozusaallopurinol100,Sandoz USA Allopurinol 100,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=allopurinol
+sandozusaciprofloxacin500,Sandoz USA Ciprofloxacin 500,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ciprofloxacin
+sandozusaazithromycin250,Sandoz USA Azithromycin 250,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=azithromycin
+sandozusaamoxicillin500,Sandoz USA Amoxicillin 500,Sandoz USA,tablet,us,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amoxicillin

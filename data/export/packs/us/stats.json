@@ -1,0 +1,25 @@
+{
+  "nodes": 569,
+  "relationships": 782,
+  "labels": {
+    "Brand": 411,
+    "Ingredient": 83,
+    "Enzyme": 6,
+    "Food": 7,
+    "DrugClass": 39,
+    "Condition": 20,
+    "Person": 3
+  },
+  "relationship_types": {
+    "CONTAINS": 496,
+    "METABOLIZED_BY": 56,
+    "INHIBITS": 15,
+    "INDUCES": 6,
+    "IN_CLASS": 80,
+    "USED_FOR": 39,
+    "INTERACTS_WITH": 67,
+    "SPACE_APART": 11,
+    "TAKES": 12
+  },
+  "country": "us"
+}

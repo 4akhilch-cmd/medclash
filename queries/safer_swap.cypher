@@ -6,6 +6,11 @@ WHERE NOT (fi.key = 'aspirin' AND coalesce(cf.mg, 0) <= 150 AND fc.name = 'NSAID
 MATCH (cond)<-[:USED_FOR]-(sc:DrugClass)<-[:IN_CLASS]-(si:Ingredient)<-[ca:CONTAINS]-(alt:Brand)
 WHERE alt.key <> $flagged_brand
   AND NOT alt.key IN $brands
+  AND NOT coalesce(si.excluded_from_swaps, false)
+  AND NOT EXISTS {
+    MATCH (alt)-[:CONTAINS]->(ex:Ingredient)
+    WHERE coalesce(ex.excluded_from_swaps, false) = true
+  }
   AND NOT (si.key = 'aspirin' AND coalesce(ca.mg, 0) <= 150 AND sc.name = 'NSAID')
   AND NOT (fc.name = 'Antiplatelet' AND sc.name <> 'Antiplatelet')
   AND NOT (cond.name = 'Fever & Pain' AND EXISTS {

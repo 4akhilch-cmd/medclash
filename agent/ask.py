@@ -172,12 +172,109 @@ def _known_people(tools: MedClashTools) -> list[str]:
     return list(dict.fromkeys(str(r["person"]) for r in rows if r.get("person")))
 
 
+FAMILY_ROLE_NAMES = {
+    "mom",
+    "dad",
+    "grandpa",
+    "grandma",
+    "dadi",
+    "nani",
+    "dadaji",
+    "nanaji",
+    "dada",
+    "nana",
+    "papa",
+    "mummy",
+    "mummi",
+    "maa",
+    "ammi",
+    "amma",
+    "abba",
+    "pitaji",
+}
+
+# Map Hindi, Telugu, and Hinglish kinship terms to canonical household Person names.
+# If the mapped canonical name (e.g. "Grandma") is NOT present in the database,
+# it is surfaced as an explicit unknown-person warning rather than silently ignored.
+PERSON_KINSHIP_ALIASES: dict[str, str] = {
+    # Grandpa
+    "grandpa": "Grandpa",
+    "grandfather": "Grandpa",
+    "granddad": "Grandpa",
+    "dadaji": "Grandpa",
+    "dada": "Grandpa",
+    "nanaji": "Grandpa",
+    "nana": "Grandpa",
+    "दादाजी": "Grandpa",
+    "दादा": "Grandpa",
+    "नानाजी": "Grandpa",
+    "नाना": "Grandpa",
+    "తాతయ్య": "Grandpa",
+    "తాత": "Grandpa",
+    # Grandma (unknown unless a Grandma node exists in the household graph)
+    "grandma": "Grandma",
+    "grandmother": "Grandma",
+    "dadi": "Grandma",
+    "dadiji": "Grandma",
+    "nani": "Grandma",
+    "naniji": "Grandma",
+    "दादी": "Grandma",
+    "दादीजी": "Grandma",
+    "नानी": "Grandma",
+    "नानीजी": "Grandma",
+    "నానమ్మ": "Grandma",
+    "అమ్మమ్మ": "Grandma",
+    # Mom
+    "mom": "Mom",
+    "mother": "Mom",
+    "mummy": "Mom",
+    "mummi": "Mom",
+    "maa": "Mom",
+    "ammi": "Mom",
+    "amma": "Mom",
+    "माँ": "Mom",
+    "मां": "Mom",
+    "मम्मी": "Mom",
+    "अम्मी": "Mom",
+    "అమ్మ": "Mom",
+    "మమ్మీ": "Mom",
+    # Dad
+    "dad": "Dad",
+    "father": "Dad",
+    "papa": "Dad",
+    "pitaji": "Dad",
+    "abba": "Dad",
+    "पापा": "Dad",
+    "पिताजी": "Dad",
+    "अब्बा": "Dad",
+    "నాన్న": "Dad",
+    "నాన్నగారు": "Dad",
+    "డాడీ": "Dad",
+}
+
+# Longer aliases first so "dadaji" matches before "dada"
+_SORTED_KINSHIP_ALIASES = sorted(PERSON_KINSHIP_ALIASES.items(), key=lambda kv: -len(kv[0]))
+
+
+def _match_alias_in_text(alias: str, text: str) -> bool:
+    """Match an ASCII alias on word boundaries or a Devanagari/Telugu alias as a standalone token."""
+    if alias.isascii():
+        return re.search(rf"\b{re.escape(alias)}(?:'s)?\b", text, flags=re.IGNORECASE) is not None
+    # For Indic scripts, check substring bordered by whitespace/punctuation/start/end
+    return re.search(rf"(?:^|[\s?!.,;:'\"()]){re.escape(alias)}(?:$|[\s?!.,;:'\"()])", text) is not None
+
+
 def _detect_person(question: str, people: list[str]) -> str | None:
-    """Find a household member mentioned in the question."""
+    """Find a household member mentioned in the question (English, Hindi, Telugu, or Hinglish)."""
     q_lower = question.lower()
     for person in people:
         if re.search(rf"\b{re.escape(person.lower())}(?:'s)?\b", q_lower):
             return person
+    known_by_lower = {p.lower(): p for p in people}
+    for alias, canonical in _SORTED_KINSHIP_ALIASES:
+        if _match_alias_in_text(alias, question):
+            if canonical.lower() in known_by_lower:
+                return known_by_lower[canonical.lower()]
     return None
 
 
@@ -193,16 +290,21 @@ def _detect_foods(question: str) -> list[str]:
 
 
 UNKNOWN_PERSON_RE = re.compile(
-    r"\b(?:[Cc]an|[Cc]ould|[Ss]hould|[Mm]ay|[Dd]oes|[Ww]ill)\s+([A-Z][A-Za-z]{1,24})\s+"
-    r"(?:take|have|drink|eat|use|start|add)\b"
+    r"\b(?:[Cc]an|[Cc]ould|[Ss]hould|[Mm]ay|[Dd]oes|[Ww]ill|[Kk]ya)\s+([A-Za-z][A-Za-z]{1,24})\s+"
+    r"(?:take|have|drink|eat|use|start|add|le|kha|pee)\b"
     r"|\b([A-Z][A-Za-z]{1,24})'s\s+(?:cabinet|medicines?|pills?|tablets?)\b"
 )
 
-FAMILY_ROLE_NAMES = {"mom", "dad", "grandpa", "grandma"}
-
 
 def _detect_unknown_person(question: str, known_people: list[str]) -> str | None:
-    """Detect a named person in the question who is not present in the household graph."""
+    """Detect a named person or kinship alias in the question who is not in the household graph."""
+    known_lower = {p.lower() for p in known_people}
+    # 1. Check kinship aliases whose canonical person (e.g. Grandma for dadi/nani) isn't in DB
+    for alias, canonical in _SORTED_KINSHIP_ALIASES:
+        if _match_alias_in_text(alias, question) and canonical.lower() not in known_lower:
+            return f"{alias} ({canonical})" if alias.lower() != canonical.lower() else canonical
+
+    # 2. Check explicit English/Hinglish subject pattern ("Can UncleBob take...", "Kya Ramesh ... le...")
     m = UNKNOWN_PERSON_RE.search(question)
     if not m:
         return None
@@ -211,7 +313,7 @@ def _detect_unknown_person(question: str, known_people: list[str]) -> str | None
         return None
     if cand.lower() in STOP_WORDS and cand.lower() not in FAMILY_ROLE_NAMES:
         return None
-    if any(p.lower() == cand.lower() for p in known_people):
+    if cand.lower() in known_lower:
         return None
     return cand
 
@@ -224,9 +326,17 @@ def _extract_candidate_phrases(
     if person:
         cleaned = re.sub(rf"\b{re.escape(person)}(?:'s)?\b", " ", cleaned, flags=re.IGNORECASE)
     if unknown_person:
-        cleaned = re.sub(
-            rf"\b{re.escape(unknown_person)}(?:'s)?\b", " ", cleaned, flags=re.IGNORECASE
-        )
+        for part in re.findall(r"[A-Za-z]+", unknown_person):
+            cleaned = re.sub(rf"\b{re.escape(part)}(?:'s)?\b", " ", cleaned, flags=re.IGNORECASE)
+    # Strip any matched kinship aliases (e.g. dadaji, papa, mummy, dadi, nani) so they aren't searched as brands
+    for alias, _canonical in _SORTED_KINSHIP_ALIASES:
+        if alias.isascii():
+            cleaned = re.sub(rf"\b{re.escape(alias)}(?:'s)?\b", " ", cleaned, flags=re.IGNORECASE)
+        else:
+            cleaned = cleaned.replace(alias, " ")
+    # Also strip common Hinglish filler words
+    for hinglish in ("kya", "le", "sakte", "sakti", "hain", "hai", "ko", "ke", "liye", "saath", "sath"):
+        cleaned = re.sub(rf"\b{hinglish}\b", " ", cleaned, flags=re.IGNORECASE)
     for phrase in FOOD_ALIASES:
         cleaned = re.sub(rf"\b{re.escape(phrase)}\b", " ", cleaned, flags=re.IGNORECASE)
 
@@ -514,6 +624,13 @@ def answer_offline(question: str, tools: MedClashTools) -> dict[str, Any]:
         if swap_lines:
             lines.append("")
             lines.extend(swap_lines)
+    elif unknown_person:
+        verdict = "UNKNOWN_PERSON"
+        lines.append(
+            f"Verdict: Unknown household member '{unknown_person}' — no cabinet is stored in "
+            f"{tools.db_path.name}, so MedClash cannot check for clashes against their current "
+            "medicines. Record their medicines first (e.g. '<Name> started <Brand>')."
+        )
     else:
         verdict = "NO_CLASH_FOUND"
         lines.append(

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Mic, MicOff, Plus, Search, Sparkles } from 'lucide-react';
 import type { MedClashWorkerClient } from '../workerClient';
-import type { BrandSummary } from '../types';
+import type { BrandSummary, CountryCode } from '../types';
 
 import { STRINGS, type Lang } from '../i18n';
 
@@ -41,6 +41,7 @@ interface BrandSearchProps {
   selectedKeys: string[];
   onAddBrand: (brand: BrandSummary) => void;
   lang?: Lang;
+  country?: CountryCode;
   externalQuery?: string;
 }
 
@@ -49,9 +50,13 @@ export function BrandSearch({
   selectedKeys,
   onAddBrand,
   lang = 'en',
+  country = 'in',
   externalQuery,
 }: BrandSearchProps) {
   const t = STRINGS[lang];
+  const voiceLocale = country === 'us' && lang === 'en' ? 'en-US' : VOICE_LOCALE[lang];
+  const searchLabel = country === 'us' ? t.searchLabelUs : t.searchLabel;
+  const searchPlaceholder = country === 'us' ? t.searchPlaceholderUs : t.searchPlaceholder;
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -98,13 +103,13 @@ export function BrandSearch({
     };
     const SpeechRec = win.SpeechRecognition ?? win.webkitSpeechRecognition;
     if (!SpeechRec) {
-      setVoiceNote(t.voiceUnsupported(VOICE_LOCALE[lang]));
+      setVoiceNote(t.voiceUnsupported(voiceLocale));
       return;
     }
 
     try {
       const rec = new SpeechRec();
-      rec.lang = VOICE_LOCALE[lang];
+      rec.lang = voiceLocale;
       rec.interimResults = false;
       rec.maxAlternatives = 1;
       rec.onresult = (event) => {
@@ -112,7 +117,7 @@ export function BrandSearch({
         if (transcript) {
           setQuery(transcript);
           setOpen(true);
-          setVoiceNote(t.voiceHeard(VOICE_LOCALE[lang], transcript));
+          setVoiceNote(t.voiceHeard(voiceLocale, transcript));
           inputRef.current?.focus();
         }
       };
@@ -124,12 +129,12 @@ export function BrandSearch({
         setListening(false);
       };
       recognitionRef.current = rec;
-      setVoiceNote(t.voiceListening(VOICE_LOCALE[lang]));
+      setVoiceNote(t.voiceListening(voiceLocale));
       setListening(true);
       rec.start();
     } catch {
       setListening(false);
-      setVoiceNote(t.voiceUnsupported(VOICE_LOCALE[lang]));
+      setVoiceNote(t.voiceUnsupported(voiceLocale));
     }
   };
 
@@ -188,7 +193,7 @@ export function BrandSearch({
   return (
     <div className="brand-search" ref={containerRef}>
       <label htmlFor="brand-search-input" className="field-label">
-        {t.searchLabel}
+        {searchLabel}
         <span className="vector-tag">
           <Sparkles size={11} />
           Relate vector SEARCH (64-dim trigram)
@@ -209,7 +214,7 @@ export function BrandSearch({
           }}
           onFocus={() => setOpen(true)}
           onKeyDown={handleKeyDown}
-          placeholder={t.searchPlaceholder}
+          placeholder={searchPlaceholder}
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={open}
@@ -221,9 +226,9 @@ export function BrandSearch({
           type="button"
           className={`voice-mic-btn ${listening ? 'is-listening' : ''}`}
           data-testid="voice-search-btn"
-          aria-label={listening ? 'Stop voice input' : `Speak medicine name (${VOICE_LOCALE[lang]})`}
+          aria-label={listening ? 'Stop voice input' : `Speak medicine name (${voiceLocale})`}
           aria-pressed={listening}
-          title={`Voice search (${VOICE_LOCALE[lang]})`}
+          title={`Voice search (${voiceLocale})`}
           onClick={handleVoiceToggle}
         >
           {listening ? <MicOff size={15} aria-hidden="true" /> : <Mic size={15} aria-hidden="true" />}

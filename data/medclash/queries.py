@@ -120,8 +120,15 @@ class MedClashClient:
         self,
         db_path: Path | str | None = None,
         queries_dir: Path | str | None = None,
+        country: str = "in",
     ) -> None:
-        self.db_path = Path(db_path) if db_path else DEFAULT_DB_PATH
+        self.country = country.strip().lower()
+        if db_path:
+            self.db_path = Path(db_path)
+        elif self.country == "in":
+            self.db_path = DEFAULT_DB_PATH
+        else:
+            self.db_path = REPO_ROOT / "data" / f"medclash-{self.country}.rl"
         self.queries_dir = Path(queries_dir) if queries_dir else DEFAULT_QUERIES_DIR
 
     def execute_read_only(
@@ -289,6 +296,8 @@ class MedClashClient:
             "brands": unique_brands,
             "foods": unique_foods,
             "clashes": clashes,
+            "food_interactions": self.food_interactions(unique_brands, unique_foods),
+            "spacing": self.spacing(unique_brands, unique_foods),
             "swaps": swaps,
             "disclaimer": DISCLAIMER,
         }

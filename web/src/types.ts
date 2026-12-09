@@ -168,6 +168,8 @@ export interface PersonItem {
   brands: { key: string; name: string; dose?: string; since?: string }[];
 }
 
+export type CountryCode = 'in' | 'us';
+
 export interface GraphStats {
   nodes: number;
   relationships: number;
@@ -178,6 +180,7 @@ export interface GraphStats {
   cypherSource: string;
   hasRealData: boolean;
   storageMode?: 'opfs' | 'memory';
+  country?: CountryCode;
 }
 
 export interface SubgraphData {

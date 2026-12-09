@@ -38,6 +38,32 @@ export const SAMPLE_STRIPS: SampleStrip[] = [
   },
 ];
 
+export const US_SAMPLE_STRIPS: SampleStrip[] = [
+  {
+    id: 'tylenol-500',
+    label: 'Tylenol Extra Strength',
+    subtitle: 'Acetaminophen 500 mg',
+    imageUrl: '/samples/tylenol-500.png',
+  },
+  {
+    id: 'nyquil',
+    label: 'NyQuil Severe Cold & Flu',
+    subtitle: 'Acetaminophen 325 mg + Cold/Flu',
+    imageUrl: '/samples/nyquil.png',
+  },
+  {
+    id: 'plavix-75',
+    label: 'Plavix 75',
+    subtitle: 'Clopidogrel 75 mg',
+    imageUrl: '/samples/plavix-75.png',
+  },
+];
+
+export const SAMPLE_STRIPS_BY_COUNTRY: Record<'in' | 'us', SampleStrip[]> = {
+  in: SAMPLE_STRIPS,
+  us: US_SAMPLE_STRIPS,
+};
+
 const PACKAGING_STOPWORDS = new Set([
   'tablet', 'tablets', 'tab', 'tabs', 'capsule', 'capsules', 'cap', 'caps',
   'syrup', 'suspension', 'oral', 'ip', 'bp', 'usp', 'mg', 'mcg', 'ml', 'gm', 'g',

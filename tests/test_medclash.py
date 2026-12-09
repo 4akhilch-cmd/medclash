@@ -605,3 +605,42 @@ def test_every_clash_edge_has_severity_evidence_and_source(client: MedClashClien
         assert s_row.get("severity") in {"major", "moderate", "minor"}
         assert s_row.get("evidence_level") in allowed_evidence
         assert str(s_row.get("source", "")).startswith("http")
+
+
+def test_safer_swap_excludes_opioids_and_withdrawn_drugs(client: MedClashClient) -> None:
+    """safer_swap must NEVER suggest Tramadol (Tramazac 50 / Ultracet), withdrawn Ranitidine (Rantac 150), or Nimesulide."""
+    forbidden_brands = {"tramazac50", "ultracet", "rantac150", "zinetac150", "nise100", "nimulid", "alprax025", "domstal"}
+    forbidden_ings = {"Tramadol", "Ranitidine", "Nimesulide", "Alprazolam", "Domperidone", "Amitriptyline", "Digoxin", "Warfarin", "Pioglitazone"}
+
+    # 1. Grandpa + Brufen 400 (pain swap must NOT suggest Tramazac 50 / Ultracet / Nise 100)
+    grandpa_keys = [r["brand_key"] for r in client.household_cabinet("Grandpa")]
+    pain_swaps = client.run_query(
+        "safer_swap",
+        {"flagged_brand": "brufen400", "brands": grandpa_keys + ["brufen400"], "foods": []},
+    )
+    for row in pain_swaps:
+        assert row["swap_brand_key"] not in forbidden_brands, f"Forbidden pain swap suggested: {row}"
+        assert row["ingredient"] not in forbidden_ings, f"Forbidden ingredient suggested: {row}"
+
+    # 2. Omez 20 + Clopilet 75 (acidity swap must NOT suggest FDA-withdrawn Rantac 150 / Ranitidine)
+    acid_swaps = client.run_query(
+        "safer_swap",
+        {"flagged_brand": "omez20", "brands": ["omez20", "clopilet75"], "foods": []},
+    )
+    assert len(acid_swaps) >= 1
+    for row in acid_swaps:
+        assert row["swap_brand_key"] not in forbidden_brands, f"Forbidden acidity swap suggested: {row}"
+        assert row["ingredient"] not in forbidden_ings, f"Forbidden ingredient suggested: {row}"
+
+
+def test_excluded_brands_never_suggested_for_any_person(client: MedClashClient) -> None:
+    """Tramazac 50 (opioid) and Rantac 150 (withdrawn ranitidine) must never be swap suggestions."""
+    all_people = [r["person"] for r in client.execute_read_only("MATCH (p:Person) RETURN p.name AS person")]
+    assert all_people
+    for person in all_people:
+        cabinet = [r["brand_key"] for r in client.household_cabinet(person)]
+        for flagged in cabinet:
+            rows = client.run_query("safer_swap", {"flagged_brand": flagged, "brands": cabinet, "foods": []})
+            for row in rows:
+                assert row["swap_brand_key"] not in {"tramazac50", "rantac150"}, (person, row)
+                assert row["ingredient"] not in {"Tramadol", "Ranitidine"}, (person, row)

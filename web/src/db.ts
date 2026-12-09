@@ -1,5 +1,6 @@
 import init, { initSync, RelateDb } from '@relate/relate-wasm';
 import {
+  COUNTRY_PACKS,
   CYPHER_SOURCE,
   EXPORT_STATS,
   GRAPH_CYPHER,
@@ -13,6 +14,7 @@ import { normalizeBrandKey, trigramVector } from './trigram';
 import type {
   BrandSummary,
   ClashItem,
+  CountryCode,
   FoodItem,
   GraphStats,
   IngredientBrandGroup,
@@ -1183,9 +1185,15 @@ function buildStats(db: RelateDb, loadMs: number, cypherSource: string, hasRealD
   };
 }
 
-function buildStatsFromExport(loadMs: number, cypherSource: string, hasRealData: boolean): GraphStats | null {
-  if (!EXPORT_STATS || typeof EXPORT_STATS !== 'object') return null;
-  const s = EXPORT_STATS as Record<string, unknown>;
+function buildStatsFromExport(
+  loadMs: number,
+  cypherSource: string,
+  hasRealData: boolean,
+  exportStats: Record<string, unknown> | null = EXPORT_STATS,
+  country: CountryCode = 'in'
+): GraphStats | null {
+  if (!exportStats || typeof exportStats !== 'object') return null;
+  const s = exportStats;
   const labels = (s.labels && typeof s.labels === 'object' ? s.labels : {}) as Record<string, unknown>;
   const nodes = typeof s.nodes === 'number' ? s.nodes : 0;
   const relationships = typeof s.relationships === 'number' ? s.relationships : 0;
@@ -1199,6 +1207,7 @@ function buildStatsFromExport(loadMs: number, cypherSource: string, hasRealData:
     loadMs: Math.round(loadMs),
     cypherSource,
     hasRealData,
+    country,
   };
 }
 
@@ -1244,45 +1253,122 @@ async function loadScriptIntoDbAsync(db: RelateDb, cypherScript: string): Promis
   return deferredIndexes;
 }
 
-let cachedPromise: Promise<MedClashDb> | null = null;
+const cachedByCountry = new Map<CountryCode, Promise<MedClashDb>>();
+let wasmInitPromise: Promise<unknown> | null = null;
 
 /**
- * Boot Relate WASM in the browser using Vite's ?url wasm asset.
- * Loads the Cypher knowledge graph in cooperative 4 ms slices and defers
- * vector/fulltext index creation until first search so main-thread TBT stays minimal.
+ * Resolve the default country pack from URL `?country=`, saved preference,
+ * or browser locale (US locale -> 'us', Indian locales -> 'in', fallback -> 'in').
  */
-export function bootBrowserDb(): Promise<MedClashDb> {
-  if (cachedPromise) return cachedPromise;
-  cachedPromise = (async () => {
+export function detectDefaultCountry(
+  locales?: readonly string[],
+  search?: string,
+  stored?: string | null
+): CountryCode {
+  try {
+    const queryStr = search ?? (typeof window !== 'undefined' ? window.location.search : '');
+    const param = new URLSearchParams(queryStr).get('country')?.toLowerCase();
+    if (param === 'us' || param === 'in') return param;
+  } catch {
+    // ignore URL errors
+  }
+
+  const saved =
+    stored !== undefined
+      ? stored
+      : typeof window !== 'undefined'
+        ? (() => {
+            try {
+              return window.localStorage.getItem('medclash_country');
+            } catch {
+              return null;
+            }
+          })()
+        : null;
+  if (saved === 'us' || saved === 'in') return saved;
+
+  const list =
+    locales ??
+    (typeof navigator !== 'undefined'
+      ? navigator.languages?.length
+        ? navigator.languages
+        : [navigator.language]
+      : []);
+
+  for (const raw of list) {
+    const loc = String(raw || '').toLowerCase();
+    if (
+      loc.includes('-in') ||
+      /^(hi|te|ta|kn|ml|mr|bn|gu|pa|or|as)\b/.test(loc)
+    ) {
+      return 'in';
+    }
+    if (loc.includes('-us')) {
+      return 'us';
+    }
+  }
+  return 'in';
+}
+
+/**
+ * Boot Relate WASM in the browser for the selected country pack (`in` | `us`).
+ * Caches each country's in-memory RelateDb instance so switching India <-> US is instant.
+ */
+export function bootBrowserDb(country: CountryCode = 'in'): Promise<MedClashDb> {
+  const existing = cachedByCountry.get(country);
+  if (existing) return existing;
+
+  const promise = (async () => {
     const t0 = performance.now();
-    const { default: wasmUrl } = await import('@relate/relate-wasm/relate_bg.wasm?url');
-    await init({ module_or_path: wasmUrl });
+    if (!wasmInitPromise) {
+      wasmInitPromise = import('@relate/relate-wasm/relate_bg.wasm?url').then(
+        ({ default: wasmUrl }) => init({ module_or_path: wasmUrl })
+      );
+    }
+    await wasmInitPromise;
     await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    const pack = COUNTRY_PACKS?.[country];
+    const cypherText = pack?.cypher ?? GRAPH_CYPHER;
+    const cypherSource = pack?.source ?? CYPHER_SOURCE;
+    const exportStats = pack?.stats ?? EXPORT_STATS;
+    const hasReal = pack?.hasRealData ?? HAS_REAL_DATA;
+
     const db = new RelateDb(false, null, RELATE_WASM_OPTIONS);
-    const deferredIndexes = await loadScriptIntoDbAsync(db, GRAPH_CYPHER);
+    const deferredIndexes = await loadScriptIntoDbAsync(db, cypherText);
     await new Promise<void>((resolve) => setTimeout(resolve, 0));
     const loadMs = performance.now() - t0;
     const baseStats =
-      buildStatsFromExport(loadMs, CYPHER_SOURCE, HAS_REAL_DATA) ??
-      buildStats(db, loadMs, CYPHER_SOURCE, HAS_REAL_DATA);
-    const stats = { ...baseStats, storageMode: 'memory' as const };
+      buildStatsFromExport(loadMs, cypherSource, hasReal, exportStats, country) ??
+      { ...buildStats(db, loadMs, cypherSource, hasReal), country };
+    const stats = { ...baseStats, storageMode: 'memory' as const, country };
     return new MedClashDb(db, stats, deferredIndexes);
   })();
-  return cachedPromise;
+
+  cachedByCountry.set(country, promise);
+  return promise;
 }
 
 /**
  * Boot Relate WASM synchronously in Node / Vitest using raw wasm bytes.
  */
-export function bootNodeDb(wasmBytes: BufferSource, customCypher?: string): MedClashDb {
+export function bootNodeDb(
+  wasmBytes: BufferSource,
+  customCypher?: string,
+  country: CountryCode = 'in'
+): MedClashDb {
   const t0 = performance.now();
   initSync({ module: wasmBytes });
+  const pack = COUNTRY_PACKS?.[country];
+  const cypherText = customCypher ?? pack?.cypher ?? GRAPH_CYPHER;
+  const cypherSource = customCypher ? 'custom' : pack?.source ?? CYPHER_SOURCE;
+  const hasReal = pack?.hasRealData ?? HAS_REAL_DATA;
   const db = new RelateDb(false, null, RELATE_WASM_OPTIONS);
-  loadScriptIntoDb(db, customCypher ?? GRAPH_CYPHER);
+  loadScriptIntoDb(db, cypherText);
   const loadMs = performance.now() - t0;
   const stats = {
-    ...buildStats(db, loadMs, customCypher ? 'custom' : CYPHER_SOURCE, HAS_REAL_DATA),
+    ...buildStats(db, loadMs, cypherSource, hasReal),
     storageMode: 'memory' as const,
+    country,
   };
   return new MedClashDb(db, stats);
 }

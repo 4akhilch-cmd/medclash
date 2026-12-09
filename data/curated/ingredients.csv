@@ -1,81 +1,84 @@
-key,name,max_daily_mg,source
-paracetamol,Paracetamol,4000,https://www.fda.gov/drugs/information-drug-class/acetaminophen-information
-ibuprofen,Ibuprofen,1200,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ibuprofen
-diclofenac,Diclofenac,150,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diclofenac
-aceclofenac,Aceclofenac,200,https://www.medicines.org.uk/emc/search?q=aceclofenac
-naproxen,Naproxen,1250,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=naproxen
-mefenamicacid,Mefenamic Acid,1500,https://www.medicines.org.uk/emc/search?q=mefenamic+acid
-nimesulide,Nimesulide,200,https://www.ema.europa.eu/en/medicines/human/referrals/nimesulide
-etoricoxib,Etoricoxib,120,https://www.medicines.org.uk/emc/search?q=etoricoxib
-aspirin,Aspirin,4000,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=aspirin
-clopidogrel,Clopidogrel,75,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=clopidogrel
-warfarin,Warfarin,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=warfarin
-apixaban,Apixaban,20,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=apixaban
-rivaroxaban,Rivaroxaban,30,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rivaroxaban
-chlorpheniramine,Chlorpheniramine,24,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=chlorpheniramine
-phenylephrine,Phenylephrine,60,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=phenylephrine
-cetirizine,Cetirizine,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cetirizine
-levocetirizine,Levocetirizine,5,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levocetirizine
-fexofenadine,Fexofenadine,180,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fexofenadine
-montelukast,Montelukast,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=montelukast
-caffeine,Caffeine,400,https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much
-omeprazole,Omeprazole,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=omeprazole
-pantoprazole,Pantoprazole,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pantoprazole
-rabeprazole,Rabeprazole,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rabeprazole
-esomeprazole,Esomeprazole,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=esomeprazole
-famotidine,Famotidine,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=famotidine
-domperidone,Domperidone,30,https://www.ema.europa.eu/en/medicines/human/referrals/domperidone-containing-medicines
-atorvastatin,Atorvastatin,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=atorvastatin
-rosuvastatin,Rosuvastatin,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rosuvastatin
-simvastatin,Simvastatin,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=simvastatin
-telmisartan,Telmisartan,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=telmisartan
-losartan,Losartan,100,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=losartan
-olmesartan,Olmesartan,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=olmesartan
-ramipril,Ramipril,20,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ramipril
-enalapril,Enalapril,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=enalapril
-amlodipine,Amlodipine,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amlodipine
-cilnidipine,Cilnidipine,20,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/
-metoprolol,Metoprolol,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=metoprolol
-atenolol,Atenolol,100,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=atenolol
-bisoprolol,Bisoprolol,20,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=bisoprolol
-hydrochlorothiazide,Hydrochlorothiazide,50,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=hydrochlorothiazide
-chlorthalidone,Chlorthalidone,100,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=chlorthalidone
-furosemide,Furosemide,600,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=furosemide
-torasemide,Torasemide,200,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=torsemide
-metformin,Metformin,2550,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=metformin
-glimepiride,Glimepiride,8,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=glimepiride
-gliclazide,Gliclazide,320,https://www.medicines.org.uk/emc/search?q=gliclazide
-sitagliptin,Sitagliptin,100,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sitagliptin
-vildagliptin,Vildagliptin,100,https://www.ema.europa.eu/en/medicines/human/EPAR/galvus
-teneligliptin,Teneligliptin,40,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/
-dapagliflozin,Dapagliflozin,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=dapagliflozin
-empagliflozin,Empagliflozin,25,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=empagliflozin
-levothyroxine,Levothyroxine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levothyroxine
-azithromycin,Azithromycin,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=azithromycin
-clarithromycin,Clarithromycin,1000,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=clarithromycin
-amoxycillin,Amoxycillin,3000,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amoxicillin
-clavulanicacid,Clavulanic Acid,375,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amoxicillin+clavulanate
-ciprofloxacin,Ciprofloxacin,1500,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ciprofloxacin
-levofloxacin,Levofloxacin,750,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levofloxacin
-ofloxacin,Ofloxacin,800,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ofloxacin
-cefixime,Cefixime,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cefixime
-fluconazole,Fluconazole,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fluconazole
-fluoxetine,Fluoxetine,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fluoxetine
-escitalopram,Escitalopram,20,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=escitalopram
-sertraline,Sertraline,200,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sertraline
-diphenhydramine,Diphenhydramine,300,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diphenhydramine
-dicyclomine,Dicyclomine,160,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=dicyclomine
-ranitidine,Ranitidine,300,https://www.medicines.org.uk/emc/search?q=ranitidine
-propyphenazone,Propyphenazone,,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/
-spironolactone,Spironolactone,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=spironolactone
-tamsulosin,Tamsulosin,0.8,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tamsulosin
-pregabalin,Pregabalin,600,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pregabalin
-gabapentin,Gabapentin,3600,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=gabapentin
-tramadol,Tramadol,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tramadol
-amitriptyline,Amitriptyline,150,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amitriptyline
-alprazolam,Alprazolam,4,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=alprazolam
-allopurinol,Allopurinol,800,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=allopurinol
-digoxin,Digoxin,0.5,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=digoxin
-isosorbidemononitrate,Isosorbide Mononitrate,240,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=isosorbide+mononitrate
-pioglitazone,Pioglitazone,45,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pioglitazone
-calciumcarbonate,Calcium Carbonate,2500,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=calcium+carbonate
+key,name,max_daily_mg,source,excluded_from_swaps,exclusion_reason
+paracetamol,Paracetamol,4000,https://www.fda.gov/drugs/information-drug-class/acetaminophen-information,false,
+ibuprofen,Ibuprofen,1200,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ibuprofen,false,
+diclofenac,Diclofenac,150,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diclofenac,false,
+aceclofenac,Aceclofenac,200,https://www.medicines.org.uk/emc/search?q=aceclofenac,false,
+naproxen,Naproxen,1250,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=naproxen,false,
+mefenamicacid,Mefenamic Acid,1500,https://www.medicines.org.uk/emc/search?q=mefenamic+acid,false,
+nimesulide,Nimesulide,200,https://www.ema.europa.eu/en/medicines/human/referrals/nimesulide,true,Hepatotoxicity restrictions and pediatric ban (EMA / CDSCO); excluded from automated swap suggestions.
+etoricoxib,Etoricoxib,120,https://www.medicines.org.uk/emc/search?q=etoricoxib,false,
+aspirin,Aspirin,4000,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=aspirin,false,
+clopidogrel,Clopidogrel,75,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=clopidogrel,false,
+warfarin,Warfarin,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=warfarin,true,Narrow therapeutic index anticoagulant requiring INR monitoring; excluded from automated swap suggestions.
+apixaban,Apixaban,20,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=apixaban,false,
+rivaroxaban,Rivaroxaban,30,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rivaroxaban,false,
+chlorpheniramine,Chlorpheniramine,24,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=chlorpheniramine,false,
+phenylephrine,Phenylephrine,60,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=phenylephrine,false,
+cetirizine,Cetirizine,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cetirizine,false,
+levocetirizine,Levocetirizine,5,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levocetirizine,false,
+fexofenadine,Fexofenadine,180,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fexofenadine,false,
+montelukast,Montelukast,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=montelukast,false,
+caffeine,Caffeine,400,https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much,false,
+omeprazole,Omeprazole,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=omeprazole,false,
+pantoprazole,Pantoprazole,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pantoprazole,false,
+rabeprazole,Rabeprazole,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rabeprazole,false,
+esomeprazole,Esomeprazole,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=esomeprazole,false,
+famotidine,Famotidine,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=famotidine,false,
+domperidone,Domperidone,30,https://www.ema.europa.eu/en/medicines/human/referrals/domperidone-containing-medicines,true,EMA/MHRA QT-prolongation and arrhythmia restriction; excluded from automated swap suggestions.
+atorvastatin,Atorvastatin,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=atorvastatin,false,
+rosuvastatin,Rosuvastatin,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rosuvastatin,false,
+simvastatin,Simvastatin,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=simvastatin,false,
+telmisartan,Telmisartan,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=telmisartan,false,
+losartan,Losartan,100,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=losartan,false,
+olmesartan,Olmesartan,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=olmesartan,false,
+ramipril,Ramipril,20,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ramipril,false,
+enalapril,Enalapril,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=enalapril,false,
+amlodipine,Amlodipine,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amlodipine,false,
+cilnidipine,Cilnidipine,20,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,
+metoprolol,Metoprolol,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=metoprolol,false,
+atenolol,Atenolol,100,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=atenolol,false,
+bisoprolol,Bisoprolol,20,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=bisoprolol,false,
+hydrochlorothiazide,Hydrochlorothiazide,50,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=hydrochlorothiazide,false,
+chlorthalidone,Chlorthalidone,100,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=chlorthalidone,false,
+furosemide,Furosemide,600,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=furosemide,false,
+torasemide,Torasemide,200,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=torsemide,false,
+metformin,Metformin,2550,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=metformin,false,
+glimepiride,Glimepiride,8,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=glimepiride,false,
+gliclazide,Gliclazide,320,https://www.medicines.org.uk/emc/search?q=gliclazide,false,
+sitagliptin,Sitagliptin,100,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sitagliptin,false,
+vildagliptin,Vildagliptin,100,https://www.ema.europa.eu/en/medicines/human/EPAR/galvus,false,
+teneligliptin,Teneligliptin,40,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,
+dapagliflozin,Dapagliflozin,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=dapagliflozin,false,
+empagliflozin,Empagliflozin,25,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=empagliflozin,false,
+levothyroxine,Levothyroxine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levothyroxine,false,
+azithromycin,Azithromycin,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=azithromycin,false,
+clarithromycin,Clarithromycin,1000,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=clarithromycin,false,
+amoxycillin,Amoxycillin,3000,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amoxicillin,false,
+clavulanicacid,Clavulanic Acid,375,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amoxicillin+clavulanate,false,
+ciprofloxacin,Ciprofloxacin,1500,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ciprofloxacin,false,
+levofloxacin,Levofloxacin,750,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levofloxacin,false,
+ofloxacin,Ofloxacin,800,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ofloxacin,false,
+cefixime,Cefixime,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cefixime,false,
+fluconazole,Fluconazole,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fluconazole,false,
+fluoxetine,Fluoxetine,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fluoxetine,false,
+escitalopram,Escitalopram,20,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=escitalopram,false,
+sertraline,Sertraline,200,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sertraline,false,
+diphenhydramine,Diphenhydramine,300,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diphenhydramine,false,
+dicyclomine,Dicyclomine,160,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=dicyclomine,false,
+ranitidine,Ranitidine,300,https://www.medicines.org.uk/emc/search?q=ranitidine,true,Withdrawn by US FDA (April 2020 NDMA impurity) and removed from Indian NLEM 2022; excluded from swap suggestions.
+propyphenazone,Propyphenazone,,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,
+spironolactone,Spironolactone,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=spironolactone,false,
+tamsulosin,Tamsulosin,0.8,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tamsulosin,false,
+pregabalin,Pregabalin,600,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pregabalin,false,
+gabapentin,Gabapentin,3600,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=gabapentin,false,
+tramadol,Tramadol,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tramadol,true,Opioid analgesic (Schedule H1 / FDA Boxed Warning for respiratory depression and dependence); excluded from automated swap suggestions.
+amitriptyline,Amitriptyline,150,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amitriptyline,true,Strong anticholinergic tricyclic antidepressant (AGS Beers Criteria avoid in adults 65+); excluded from automated swap suggestions.
+alprazolam,Alprazolam,4,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=alprazolam,true,Benzodiazepine (Schedule H1 / FDA Boxed Warning with opioids); excluded from automated swap suggestions.
+allopurinol,Allopurinol,800,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=allopurinol,false,
+digoxin,Digoxin,0.5,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=digoxin,true,Narrow therapeutic index cardiac glycoside requiring clinician titration; excluded from automated swap suggestions.
+isosorbidemononitrate,Isosorbide Mononitrate,240,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=isosorbide+mononitrate,false,
+pioglitazone,Pioglitazone,45,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pioglitazone,true,FDA Boxed Warning for congestive heart failure; excluded from automated swap suggestions.
+calciumcarbonate,Calcium Carbonate,2500,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=calcium+carbonate,false,
+dextromethorphan,Dextromethorphan,120,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=dextromethorphan,false,
+loratadine,Loratadine,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=loratadine,false,
+ticagrelor,Ticagrelor,180,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ticagrelor,false,
