@@ -38,6 +38,11 @@ REQUIRED_QUERIES = (
     "household_cabinet.cypher",
 )
 
+OPTIONAL_QUERIES = (
+    "blocked_escape.cypher",
+    "find_brand_hybrid.cypher",
+)
+
 
 def trigram_vec(text: str, dim: int = DIM) -> list[float]:
     """Compute the 64-dim L2-normalised character-trigram hash vector via `data/medclash/trigram.py`."""
@@ -121,13 +126,37 @@ class MedClashTools:
         self.db_path = resolve_db_path(db_path)
         self.queries_dir = resolve_queries_dir(queries_dir)
         self._queries: dict[str, str] = {}
+        self._db: Any | None = None
         self.tool_trace: list[dict[str, Any]] = []
-        for filename in REQUIRED_QUERIES:
+        for filename in (*REQUIRED_QUERIES, *OPTIONAL_QUERIES):
             qpath = self.queries_dir / filename
             if qpath.exists():
                 self._queries[filename[:-7]] = _strip_leading_comments(
                     qpath.read_text(encoding="utf-8")
                 )
+
+    def _get_db(self) -> Any:
+        """Lazily open and reuse one read-only Relate connection (no writer lease)."""
+        if self._db is None:
+            self._db = relate.connect(str(self.db_path), read_only=True)
+        return self._db
+
+    def close(self) -> None:
+        """Close the pooled Relate connection if open."""
+        if self._db is not None:
+            try:
+                self._db.close()
+            finally:
+                self._db = None
+
+    def __enter__(self) -> MedClashTools:
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self.close()
+
+    def __del__(self) -> None:
+        self.close()
 
     def _run_named_query(self, query_name: str, params: dict[str, Any]) -> list[dict[str, Any]]:
         """Execute one named `.cypher` query against the `.rl` file and log it in `tool_trace`."""
@@ -138,11 +167,8 @@ class MedClashTools:
         bound = {k: v for k, v in params.items() if k in expected}
 
         t0 = time.perf_counter()
-        db = relate.connect(str(self.db_path))
-        try:
-            rows = [dict(r) for r in db.execute(cypher, bound)]
-        finally:
-            db.close()
+        db = self._get_db()
+        rows = [dict(r) for r in db.execute(cypher, bound)]
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
         trace_params = {
@@ -160,13 +186,21 @@ class MedClashTools:
         return rows
 
     def find_brand(self, query: str, limit: int = 5) -> list[dict[str, Any]]:
-        """Fuzzy-search Indian medicine brands using Relate's `brand_vec` trigram vector index."""
+        """Fuzzy-search Indian medicine brands using hybrid fulltext+vector or vector search."""
         vec = trigram_vec(query)
-        rows = self._run_named_query(
+        clean_q = re.sub(r"[^A-Za-z0-9 \-]", " ", query).strip()
+        if "find_brand_hybrid" in self._queries and clean_q:
+            try:
+                return self._run_named_query(
+                    "find_brand_hybrid",
+                    {"query": clean_q, "vec": vec, "query_vec": vec, "limit": limit},
+                )
+            except Exception:
+                pass
+        return self._run_named_query(
             "find_brand",
             {"vec": vec, "query_vec": vec, "limit": limit, "query": query},
         )
-        return rows
 
     def household_cabinet(self, person: str = "") -> list[dict[str, Any]]:
         """Return all medicines taken by `person` (or the entire household if empty)."""
@@ -233,6 +267,7 @@ class MedClashTools:
             "t.dose AS dose, t.since AS since"
         )
         t0 = time.perf_counter()
+        self.close()
         db = relate.connect(str(self.db_path))
         try:
             rows = [
@@ -268,13 +303,21 @@ class MedClashTools:
             raise ValueError(f"Brand key '{brand_key}' not found in database.")
         return rows[0]
 
+    def blocked_escape(
+        self, brands: list[str], foods: list[str] | None = None
+    ) -> list[dict[str, Any]]:
+        """Check for medicines whose every CYP clearance enzyme (>=2) is simultaneously inhibited."""
+        if "blocked_escape" not in self._queries:
+            return []
+        return self._run_named_query("blocked_escape", {"brands": brands, "foods": foods or []})
+
     def check_cabinet(
         self,
         brands: list[str],
         foods: list[str] | None = None,
         candidate_brand: str | None = None,
     ) -> dict[str, Any]:
-        """Run all 4 clash queries + safer_swap on a set of brand keys and food keys."""
+        """Run all clash queries (4 core + optional blocked_escape) + safer_swap."""
         unique_brands = list(dict.fromkeys(brands))
         unique_foods = list(dict.fromkeys(foods or []))
 
@@ -282,6 +325,7 @@ class MedClashTools:
         same_cls = self.same_class(unique_brands)
         enzymes = self.enzyme_clash(unique_brands, unique_foods)
         direct = self.direct_interaction(unique_brands)
+        blocked = self.blocked_escape(unique_brands, unique_foods)
 
         clashes: list[dict[str, Any]] = []
         flagged_keys: list[str] = []
@@ -316,6 +360,14 @@ class MedClashTools:
             )
             clashes.append(row)
             flagged_keys.extend([row.get("brand1_key", ""), row.get("brand2_key", "")])
+
+        for row in blocked:
+            row["path_str"] = format_path(row.get("path")) or (
+                f"{row['brand1']} -[CONTAINS]-> {row.get('substrate', '')} -[METABOLIZED_BY]-> "
+                f"{row.get('enzyme', 'CYP')} (all clearance pathways blocked)"
+            )
+            clashes.append(row)
+            flagged_keys.append(row.get("brand1_key", ""))
 
         swaps: dict[str, list[dict[str, Any]]] = {}
         if clashes:

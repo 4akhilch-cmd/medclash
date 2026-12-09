@@ -18,7 +18,8 @@ RETURN
   b.manufacturer AS manufacturer,
   b.form AS form,
   b.source AS source,
+  coalesce(b.popular, 0) AS popular,
   score,
   collect({name: i.name, mg: c.mg}) AS ingredients
-ORDER BY score DESC, b.name ASC
+ORDER BY score DESC, popular DESC, b.name ASC
 LIMIT 8

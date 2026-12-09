@@ -20,9 +20,17 @@ if str(REPO_ROOT) not in sys.path:
 
 from agent.ask import answer_offline, answer_with_gemini
 from agent.fixture.build_fixture import build_fixture
-from agent.tools import DISCLAIMER, FIXTURE_QUERIES_DIR, REQUIRED_QUERIES, MedClashTools
+from agent.tools import (
+    DISCLAIMER,
+    FIXTURE_QUERIES_DIR,
+    OPTIONAL_QUERIES,
+    REQUIRED_QUERIES,
+    MedClashTools,
+)
 
-ALLOWED_TOOL_NAMES = {q[:-7] for q in REQUIRED_QUERIES} | {"remember_medicine"}
+ALLOWED_TOOL_NAMES = (
+    {q[:-7] for q in (*REQUIRED_QUERIES, *OPTIONAL_QUERIES)} | {"remember_medicine"}
+)
 
 
 @pytest.fixture()
@@ -187,3 +195,50 @@ def test_explain_flag_prints_queries_and_timings(
     assert "Cypher:" in out
     assert "safer_swap" in out
     _assert_medical_guardrails(out)
+
+
+def test_unknown_person_warns_explicitly(temp_db: Path) -> None:
+    with MedClashTools(db_path=temp_db, queries_dir=FIXTURE_QUERIES_DIR) as tools:
+        res = answer_offline("Can UncleBob take Dolo 650?", tools)
+    assert "No household cabinet found for 'UncleBob'" in res["text"]
+    _assert_medical_guardrails(res["text"])
+    _assert_named_tools_only(res["tool_trace"])
+
+
+def test_hinglish_query_extracts_brand_and_person(temp_db: Path) -> None:
+    with MedClashTools(db_path=temp_db, queries_dir=FIXTURE_QUERIES_DIR) as tools:
+        res = answer_offline("क्या Grandpa Brufen ले सकते हैं?", tools)
+    assert res["verdict"] == "CLASH_FOUND"
+    assert res["person"] == "Grandpa"
+    assert "Brufen" in res["text"]
+    _assert_medical_guardrails(res["text"])
+
+
+def test_main_db_brufen_popularity_and_blocked_escape() -> None:
+    with MedClashTools() as tools:
+        res = answer_offline("Can Grandpa take Brufen for knee pain?", tools)
+        assert "Brufen 400" in res["text"]
+        assert "Brufen 200" not in res["text"]
+        _assert_named_tools_only(res["tool_trace"])
+
+        # Verify blocked_escape rule is wired into agent check_cabinet
+        check = tools.check_cabinet(["nexito5", "omez20", "claribid500"], [])
+        assert any(c.get("clash_type") == "blocked_escape" for c in check["clashes"])
+
+
+def test_empty_household_db_handles_gracefully(tmp_path: Path) -> None:
+    import relate
+
+    empty_db = tmp_path / "empty_household.rl"
+    build_fixture(empty_db)
+    db = relate.connect(str(empty_db))
+    try:
+        db.execute("MATCH (p:Person) DETACH DELETE p")
+        db.commit()
+    finally:
+        db.close()
+
+    with MedClashTools(db_path=empty_db, queries_dir=FIXTURE_QUERIES_DIR) as tools:
+        res = answer_offline("Can Grandpa take Dolo 650?", tools)
+    assert "No household cabinet found for 'Grandpa'" in res["text"]
+    _assert_medical_guardrails(res["text"])

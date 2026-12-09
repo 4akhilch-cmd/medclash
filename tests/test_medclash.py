@@ -421,3 +421,27 @@ def test_push_to_neo4j_dry_run_matches_stats() -> None:
     assert payload["summary"]["total_nodes"] == committed_stats["nodes"]
     assert payload["summary"]["total_relationships"] == committed_stats["relationships"]
     assert payload["summary"]["node_counts"]["Brand"] >= 800
+
+
+def test_ten_medicine_cabinet_and_empty_household_stress(client: MedClashClient) -> None:
+    """Verify 10-medicine + food check completes quickly with clashes and unknown household is empty."""
+    import time
+
+    ten_brands = [
+        "dolo650",
+        "sinarest",
+        "ecosprin75",
+        "brufen400",
+        "voveran50",
+        "telma40",
+        "lasix40",
+        "atorva10",
+        "clopilet75",
+        "omez20",
+    ]
+    t0 = time.perf_counter()
+    res = client.check_cabinet(ten_brands, ["grapefruitjuice"])
+    elapsed = time.perf_counter() - t0
+    assert len(res["clashes"]) >= 15
+    assert elapsed < 5.0
+    assert client.household_cabinet("Nobody") == []

@@ -135,11 +135,23 @@ def _resolve_brand_phrase(
         return None
 
     phrase_key = normalize_key(phrase)
-    # 1. Prefer exact key or strong prefix match among vector results
-    for cand in candidates:
-        ckey = str(cand.get("key", ""))
-        if ckey == phrase_key or (len(phrase_key) >= 4 and ckey.startswith(phrase_key)):
-            return cand
+    # 1. Prefer exact key or strong prefix match, breaking ties by household popularity rank
+    prefix_matches = [
+        cand
+        for cand in candidates
+        if str(cand.get("key", "")) == phrase_key
+        or (len(phrase_key) >= 4 and str(cand.get("key", "")).startswith(phrase_key))
+    ]
+    if prefix_matches:
+        prefix_matches.sort(
+            key=lambda c: (
+                0 if str(c.get("key", "")) == phrase_key else 1,
+                -int(c.get("popular") or 0),
+                -float(c.get("score") or 0.0),
+                str(c.get("name", "")),
+            )
+        )
+        return prefix_matches[0]
 
     # 2. Fuzzy match: require both cosine score and real trigram overlap (prevents 64-dim hash collisions)
     top = candidates[0]
@@ -179,13 +191,41 @@ def _detect_foods(question: str) -> list[str]:
     return found
 
 
+UNKNOWN_PERSON_RE = re.compile(
+    r"\b(?:[Cc]an|[Cc]ould|[Ss]hould|[Mm]ay|[Dd]oes|[Ww]ill)\s+([A-Z][A-Za-z]{1,24})\s+"
+    r"(?:take|have|drink|eat|use|start|add)\b"
+    r"|\b([A-Z][A-Za-z]{1,24})'s\s+(?:cabinet|medicines?|pills?|tablets?)\b"
+)
+
+FAMILY_ROLE_NAMES = {"mom", "dad", "grandpa", "grandma"}
+
+
+def _detect_unknown_person(question: str, known_people: list[str]) -> str | None:
+    """Detect a named person in the question who is not present in the household graph."""
+    m = UNKNOWN_PERSON_RE.search(question)
+    if not m:
+        return None
+    cand = (m.group(1) or m.group(2) or "").strip()
+    if not cand:
+        return None
+    if cand.lower() in STOP_WORDS and cand.lower() not in FAMILY_ROLE_NAMES:
+        return None
+    if any(p.lower() == cand.lower() for p in known_people):
+        return None
+    return cand
+
+
 def _extract_candidate_phrases(
-    question: str, person: str | None, foods: list[str]
+    question: str, person: str | None, foods: list[str], unknown_person: str | None = None
 ) -> list[str]:
     """Extract candidate brand-name phrases from a natural-language question."""
     cleaned = re.sub(r"[?!.,;()]", " ", question)
     if person:
         cleaned = re.sub(rf"\b{re.escape(person)}(?:'s)?\b", " ", cleaned, flags=re.IGNORECASE)
+    if unknown_person:
+        cleaned = re.sub(
+            rf"\b{re.escape(unknown_person)}(?:'s)?\b", " ", cleaned, flags=re.IGNORECASE
+        )
     for phrase in FOOD_ALIASES:
         cleaned = re.sub(rf"\b{re.escape(phrase)}\b", " ", cleaned, flags=re.IGNORECASE)
 
@@ -201,12 +241,14 @@ def _extract_candidate_phrases(
         if cand:
             phrases.append(cand)
 
-    # Split remaining tokens into contiguous non-stopword spans (brand names like "Crocin Cold & Flu", "Atorva 10", "Brufen")
+    # Split remaining tokens into contiguous non-stopword Latin/digit spans (handles Hinglish/Telugu mix)
     tokens = cleaned.split()
+    has_ascii_word = any(re.search(r"[A-Za-z]", tok) for tok in tokens)
     span: list[str] = []
     for tok in tokens:
         low = tok.lower()
-        if low in STOP_WORDS and tok != "&":
+        is_non_ascii = not tok.isascii()
+        if (low in STOP_WORDS and tok != "&") or (has_ascii_word and is_non_ascii):
             if span:
                 phrases.append(" ".join(span))
                 span = []
@@ -263,6 +305,12 @@ def _render_clash_lines(clashes: list[dict[str, Any]]) -> list[str]:
                 f"{idx}. [DIRECT INTERACTION - {sev}] {c['brand1']} ({c['ingredient1']}) + "
                 f"{c['brand2']} ({c['ingredient2']}): {effect}"
             )
+        elif ctype == "blocked_escape":
+            explain = c.get("explain") or (
+                f"All CYP clearance pathways ({c.get('enzyme', 'CYP')}) for {c['brand1']} "
+                f"({c.get('substrate', '')}) are blocked."
+            )
+            lines.append(f"{idx}. [BLOCKED ESCAPE ROUTE - MAJOR] {explain}")
         else:
             lines.append(f"{idx}. [CLASH] {c}")
 
@@ -373,8 +421,9 @@ def answer_offline(question: str, tools: MedClashTools) -> dict[str, Any]:
     # 2. General caregiver question: identify person, foods, and candidate brands
     people = _known_people(tools)
     person = _detect_person(q, people)
+    unknown_person = None if person else _detect_unknown_person(q, people)
     foods = _detect_foods(q)
-    phrases = _extract_candidate_phrases(q, person, foods)
+    phrases = _extract_candidate_phrases(q, person, foods, unknown_person=unknown_person)
 
     resolved_brands: list[dict[str, Any]] = []
     unresolved_phrases: list[str] = []
@@ -434,6 +483,11 @@ def answer_offline(question: str, tools: MedClashTools) -> dict[str, Any]:
     if person:
         header_lines.append(
             f"Household member: {person} (currently takes: {', '.join(cabinet_names) or 'none'})"
+        )
+    elif unknown_person:
+        header_lines.append(
+            f"Note: No household cabinet found for '{unknown_person}' in {tools.db_path.name} "
+            "— checking only the named medicine(s)."
         )
     if resolved_brands:
         checked_str = ", ".join(b["name"] for b in resolved_brands)
@@ -616,19 +670,19 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     question = " ".join(args.question).strip()
 
-    tools = MedClashTools(db_path=args.db, queries_dir=args.queries_dir)
-    if args.gemini:
-        result = answer_with_gemini(question, tools)
-    else:
-        result = answer_offline(question, tools)
-        result["mode"] = "offline"
+    with MedClashTools(db_path=args.db, queries_dir=args.queries_dir) as tools:
+        if args.gemini:
+            result = answer_with_gemini(question, tools)
+        else:
+            result = answer_offline(question, tools)
+            result["mode"] = "offline"
 
-    if args.json:
-        print(json.dumps(result, indent=2))
-    else:
-        print(result["text"])
-        if args.explain:
-            print(format_explain_trace(result.get("tool_trace", []), tools.db_path))
+        if args.json:
+            print(json.dumps(result, indent=2))
+        else:
+            print(result["text"])
+            if args.explain:
+                print(format_explain_trace(result.get("tool_trace", []), tools.db_path))
     return 0
 
 
