@@ -25,6 +25,12 @@ WHERE alt.key <> $flagged_brand
     MATCH (alt)-[:CONTAINS]->(ai:Ingredient)-[:INTERACTS_WITH]-(oi:Ingredient)<-[:CONTAINS]-(other:Brand)
     WHERE other.key IN $brands AND other.key <> $flagged_brand
   }
+  // Class-level inheritance: if any class-mate of the alternative interacts with something in the
+  // cabinet (e.g. ibuprofen<->telmisartan), the whole class is skipped (so no Advil -> Aleve swap).
+  AND NOT EXISTS {
+    MATCH (alt)-[:CONTAINS]->(:Ingredient)-[:IN_CLASS]->(:DrugClass)<-[:IN_CLASS]-(peer:Ingredient)-[:INTERACTS_WITH]-(:Ingredient)<-[:CONTAINS]-(other:Brand)
+    WHERE other.key IN $brands AND other.key <> $flagged_brand
+  }
   AND NOT EXISTS {
     MATCH (alt)-[:CONTAINS]->(ai:Ingredient)-[:IN_CLASS]->(dc:DrugClass)<-[:IN_CLASS]-(oi:Ingredient)<-[:CONTAINS]-(other:Brand)
     WHERE other.key IN $brands AND other.key <> $flagged_brand AND ai.key <> oi.key
@@ -37,8 +43,8 @@ WHERE alt.key <> $flagged_brand
     MATCH (alt)-[:CONTAINS]->(ai:Ingredient)-[:METABOLIZED_BY]->(e:Enzyme)<-[:INHIBITS|INDUCES]-(oi:Ingredient)<-[:CONTAINS]-(other:Brand)
     WHERE other.key IN $brands AND other.key <> $flagged_brand AND ai.key <> oi.key
   }
-WITH flagged, cond, sc, si, alt
-ORDER BY coalesce(alt.popular, 0) DESC, alt.name ASC
+WITH flagged, cond, sc, si, alt, COUNT { (alt)-[:CONTAINS]->(:Ingredient) } AS n_ing
+ORDER BY n_ing ASC, coalesce(alt.popular, 0) DESC, alt.name ASC
 WITH flagged, si, sc, cond, collect(DISTINCT alt)[0..2] AS top_alts
 UNWIND top_alts AS alt
 RETURN DISTINCT

@@ -644,3 +644,15 @@ def test_excluded_brands_never_suggested_for_any_person(client: MedClashClient) 
             for row in rows:
                 assert row["swap_brand_key"] not in {"tramazac50", "rantac150"}, (person, row)
                 assert row["ingredient"] not in {"Tramadol", "Ranitidine"}, (person, row)
+
+
+def test_safer_swap_never_suggests_same_class_as_culprit(client: MedClashClient) -> None:
+    """Voveran 50 (diclofenac) clashes with Telma 40 (telmisartan): NSAIDs blunt ARBs as a class,
+    so no other NSAID (ibuprofen, naproxen, aceclofenac, aspirin...) may be offered as the swap."""
+    swaps = client.run_query(
+        "safer_swap",
+        {"flagged_brand": "voveran50", "brands": ["voveran50", "telma40"], "foods": []},
+    )
+    assert swaps, "expected at least one non-NSAID alternative"
+    classes = {str(r["drug_class"]) for r in swaps}
+    assert "NSAID" not in classes, f"same-class swap leaked: {[(r['swap_brand'], r['drug_class']) for r in swaps]}"
