@@ -45,6 +45,16 @@ self.onmessage = async (event: MessageEvent<{ id: number; method: string; args?:
       case 'buildDailyTimetable':
         result = db.buildDailyTimetable(args[0] as string, args[1] as string[]);
         break;
+      case 'getNamedQueryPresets':
+        result = db.getNamedQueryPresets();
+        break;
+      case 'runReadOnlyPlayground':
+        result = db.runReadOnlyPlayground(
+          args[0] as string,
+          (args[1] as Record<string, unknown> | undefined) ?? {},
+          (args[2] as 'run' | 'explain' | 'profile' | undefined) ?? 'run'
+        );
+        break;
       case 'getAllBrands':
         result = db.getAllBrands();
         break;

@@ -87,13 +87,24 @@ try {
   }
   await assertNoSeriousViolations(page, 'Checker + Guided Tour');
 
-  // Verify 3-step guided tour (Grandpa -> See clash -> Apply swap)
+  // Verify 3-step guided tour (Grandpa -> See clash -> Apply swap) + 1-click Undo
   await page.locator('[data-testid="tour-step-1-cta"]').click();
   await page.locator('[data-testid="tour-step-2-cta"]').click();
   await page.locator('[data-testid="tour-step-3-cta"]').click();
   await page.waitForSelector('[data-testid="swap-diff-banner"]', { timeout: 10000 });
+  await page.locator('[data-testid="swap-undo-btn"]').click();
   await page.locator('[data-testid="tour-done-btn"]').click();
-  console.log('  ✓ 3-step Guided Tour (Grandpa -> see clash -> Apply swap) passed');
+  console.log('  ✓ 3-step Guided Tour + 1-click Swap Undo passed');
+
+  // Verify hop-by-hop path playback & "Why a graph?" live side-by-side comparison
+  await page.locator('[data-testid="play-path-btn"]').first().click();
+  await page.waitForSelector('[data-testid="path-hop-caption"]', { timeout: 5000 });
+  await page.locator('[data-testid="play-path-btn"]').first().click();
+  await page.locator('[data-testid="why-graph-toggle"]').click();
+  await page.waitForSelector('[data-testid="why-graph-panel"]', { timeout: 5000 });
+  await assertNoSeriousViolations(page, 'Why a Graph? Comparison');
+  await page.locator('[data-testid="why-graph-toggle"]').click();
+  console.log('  ✓ Hop-by-hop path playback + Why a Graph? comparison passed');
 
   // Verify Indian diet food chips are rendered and tappable
   await page.waitForSelector('[data-testid="food-chip-dairy"]', { timeout: 10000 });
@@ -149,6 +160,14 @@ try {
   await page.locator('[data-testid="ask-assistant-btn"]').click();
   await page.waitForSelector('#caregiver-ask-title', { timeout: 10000 });
   await assertNoSeriousViolations(page, 'Caregiver Assistant Modal');
+  await page.keyboard.press('Escape');
+
+  // 7. Read-Only Cypher Playground modal (Run + EXPLAIN)
+  await page.locator('[data-testid="cypher-playground-btn"]').click();
+  await page.waitForSelector('#cypher-playground-title', { timeout: 10000 });
+  await page.locator('[data-testid="playground-explain-btn"]').click();
+  await page.waitForSelector('[data-testid="playground-output"]', { timeout: 10000 });
+  await assertNoSeriousViolations(page, 'Cypher Playground Modal');
   await page.keyboard.press('Escape');
 
   console.log('ALL Playwright + axe accessibility & keyboard checks PASSED (0 serious/critical).');

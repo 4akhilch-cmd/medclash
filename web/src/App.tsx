@@ -31,14 +31,20 @@ import type { BrandSummary, FoodItem, PersonItem, TimetableResult } from './type
 import { BrandSearch } from './components/BrandSearch';
 import { CaregiverAskDrawer } from './components/CaregiverAskDrawer';
 import { ClashCard } from './components/ClashCard';
+import { CypherPlaygroundDrawer } from './components/CypherPlaygroundDrawer';
 import { DoctorVisitSheet } from './components/DoctorVisitSheet';
 import { GuidedTour, TOUR_STORAGE_KEY, type TourStep } from './components/GuidedTour';
 import { SaferSwapCard } from './components/SaferSwapCard';
 import { ShareCardModal } from './components/ShareCardModal';
 import { StripScanner } from './components/StripScanner';
-import { TimetableView } from './components/TimetableView';
 
 const GraphExplorer = lazy(() => import('./components/GraphExplorer'));
+const TimetableView = lazy(() =>
+  import('./components/TimetableView').then((m) => ({ default: m.TimetableView }))
+);
+const WhyGraphCompare = lazy(() =>
+  import('./components/WhyGraphCompare').then((m) => ({ default: m.WhyGraphCompare }))
+);
 
 function handleTabListKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
   if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') {
@@ -79,6 +85,7 @@ export function App() {
   const lastTimetableSigRef = useRef<string>('');
 
   const [activeTab, setActiveTab] = useState<'checker' | 'schedule' | 'explorer'>('checker');
+  const [showWhyGraph, setShowWhyGraph] = useState(false);
   const [activePerson, setActivePerson] = useState<string>('Grandpa');
   const [selectedBrandKeys, setSelectedBrandKeys] = useState<string[]>([]);
   const [selectedFoodKeys, setSelectedFoodKeys] = useState<string[]>([]);
@@ -775,6 +782,14 @@ export function App() {
                 <Download size={13} aria-hidden="true" />
                 Download Cypher
               </button>
+              {db && (
+                <CypherPlaygroundDrawer
+                  db={db}
+                  selectedBrandKeys={selectedBrandKeys}
+                  selectedFoodKeys={selectedFoodKeys}
+                  activePerson={activePerson}
+                />
+              )}
               {storageMode === 'opfs' && (
                 <button
                   type="button"
@@ -943,7 +958,16 @@ export function App() {
 
           {activeTab === 'schedule' ? (
             <div id="panel-schedule" role="tabpanel" aria-labelledby="tab-schedule">
-              <TimetableView timetable={timetable} lang={lang} />
+              <Suspense
+                fallback={
+                  <div className="empty-state-card" role="status">
+                    <div className="spinner" aria-hidden="true" />
+                    <p>Loading Daily Schedule…</p>
+                  </div>
+                }
+              >
+                <TimetableView timetable={timetable} lang={lang} />
+              </Suspense>
             </div>
           ) : activeTab === 'explorer' ? (
             <div id="panel-explorer" role="tabpanel" aria-labelledby="tab-explorer">
@@ -983,11 +1007,35 @@ export function App() {
                     <strong>{checkResult.swaps.length}</strong> {t.metricSwaps}
                   </div>
                 </div>
-                <span className="query-timing">
-                  <Activity size={13} aria-hidden="true" />
-                  {t.checkedIn(checkResult.elapsedMs)}
-                </span>
+                <div className="summary-right-controls">
+                  <button
+                    type="button"
+                    className={`why-graph-toggle-btn ${showWhyGraph ? 'is-active' : ''}`}
+                    data-testid="why-graph-toggle"
+                    aria-pressed={showWhyGraph}
+                    disabled={selectedBrandKeys.length === 0}
+                    onClick={() => setShowWhyGraph((s) => !s)}
+                  >
+                    <Sparkles size={13} aria-hidden="true" />
+                    Why a graph?
+                  </button>
+                  <span className="query-timing">
+                    <Activity size={13} aria-hidden="true" />
+                    {t.checkedIn(checkResult.elapsedMs)}
+                  </span>
+                </div>
               </div>
+
+              {showWhyGraph && selectedBrandKeys.length > 0 && (
+                <Suspense fallback={null}>
+                  <WhyGraphCompare
+                    clashes={checkResult.clashes}
+                    swaps={checkResult.swaps}
+                    elapsedMs={checkResult.elapsedMs}
+                    lang={lang}
+                  />
+                </Suspense>
+              )}
 
               {lastSwapDiff && (
                 <div className="swap-diff-banner" data-testid="swap-diff-banner" role="status">
@@ -1008,7 +1056,12 @@ export function App() {
                       </span>
                     </div>
                   </div>
-                  <button type="button" className="swap-undo-btn" onClick={handleUndoSwap}>
+                  <button
+                    type="button"
+                    className="swap-undo-btn"
+                    data-testid="swap-undo-btn"
+                    onClick={handleUndoSwap}
+                  >
                     <RotateCcw size={13} aria-hidden="true" />
                     Undo
                   </button>

@@ -8,7 +8,7 @@
 
 ## Use case
 
-In India, millions of family caregivers manage 5+ daily medicines for elderly parents across prescriptions and over-the-counter strips. The same active ingredient hides behind completely different brand names — **Dolo 650**, **Crocin Cold & Flu**, and **Sinarest** all contain **Paracetamol**, and accidental doubling is a leading cause of avoidable liver toxicity. Western interaction checkers don't recognize Indian brand names, and general-purpose chatbots hallucinate medical advice without showing their working.
+In India, [49% of adults aged 60+ experience polypharmacy](https://pmc.ncbi.nlm.nih.gov/articles/PMC8173298/), [53.57% self-medicate](https://pmc.ncbi.nlm.nih.gov/articles/PMC7579319/), and CDSCO has banned hundreds of irrational fixed-dose combinations ([156 more in August 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11970505/)). In MedClash's curated dataset alone, **69 of 824 Indian brands** contain Paracetamol under different names — so buying **Dolo 650** and **Sinarest** at separate counters can quietly reach **4,100 mg/day** (above the [4,000 mg/day FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information)) unless a graph (`Brand → Ingredient → Enzyme / DrugClass`) exposes the path.
 
 MedClash solves this with a local, offline-first property graph built on **Relate by Neo4j**:
 - **Caregiver browser app (`@relate/relate-wasm`):** Fuzzy-search Indian brand names, toggle foods (grapefruit, alcohol), switch household members (Grandpa, Mom, Dad), inspect every clash as a Cytoscape.js graph path with **"Show Cypher"** and FDA source links, and view zero-clash alternatives.

@@ -97,6 +97,35 @@ export interface TimetableResult {
   elapsedMs: number;
 }
 
+export type PlaygroundMode = 'run' | 'explain' | 'profile';
+
+export interface PlaygroundPlanNode {
+  operator?: string;
+  details?: string;
+  children?: PlaygroundPlanNode[];
+}
+
+export interface PlaygroundResult {
+  mode: PlaygroundMode;
+  columns: string[];
+  rows: Record<string, unknown>[];
+  elapsedMs: number;
+  parseMs: number;
+  planMs: number;
+  executeMs: number;
+  operators: string[];
+  planRoot?: PlaygroundPlanNode;
+  error?: string;
+}
+
+export interface NamedQueryPreset {
+  id: string;
+  label: string;
+  description: string;
+  cypher: string;
+  source: string;
+}
+
 export interface SaferSwapItem {
   forBrand: string;
   forBrandKey: string;

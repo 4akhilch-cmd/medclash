@@ -5,7 +5,10 @@ import type {
   ClashItem,
   FoodItem,
   GraphStats,
+  NamedQueryPreset,
   PersonItem,
+  PlaygroundMode,
+  PlaygroundResult,
   SaferSwapItem,
   SubgraphData,
   TimetableResult,
@@ -43,6 +46,12 @@ export interface MedClashWorkerClient {
   listPeople(): Promise<PersonItem[]>;
   checkCabinet(brandKeys: string[], foodKeys: string[]): Promise<CheckCabinetResult>;
   buildDailyTimetable(personName: string, brandKeys: string[]): Promise<TimetableResult>;
+  getNamedQueryPresets(): Promise<NamedQueryPreset[]>;
+  runReadOnlyPlayground(
+    cypher: string,
+    params?: Record<string, unknown>,
+    mode?: PlaygroundMode
+  ): Promise<PlaygroundResult>;
   getCabinetSubgraph(brandKeys: string[], foodKeys: string[]): Promise<SubgraphData>;
   expandNodeNeighbours(label: string, name: string): Promise<SubgraphData>;
   extractOcrBrands(ocrText: string, maxMatches?: number): Promise<OcrBrandMatch[]>;
@@ -113,6 +122,9 @@ export function bootWorkerClient(): Promise<{ client: MedClashWorkerClient; boot
         call<CheckCabinetResult>('checkCabinet', brandKeys, foodKeys),
       buildDailyTimetable: (personName, brandKeys) =>
         call<TimetableResult>('buildDailyTimetable', personName, brandKeys),
+      getNamedQueryPresets: () => call<NamedQueryPreset[]>('getNamedQueryPresets'),
+      runReadOnlyPlayground: (cypher, params = {}, mode = 'run') =>
+        call<PlaygroundResult>('runReadOnlyPlayground', cypher, params, mode),
       getCabinetSubgraph: (brandKeys, foodKeys) =>
         call<SubgraphData>('getCabinetSubgraph', brandKeys, foodKeys),
       expandNodeNeighbours: (label, name) =>

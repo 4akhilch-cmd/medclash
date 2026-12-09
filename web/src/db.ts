@@ -16,8 +16,11 @@ import type {
   FoodItem,
   GraphStats,
   IngredientBrandGroup,
+  NamedQueryPreset,
   PathStep,
   PersonItem,
+  PlaygroundMode,
+  PlaygroundResult,
   QueryTelemetry,
   SaferSwapItem,
   SubgraphData,
@@ -749,6 +752,135 @@ export class MedClashDb {
       swaps: swaps.slice(0, 6),
       elapsedMs: Math.round((performance.now() - t0) * 10) / 10,
     };
+  }
+
+  public getNamedQueryPresets(): NamedQueryPreset[] {
+    const defs: { id: string; label: string; description: string }[] = [
+      {
+        id: 'duplicate_ingredient',
+        label: 'Duplicate Ingredient',
+        description: '2-hop Brand → Ingredient ← Brand + daily mg sum',
+      },
+      {
+        id: 'blocked_escape',
+        label: 'Blocked Escape Route',
+        description: 'Multi-enzyme all() clearance trap across cabinet',
+      },
+      {
+        id: 'safer_swap',
+        label: 'Verified Swap (NOT EXISTS)',
+        description: 'Finds alternatives with zero clash paths in our data',
+      },
+      {
+        id: 'enzyme_clash',
+        label: 'CYP Enzyme Clash',
+        description: 'Multi-label Ingredient|Food CYP inhibitor/inducer path',
+      },
+      {
+        id: 'timetable',
+        label: 'Daily Schedule (SPACE_APART)',
+        description: 'Fetches TAKES + drug/food SPACE_APART constraints',
+      },
+      {
+        id: 'find_brand_hybrid',
+        label: 'Hybrid Vector + Fulltext',
+        description: '64-dim cosine vector SEARCH + FULLTEXT brand lookup',
+      },
+    ];
+    return defs
+      .map((d) => {
+        const q = this.getQuery(d.id);
+        return {
+          ...d,
+          cypher: q.cypher,
+          source: q.source,
+        };
+      })
+      .filter((p) => Boolean(p.cypher));
+  }
+
+  public runReadOnlyPlayground(
+    cypher: string,
+    params: Record<string, unknown> = {},
+    mode: PlaygroundMode = 'run'
+  ): PlaygroundResult {
+    const trimmed = cypher.trim();
+    if (!trimmed) {
+      return {
+        mode,
+        columns: [],
+        rows: [],
+        elapsedMs: 0,
+        parseMs: 0,
+        planMs: 0,
+        executeMs: 0,
+        operators: [],
+        error: 'Enter a read-only Cypher query to execute.',
+      };
+    }
+
+    // Strip single-line comments and string literals before checking write keywords
+    const stripped = trimmed
+      .replace(/\/\/[^\n]*/g, ' ')
+      .replace(/'(?:\\.|[^'\\])*'/g, "''")
+      .replace(/"(?:\\.|[^"\\])*"/g, '""');
+
+    const WRITE_RE = /\b(CREATE|MERGE|DELETE|DETACH|SET|REMOVE|DROP|LOAD\s+CSV|ALTER|RENAME)\b/i;
+    if (WRITE_RE.test(stripped)) {
+      return {
+        mode,
+        columns: [],
+        rows: [],
+        elapsedMs: 0,
+        parseMs: 0,
+        planMs: 0,
+        executeMs: 0,
+        operators: [],
+        error: 'Read-only playground: write statements (CREATE/MERGE/DELETE/SET/DROP) are blocked.',
+      };
+    }
+
+    if (/\bSEARCH\b/i.test(stripped) || /\bFULLTEXT\b/i.test(stripped)) {
+      this.ensureSearchIndexes();
+    }
+
+    const strippedLeading = trimmed.replace(/^(?:EXPLAIN|PROFILE)\s+/i, '');
+    const execCypher =
+      mode === 'explain'
+        ? `EXPLAIN ${strippedLeading}`
+        : mode === 'profile'
+          ? `PROFILE ${strippedLeading}`
+          : strippedLeading;
+
+    const t0 = performance.now();
+    try {
+      const env = this.run(execCypher, Object.keys(params).length > 0 ? params : undefined);
+      const tel = extractTelemetry(env);
+      const wallMs = Math.round((performance.now() - t0) * 100) / 100;
+      return {
+        mode,
+        columns: env.columns ?? [],
+        rows: (env.rows ?? []).slice(0, 50),
+        elapsedMs: tel.elapsedMs || wallMs,
+        parseMs: tel.parseMs,
+        planMs: tel.planMs,
+        executeMs: tel.executeMs,
+        operators: tel.operators,
+        planRoot: env.plan?.root,
+      };
+    } catch (err) {
+      return {
+        mode,
+        columns: [],
+        rows: [],
+        elapsedMs: Math.round((performance.now() - t0) * 100) / 100,
+        parseMs: 0,
+        planMs: 0,
+        executeMs: 0,
+        operators: [],
+        error: err instanceof Error ? err.message : String(err),
+      };
+    }
   }
 
   public buildDailyTimetable(personName: string, brandKeys: string[]): TimetableResult {

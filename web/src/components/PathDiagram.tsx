@@ -1,4 +1,5 @@
-import { useId } from 'react';
+import { useEffect, useId, useState } from 'react';
+import { Play, Square } from 'lucide-react';
 import type { PathNodeStep, PathStep, Severity } from '../types';
 
 interface PathDiagramProps {
@@ -22,11 +23,13 @@ function isNodeStep(step: PathStep): step is PathNodeStep {
 }
 
 /**
- * Crisp zero-overhead SVG multi-hop path diagram for clash cards.
- * Keeps Cytoscape (451 KB) 100% lazy-loaded for the interactive Graph Explorer tab.
+ * Crisp zero-overhead SVG multi-hop path diagram for clash cards with
+ * interactive hop-by-hop animated path playback (Brand -> Ingredient -> Enzyme <- Food).
  */
 export function PathDiagram({ path, severity, height = 148 }: PathDiagramProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const [playing, setPlaying] = useState(false);
+  const [activeHop, setActiveHop] = useState<number>(-1);
 
   const nodeSteps: { step: PathNodeStep; stepIndex: number; width: number; x: number }[] = [];
   const gap = 112;
@@ -42,6 +45,25 @@ export function PathDiagram({ path, severity, height = 148 }: PathDiagramProps) 
     }
   }
 
+  const totalHops = Math.max(0, nodeSteps.length - 1);
+
+  useEffect(() => {
+    if (!playing || totalHops === 0) return;
+    setActiveHop(0);
+    let current = 0;
+    const interval = window.setInterval(() => {
+      current += 1;
+      if (current > totalHops) {
+        window.clearInterval(interval);
+        setPlaying(false);
+        setActiveHop(-1);
+      } else {
+        setActiveHop(current);
+      }
+    }, 600);
+    return () => window.clearInterval(interval);
+  }, [playing, totalHops]);
+
   const svgWidth = Math.max(360, cursorX - gap + 16);
   const nodeH = 58;
   const centerY = Math.round(height / 2) + 6;
@@ -56,8 +78,47 @@ export function PathDiagram({ path, severity, height = 148 }: PathDiagramProps) 
     })
     .join(' ');
 
+  const currentHopCaption = (() => {
+    if (!playing || activeHop < 0 || activeHop >= totalHops) return null;
+    const left = nodeSteps[activeHop];
+    const right = nodeSteps[activeHop + 1];
+    if (!left || !right) return null;
+    const mid = path[left.stepIndex + 1];
+    const rawRel = mid && 'rel' in mid ? mid.rel : 'RELATED';
+    const isIn = (mid && 'dir' in mid && mid.dir === 'in') || rawRel.endsWith('_REV');
+    const cleanRel = rawRel.endsWith('_REV') ? rawRel.slice(0, -4) : rawRel;
+    return `Hop ${activeHop + 1}/${totalHops}: ${left.step.name} ${isIn ? `←${cleanRel}─` : `─${cleanRel}→`} ${right.step.name}`;
+  })();
+
   return (
     <div className="path-diagram-wrap">
+      <div className="path-diagram-toolbar">
+        {totalHops > 0 && (
+          <button
+            type="button"
+            className={`path-play-btn ${playing ? 'is-playing' : ''}`}
+            data-testid="play-path-btn"
+            aria-pressed={playing}
+            onClick={() => {
+              if (playing) {
+                setPlaying(false);
+                setActiveHop(-1);
+              } else {
+                setPlaying(true);
+              }
+            }}
+          >
+            {playing ? <Square size={11} aria-hidden="true" /> : <Play size={11} aria-hidden="true" />}
+            <span>{playing ? 'Stop playback' : 'Play path'}</span>
+          </button>
+        )}
+        {currentHopCaption && (
+          <span className="path-hop-caption" role="status" data-testid="path-hop-caption">
+            {currentHopCaption}
+          </span>
+        )}
+      </div>
+
       <div
         className="path-diagram-scroll"
         tabIndex={0}
@@ -103,6 +164,17 @@ export function PathDiagram({ path, severity, height = 148 }: PathDiagramProps) 
               >
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
               </marker>
+              <marker
+                id={`arrow-active-${uid}`}
+                viewBox="0 0 10 10"
+                refX="8"
+                refY="5"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488" />
+              </marker>
             </defs>
 
             {/* Edges */}
@@ -119,13 +191,22 @@ export function PathDiagram({ path, severity, height = 148 }: PathDiagramProps) 
                 cleanRel === 'INTERACTS_WITH' ||
                 cleanRel === 'INHIBITS' ||
                 cleanRel === 'INDUCES' ||
-                cleanRel === 'METABOLIZED_BY';
-              const stroke = isClashEdge
-                ? severity === 'major'
-                  ? '#e11d48'
-                  : '#d97706'
-                : '#64748b';
-              const marker = isClashEdge ? `url(#arrow-clash-${uid})` : `url(#arrow-neutral-${uid})`;
+                cleanRel === 'METABOLIZED_BY' ||
+                cleanRel === 'SPACE_APART';
+              const isLitEdge = playing && i === activeHop;
+              const isVisitedEdge = !playing || i <= activeHop;
+              const stroke = isLitEdge
+                ? '#0d9488'
+                : isClashEdge
+                  ? severity === 'major'
+                    ? '#e11d48'
+                    : '#d97706'
+                  : '#64748b';
+              const marker = isLitEdge
+                ? `url(#arrow-active-${uid})`
+                : isClashEdge
+                  ? `url(#arrow-clash-${uid})`
+                  : `url(#arrow-neutral-${uid})`;
 
               const x1 = isIncoming ? right.x - 4 : left.x + left.width + 4;
               const x2 = isIncoming ? left.x + left.width + 4 : right.x - 4;
@@ -133,14 +214,14 @@ export function PathDiagram({ path, severity, height = 148 }: PathDiagramProps) 
               const badgeW = Math.min(gap + 14, Math.max(58, label.length * 6 + 14));
 
               return (
-                <g key={`e-${i}`}>
+                <g key={`e-${i}`} opacity={isVisitedEdge ? 1 : 0.25}>
                   <line
                     x1={x1}
                     y1={centerY}
                     x2={x2}
                     y2={centerY}
                     stroke={stroke}
-                    strokeWidth={2.5}
+                    strokeWidth={isLitEdge ? 4 : 2.5}
                     markerEnd={marker}
                   />
                   <rect
@@ -149,9 +230,9 @@ export function PathDiagram({ path, severity, height = 148 }: PathDiagramProps) 
                     width={badgeW}
                     height={19}
                     rx={5}
-                    fill="#ffffff"
-                    stroke="#e2e8f0"
-                    strokeWidth={1}
+                    fill={isLitEdge ? '#f0fdfa' : '#ffffff'}
+                    stroke={isLitEdge ? '#0d9488' : '#e2e8f0'}
+                    strokeWidth={isLitEdge ? 1.5 : 1}
                   />
                   <text
                     x={midX}
@@ -160,7 +241,7 @@ export function PathDiagram({ path, severity, height = 148 }: PathDiagramProps) 
                     fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
                     fontSize="9"
                     fontWeight="700"
-                    fill="#334155"
+                    fill={isLitEdge ? '#0f766e' : '#334155'}
                   >
                     {label.length > 18 ? `${label.slice(0, 17)}…` : label}
                   </text>
@@ -175,11 +256,25 @@ export function PathDiagram({ path, severity, height = 148 }: PathDiagramProps) 
                 border: '#1e293b',
                 text: '#ffffff',
               };
+              const isCurrentNode = playing && (idx === activeHop || idx === activeHop + 1);
+              const isVisitedNode = !playing || idx <= activeHop + 1;
               const cx = n.x + n.width / 2;
               const displayName =
                 n.step.name.length > 20 ? `${n.step.name.slice(0, 19)}…` : n.step.name;
               return (
-                <g key={`n-${idx}`}>
+                <g key={`n-${idx}`} opacity={isVisitedNode ? 1 : 0.3}>
+                  {isCurrentNode && (
+                    <rect
+                      x={n.x - 4}
+                      y={nodeY - 4}
+                      width={n.width + 8}
+                      height={nodeH + 8}
+                      rx={n.step.label === 'Enzyme' ? 21 : 13}
+                      fill="none"
+                      stroke="#fbbf24"
+                      strokeWidth={3}
+                    />
+                  )}
                   <rect
                     x={n.x}
                     y={nodeY}
@@ -187,8 +282,8 @@ export function PathDiagram({ path, severity, height = 148 }: PathDiagramProps) 
                     height={nodeH}
                     rx={n.step.label === 'Enzyme' ? 18 : 10}
                     fill={style.bg}
-                    stroke={style.border}
-                    strokeWidth={2}
+                    stroke={isCurrentNode ? '#fbbf24' : style.border}
+                    strokeWidth={isCurrentNode ? 2.5 : 2}
                   />
                   <text
                     x={cx}
@@ -222,9 +317,13 @@ export function PathDiagram({ path, severity, height = 148 }: PathDiagramProps) 
 
       <div className="path-breadcrumb" aria-hidden="true">
         {path.map((step, idx) => {
+          const isLitStep = playing && Math.floor(idx / 2) === activeHop;
           if ('label' in step) {
             return (
-              <span key={idx} className={`crumb-node crumb-${step.label.toLowerCase()}`}>
+              <span
+                key={idx}
+                className={`crumb-node crumb-${step.label.toLowerCase()} ${isLitStep ? 'is-hop-lit' : ''}`}
+              >
                 <span className="crumb-label">{step.label}</span> {step.name}
               </span>
             );
@@ -232,7 +331,7 @@ export function PathDiagram({ path, severity, height = 148 }: PathDiagramProps) 
           const isIn = step.dir === 'in' || step.rel.endsWith('_REV');
           const clean = step.rel.endsWith('_REV') ? step.rel.slice(0, -4) : step.rel;
           return (
-            <span key={idx} className="crumb-rel">
+            <span key={idx} className={`crumb-rel ${isLitStep ? 'is-hop-lit' : ''}`}>
               {isIn ? `←${clean}─` : `─${clean}→`}
             </span>
           );

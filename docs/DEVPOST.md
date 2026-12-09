@@ -11,9 +11,11 @@ Spot hidden Indian medicine clashes as Relate graph paths
 
 ## Inspiration
 
-*[FOUNDER STORY PLACEHOLDER: Insert 2–3 sentences about the real moment in your family — e.g., checking your grandparent's or parent's medicine box and discovering two different Indian brand strips with the same active ingredient or a hidden interaction.]*
+Buy **Dolo 650** (650 mg) for fever and **Sinarest** (500 mg) for a cold at two Indian pharmacies and nothing on the strip names warns you both contain **Paracetamol**. Taken at labeled frequency (4× and 3× daily), they reach **4,100 mg/day** — above the [4,000 mg/day FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information). In MedClash's own curated dataset ([`data/medclash.rl`](../data/medclash.rl)), **69 of 824 Indian brands** contain Paracetamol under different names.
 
-Across India, family caregivers routinely juggle 5+ daily medicines for elderly parents across prescriptions and OTC strips. **Dolo 650**, **Crocin Cold & Flu**, and **Sinarest** carry completely different brand names, yet all three contain **Paracetamol** — making it alarmingly easy to cross the 4,000 mg/day FDA adult limit without realizing it. Western checkers don't recognize Indian brands, flat drug tables miss multi-hop enzyme pathways, and general chatbots guess without showing their working.
+Across India, this overlap is structural: a national meta-analysis of adults aged 60+ found [49% polypharmacy, 31% hyperpolypharmacy, and 28% potentially inappropriate medication use](https://pmc.ncbi.nlm.nih.gov/articles/PMC8173298/) (35% over age 70). Meanwhile, [53.57% self-medicate](https://pmc.ncbi.nlm.nih.gov/articles/PMC7579319/) alongside brand-written prescriptions from multiple doctors, while CDSCO has repeatedly banned irrational fixed-dose combinations — [344 in 2016, 328 in 2018, and 156 more in August 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11970505/).
+
+Flat pairwise tables miss brand aliases, multi-ingredient FDCs, and liver-enzyme pathways. A property graph (`Brand → Ingredient → Enzyme / DrugClass / Food`) matches the real pharmacology — turning hidden clashes into verifiable paths.
 
 ---
 

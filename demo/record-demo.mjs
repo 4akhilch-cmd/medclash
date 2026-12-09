@@ -166,6 +166,11 @@ try {
   // 1. DEVREL OPENING HOOK (0–24s): Scan Dolo 650 + Sinarest strips -> red Paracetamol clash -> Hindi toggle
   await page.goto(BASE_URL, { waitUntil: 'networkidle' });
   await page.waitForSelector('.clash-card', { timeout: 25000 });
+  const skipTourBtn = page.locator('[data-testid="tour-skip-btn"]');
+  if (await skipTourBtn.count()) {
+    await skipTourBtn.click();
+    await sleep(400);
+  }
   // Switch to clean Custom cabinet to start the live caregiver strip scan hook
   await page.locator('.household-btn', { hasText: 'Custom' }).click();
   await sleep(600);
@@ -197,85 +202,91 @@ try {
 
   await setCaption(
     page,
-    '2 · Hidden Clash Exposed',
-    'Instant red Relate graph path: Dolo 650 —CONTAINS→ Paracetamol ←CONTAINS— Sinarest (1150 mg/dose; easy to breach 4,000 mg/day). Now switch to हिन्दी!'
+    '2 · Hidden Clash + Hop Playback',
+    'Instant Relate graph path: Dolo 650 —CONTAINS→ Paracetamol ←CONTAINS— Sinarest (1150 mg/dose). Watch hop-by-hop playback & switch to हिन्दी!'
   );
-  await sleep(4500);
+  const playPathBtn = page.locator('[data-testid="play-path-btn"]').first();
+  if (await playPathBtn.count()) {
+    await playPathBtn.click();
+  }
+  await sleep(3200);
 
   await page.locator('[data-testid="lang-btn-hi"]').click();
-  await sleep(4200);
+  await sleep(3400);
   await page.locator('[data-testid="lang-btn-en"]').click();
-  await sleep(1000);
+  await sleep(800);
 
-  // 2. DAD + GRAPEFRUIT -> UNDER THE HOOD + SHOW CYPHER + APPLY SWAP (24–50s)
+  // 2. DAD + GRAPEFRUIT -> WHY A GRAPH? + APPLY SWAP (24–52s)
   await setCaption(
     page,
-    '3 · Dad + Grapefruit (CYP3A4)',
-    "Switch to Dad's cabinet and toggle Grapefruit juice — Relate traces the 3-hop CYP3A4 enzyme path with real engine timings & planner operators."
+    '3 · Why a Graph? (Flat Table vs Relate)',
+    "Switch to Dad + Grapefruit juice — toggle 'Why a graph?' to see live what a 1-hop pairwise table misses vs Relate's multi-hop paths."
   );
   await page.locator('.household-btn', { hasText: 'Dad' }).click();
-  await sleep(1200);
-  await page.locator('.food-chip', { hasText: /Grapefruit/i }).first().click();
-  await sleep(2500);
-
-  const enginePill = page.locator('[data-testid="under-the-hood-pill"]').first();
-  if (await enginePill.count()) {
-    await enginePill.click();
-    await sleep(2800);
-  }
-  const cypherBtn = page.locator('.clash-card .cypher-toggle-btn').first();
-  await cypherBtn.click();
-  await sleep(3600);
-  await cypherBtn.click();
+  await sleep(1000);
+  await page.locator('[data-testid="food-chip-grapefruitjuice"]').click();
+  await sleep(1800);
+  await page.locator('[data-testid="why-graph-toggle"]').click();
+  await sleep(4200);
+  await page.locator('[data-testid="why-graph-toggle"]').click();
+  await sleep(600);
 
   const swapSection = page.locator('.swaps-section');
   if (await swapSection.count()) {
     await swapSection.scrollIntoViewIfNeeded();
     await setCaption(
       page,
-      '4 · Apply Swap (NOT EXISTS)',
+      '4 · Apply Swap (NOT EXISTS) + 1-Click Undo',
       'Relate NOT EXISTS filtering verifies Atorva 10 → Rosuvas 10. Click "Apply swap" and watch the clash count drop live!'
     );
-    await sleep(3500);
+    await sleep(2800);
     await page.locator('.swap-apply-btn').first().click();
-    await sleep(5500);
+    await sleep(4200);
   }
 
-  // 3. CAREGIVER ASSISTANT + TRANSACTIONAL MEMORY (50–68s)
+  // 3. DAILY SCHEDULE + CYPHER PLAYGROUND (52–72s)
+  await page.locator('#tab-schedule').click();
   await setCaption(
     page,
-    '5 · Caregiver Assistant + OPFS',
-    'Ask "Mom started Crocin Cold & Flu" — writes a live (Mom)-[:TAKES]->(Crocin Cold & Flu) edge in Relate WASM + OPFS and re-checks clashes.'
+    '5 · Graph-Driven Daily Schedule',
+    'queries/timetable.cypher solves a 5-slot Indian household schedule honoring every SPACE_APART drug & meal rule — with verbatim graph paths.'
   );
-  await page.locator('[data-testid="ask-assistant-btn"]').click();
-  await sleep(1600);
-  await page.locator('[data-testid="ask-example-2"]').click();
-  await page.waitForSelector('[data-testid="ask-answer-card"]', { timeout: 10000 });
-  await sleep(6000);
-  await page.keyboard.press('Escape');
-  await sleep(1000);
+  await sleep(3800);
 
-  // 4. DOCTOR VISIT SHEET + WHATSAPP COPY (68–79s)
+  await page.locator('[data-testid="cypher-playground-btn"]').click();
+  await page.waitForSelector('#cypher-playground-title', { timeout: 10000 });
   await setCaption(
     page,
-    '6 · Doctor Visit Sheet',
-    'One-click printable Doctor Visit Sheet with every graph path, FDA source, and tailored questions — or copy as text for WhatsApp.'
+    '6 · Live Relate WASM Cypher Playground',
+    'Run, EXPLAIN, or PROFILE any read-only Cypher 25 query directly on the in-browser Relate WebAssembly graph.'
+  );
+  await page.locator('[data-testid="playground-explain-btn"]').click();
+  await page.waitForSelector('[data-testid="playground-output"]', { timeout: 10000 });
+  await sleep(3800);
+  await page.keyboard.press('Escape');
+  await sleep(600);
+
+  // 4. DOCTOR VISIT SHEET + WHATSAPP COPY (72–82s)
+  await setCaption(
+    page,
+    '7 · Doctor Visit Sheet + Share Card',
+    'One-click Doctor Visit Sheet (with Daily Schedule, graph paths & FDA sources) or WhatsApp PNG Share Card — 100% local in the browser.'
   );
   await page.locator('[data-testid="doctor-sheet-btn"]').click();
-  await sleep(2600);
+  await sleep(2400);
   await page.locator('[data-testid="copy-whatsapp-btn"]').click();
-  await sleep(3500);
+  await sleep(2600);
   await page.keyboard.press('Escape');
-  await sleep(800);
+  await sleep(600);
 
-  // 5. GRAPH EXPLORER CLOSING CARD (79–88s)
-  await page.locator('.view-tab-btn').nth(1).click();
+  // 5. GRAPH EXPLORER CLOSING CARD (82–90s)
+  await page.locator('#tab-explorer').click();
   await setCaption(
     page,
     'MedClash · Relate by Neo4j',
-    'One single-file .rl graph · 5 multi-hop rules · Hybrid FULLTEXT + VECTOR · Browser WASM + OPFS + CLI + MCP · Built with Google Antigravity.'
+    'Runs 100% in your browser on Relate (WebAssembly) · 800 Indian brands · Multi-hop paths · Daily Schedule · Built with Google Antigravity.'
   );
-  await sleep(7500);
+  await sleep(6500);
 
   await context.close();
   const rawVideoPath = await video.path();
