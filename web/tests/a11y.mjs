@@ -66,28 +66,59 @@ let browser;
 try {
   await waitForServer(BASE_URL);
   browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
 
-  console.log('Running Playwright + axe accessibility & keyboard audit...');
+  console.log('Running Playwright + axe accessibility, fold & keyboard audit...');
 
-  // 1. Checker view + Guided Tour + Hero
+  // 1. Checker view + Fold & Button-Count Targets on 1280x800
   await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('[data-testid="hero-tagline"]', { timeout: 10000 });
   const tagline = await page.locator('[data-testid="hero-tagline"]').textContent();
   if (!tagline?.includes('Runs 100% in your browser on Relate (WebAssembly). No account, no server.')) {
     throw new Error(`Hero tagline mismatch: ${tagline}`);
   }
-  await page.waitForSelector('.clash-card', { timeout: 25000 });
+  await page.waitForSelector('#first-clash-card', { timeout: 25000 });
+
+  const foldMetrics = await page.evaluate(() => {
+    const firstCard = document.querySelector('#first-clash-card');
+    const rect = firstCard?.getBoundingClientRect();
+    const visibleButtons = Array.from(document.querySelectorAll('button')).filter((btn) => {
+      const r = btn.getBoundingClientRect();
+      const style = window.getComputedStyle(btn);
+      return r.width > 0 && r.height > 0 && style.visibility !== 'hidden' && style.display !== 'none';
+    });
+    return {
+      firstCardTop: rect ? Math.round(rect.top) : 9999,
+      visibleButtonCount: visibleButtons.length,
+    };
+  });
+  console.log(
+    `  ✓ 1280x800 fold check: first clash card top=${foldMetrics.firstCardTop}px, visible buttons=${foldMetrics.visibleButtonCount}`
+  );
+  if (foldMetrics.firstCardTop >= 460) {
+    throw new Error(
+      `Expected first clash card above fold (< 460px) on 1280x800, got ${foldMetrics.firstCardTop}px`
+    );
+  }
+  if (foldMetrics.visibleButtonCount > 20) {
+    throw new Error(
+      `Expected <= 20 visible buttons on first load, got ${foldMetrics.visibleButtonCount}`
+    );
+  }
+
   // Keyboard: first Tab stop on page load must be the skip link
   await page.keyboard.press('Tab');
   const firstFocusedClass = await page.evaluate(() => document.activeElement?.className ?? '');
   if (!firstFocusedClass.includes('skip-link')) {
     throw new Error(`Expected first Tab focus on skip-link, got "${firstFocusedClass}"`);
   }
-  await assertNoSeriousViolations(page, 'Checker + Guided Tour');
+  await assertNoSeriousViolations(page, 'Checker (First Load 1280x800)');
 
-  // Verify 3-step guided tour (Grandpa -> See clash -> Apply swap) + 1-click Undo
+  // Launch 3-step guided tour from hero button (collapsed by default) + 1-click Undo
+  await page.locator('[data-testid="try-demo-btn"]').click();
+  await page.waitForSelector('[data-testid="tour-step-1-cta"]', { timeout: 5000 });
+  await assertNoSeriousViolations(page, 'Guided Tour');
   await page.locator('[data-testid="tour-step-1-cta"]').click();
   await page.locator('[data-testid="tour-step-2-cta"]').click();
   await page.locator('[data-testid="tour-step-3-cta"]').click();
@@ -106,10 +137,12 @@ try {
   await page.locator('[data-testid="why-graph-toggle"]').click();
   console.log('  ✓ Hop-by-hop path playback + Why a Graph? comparison passed');
 
-  // Verify Indian diet food chips are rendered and tappable
+  // Verify Indian diet food chips open cleanly from the collapsed food toggle
+  await page.locator('[data-testid="foods-toggle-btn"]').click();
   await page.waitForSelector('[data-testid="food-chip-dairy"]', { timeout: 10000 });
   await page.waitForSelector('[data-testid="food-chip-leafygreens"]', { timeout: 10000 });
   await page.waitForSelector('[data-testid="food-chip-caffeine"]', { timeout: 10000 });
+  await page.locator('[data-testid="foods-toggle-btn"]').click();
 
   // Keyboard navigation: ArrowRight on results tablist -> Daily Schedule -> Graph Explorer
   await page.locator('#tab-checker').focus();
@@ -133,18 +166,7 @@ try {
   await page.keyboard.press('Home');
   console.log('  ✓ Keyboard navigation (skip link + ArrowRight/Home tabs + Daily Schedule + Graph Explorer) passed');
 
-  // 3. Share Result PNG Card modal
-  await page.locator('[data-testid="share-result-btn"]').click();
-  await page.waitForSelector('[data-testid="share-card-preview-img"]', { timeout: 10000 });
-  const pngSrc = await page.locator('[data-testid="share-card-preview-img"]').getAttribute('src');
-  if (!pngSrc?.startsWith('data:image/png;base64,')) {
-    throw new Error('Expected Share Result modal to generate a data:image/png preview');
-  }
-  await assertNoSeriousViolations(page, 'Share Result PNG Modal');
-  await page.keyboard.press('Escape');
-  console.log('  ✓ Share Result PNG card generated & closed via Escape');
-
-  // 4. Doctor Visit Sheet modal + A4 Print PDF check
+  // 3. Unified Share / Doctor Sheet Modal (Doctor Visit Sheet + A4 PDF + Share PNG Card tab)
   await page.locator('[data-testid="doctor-sheet-btn"]').click();
   await page.waitForSelector('#doctor-visit-sheet-printable', { timeout: 10000 });
   await assertNoSeriousViolations(page, 'Doctor Visit Sheet Modal');
@@ -155,21 +177,31 @@ try {
     throw new Error(`Invalid A4 Doctor Visit Sheet PDF output (${pdfBuf.length} bytes)`);
   }
   console.log(`  ✓ A4 Doctor Visit Sheet PDF check passed (${Math.round(pdfBuf.length / 1024)} KB)`);
-  await page.keyboard.press('Escape');
 
-  // 5. Strip Scanner modal
+  await page.locator('[data-testid="sheet-tab-png"]').click();
+  await page.waitForSelector('[data-testid="share-card-preview-img"]', { timeout: 10000 });
+  const pngSrc = await page.locator('[data-testid="share-card-preview-img"]').getAttribute('src');
+  if (!pngSrc?.startsWith('data:image/png;base64,')) {
+    throw new Error('Expected Share PNG Card tab to generate a data:image/png preview');
+  }
+  await assertNoSeriousViolations(page, 'Share PNG Card Tab');
+  await page.keyboard.press('Escape');
+  console.log('  ✓ Unified Share / Doctor Sheet modal (Doctor tab + PNG tab) passed');
+
+  // 4. Strip Scanner modal
   await page.locator('[data-testid="scan-strip-btn"]').click();
   await page.waitForSelector('#strip-scanner-title', { timeout: 10000 });
   await assertNoSeriousViolations(page, 'Strip Scanner Modal');
   await page.keyboard.press('Escape');
 
-  // 6. Caregiver Assistant modal
+  // 5. Caregiver Assistant modal
   await page.locator('[data-testid="ask-assistant-btn"]').click();
   await page.waitForSelector('#caregiver-ask-title', { timeout: 10000 });
   await assertNoSeriousViolations(page, 'Caregiver Assistant Modal');
   await page.keyboard.press('Escape');
 
-  // 7. Read-Only Cypher Playground modal (Run + EXPLAIN)
+  // 6. Developer / Export menu -> Read-Only Cypher Playground modal (Run + EXPLAIN)
+  await page.locator('[data-testid="dev-export-summary"]').click();
   await page.locator('[data-testid="cypher-playground-btn"]').click();
   await page.waitForSelector('#cypher-playground-title', { timeout: 10000 });
   await page.locator('[data-testid="playground-explain-btn"]').click();
@@ -177,8 +209,27 @@ try {
   await assertNoSeriousViolations(page, 'Cypher Playground Modal');
   await page.keyboard.press('Escape');
 
+  // 7. Hindi localization check (0 leaked English controls)
+  await page.locator('[data-testid="lang-select"]').selectOption('hi');
+  const hiBodyText = await page.evaluate(() => document.body.innerText);
+  const leakedEnglish = [
+    'Share cabinet link',
+    'Download Cypher',
+    'Cypher Playground',
+    'Why a graph?',
+    'Ask Caregiver Assistant',
+    'In-memory',
+    'Saved on this device',
+  ].filter((phrase) => hiBodyText.includes(phrase));
+  if (leakedEnglish.length > 0) {
+    throw new Error(`Found untranslated English controls in Hindi mode: ${leakedEnglish.join(', ')}`);
+  }
+  await page.locator('[data-testid="lang-select"]').selectOption('en');
+  await page.locator('[data-testid="dev-export-summary"]').click();
+  console.log('  ✓ Hindi localization check passed (0 leaked English UI controls)');
+
   // 8. Elder / Large-Text Mode + Voice Search graceful fallback
-  await page.locator('[data-testid="elder-mode-toggle"]').click();
+  await page.locator('[data-testid="elder-mode-toggle"]').click({ force: true });
   const hasElderClass = await page.evaluate(() =>
     document.documentElement.classList.contains('elder-mode')
   );
@@ -186,10 +237,44 @@ try {
     throw new Error('Expected Elder/Large-Text mode to set html.elder-mode class');
   }
   await assertNoSeriousViolations(page, 'Elder / Large-Text Mode');
+  // Simulate a browser lacking Web Speech API (e.g., Firefox / Safari / restricted WebView)
+  await page.evaluate(() => {
+    delete window.SpeechRecognition;
+    delete window.webkitSpeechRecognition;
+  });
   await page.locator('[data-testid="voice-search-btn"]').click();
   await page.waitForSelector('[data-testid="voice-status-note"]', { timeout: 5000 });
-  await page.locator('[data-testid="elder-mode-toggle"]').click();
+  const voiceText = await page.locator('[data-testid="voice-status-note"]').textContent();
+  if (!voiceText?.toLowerCase().includes('not supported')) {
+    throw new Error(`Expected voice fallback message when Web Speech API is absent, got "${voiceText}"`);
+  }
+  await page.locator('[data-testid="elder-mode-toggle"]').click({ force: true });
   console.log('  ✓ Elder / Large-Text Mode + Voice Input fallback passed');
+
+  // 9. Mobile 390x844 fold & sticky "N clashes ↓" pill check
+  const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const mobilePage = await mobileCtx.newPage();
+  await mobilePage.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
+  await mobilePage.waitForSelector('#first-clash-card', { timeout: 25000 });
+  const mobileMetrics = await mobilePage.evaluate(() => {
+    const pill = document.querySelector('[data-testid="mobile-clash-jump-pill"]');
+    const rect = pill?.getBoundingClientRect();
+    return {
+      pillVisible: Boolean(rect && rect.width > 0 && rect.height > 0 && rect.bottom <= 844),
+      pillText: pill?.textContent?.trim() ?? '',
+      overflowPx: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
+    };
+  });
+  if (!mobileMetrics.pillVisible || !mobileMetrics.pillText.includes('clash')) {
+    throw new Error(`Expected visible mobile sticky clash pill on 390x844, got ${JSON.stringify(mobileMetrics)}`);
+  }
+  if (mobileMetrics.overflowPx > 1) {
+    throw new Error(`Mobile 390x844 horizontal overflow detected: ${mobileMetrics.overflowPx}px`);
+  }
+  await mobilePage.locator('[data-testid="mobile-clash-jump-pill"]').click();
+  await assertNoSeriousViolations(mobilePage, 'Mobile 390x844');
+  await mobileCtx.close();
+  console.log(`  ✓ Mobile 390x844 sticky "${mobileMetrics.pillText}" pill + 0px overflow passed`);
 
   // 9. Judge Mode (?judge=1) + 1-click live demos
   await page.goto(`${BASE_URL}/?judge=1`, { waitUntil: 'domcontentloaded' });

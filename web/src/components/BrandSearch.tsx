@@ -98,9 +98,7 @@ export function BrandSearch({
     };
     const SpeechRec = win.SpeechRecognition ?? win.webkitSpeechRecognition;
     if (!SpeechRec) {
-      setVoiceNote(
-        `Voice input (${VOICE_LOCALE[lang]}) is not supported in this browser — type a brand name or scan a strip instead.`
-      );
+      setVoiceNote(t.voiceUnsupported(VOICE_LOCALE[lang]));
       return;
     }
 
@@ -114,24 +112,24 @@ export function BrandSearch({
         if (transcript) {
           setQuery(transcript);
           setOpen(true);
-          setVoiceNote(`Heard (${VOICE_LOCALE[lang]}): "${transcript}"`);
+          setVoiceNote(t.voiceHeard(VOICE_LOCALE[lang], transcript));
           inputRef.current?.focus();
         }
       };
       rec.onerror = () => {
         setListening(false);
-        setVoiceNote('Could not capture voice audio — please type the medicine name or try again.');
+        setVoiceNote(t.voiceError);
       };
       rec.onend = () => {
         setListening(false);
       };
       recognitionRef.current = rec;
-      setVoiceNote(`Listening in ${VOICE_LOCALE[lang]}… say a brand like "Dolo 650"`);
+      setVoiceNote(t.voiceListening(VOICE_LOCALE[lang]));
       setListening(true);
       rec.start();
     } catch {
       setListening(false);
-      setVoiceNote('Voice input unavailable — please type the medicine name or scan a strip.');
+      setVoiceNote(t.voiceUnsupported(VOICE_LOCALE[lang]));
     }
   };
 

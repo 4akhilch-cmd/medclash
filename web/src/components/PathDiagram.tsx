@@ -1,11 +1,14 @@
 import { useEffect, useId, useState } from 'react';
 import { Play, Square } from 'lucide-react';
+import { STRINGS, type Lang } from '../i18n';
 import type { PathNodeStep, PathStep, Severity } from '../types';
 
 interface PathDiagramProps {
   path: PathStep[];
   severity: Severity;
   height?: number;
+  showPlayButton?: boolean;
+  lang?: Lang;
 }
 
 const NODE_COLORS: Record<string, { bg: string; border: string; text: string }> = {
@@ -26,7 +29,14 @@ function isNodeStep(step: PathStep): step is PathNodeStep {
  * Crisp zero-overhead SVG multi-hop path diagram for clash cards with
  * interactive hop-by-hop animated path playback (Brand -> Ingredient -> Enzyme <- Food).
  */
-export function PathDiagram({ path, severity, height = 148 }: PathDiagramProps) {
+export function PathDiagram({
+  path,
+  severity,
+  height = 148,
+  showPlayButton = true,
+  lang = 'en',
+}: PathDiagramProps) {
+  const t = STRINGS[lang];
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const [playing, setPlaying] = useState(false);
   const [activeHop, setActiveHop] = useState<number>(-1);
@@ -92,8 +102,8 @@ export function PathDiagram({ path, severity, height = 148 }: PathDiagramProps) 
 
   return (
     <div className="path-diagram-wrap">
-      <div className="path-diagram-toolbar">
-        {totalHops > 0 && (
+      {showPlayButton && totalHops > 0 && (
+        <div className="path-diagram-toolbar">
           <button
             type="button"
             className={`path-play-btn ${playing ? 'is-playing' : ''}`}
@@ -109,15 +119,15 @@ export function PathDiagram({ path, severity, height = 148 }: PathDiagramProps) 
             }}
           >
             {playing ? <Square size={11} aria-hidden="true" /> : <Play size={11} aria-hidden="true" />}
-            <span>{playing ? 'Stop playback' : 'Play path'}</span>
+            <span>{playing ? t.stopPlaybackBtn : t.playPathBtn}</span>
           </button>
-        )}
-        {currentHopCaption && (
-          <span className="path-hop-caption" role="status" data-testid="path-hop-caption">
-            {currentHopCaption}
-          </span>
-        )}
-      </div>
+          {currentHopCaption && (
+            <span className="path-hop-caption" role="status" data-testid="path-hop-caption">
+              {currentHopCaption}
+            </span>
+          )}
+        </div>
+      )}
 
       <div
         className="path-diagram-scroll"

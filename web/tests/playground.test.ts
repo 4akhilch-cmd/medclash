@@ -38,11 +38,39 @@ describe('Round 9: Read-Only Cypher Playground (Run / EXPLAIN / PROFILE)', () =>
     expect(profileRes.elapsedMs).toBeGreaterThanOrEqual(0);
   });
 
-  it('blocks write Cypher statements in the read-only playground', () => {
-    const createRes = medDb.runReadOnlyPlayground("CREATE (:Person {name: 'Hacker'})", {}, 'run');
-    expect(createRes.error).toContain('Read-only playground');
+  it('blocks all Cypher and GQL write statements via Relate classify() + readOnly mode', () => {
+    const beforeCount = Number(
+      medDb.run('MATCH (n) RETURN count(n) AS c').rows[0]?.c ?? 0
+    );
 
-    const delRes = medDb.runReadOnlyPlayground('MATCH (n) DETACH DELETE n', {}, 'run');
-    expect(delRes.error).toContain('Read-only playground');
+    const writeQueries = [
+      "INSERT (:Evil {name: 'pwned'})",
+      "/* comment */ INSERT (:Evil {name: 'pwned'})",
+      "PROFILE INSERT (:Evil {name: 'pwned'})",
+      "CREATE (:Person {name: 'Hacker'})",
+      "MERGE (:Person {name: 'Hacker'})",
+      'MATCH (n:Person) SET n.hacked = true RETURN n',
+      'MATCH (n:Person) REMOVE n.age RETURN n',
+      'MATCH (n) DELETE n',
+      'MATCH (n) DETACH DELETE n',
+    ];
+
+    for (const q of writeQueries) {
+      for (const mode of ['run', 'explain', 'profile'] as const) {
+        const res = medDb.runReadOnlyPlayground(q, {}, mode);
+        expect(res.error, `Expected write query to be rejected: ${q} (${mode})`).toContain(
+          'Read-only playground'
+        );
+      }
+    }
+
+    const afterCount = Number(
+      medDb.run('MATCH (n) RETURN count(n) AS c').rows[0]?.c ?? 0
+    );
+    expect(afterCount).toBe(beforeCount);
+    const evilCount = Number(
+      medDb.run('MATCH (n:Evil) RETURN count(n) AS c').rows[0]?.c ?? 0
+    );
+    expect(evilCount).toBe(0);
   });
 });

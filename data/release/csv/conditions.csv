@@ -1,0 +1,39 @@
+drug_class,condition
+Analgesic / Antipyretic,Fever & Pain
+NSAID,Fever & Pain
+Antihistamine,Cold & Allergy
+Decongestant,Cold & Allergy
+Leukotriene Antagonist,Cold & Allergy
+Statin,Cholesterol
+ARB,High Blood Pressure
+ACE Inhibitor,High Blood Pressure
+Calcium Channel Blocker,High Blood Pressure
+Beta Blocker,High Blood Pressure
+Thiazide Diuretic,High Blood Pressure
+Loop Diuretic,Fluid Retention & BP
+Biguanide,Diabetes
+Sulfonylurea,Diabetes
+DPP-4 Inhibitor,Diabetes
+SGLT2 Inhibitor,Diabetes
+PPI,Acidity / GERD
+H2 Blocker,Acidity / GERD
+Antiplatelet,Heart Protection
+Anticoagulant,Blood Clot Prevention
+Macrolide Antibiotic,Bacterial Infection
+Penicillin Antibiotic,Bacterial Infection
+Fluoroquinolone Antibiotic,Bacterial Infection
+Cephalosporin Antibiotic,Bacterial Infection
+Thyroid Hormone,Hypothyroidism
+SSRI,Depression & Anxiety
+Antispasmodic,Abdominal Pain / Spasm
+Potassium-Sparing Diuretic,Fluid Retention & BP
+Alpha-1 Blocker,Prostate (BPH)
+Gabapentinoid,Nerve Pain
+Opioid Analgesic,Fever & Pain
+Tricyclic Antidepressant,Nerve Pain
+Benzodiazepine,Depression & Anxiety
+Xanthine Oxidase Inhibitor,Gout
+Cardiac Glycoside,Heart Rhythm & Failure
+Nitrate,Chest Pain (Angina)
+Thiazolidinedione,Diabetes
+Calcium Supplement,Bone Health / Osteoporosis

@@ -17,11 +17,16 @@ import { PathDiagram } from './PathDiagram';
 interface ClashCardProps {
   clash: ClashItem;
   lang?: Lang;
+  id?: string;
+  showPlayButton?: boolean;
 }
 
-export function ClashCard({ clash, lang = 'en' }: ClashCardProps) {
-  const [showCypher, setShowCypher] = useState(false);
-  const [showEngine, setShowEngine] = useState(false);
+export function ClashCard({
+  clash,
+  lang = 'en',
+  id,
+  showPlayButton = true,
+}: ClashCardProps) {
   const [copied, setCopied] = useState(false);
 
   const t = STRINGS[lang];
@@ -43,13 +48,14 @@ export function ClashCard({ clash, lang = 'en' }: ClashCardProps) {
 
   return (
     <article
+      id={id}
       className={`clash-card ${isMajor ? 'clash-major' : 'clash-moderate'}`}
       aria-label={`${clash.severity} clash: ${clash.title}`}
     >
       <div className="clash-card-header">
         <div className="clash-badges">
           <span className={`severity-pill ${isMajor ? 'pill-major' : 'pill-moderate'}`}>
-            {isMajor ? <AlertOctagon size={14} /> : <AlertTriangle size={14} />}
+            {isMajor ? <AlertOctagon size={14} aria-hidden="true" /> : <AlertTriangle size={14} aria-hidden="true" />}
             {isMajor ? t.majorClashBadge : t.moderateClashBadge}
           </span>
           <span className="type-pill">
@@ -65,43 +71,39 @@ export function ClashCard({ clash, lang = 'en' }: ClashCardProps) {
         </div>
         <div className="clash-header-right">
           {clash.telemetry && (
-            <button
-              type="button"
-              className="engine-pill-btn"
-              data-testid="under-the-hood-pill"
-              onClick={() => setShowEngine((s) => !s)}
-              aria-expanded={showEngine}
-              title="Relate v1.6.0 wire envelope timings & query planner operators"
-            >
-              <Cpu size={12} />
-              <span>
-                {clash.telemetry.elapsedMs.toFixed(1)} ms
-                {clash.telemetry.operators[0] ? ` · ${clash.telemetry.operators[0]}` : ''}
-              </span>
-            </button>
+            <details className="engine-pill-details">
+              <summary
+                className="engine-pill-btn"
+                data-testid="under-the-hood-pill"
+                title="Relate v1.6.0 wire envelope timings & query planner operators"
+              >
+                <Cpu size={12} aria-hidden="true" />
+                <span>
+                  {clash.telemetry.elapsedMs.toFixed(1)} ms
+                  {clash.telemetry.operators[0] ? ` · ${clash.telemetry.operators[0]}` : ''}
+                </span>
+              </summary>
+              <div className="engine-telemetry-drawer" data-testid="under-the-hood-drawer">
+                <div className="engine-metrics-row">
+                  <span><strong>Elapsed:</strong> {clash.telemetry.elapsedMs.toFixed(2)} ms</span>
+                  <span><strong>Parse:</strong> {clash.telemetry.parseMs.toFixed(2)} ms</span>
+                  <span><strong>Plan:</strong> {clash.telemetry.planMs.toFixed(2)} ms</span>
+                  <span><strong>Execute:</strong> {clash.telemetry.executeMs.toFixed(2)} ms</span>
+                </div>
+                {clash.telemetry.operators.length > 0 && (
+                  <div className="engine-ops-row">
+                    <strong>Relate plan:</strong>{' '}
+                    <code>{clash.telemetry.operators.join(' → ')}</code>
+                  </div>
+                )}
+              </div>
+            </details>
           )}
           <span className="hop-count">
             {t.hopPath(Math.floor(clash.path.length / 2))}
           </span>
         </div>
       </div>
-
-      {showEngine && clash.telemetry && (
-        <div className="engine-telemetry-drawer" data-testid="under-the-hood-drawer">
-          <div className="engine-metrics-row">
-            <span><strong>Elapsed:</strong> {clash.telemetry.elapsedMs.toFixed(2)} ms</span>
-            <span><strong>Parse:</strong> {clash.telemetry.parseMs.toFixed(2)} ms</span>
-            <span><strong>Plan:</strong> {clash.telemetry.planMs.toFixed(2)} ms</span>
-            <span><strong>Execute:</strong> {clash.telemetry.executeMs.toFixed(2)} ms</span>
-          </div>
-          {clash.telemetry.operators.length > 0 && (
-            <div className="engine-ops-row">
-              <strong>Relate plan:</strong>{' '}
-              <code>{clash.telemetry.operators.join(' → ')}</code>
-            </div>
-          )}
-        </div>
-      )}
 
       <h3 className="clash-title">{loc.title}</h3>
       <p className="clash-summary">{loc.summary}</p>
@@ -114,7 +116,12 @@ export function ClashCard({ clash, lang = 'en' }: ClashCardProps) {
         </div>
       )}
 
-      <PathDiagram path={clash.path} severity={clash.severity} />
+      <PathDiagram
+        path={clash.path}
+        severity={clash.severity}
+        showPlayButton={showPlayButton}
+        lang={lang}
+      />
 
       <div className="clash-footer">
         <div className="source-meta">
@@ -127,40 +134,34 @@ export function ClashCard({ clash, lang = 'en' }: ClashCardProps) {
               className="source-link"
             >
               {formatSourceLabel(clash.source)}
-              <ExternalLink size={12} />
+              <ExternalLink size={12} aria-hidden="true" />
             </a>
           ) : (
             <span className="source-text">{clash.source}</span>
           )}
         </div>
 
-        <button
-          type="button"
-          className="cypher-toggle-btn"
-          onClick={() => setShowCypher((s) => !s)}
-          aria-expanded={showCypher}
-        >
-          <Code2 size={14} />
-          {showCypher ? t.hideCypher : t.showCypher}
-        </button>
+        <details className="cypher-details">
+          <summary className="cypher-toggle-btn">
+            <Code2 size={14} aria-hidden="true" />
+            <span>{t.showCypher}</span>
+          </summary>
+          <div className="cypher-drawer">
+            <div className="cypher-drawer-bar">
+              <span className="cypher-file">{clash.querySource}</span>
+              <button type="button" className="copy-btn" onClick={handleCopy}>
+                {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                {copied ? t.copiedLabel : t.copyLabel}
+              </button>
+            </div>
+            <pre className="cypher-code">{clash.cypher}</pre>
+            <div className="cypher-params">
+              <span className="params-label">Params:</span>
+              <code>{JSON.stringify(clash.params)}</code>
+            </div>
+          </div>
+        </details>
       </div>
-
-      {showCypher && (
-        <div className="cypher-drawer">
-          <div className="cypher-drawer-bar">
-            <span className="cypher-file">{clash.querySource}</span>
-            <button type="button" className="copy-btn" onClick={handleCopy}>
-              {copied ? <Check size={13} /> : <Copy size={13} />}
-              {copied ? t.copiedLabel : t.copyLabel}
-            </button>
-          </div>
-          <pre className="cypher-code">{clash.cypher}</pre>
-          <div className="cypher-params">
-            <span className="params-label">Params:</span>
-            <code>{JSON.stringify(clash.params)}</code>
-          </div>
-        </div>
-      )}
     </article>
   );
 }

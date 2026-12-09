@@ -6,10 +6,9 @@ import {
   CalendarClock,
   Check,
   CheckCircle2,
+  ChevronDown,
   Cpu,
-  Database,
   Download,
-  HardDrive,
   Languages,
   Link2,
   Network,
@@ -22,6 +21,7 @@ import {
   Type,
   User,
   Utensils,
+  Wrench,
   X,
 } from 'lucide-react';
 import type { CheckCabinetResult, MedClashWorkerClient } from './workerClient';
@@ -36,7 +36,6 @@ import { CypherPlaygroundDrawer } from './components/CypherPlaygroundDrawer';
 import { DoctorVisitSheet } from './components/DoctorVisitSheet';
 import { GuidedTour, TOUR_STORAGE_KEY, type TourStep } from './components/GuidedTour';
 import { SaferSwapCard } from './components/SaferSwapCard';
-import { ShareCardModal } from './components/ShareCardModal';
 import { StripScanner } from './components/StripScanner';
 
 const GraphExplorer = lazy(() => import('./components/GraphExplorer'));
@@ -121,14 +120,8 @@ export function App() {
     elapsedMs: number;
   } | null>(null);
 
-  const [tourOpen, setTourOpen] = useState<boolean>(() => {
-    try {
-      if (window.location.hash && window.location.hash.includes('cabinet=')) return false;
-      return window.localStorage.getItem(TOUR_STORAGE_KEY) !== '1';
-    } catch {
-      return true;
-    }
-  });
+  // Collapsed by default so the first clash card is immediately visible above the fold
+  const [tourOpen, setTourOpen] = useState<boolean>(false);
   const [tourStep, setTourStep] = useState<TourStep>(1);
 
   const [lang, setLang] = useState<Lang>(() => {
@@ -625,60 +618,55 @@ export function App() {
           </div>
 
           <div className="header-right-controls">
-            <div className="lang-switcher" role="group" aria-label="Language">
+            <label className="lang-select-wrap">
               <Languages size={14} className="lang-icon" aria-hidden="true" />
-              {LANG_OPTIONS.map((opt) => (
-                <button
-                  key={opt.code}
-                  type="button"
-                  className={`lang-btn ${lang === opt.code ? 'is-active' : ''}`}
-                  aria-pressed={lang === opt.code}
-                  data-testid={`lang-btn-${opt.code}`}
-                  onClick={() => setLang(opt.code)}
-                >
-                  {opt.nativeLabel}
-                </button>
-              ))}
-            </div>
+              <select
+                className="lang-select"
+                aria-label="Language"
+                data-testid="lang-select"
+                value={lang}
+                onChange={(e) => setLang(e.target.value as Lang)}
+              >
+                {LANG_OPTIONS.map((opt) => (
+                  <option key={opt.code} value={opt.code}>
+                    {opt.nativeLabel}
+                  </option>
+                ))}
+              </select>
+            </label>
 
-            <button
-              type="button"
+            <label
               className={`elder-mode-btn ${elderMode ? 'is-active' : ''}`}
-              aria-pressed={elderMode}
-              data-testid="elder-mode-toggle"
-              onClick={() => setElderMode((v) => !v)}
               title="Toggle larger text, high contrast, and bigger tap targets"
             >
+              <input
+                type="checkbox"
+                role="switch"
+                className="sr-only"
+                checked={elderMode}
+                data-testid="elder-mode-toggle"
+                onChange={(e) => setElderMode(e.target.checked)}
+              />
               <Type size={14} aria-hidden="true" />
-              <span>{lang === 'hi' ? 'बड़ा अक्षर' : lang === 'te' ? 'పెద్ద అక్షరాలు' : 'Large text'}</span>
-            </button>
+              <span>{t.largeTextLabel}</span>
+            </label>
 
-            <div
-              className="engine-telemetry"
-              title={db ? `Loaded from ${db.stats.cypherSource}` : 'Loading Relate WASM'}
-            >
-              <span className="telemetry-pill">
-                <Cpu size={13} aria-hidden="true" />
-                {t.localEnginePill}
-              </span>
+            <div className="engine-telemetry">
               <span
                 className={`telemetry-pill ${storageMode === 'opfs' ? 'telemetry-opfs' : ''}`}
                 data-testid="storage-mode-pill"
+                data-storage-mode={storageMode}
                 title={
-                  storageMode === 'opfs'
-                    ? 'Relate WASM OPFS Worker active (opfs://medclash) — household survives reload'
-                    : `Running in-memory${opfsBridge?.fallbackReason ? ` (${opfsBridge.fallbackReason})` : ''}`
+                  db
+                    ? `${t.localEnginePill} · ${db.stats.nodes} nodes · ${db.stats.relationships} edges in ${db.stats.loadMs} ms · ${storageMode === 'opfs' ? t.storageOpfs : t.storageInMemory} (${db.stats.cypherSource})`
+                    : 'Loading Relate WASM'
                 }
               >
-                <HardDrive size={13} aria-hidden="true" />
-                {storageMode === 'opfs' ? 'Saved on this device' : 'In-memory'}
+                <Cpu size={13} aria-hidden="true" />
+                {db
+                  ? `Relate WASM · ${db.stats.nodes} nodes`
+                  : t.localEnginePill}
               </span>
-              {db && (
-                <span className="telemetry-pill">
-                  <Database size={13} aria-hidden="true" />
-                  {db.stats.nodes} nodes · {db.stats.relationships} edges in {db.stats.loadMs} ms
-                </span>
-              )}
             </div>
           </div>
         </div>
@@ -736,6 +724,10 @@ export function App() {
                 window.setTimeout(() => setJudgeSearchSeed(''), 300);
               }}
               onDemoPlayground={() => {
+                const menu = document.querySelector<HTMLDetailsElement>(
+                  '[data-testid="dev-export-menu"]'
+                );
+                if (menu) menu.open = true;
                 const btn = document.querySelector<HTMLButtonElement>(
                   '[data-testid="cypher-playground-btn"]'
                 );
@@ -839,49 +831,8 @@ export function App() {
                 <CaregiverAskDrawer
                   onAsk={handleAskCaregiver}
                   onHouseholdMutated={handleHouseholdMutated}
+                  lang={lang}
                 />
-              )}
-            </div>
-
-            <div className="cabinet-utility-row">
-              <button
-                type="button"
-                className="utility-chip-btn"
-                data-testid="share-cabinet-btn"
-                disabled={selectedBrandKeys.length === 0}
-                onClick={() => void handleShareLink()}
-              >
-                {linkCopied ? <Check size={13} aria-hidden="true" /> : <Link2 size={13} aria-hidden="true" />}
-                {linkCopied ? 'Link copied!' : 'Share cabinet link'}
-              </button>
-              <button
-                type="button"
-                className="utility-chip-btn"
-                data-testid="download-cypher-btn"
-                disabled={!db}
-                onClick={handleDownloadCypher}
-              >
-                <Download size={13} aria-hidden="true" />
-                Download Cypher
-              </button>
-              {db && (
-                <CypherPlaygroundDrawer
-                  db={db}
-                  selectedBrandKeys={selectedBrandKeys}
-                  selectedFoodKeys={selectedFoodKeys}
-                  activePerson={activePerson}
-                />
-              )}
-              {storageMode === 'opfs' && (
-                <button
-                  type="button"
-                  className="utility-chip-btn"
-                  data-testid="reset-demo-btn"
-                  onClick={() => void handleResetDemo()}
-                >
-                  <RotateCcw size={13} aria-hidden="true" />
-                  Reset demo
-                </button>
               )}
             </div>
 
@@ -891,20 +842,6 @@ export function App() {
                   <Pill size={14} aria-hidden="true" />
                   {t.inCabinet(selectedBrandKeys.length)}
                 </span>
-                {selectedBrandKeys.length > 0 && (
-                  <button
-                    type="button"
-                    className="clear-btn"
-                    onClick={() => {
-                      setActivePerson('Custom');
-                      setSelectedBrandKeys([]);
-                      setSelectedFoodKeys([]);
-                    }}
-                  >
-                    <Trash2 size={13} aria-hidden="true" />
-                    {t.clearAll}
-                  </button>
-                )}
               </div>
 
               {selectedBrandKeys.length === 0 ? (
@@ -941,13 +878,20 @@ export function App() {
               )}
             </div>
 
-            <div className="divider" />
-
-            <div className="foods-section">
-              <span className="field-label-plain">
+            <details
+              className="foods-disclosure"
+              data-testid="foods-disclosure"
+              open={selectedFoodKeys.length > 0 ? true : undefined}
+            >
+              <summary className="foods-toggle-summary" data-testid="foods-toggle-btn">
                 <Utensils size={14} aria-hidden="true" />
-                {t.alsoHas}
-              </span>
+                <span>
+                  {selectedFoodKeys.length > 0
+                    ? `${t.alsoHas} (${selectedFoodKeys.length})`
+                    : t.addFoodToggle(foods.length)}
+                </span>
+                <ChevronDown size={14} className="disclosure-chevron" aria-hidden="true" />
+              </summary>
               <div className="food-toggles">
                 {foods.map((food) => {
                   const active = selectedFoodKeys.includes(food.key);
@@ -966,7 +910,72 @@ export function App() {
                   );
                 })}
               </div>
-            </div>
+            </details>
+
+            <details className="dev-export-menu" data-testid="dev-export-menu">
+              <summary className="dev-export-summary" data-testid="dev-export-summary">
+                <Wrench size={13} aria-hidden="true" />
+                <span>{t.devExportMenu}</span>
+                <ChevronDown size={14} className="disclosure-chevron" aria-hidden="true" />
+              </summary>
+              <div className="cabinet-utility-row">
+                <button
+                  type="button"
+                  className="utility-chip-btn"
+                  data-testid="share-cabinet-btn"
+                  disabled={selectedBrandKeys.length === 0}
+                  onClick={() => void handleShareLink()}
+                >
+                  {linkCopied ? <Check size={13} aria-hidden="true" /> : <Link2 size={13} aria-hidden="true" />}
+                  {linkCopied ? t.linkCopied : t.shareCabinetLink}
+                </button>
+                <button
+                  type="button"
+                  className="utility-chip-btn"
+                  data-testid="download-cypher-btn"
+                  disabled={!db}
+                  onClick={handleDownloadCypher}
+                >
+                  <Download size={13} aria-hidden="true" />
+                  {t.downloadCypher}
+                </button>
+                {db && (
+                  <CypherPlaygroundDrawer
+                    db={db}
+                    selectedBrandKeys={selectedBrandKeys}
+                    selectedFoodKeys={selectedFoodKeys}
+                    activePerson={activePerson}
+                    lang={lang}
+                  />
+                )}
+                {selectedBrandKeys.length > 0 && (
+                  <button
+                    type="button"
+                    className="utility-chip-btn"
+                    data-testid="clear-cabinet-btn"
+                    onClick={() => {
+                      setActivePerson('Custom');
+                      setSelectedBrandKeys([]);
+                      setSelectedFoodKeys([]);
+                    }}
+                  >
+                    <Trash2 size={13} aria-hidden="true" />
+                    {t.clearAll}
+                  </button>
+                )}
+                {storageMode === 'opfs' && (
+                  <button
+                    type="button"
+                    className="utility-chip-btn"
+                    data-testid="reset-demo-btn"
+                    onClick={() => void handleResetDemo()}
+                  >
+                    <RotateCcw size={13} aria-hidden="true" />
+                    {t.resetDemo}
+                  </button>
+                )}
+              </div>
+            </details>
           </div>
         </section>
 
@@ -1018,14 +1027,6 @@ export function App() {
             </div>
 
             <div className="view-tabs-actions">
-              <ShareCardModal
-                personName={activePerson === 'Custom' ? t.customTab : activePerson}
-                brands={selectedBrandsList}
-                foods={selectedFoodsList}
-                clashes={checkResult.clashes}
-                swaps={checkResult.swaps}
-                lang={lang}
-              />
               <DoctorVisitSheet
                 personName={activePerson === 'Custom' ? t.customTab : activePerson}
                 brands={selectedBrandsList}
@@ -1090,17 +1091,21 @@ export function App() {
                   </div>
                 </div>
                 <div className="summary-right-controls">
-                  <button
-                    type="button"
-                    className={`why-graph-toggle-btn ${showWhyGraph ? 'is-active' : ''}`}
-                    data-testid="why-graph-toggle"
-                    aria-pressed={showWhyGraph}
-                    disabled={selectedBrandKeys.length === 0}
-                    onClick={() => setShowWhyGraph((s) => !s)}
-                  >
-                    <Sparkles size={13} aria-hidden="true" />
-                    Why a graph?
-                  </button>
+                  {selectedBrandKeys.length > 0 && (
+                    <details
+                      className="why-graph-details"
+                      open={showWhyGraph}
+                      onToggle={(e) => setShowWhyGraph(e.currentTarget.open)}
+                    >
+                      <summary
+                        className={`why-graph-toggle-btn ${showWhyGraph ? 'is-active' : ''}`}
+                        data-testid="why-graph-toggle"
+                      >
+                        <Sparkles size={13} aria-hidden="true" />
+                        <span>{t.whyAGraph}</span>
+                      </summary>
+                    </details>
+                  )}
                   <span className="query-timing">
                     <Activity size={13} aria-hidden="true" />
                     {t.checkedIn(checkResult.elapsedMs)}
@@ -1199,8 +1204,14 @@ export function App() {
               ) : (
                 <>
                   <div className="clashes-list">
-                    {checkResult.clashes.map((clash) => (
-                      <ClashCard key={clash.id} clash={clash} lang={lang} />
+                    {checkResult.clashes.map((clash, idx) => (
+                      <ClashCard
+                        key={clash.id}
+                        id={idx === 0 ? 'first-clash-card' : undefined}
+                        clash={clash}
+                        lang={lang}
+                        showPlayButton={idx === 0}
+                      />
                     ))}
                   </div>
 
@@ -1208,15 +1219,31 @@ export function App() {
                     <div className="swaps-section">
                       <h2 className="swaps-heading">{t.swapsHeading}</h2>
                       <div className="swaps-grid">
-                        {checkResult.swaps.map((swap) => (
-                          <SaferSwapCard
-                            key={`${swap.forBrandKey}-${swap.swapBrandKey}`}
-                            swap={swap}
-                            onApplySwap={handleApplySwap}
-                            lang={lang}
-                          />
-                        ))}
+                        <SaferSwapCard
+                          key={`${checkResult.swaps[0]!.forBrandKey}-${checkResult.swaps[0]!.swapBrandKey}`}
+                          swap={checkResult.swaps[0]!}
+                          onApplySwap={handleApplySwap}
+                          lang={lang}
+                        />
                       </div>
+                      {checkResult.swaps.length > 1 && (
+                        <details className="more-swaps-details" data-testid="more-swaps-details">
+                          <summary className="more-swaps-summary">
+                            <span>{t.moreSwapsToggle(checkResult.swaps.length - 1)}</span>
+                            <ChevronDown size={14} className="disclosure-chevron" aria-hidden="true" />
+                          </summary>
+                          <div className="swaps-grid more-swaps-grid">
+                            {checkResult.swaps.slice(1).map((swap) => (
+                              <SaferSwapCard
+                                key={`${swap.forBrandKey}-${swap.swapBrandKey}`}
+                                swap={swap}
+                                onApplySwap={handleApplySwap}
+                                lang={lang}
+                              />
+                            ))}
+                          </div>
+                        </details>
+                      )}
                     </div>
                   )}
                 </>
@@ -1225,6 +1252,17 @@ export function App() {
           )}
         </section>
       </main>
+
+      {activeTab === 'checker' && checkResult.clashes.length > 0 && (
+        <a
+          href="#first-clash-card"
+          className="mobile-clash-jump-pill"
+          data-testid="mobile-clash-jump-pill"
+        >
+          <ShieldAlert size={14} aria-hidden="true" />
+          <span>{t.mobileClashesJump(checkResult.clashes.length)}</span>
+        </a>
+      )}
 
       <footer className="app-footer">
         <p>{t.footerText}</p>

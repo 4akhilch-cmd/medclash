@@ -9,10 +9,12 @@ import {
   X,
 } from 'lucide-react';
 import type { CaregiverAnswer } from '../caregiverAsk';
+import { STRINGS, type Lang } from '../i18n';
 
 interface CaregiverAskDrawerProps {
   onAsk: (question: string) => Promise<CaregiverAnswer>;
   onHouseholdMutated: (personName?: string) => void;
+  lang?: Lang;
 }
 
 const EXAMPLE_PROMPTS = [
@@ -22,7 +24,12 @@ const EXAMPLE_PROMPTS = [
   'Can Mom take Vitamin C?',
 ];
 
-export function CaregiverAskDrawer({ onAsk, onHouseholdMutated }: CaregiverAskDrawerProps) {
+export function CaregiverAskDrawer({
+  onAsk,
+  onHouseholdMutated,
+  lang = 'en',
+}: CaregiverAskDrawerProps) {
+  const t = STRINGS[lang];
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<{ question: string; answer: CaregiverAnswer }[]>([]);
@@ -56,7 +63,7 @@ export function CaregiverAskDrawer({ onAsk, onHouseholdMutated }: CaregiverAskDr
         onClick={() => setOpen(true)}
       >
         <MessageSquare size={15} aria-hidden="true" />
-        <span>Ask Caregiver Assistant</span>
+        <span>{t.askCaregiverBtn}</span>
       </button>
 
       {open && (

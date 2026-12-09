@@ -43,6 +43,7 @@ export interface WireEnvelope {
   rows: Record<string, unknown>[];
   stats?: Record<string, unknown>;
   error?: string | null;
+  queryType?: string;
   elapsed_ms?: number;
   parse_ms?: number;
   plan_ms?: number;
@@ -819,14 +820,46 @@ export class MedClashDb {
       };
     }
 
-    // Strip single-line comments and string literals before checking write keywords
-    const stripped = trimmed
-      .replace(/\/\/[^\n]*/g, ' ')
-      .replace(/'(?:\\.|[^'\\])*'/g, "''")
-      .replace(/"(?:\\.|[^"\\])*"/g, '""');
+    if (/\bSEARCH\b/i.test(trimmed) || /\bFULLTEXT\b/i.test(trimmed)) {
+      this.ensureSearchIndexes();
+    }
 
-    const WRITE_RE = /\b(CREATE|MERGE|DELETE|DETACH|SET|REMOVE|DROP|LOAD\s+CSV|ALTER|RENAME)\b/i;
-    if (WRITE_RE.test(stripped)) {
+    const strippedLeading = trimmed.replace(/^(?:EXPLAIN|PROFILE)\s+/i, '');
+    const paramsJson = Object.keys(params).length > 0 ? JSON.stringify(params) : null;
+
+    // Engine-native read-only guard: classify via Relate parser/planner (never executes)
+    // and enforce Relate's { readOnly: true } access mode on execution.
+    try {
+      const classified = JSON.parse(
+        this.db.classify(strippedLeading, paramsJson)
+      ) as WireEnvelope;
+      if (classified.error) {
+        return {
+          mode,
+          columns: [],
+          rows: [],
+          elapsedMs: 0,
+          parseMs: 0,
+          planMs: 0,
+          executeMs: 0,
+          operators: [],
+          error: `Relate Cypher error: ${classified.error}`,
+        };
+      }
+      if (classified.queryType !== 'r') {
+        return {
+          mode,
+          columns: [],
+          rows: [],
+          elapsedMs: 0,
+          parseMs: 0,
+          planMs: 0,
+          executeMs: 0,
+          operators: [],
+          error: `Read-only playground: write/schema statements (queryType="${classified.queryType ?? 'unknown'}") are blocked by Relate.`,
+        };
+      }
+    } catch (err) {
       return {
         mode,
         columns: [],
@@ -836,15 +869,10 @@ export class MedClashDb {
         planMs: 0,
         executeMs: 0,
         operators: [],
-        error: 'Read-only playground: write statements (CREATE/MERGE/DELETE/SET/DROP) are blocked.',
+        error: err instanceof Error ? err.message : String(err),
       };
     }
 
-    if (/\bSEARCH\b/i.test(stripped) || /\bFULLTEXT\b/i.test(stripped)) {
-      this.ensureSearchIndexes();
-    }
-
-    const strippedLeading = trimmed.replace(/^(?:EXPLAIN|PROFILE)\s+/i, '');
     const execCypher =
       mode === 'explain'
         ? `EXPLAIN ${strippedLeading}`
@@ -854,7 +882,11 @@ export class MedClashDb {
 
     const t0 = performance.now();
     try {
-      const env = this.run(execCypher, Object.keys(params).length > 0 ? params : undefined);
+      const raw = this.db.execute(execCypher, paramsJson, { readOnly: true });
+      const env = JSON.parse(raw) as WireEnvelope;
+      if (env.error) {
+        throw new Error(`Relate Cypher error: ${env.error}`);
+      }
       const tel = extractTelemetry(env);
       const wallMs = Math.round((performance.now() - t0) * 100) / 100;
       return {

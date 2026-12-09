@@ -110,6 +110,29 @@ export interface UiStrings {
   foodLabels: Record<string, string>;
   sheetScheduleHeading: string;
   sheetTimingNotesHeading: string;
+  shareCabinetLink: string;
+  linkCopied: string;
+  downloadCypher: string;
+  cypherPlayground: string;
+  resetDemo: string;
+  whyAGraph: string;
+  askCaregiverBtn: string;
+  storageOpfs: string;
+  storageInMemory: string;
+  devExportMenu: string;
+  shareDoctorSheetBtn: string;
+  sheetTabDoctor: string;
+  sheetTabPng: string;
+  addFoodToggle: (count: number) => string;
+  mobileClashesJump: (count: number) => string;
+  moreSwapsToggle: (count: number) => string;
+  voiceUnsupported: (locale: string) => string;
+  voiceListening: (locale: string) => string;
+  voiceHeard: (locale: string, text: string) => string;
+  voiceError: string;
+  largeTextLabel: string;
+  playPathBtn: string;
+  stopPlaybackBtn: string;
 }
 
 export const STRINGS: Record<Lang, UiStrings> = {
@@ -212,7 +235,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     ],
     heroHeadline: 'Spot hidden drug clashes across Indian brand medicines in seconds.',
     heroTagline: 'Runs 100% in your browser on Relate (WebAssembly). No account, no server.',
-    tryDemoBtn: 'Try the demo',
+    tryDemoBtn: 'Try 3-step demo',
     tourAriaLabel: 'Try the demo 3-step guided tour',
     tourBadge: 'Try the demo · 10-second tour',
     tourSkip: 'Skip tour',
@@ -272,6 +295,30 @@ export const STRINGS: Record<Lang, UiStrings> = {
     },
     sheetScheduleHeading: 'Suggested Daily Schedule (to discuss with doctor)',
     sheetTimingNotesHeading: 'Timing & Indian Diet Notes',
+    shareCabinetLink: 'Share cabinet link',
+    linkCopied: 'Link copied!',
+    downloadCypher: 'Download Cypher',
+    cypherPlayground: 'Cypher Playground',
+    resetDemo: 'Reset demo',
+    whyAGraph: 'Why a graph?',
+    askCaregiverBtn: 'Ask Caregiver Assistant',
+    storageOpfs: 'Saved on this device',
+    storageInMemory: 'In-memory',
+    devExportMenu: 'Developer / Export',
+    shareDoctorSheetBtn: 'Share / Doctor Sheet',
+    sheetTabDoctor: 'Doctor Visit Sheet',
+    sheetTabPng: 'Share PNG Card',
+    addFoodToggle: (n) => `+ Add food / chai / dairy (${n})`,
+    mobileClashesJump: (n) => `${n} ${n === 1 ? 'clash' : 'clashes'} ↓`,
+    moreSwapsToggle: (n) => `Show ${n} more verified swap ${n === 1 ? 'option' : 'options'}`,
+    voiceUnsupported: (loc) =>
+      `Voice input (${loc}) is not supported in this browser — type a brand name or scan a strip instead.`,
+    voiceListening: (loc) => `Listening in ${loc}… say a brand like "Dolo 650"`,
+    voiceHeard: (loc, text) => `Heard (${loc}): "${text}"`,
+    voiceError: 'Could not capture voice audio — please type the medicine name or try again.',
+    largeTextLabel: 'Large text',
+    playPathBtn: 'Play path',
+    stopPlaybackBtn: 'Stop playback',
   },
 
   hi: {
@@ -433,6 +480,30 @@ export const STRINGS: Record<Lang, UiStrings> = {
     },
     sheetScheduleHeading: 'संभावित दैनिक समय-सारणी (डॉक्टर से चर्चा हेतु)',
     sheetTimingNotesHeading: 'समय अंतराल व भारतीय आहार नोट्स',
+    shareCabinetLink: 'अलमारी लिंक साझा करें',
+    linkCopied: 'लिंक कॉपी हुआ!',
+    downloadCypher: 'Cypher डाउनलोड करें',
+    cypherPlayground: 'Cypher प्लेग्राउंड',
+    resetDemo: 'डेमो रीसेट करें',
+    whyAGraph: 'ग्राफ़ क्यों?',
+    askCaregiverBtn: 'केयरगिवर असिस्टेंट से पूछें',
+    storageOpfs: 'इस डिवाइस पर सहेजा गया',
+    storageInMemory: 'इन-मेमोरी',
+    devExportMenu: 'डेवलपर / एक्सपोर्ट',
+    shareDoctorSheetBtn: 'साझा करें / डॉक्टर शीट',
+    sheetTabDoctor: 'डॉक्टर विज़िट शीट',
+    sheetTabPng: 'PNG कार्ड साझा करें',
+    addFoodToggle: (n) => `+ भोजन / चाय / दूध जोड़ें (${n})`,
+    mobileClashesJump: (n) => `${n} टकराव देखें ↓`,
+    moreSwapsToggle: (n) => `${n} और सत्यापित विकल्प देखें`,
+    voiceUnsupported: (loc) =>
+      `इस ब्राउज़र में वॉइस इनपुट (${loc}) समर्थित नहीं है — कृपया दवा का नाम टाइप करें या पत्ता स्कैन करें।`,
+    voiceListening: (loc) => `${loc} में सुन रहे हैं… "Dolo 650" जैसा नाम बोलें`,
+    voiceHeard: (loc, text) => `सुना (${loc}): "${text}"`,
+    voiceError: 'आवाज़ नहीं सुनी जा सकी — कृपया दवा का नाम टाइप करें या फिर प्रयास करें।',
+    largeTextLabel: 'बड़ा अक्षर',
+    playPathBtn: 'पथ चलाएँ',
+    stopPlaybackBtn: 'रोकें',
   },
 
   te: {
@@ -594,6 +665,30 @@ export const STRINGS: Record<Lang, UiStrings> = {
     },
     sheetScheduleHeading: 'సూచించిన రోజువారీ షెడ్యూల్ (డాక్టర్‌తో చర్చించడానికి)',
     sheetTimingNotesHeading: 'సమయ వ్యవధి & భారతీయ ఆహార గమనికలు',
+    shareCabinetLink: 'పెట్టె లింక్ షేర్ చేయండి',
+    linkCopied: 'లింక్ కాపీ అయింది!',
+    downloadCypher: 'Cypher డౌన్‌లోడ్ చేయండి',
+    cypherPlayground: 'Cypher ప్లేగ్రౌండ్',
+    resetDemo: 'డెమో రీసెట్ చేయండి',
+    whyAGraph: 'గ్రాఫ్ ఎందుకు?',
+    askCaregiverBtn: 'కేర్‌గివర్ అసిస్టెంట్‌ను అడగండి',
+    storageOpfs: 'ఈ పరికరంలో సేవ్ చేయబడింది',
+    storageInMemory: 'ఇన్-మెమరీ',
+    devExportMenu: 'డెవలపర్ / ఎక్స్‌పోర్ట్',
+    shareDoctorSheetBtn: 'షేర్ / డాక్టర్ షీట్',
+    sheetTabDoctor: 'డాక్టర్ విజిట్ షీట్',
+    sheetTabPng: 'PNG కార్డ్ షేర్ చేయండి',
+    addFoodToggle: (n) => `+ ఆహారం / చాయ్ / పాలు జోడించండి (${n})`,
+    mobileClashesJump: (n) => `${n} ఘర్షణలు చూడండి ↓`,
+    moreSwapsToggle: (n) => `మరో ${n} ధృవీకరించబడిన ప్రత్యామ్నాయాలు చూపించు`,
+    voiceUnsupported: (loc) =>
+      `ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ (${loc}) అందుబాటులో లేదు — దయచేసి బ్రాండ్ పేరు టైప్ చేయండి లేదా స్ట్రిప్ స్కాన్ చేయండి.`,
+    voiceListening: (loc) => `${loc} లో వింటోంది… "Dolo 650" వంటి పేరు చెప్పండి`,
+    voiceHeard: (loc, text) => `విన్నది (${loc}): "${text}"`,
+    voiceError: 'వాయిస్ రికార్డ్ కాలేదు — దయచేసి మందు పేరు టైప్ చేయండి లేదా మళ్లీ ప్రయత్నించండి.',
+    largeTextLabel: 'పెద్ద అక్షరాలు',
+    playPathBtn: 'మార్గం ప్లే చేయి',
+    stopPlaybackBtn: 'ఆపు',
   },
 };
 

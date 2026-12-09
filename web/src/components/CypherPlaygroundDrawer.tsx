@@ -8,6 +8,7 @@ import {
   Terminal,
   X,
 } from 'lucide-react';
+import { STRINGS, type Lang } from '../i18n';
 import { trigramVector } from '../trigram';
 import type {
   NamedQueryPreset,
@@ -22,6 +23,7 @@ interface CypherPlaygroundDrawerProps {
   selectedBrandKeys: string[];
   selectedFoodKeys: string[];
   activePerson: string;
+  lang?: Lang;
 }
 
 function renderPlanLines(node: PlaygroundPlanNode | undefined, depth = 0, out: string[] = []): string[] {
@@ -47,7 +49,9 @@ export function CypherPlaygroundDrawer({
   selectedBrandKeys,
   selectedFoodKeys,
   activePerson,
+  lang = 'en',
 }: CypherPlaygroundDrawerProps) {
+  const t = STRINGS[lang];
   const [open, setOpen] = useState(false);
   const [presets, setPresets] = useState<NamedQueryPreset[]>([]);
   const [activePresetId, setActivePresetId] = useState<string>('');
@@ -150,7 +154,7 @@ export function CypherPlaygroundDrawer({
         onClick={() => setOpen(true)}
       >
         <Terminal size={13} aria-hidden="true" />
-        Cypher Playground
+        {t.cypherPlayground}
       </button>
 
       {open && (

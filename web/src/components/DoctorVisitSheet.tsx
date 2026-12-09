@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, ClipboardList, Copy, Printer, ShieldAlert, X } from 'lucide-react';
+import { Check, ClipboardList, Copy, Printer, Share2, ShieldAlert, X } from 'lucide-react';
 import { buildDoctorQuestions, buildWhatsAppSummary, formatPathText } from '../doctorSheet';
 import { STRINGS, localizeClash, type Lang } from '../i18n';
 import { TIMETABLE_SLOTS } from '../timetable';
@@ -10,6 +10,7 @@ import type {
   SaferSwapItem,
   TimetableResult,
 } from '../types';
+import { ShareCardPanel } from './ShareCardModal';
 
 interface DoctorVisitSheetProps {
   personName: string;
@@ -31,6 +32,7 @@ export function DoctorVisitSheet({
   lang,
 }: DoctorVisitSheetProps) {
   const [open, setOpen] = useState(false);
+  const [modalTab, setModalTab] = useState<'sheet' | 'png'>('sheet');
   const [copied, setCopied] = useState(false);
   const t = STRINGS[lang];
 
@@ -93,10 +95,13 @@ export function DoctorVisitSheet({
         className="doctor-sheet-trigger"
         data-testid="doctor-sheet-btn"
         disabled={brands.length === 0}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setModalTab('sheet');
+          setOpen(true);
+        }}
       >
         <ClipboardList size={15} aria-hidden="true" />
-        <span>{t.doctorSheetBtn}</span>
+        <span>{t.shareDoctorSheetBtn}</span>
       </button>
 
       {open && (
@@ -111,40 +116,79 @@ export function DoctorVisitSheet({
         >
           <div className="doctor-sheet-modal" id="doctor-visit-sheet-printable">
             <div className="sheet-toolbar no-print">
-              <div className="sheet-toolbar-left">
-                <ClipboardList size={17} />
-                <span>{t.doctorSheetTitle}</span>
+              <div className="sheet-modal-tabs" role="tablist" aria-label="Share or print view">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={modalTab === 'sheet'}
+                  data-testid="sheet-tab-doctor"
+                  className={`sheet-modal-tab-btn ${modalTab === 'sheet' ? 'is-active' : ''}`}
+                  onClick={() => setModalTab('sheet')}
+                >
+                  <ClipboardList size={14} aria-hidden="true" />
+                  <span>{t.sheetTabDoctor}</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={modalTab === 'png'}
+                  data-testid="sheet-tab-png"
+                  className={`sheet-modal-tab-btn ${modalTab === 'png' ? 'is-active' : ''}`}
+                  onClick={() => setModalTab('png')}
+                >
+                  <Share2 size={14} aria-hidden="true" />
+                  <span>{t.sheetTabPng}</span>
+                </button>
               </div>
               <div className="sheet-toolbar-actions">
-                <button
-                  type="button"
-                  className="sheet-action-btn sheet-copy-btn"
-                  data-testid="copy-whatsapp-btn"
-                  onClick={() => void handleCopyWhatsApp()}
-                >
-                  {copied ? <Check size={14} /> : <Copy size={14} />}
-                  {copied ? t.copiedWhatsAppBtn : t.copyWhatsAppBtn}
-                </button>
-                <button
-                  type="button"
-                  className="sheet-action-btn sheet-print-btn"
-                  data-testid="print-sheet-btn"
-                  onClick={() => window.print()}
-                >
-                  <Printer size={14} />
-                  {t.printSheetBtn}
-                </button>
+                {modalTab === 'sheet' && (
+                  <>
+                    <button
+                      type="button"
+                      className="sheet-action-btn sheet-copy-btn"
+                      data-testid="copy-whatsapp-btn"
+                      onClick={() => void handleCopyWhatsApp()}
+                    >
+                      {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                      {copied ? t.copiedWhatsAppBtn : t.copyWhatsAppBtn}
+                    </button>
+                    <button
+                      type="button"
+                      className="sheet-action-btn sheet-print-btn"
+                      data-testid="print-sheet-btn"
+                      onClick={() => window.print()}
+                    >
+                      <Printer size={14} aria-hidden="true" />
+                      {t.printSheetBtn}
+                    </button>
+                  </>
+                )}
                 <button
                   type="button"
                   className="modal-close-btn"
                   onClick={() => setOpen(false)}
                   aria-label={t.closeBtn}
                 >
-                  <X size={18} />
+                  <X size={18} aria-hidden="true" />
                 </button>
               </div>
             </div>
 
+            {modalTab === 'png' ? (
+              <div className="sheet-png-wrap">
+                <h2 id="doctor-sheet-title" className="sr-only">
+                  {t.shareCardTitle}
+                </h2>
+                <ShareCardPanel
+                  personName={personName}
+                  brands={brands}
+                  foods={foods}
+                  clashes={clashes}
+                  swaps={swaps}
+                  lang={lang}
+                />
+              </div>
+            ) : (
             <div className="sheet-page">
               <header className="sheet-page-header">
                 <div>
@@ -294,6 +338,7 @@ export function DoctorVisitSheet({
                 </span>
               </footer>
             </div>
+            )}
           </div>
         </div>
       )}
