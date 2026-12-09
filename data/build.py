@@ -123,6 +123,10 @@ def generate_cypher_statements() -> list[str]:
     classes = _read_csv("classes.csv")
     conditions = _read_csv("conditions.csv")
     interactions = _read_csv("interactions.csv")
+    food_interactions = (
+        _read_csv("food_interactions.csv") if (CURATED_DIR / "food_interactions.csv").exists() else []
+    )
+    spacing_rows = _read_csv("spacing.csv") if (CURATED_DIR / "spacing.csv").exists() else []
     household = _read_csv("household.csv")
 
     # 0. Uniqueness constraints (enforced at build and runtime)
@@ -237,7 +241,7 @@ def generate_cypher_statements() -> list[str]:
             f"CREATE (x)-[:{rtype} {props}]->(e);"
         )
 
-    # 11. INTERACTS_WITH relationships
+    # 11. INTERACTS_WITH relationships (Ingredient <-> Ingredient and Food -> Ingredient)
     for row in sorted(
         interactions, key=lambda r: (r["ingredient1_key"], r["ingredient2_key"])
     ):
@@ -246,6 +250,31 @@ def generate_cypher_statements() -> list[str]:
             f"(b:Ingredient {{key: {_cypher_str(row['ingredient2_key'])}}}) "
             f"CREATE (a)-[:INTERACTS_WITH {{severity: {_cypher_str(row['severity'])}, "
             f"effect: {_cypher_str(row['effect'])}, "
+            f"source: {_cypher_str(row['source'])}}}]->(b);"
+        )
+
+    for row in sorted(
+        food_interactions, key=lambda r: (r["food_key"], r["ingredient_key"])
+    ):
+        stmts.append(
+            f"MATCH (f:Food {{key: {_cypher_str(row['food_key'])}}}), "
+            f"(i:Ingredient {{key: {_cypher_str(row['ingredient_key'])}}}) "
+            f"CREATE (f)-[:INTERACTS_WITH {{severity: {_cypher_str(row['severity'])}, "
+            f"effect: {_cypher_str(row['effect'])}, "
+            f"source: {_cypher_str(row['source'])}}}]->(i);"
+        )
+
+    # 11b. SPACE_APART timing relationships (Ingredient -> Ingredient|Food)
+    for row in sorted(
+        spacing_rows,
+        key=lambda r: (r["src_type"], r["src_key"], r["dst_type"], r["dst_key"]),
+    ):
+        hours = int(row["hours"])
+        stmts.append(
+            f"MATCH (a:{row['src_type']} {{key: {_cypher_str(row['src_key'])}}}), "
+            f"(b:{row['dst_type']} {{key: {_cypher_str(row['dst_key'])}}}) "
+            f"CREATE (a)-[:SPACE_APART {{hours: {hours}, "
+            f"reason: {_cypher_str(row['reason'])}, "
             f"source: {_cypher_str(row['source'])}}}]->(b);"
         )
 
@@ -286,6 +315,7 @@ def collect_stats(db: relate.Database) -> dict:
         "IN_CLASS",
         "USED_FOR",
         "INTERACTS_WITH",
+        "SPACE_APART",
         "TAKES",
     ]
 

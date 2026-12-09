@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 from .queries import DISCLAIMER, MedClashClient
+from .timetable import SLOTS, build_timetable
 
 
 def _print_result(title: str, result: dict) -> None:
@@ -60,6 +61,25 @@ def _print_result(title: str, result: dict) -> None:
                     names.append(f"{it['swap_brand']} ({it['ingredient']}, for {it['condition']})")
                 print(f"  - Instead of {fkey}: {', '.join(names)}")
 
+    spacing_rows = result.get("spacing") or []
+    if spacing_rows:
+        print(f"\nDose-spacing guidance ({len(spacing_rows)} rule(s)):")
+        for idx, s in enumerate(spacing_rows, start=1):
+            print(f"\n  {idx}. [SPACE APART >= {s.get('hours')}h]")
+            print(f"     Explain: {s.get('explain', '')}")
+            print(f"     Path:   {s.get('path_str', '')}")
+            print(f"     Source: {s.get('source', '')}")
+
+    food_rows = result.get("food_interactions") or []
+    if food_rows:
+        print(f"\nIndian diet & food guidance ({len(food_rows)} item(s)):")
+        for idx, frow in enumerate(food_rows, start=1):
+            sev = str(frow.get("severity") or "").upper()
+            print(f"\n  {idx}. [FOOD_INTERACTION] ({sev})")
+            print(f"     Explain: {frow.get('explain', '')}")
+            print(f"     Path:   {frow.get('path_str', '')}")
+            print(f"     Source: {frow.get('source', '')}")
+
     print(f"\nDisclaimer: {DISCLAIMER}\n")
 
 
@@ -88,6 +108,35 @@ def main(argv: list[str] | None = None) -> int:
     p_find.add_argument("query", help="Brand name or misspelling (e.g. 'crocine')")
     p_find.add_argument("--limit", type=int, default=5)
 
+    p_space = sub.add_parser(
+        "spacing",
+        help="Check cited dose-spacing rules (SPACE_APART) between medicines and Indian diet items",
+    )
+    p_space.add_argument("brands", nargs="+", help="Indian brand names (e.g. 'Thyronorm 50' 'Omez 20')")
+    p_space.add_argument(
+        "--food",
+        action="append",
+        default=[],
+        help="Optional food item (e.g. --food dairy --food chai --food palak)",
+    )
+
+    p_tt = sub.add_parser(
+        "timetable",
+        help="Generate a graph-grounded daily pill schedule from TAKES + SPACE_APART + food rules",
+    )
+    p_tt.add_argument(
+        "person",
+        nargs="?",
+        default="",
+        help="Household member name (e.g. Grandpa, Mom, Dad), or omit when using --brands",
+    )
+    p_tt.add_argument(
+        "--brands",
+        nargs="+",
+        default=[],
+        help="Optional explicit list of brand names instead of a household person",
+    )
+
     args = parser.parse_args(argv)
     client = MedClashClient(db_path=args.db)
 
@@ -100,7 +149,34 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 resolved.append(bkey)
         res = client.check_cabinet(resolved, args.food)
+        res["spacing"] = client.spacing(resolved, args.food)
+        res["food_interactions"] = client.food_interactions(resolved, args.food)
         _print_result("Cabinet Check", res)
+        return 0
+
+    if args.cmd == "spacing":
+        resolved_s: list[str] = []
+        for raw in args.brands:
+            bkey = client.resolve_brand_key(raw)
+            if not bkey:
+                print(f"Warning: brand '{raw}' not found in our data.", file=sys.stderr)
+            else:
+                resolved_s.append(bkey)
+        rows = client.spacing(resolved_s, args.food)
+        print(f"\n=== Dose Spacing Check ===")
+        print(f"Brands: {', '.join(resolved_s) or '(none)'}")
+        if args.food:
+            print(f"Foods:  {', '.join(client.normalize_food_key(f) for f in args.food)}")
+        if not rows:
+            print("\nNo spacing conflict found in our data.")
+        else:
+            print(f"\nFound {len(rows)} dose-spacing rule(s):")
+            for idx, s in enumerate(rows, start=1):
+                print(f"\n  {idx}. [SPACE APART >= {s.get('hours')}h]")
+                print(f"     Explain: {s.get('explain', '')}")
+                print(f"     Path:   {s.get('path_str', '')}")
+                print(f"     Source: {s.get('source', '')}")
+        print(f"\nDisclaimer: {DISCLAIMER}\n")
         return 0
 
     if args.cmd == "household":
@@ -127,6 +203,48 @@ def main(argv: list[str] | None = None) -> int:
             )
             print(f"  - {h['name']} [{h['key']}] (score={float(h['score']):.3f}) — {ings}")
         print(f"\nDisclaimer: {DISCLAIMER}\n")
+        return 0
+
+    if args.cmd == "timetable":
+        resolved_tt: list[str] = []
+        if not args.person and args.brands:
+            for raw in args.brands:
+                bkey = client.resolve_brand_key(raw)
+                if bkey:
+                    resolved_tt.append(bkey)
+                else:
+                    print(f"Warning: brand '{raw}' not found in our data.", file=sys.stderr)
+        tt = build_timetable(client, person=args.person, brands=resolved_tt)
+        label = args.person or (", ".join(resolved_tt) or "Custom")
+        print(f"\n=== Daily Pill Timetable (to discuss with your doctor): {label} ===")
+        if tt["empty"]:
+            print(f"\nNo medicines found for '{label}'.")
+            print(f"\n{tt['disclaimer']}\n")
+            return 1
+        if not tt["feasible"]:
+            print(f"\nIMPOSSIBLE SCHEDULE: {tt['message']}")
+            for idx, conf in enumerate(tt["conflicts"], start=1):
+                print(f"\n  {idx}. Conflict ({conf['hours']}h required): {conf['brand']} vs {conf['other']}")
+                print(f"     Reason: {conf['reason']}")
+                print(f"     Path:   {conf['path']}")
+                if conf.get("source"):
+                    print(f"     Source: {conf['source']}")
+            print(f"\n{tt['disclaimer']}\n")
+            return 2
+        for slot in SLOTS:
+            items = tt["slots"].get(slot.key) or []
+            if not items:
+                continue
+            print(f"\n  {slot.label}:")
+            for it in items:
+                dose_tag = f" ({it['dose']})" if it.get("dose") else ""
+                print(f"    - {it['brand_name']}{dose_tag}")
+                for r in it["rules"]:
+                    print(f"      Rule:   {r['rule']}")
+                    print(f"      Path:   {r['path']}")
+                    if r.get("source"):
+                        print(f"      Source: {r['source']}")
+        print(f"\n{tt['disclaimer']}\n")
         return 0
 
     return 0

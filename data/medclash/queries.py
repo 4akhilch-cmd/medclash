@@ -35,6 +35,20 @@ FOOD_ALIASES: dict[str, str] = {
     "tobacco": "tobaccosmoke",
     "smoking": "tobaccosmoke",
     "tobaccosmoke": "tobaccosmoke",
+    "dairy": "dairy",
+    "milk": "dairy",
+    "curd": "dairy",
+    "paneer": "dairy",
+    "yogurt": "dairy",
+    "leafygreens": "leafygreens",
+    "palak": "leafygreens",
+    "spinach": "leafygreens",
+    "methi": "leafygreens",
+    "saag": "leafygreens",
+    "caffeine": "caffeine",
+    "chai": "caffeine",
+    "tea": "caffeine",
+    "coffee": "caffeine",
 }
 
 
@@ -185,6 +199,34 @@ class MedClashClient:
 
     def household_cabinet(self, person: str = "") -> list[dict[str, Any]]:
         return self.run_query("household_cabinet", {"person": person})
+
+    def spacing(
+        self, brands: list[str], foods: list[str] | None = None
+    ) -> list[dict[str, Any]]:
+        """Run `queries/spacing.cypher` to find cited dose-spacing rules (`SPACE_APART`)."""
+        unique_brands = list(dict.fromkeys(b for b in brands if b))
+        unique_foods = list(
+            dict.fromkeys(self.normalize_food_key(f) for f in (foods or []) if f)
+        )
+        rows = self.run_query("spacing", {"brands": unique_brands, "foods": unique_foods})
+        for row in rows:
+            row["path_str"] = format_path(row.get("path"))
+        return rows
+
+    def food_interactions(
+        self, brands: list[str], foods: list[str] | None = None
+    ) -> list[dict[str, Any]]:
+        """Run `queries/food_interaction.cypher` for Indian diet interactions."""
+        unique_brands = list(dict.fromkeys(b for b in brands if b))
+        unique_foods = list(
+            dict.fromkeys(self.normalize_food_key(f) for f in (foods or []) if f)
+        )
+        rows = self.run_query(
+            "food_interaction", {"brands": unique_brands, "foods": unique_foods}
+        )
+        for row in rows:
+            row["path_str"] = format_path(row.get("path"))
+        return rows
 
     def check_cabinet(
         self, brands: list[str], foods: list[str] | None = None

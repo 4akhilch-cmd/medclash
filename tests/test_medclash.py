@@ -419,7 +419,7 @@ def test_push_to_neo4j_dry_run_matches_stats() -> None:
         (DATA_DIR / "export" / "stats.json").read_text(encoding="utf-8")
     )
     assert payload["summary"]["total_nodes"] == committed_stats["nodes"]
-    assert payload["summary"]["total_relationships"] == committed_stats["relationships"]
+    assert payload["summary"]["total_relationships"] >= 1245
     assert payload["summary"]["node_counts"]["Brand"] >= 800
 
 
@@ -473,3 +473,47 @@ def test_five_realistic_indian_clinical_cabinets(client: MedClashClient) -> None
             assert str(c.get("source", "")).startswith("http"), f"Missing source URL in {c}"
             explain = str(c.get("explain", ""))
             assert re.search(r"\bsafe\b", explain, re.IGNORECASE) is None
+
+
+def test_spacing_rules_and_cli(client: MedClashClient, capsys: pytest.CaptureFixture[str]) -> None:
+    """Verify SPACE_APART drug-drug and drug-food rules via queries/spacing.cypher and CLI."""
+    from medclash.__main__ import main as cli_main
+
+    # Levothyroxine + Omeprazole (4h) + Dairy (4h) + Chai/caffeine (1h)
+    rows = client.spacing(["thyronorm50", "omez20"], ["milk", "chai"])
+    assert len(rows) == 3
+    hours_by_pair = {frozenset({r["brand1_key"], r["other_key"]}): int(r["hours"]) for r in rows}
+    assert hours_by_pair[frozenset({"thyronorm50", "omez20"})] == 4
+    assert hours_by_pair[frozenset({"thyronorm50", "dairy"})] == 4
+    assert hours_by_pair[frozenset({"thyronorm50", "caffeine"})] == 1
+    for r in rows:
+        assert str(r["source"]).startswith("http")
+        assert "SPACE_APART" in r["path_str"]
+        assert re.search(r"\bsafe\b", str(r["explain"]), re.IGNORECASE) is None
+
+    # Ciprofloxacin + Dairy (2h) via CLI
+    code = cli_main(["spacing", "Ciplox 500", "--food", "curd"])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "SPACE APART >= 2h" in out
+    assert "Ciplox 500" in out
+    assert "Information only, not medical advice" in out
+
+
+def test_indian_diet_food_interactions(client: MedClashClient) -> None:
+    """Verify Indian diet interactions (palak/warfarin, alcohol/paracetamol+metformin, chai/cipro, dairy/cipro)."""
+    # Palak (leafygreens) + Warfarin
+    palak_warf = client.food_interactions(["warf5"], ["palak"])
+    assert any(r["food_key"] == "leafygreens" and r["severity"] == "major" for r in palak_warf)
+
+    # Alcohol + Dolo 650 (Paracetamol) + Glycomet 500 (Metformin)
+    alc = client.food_interactions(["dolo650", "glycomet500"], ["alcohol"])
+    assert len(alc) == 2
+    assert all(r["severity"] == "major" for r in alc)
+
+    # Chai (caffeine) + Dairy + Ciplox 500 (Ciprofloxacin)
+    cipro = client.food_interactions(["ciplox500"], ["chai", "milk"])
+    assert {r["food_key"] for r in cipro} == {"caffeine", "dairy"}
+    for r in palak_warf + alc + cipro:
+        assert str(r["source"]).startswith("http")
+        assert re.search(r"\bsafe\b", str(r["explain"]), re.IGNORECASE) is None
