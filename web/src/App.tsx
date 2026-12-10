@@ -416,6 +416,15 @@ export function App() {
     [people]
   );
 
+  // Deep link to a household member: #country=in&person=Mom opens that cabinet with its real doses.
+  const personLinkDoneRef = useRef(false);
+  useEffect(() => {
+    if (!db || personLinkDoneRef.current) return;
+    personLinkDoneRef.current = true;
+    const person = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('person');
+    if (person && people.some((p) => p.name === person)) handleSelectPerson(person);
+  }, [db, people, handleSelectPerson]);
+
   const handleAddBrand = (brand: BrandSummary) => {
     setLastSwapDiff(null);
     setActivePerson('Custom');

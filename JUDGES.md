@@ -6,7 +6,7 @@
 
 **See the Relate features live:** press **Under the hood** in the app header (or open [medclash.vercel.app/?judge=1](https://medclash.vercel.app/?judge=1)): one-click demos of the WASM store, multi-hop paths, NOT EXISTS swaps, hybrid search, the read-only playground, and *Try to break it* (the graph type rejects a malformed node; `db.classify()` flags a DELETE as a write before it runs).
 
-**One click to a clash:** [Tylenol + NyQuil (US)](https://medclash.vercel.app/#cabinet=tylenolextrastrength500,nyquilseverecoldflu&country=us) · [Dolo 650 + Sinarest (India)](https://medclash.vercel.app/#cabinet=dolo650,sinarest&country=in)
+**One click to a clash:** [US Mom: Tylenol + NyQuil, 4,300 mg/day](https://medclash.vercel.app/#country=us&person=Mom) · [India Mom: Dolo 650 + Sinarest, 4,100 mg/day](https://medclash.vercel.app/#country=in&person=Mom)
 **Disclaimer:** *Information only, not medical advice. Check with your doctor or pharmacist.*
 
 ---

@@ -20,7 +20,7 @@
 
 **Live app (zero install, runs Relate in your browser):** **[medclash.vercel.app](https://medclash.vercel.app)**
 
-**One click to a clash:** [Tylenol + NyQuil (US)](https://medclash.vercel.app/#cabinet=tylenolextrastrength500,nyquilseverecoldflu&country=us) · [Dolo 650 + Sinarest (India)](https://medclash.vercel.app/#cabinet=dolo650,sinarest&country=in)
+**One click to a clash:** [US Mom: Tylenol + NyQuil, 4,300 mg/day](https://medclash.vercel.app/#country=us&person=Mom) · [India Mom: Dolo 650 + Sinarest, 4,100 mg/day](https://medclash.vercel.app/#country=in&person=Mom)
 
 ```bash
 git clone <this repo> && cd medclash && python -m venv .venv && .venv/Scripts/activate   # macOS/Linux: source .venv/bin/activate

@@ -2029,9 +2029,9 @@ MATCH (p:Person {name: 'Grandpa'}), (b:Brand {key: 'lasix40'}) CREATE (p)-[:TAKE
 MATCH (p:Person {name: 'Grandpa'}), (b:Brand {key: 'lipitor20'}) CREATE (p)-[:TAKES {dose: '1 tab at bedtime', since: '2022-09', doses_per_day: 1}]->(b);
 MATCH (p:Person {name: 'Grandpa'}), (b:Brand {key: 'plavix75'}) CREATE (p)-[:TAKES {dose: '1 tab morning', since: '2023-04', doses_per_day: 1}]->(b);
 MATCH (p:Person {name: 'Grandpa'}), (b:Brand {key: 'prilosecotc20'}) CREATE (p)-[:TAKES {dose: '1 tab before breakfast', since: '2024-01', doses_per_day: 1}]->(b);
-MATCH (p:Person {name: 'Mom'}), (b:Brand {key: 'nyquilseverecoldflu'}) CREATE (p)-[:TAKES {dose: '2 caplets at bedtime', since: '2025-11', doses_per_day: 2}]->(b);
+MATCH (p:Person {name: 'Mom'}), (b:Brand {key: 'nyquilseverecoldflu'}) CREATE (p)-[:TAKES {dose: '2 caplets at bedtime + 2 overnight', since: '2025-11', doses_per_day: 4}]->(b);
 MATCH (p:Person {name: 'Mom'}), (b:Brand {key: 'synthroid50'}) CREATE (p)-[:TAKES {dose: '1 tab empty stomach', since: '2020-02', doses_per_day: 1}]->(b);
 MATCH (p:Person {name: 'Mom'}), (b:Brand {key: 'tumsregularstrength500'}) CREATE (p)-[:TAKES {dose: '1 tab after lunch', since: '2025-05', doses_per_day: 1}]->(b);
-MATCH (p:Person {name: 'Mom'}), (b:Brand {key: 'tylenolextrastrength500'}) CREATE (p)-[:TAKES {dose: '1 caplet 3x daily', since: '2025-11', doses_per_day: 3}]->(b);
+MATCH (p:Person {name: 'Mom'}), (b:Brand {key: 'tylenolextrastrength500'}) CREATE (p)-[:TAKES {dose: '2 caplets 3x daily (label max)', since: '2025-11', doses_per_day: 6}]->(b);
 CREATE FULLTEXT INDEX brand_ft IF NOT EXISTS FOR (b:Brand) ON EACH [b.name, b.manufacturer];
 CREATE VECTOR INDEX brand_vec IF NOT EXISTS FOR (b:Brand) ON (b.vec) OPTIONS {indexConfig: {`vector.dimensions`: 64, `vector.similarity_function`: 'cosine'}};
