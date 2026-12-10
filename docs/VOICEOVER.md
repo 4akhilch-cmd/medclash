@@ -1,32 +1,52 @@
-# MedClash — 90-Second Founder Voiceover Script (`docs/VOICEOVER.md`)
+# MedClash: 107-second voiceover and captions (`docs/VOICEOVER.md`)
 
-**Delivery guide:** Natural Indian-English, calm conversational pace (~195 words total, ~2.1 words/sec). Read aloud directly over the 1920×1080 video produced by `demo/record-demo.mjs`.  
-**Disclaimer reminder:** Never call any combination "safe" — always say *"no clash found in our data"* and end with the mandatory disclaimer.
+**Delivery:** calm, natural, about 2.3 words per second, read over the 1920x1080 video produced by `demo/record-demo.mjs`. The video is recorded from the live production build (`vite preview` of `web/dist`) and cut to length by the script. `demo/out/medclash-demo.srt` carries exactly these lines, split by sentence.
+**Framing:** US first (Tylenol + NyQuil), India as the hardest case. Never call a combination "safe": say "no clash found in our data" and end with the disclaimer.
+**Numbers (all from real runs):** main benchmark 40/40 vs flat table 9/40 (`eval/RESULTS.md`); blind held-out v2 23/40 with 0 false alarms on 6 negative controls (`eval/HELDOUT-V2.md`); 48 + 24 Python tests; 37 web tests. Label doses for Mom: Tylenol Extra Strength 2 caplets 3x daily = 3,000 mg plus NyQuil 2 at bedtime + 2 overnight = 1,300 mg, so 4,300 mg/day against the 4,000 mg limit (`data/packs/us/household.csv`).
 
----
+## Scene list (timings from `demo/out/scenes.json`, last recorded run)
 
-## Script (Synced to `demo/record-demo.mjs`)
+| Time | Scene | On screen |
+|---|---|---|
+| 0:00 - 0:07 | 1. US hook | Mom's cabinet, red MAJOR duplicate-acetaminophen card (Tylenol Extra Strength + NyQuil), Play path |
+| 0:07 - 0:13 | 2. Same graph, any country | Country select switches to India (pack load trimmed) |
+| 0:13 - 0:34 | 3. Strip scanner | Dolo 650 and Sinarest strips read offline, red duplicate paracetamol card, 650 + 500 = 1,150 mg per dose |
+| 0:34 - 0:43 | 4. Grandpa's cabinet | 5 medicines, 4 clashes, path playback hop by hop |
+| 0:43 - 0:52 | 5. Safer swap | Voveran 50 to Calpol 500 via NOT EXISTS, never a same-class NSAID, clashes drop |
+| 0:52 - 1:02 | 6. Enzyme path | Dad + grapefruit juice, CYP3A4 path to atorvastatin |
+| 1:02 - 1:10 | 7. Hindi / Telugu | Language select |
+| 1:10 - 1:24 | 8. Why a graph + benchmarks | Live comparison panel, then the benchmark card |
+| 1:25 - 1:35 | 9. Cypher playground | Read-only Run, then a write attempt is blocked |
+| 1:35 - 1:47 | 10. Offline + close | Network cut, cabinets still switch; closing card with the hero line |
 
-### `0:00 – 0:05` · Opening Hook *(matches Scene 1 setup)*
-> "Last month, I looked at my grandparent's medicine box. Three different strips — Dolo 650, Crocin Cold & Flu, and Sinarest. Different names, same paracetamol."
+## Narration
 
-### `0:05 – 0:15` · Scene 1: Snap Two Strips (`demo/record-demo.mjs:173–196`)
-> "That's why I built MedClash. You just scan the strips right in your browser — offline OCR plus Relate's vector search matches 1,026 Indian brands with zero backend."
+### 0:00 - 0:07 · US hook
+> "Mom's label doses of Tylenol and NyQuil: same acetaminophen, 4,300 milligrams a day against a 4,000 limit."
 
-### `0:15 – 0:24` · Scene 2: Hidden Clash Exposed + Hindi Toggle (`demo/record-demo.mjs:198–208`)
-> "Instantly, a red Relate graph path snaps open: both strips converge on paracetamol, easily crossing the 4,000-milligram daily limit. And one tap switches the whole explanation to Hindi or Telugu for family elders."
+### 0:07 - 0:13 · Same graph, any country
+> "Same graph, any country. One tap, and we're in India, the hardest case."
 
-### `0:24 – 0:37` · Scene 3: Dad + Grapefruit (`CYP3A4`) + Show Cypher (`demo/record-demo.mjs:210–230`)
-> "Now switch to Dad's cabinet and toggle grapefruit juice. Relate traces a 3-hop CYP3A4 enzyme path in milliseconds. You can open 'Under the hood' to see real engine timings, or click 'Show Cypher' to inspect the exact query."
+### 0:13 - 0:34 · Strip scanner
+> "India has hundreds of brand names for one molecule. Scan a Dolo 650 strip and a Sinarest strip, offline in the browser. Both are paracetamol: 650 plus 500 is 1,150 milligrams in one dose."
 
-### `0:37 – 0:50` · Scene 4: Apply Swap via `NOT EXISTS` (`demo/record-demo.mjs:231–242`)
-> "Warnings alone aren't enough. MedClash runs a Cypher `NOT EXISTS` query to find alternatives with no clash found in our data — like swapping Atorva 10 to Rosuvas 10. Click 'Apply swap', and watch the clash count drop live."
+### 0:34 - 0:43 · Grandpa's cabinet
+> "Grandpa's cabinet: five medicines, four clashes, all rooted in one painkiller. The path lights up hop by hop."
 
-### `0:50 – 1:08` · Scene 5: Caregiver Assistant + OPFS Memory (`demo/record-demo.mjs:244–256`)
-> "You can also ask our caregiver assistant, 'Mom started Crocin Cold & Flu.' It writes a persistent `TAKES` edge into Relate's browser OPFS storage in a transaction, re-checks her cabinet, and quotes every graph path and FDA source — never from memory."
+### 0:43 - 0:52 · Safer swap
+> "The safer swap is Calpol, verified by NOT EXISTS, and never a same-class NSAID. Apply it, and the clashes drop."
 
-### `1:08 – 1:19` · Scene 6: Doctor Visit Sheet + WhatsApp (`demo/record-demo.mjs:258–269`)
-> "Before a clinic visit, one click generates a printable Doctor Visit Sheet — or copies a clean summary straight to WhatsApp."
+### 0:52 - 1:02 · Enzyme path
+> "Now Dad, plus grapefruit juice. Relate traces the CYP3A4 enzyme path from the juice to his statin."
 
-### `1:19 – 1:30` · Scene 7: Graph Explorer + Relate-to-Neo4j Bridge + Disclaimer (`demo/record-demo.mjs:271–279`)
-> "Everything runs offline from one single-file `.rl` graph — browser WASM, CLI, and MCP — and when a clinic wants a shared dashboard, one script pushes the exact same graph to Neo4j over Bolt. Built with Google Antigravity and Relate by Neo4j. Information only, not medical advice — always check with your doctor or pharmacist."
+### 1:02 - 1:10 · Hindi / Telugu
+> "Every explanation switches to Hindi or Telugu, for the family elders."
+
+### 1:10 - 1:24 · Why a graph + benchmarks
+> "Why a graph? On our 40-case benchmark, MedClash on Relate passes 40. A flat pairwise table passes 9. On a blind held-out set we never tuned against, we pass 23 of 40, with zero false alarms on 6 negative controls."
+
+### 1:25 - 1:35 · Cypher playground
+> "Everything is inspectable. This Cypher playground runs read-only queries on the live graph, and write attempts are blocked."
+
+### 1:35 - 1:47 · Offline + close
+> "It all runs offline, backed by 48 plus 24 Python tests and 37 web tests. One graph for any family's medicine cabinet. Built on Relate. Information only, not medical advice."

@@ -1,20 +1,13 @@
 /**
- * MedClash Final Submission Demo Video Recorder (90–110s, 1920x1080 H.264 MP4 + SRT)
+ * MedClash final demo recorder (round 13): US-first, 1920x1080 H.264 MP4 + SRT from the LIVE production build.
  *
- * Synced to `docs/VOICEOVER.md` with burned-in muted-friendly captions, smooth cursor,
- * zero dead time, and exported `demo/out/medclash-demo.srt`:
- *   0:00–0:05  Opening hook (no logo intro): two real Indian strips ready in browser
- *   0:05–0:15  Scene 1: Scan Dolo 650 + Sinarest strips offline (Tesseract + Relate vector)
- *   0:15–0:24  Scene 2: Hidden Paracetamol clash path lights up hop-by-hop + Hindi toggle
- *   0:24–0:37  Scene 3: Dad + Grapefruit (CYP3A4) + "Why a graph?" (flat table misses it) + Show Cypher
- *   0:37–0:50  Scene 4: Apply Swap via NOT EXISTS + live clash drop + 1-click Undo
- *   0:50–1:04  Scene 5: Daily Schedule (timetable.cypher) + Caregiver Assistant (OPFS TAKES)
- *   1:04–1:15  Scene 6: Doctor Visit Sheet (with Daily Schedule) + WhatsApp Copy
- *   1:15–1:27  Scene 7: Judge Mode (?judge=1) Relate v1.6.0 features + Cypher Playground EXPLAIN
- *   1:27–1:38  Scene 8: Benchmark Chart (docs/img/gallery/06-benchmark-chart.png) + Disclaimer
+ * Plays the real app (vite preview of web/dist) with Playwright and a smooth cursor, burns in short captions,
+ * cuts dead time (cold page load, country-pack load) with ffmpeg, and writes demo/out/scenes.json with the
+ * actual scene timings that docs/VOICEOVER.md mirrors. Scenes: US hook, switch to India, scanner (Dolo 650 +
+ * Sinarest), Grandpa path playback, safer swap, enzyme path, Hindi/Telugu, Why a graph + benchmarks,
+ * read-only Cypher playground, offline + closing card.
  *
- * Outputs `demo/out/medclash-demo.webm`, `demo/out/medclash-demo.mp4`, and `demo/out/medclash-demo.srt`.
- * Run with: `npm run demo` (inside `demo/`)
+ * Outputs demo/out/medclash-demo.{webm,mp4,srt}. Run: `npm run demo` inside demo/ (after `npm run build` in web/).
  */
 
 import { spawn, spawnSync } from 'node:child_process';
@@ -23,13 +16,13 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ffmpegPath from 'ffmpeg-static';
+import { benchmarkHtml } from './benchmark-card.mjs';
 import { chromium } from 'playwright';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
 const webDir = path.join(repoRoot, 'web');
 const outDir = path.join(__dirname, 'out');
-const benchmarkChartPath = path.join(repoRoot, 'docs', 'img', 'gallery', '06-benchmark-chart.png');
 
 fs.mkdirSync(outDir, { recursive: true });
 
@@ -177,73 +170,9 @@ async function setCaption(page, stepTag, text) {
   );
 }
 
-async function showBenchmarkOverlay(page, chartDataUrl) {
-  await page.evaluate((imgUrl) => {
-    const overlay = document.createElement('div');
-    overlay.id = 'medclash-benchmark-overlay';
-    Object.assign(overlay.style, {
-      position: 'fixed',
-      inset: '0',
-      zIndex: '99990',
-      background: 'linear-gradient(135deg, #0f172a 0%, #115e59 100%)',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '36px 64px 128px',
-      color: '#f8fafc',
-      fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
-    });
-
-    const title = document.createElement('h2');
-    title.textContent = 'Ablation Benchmark: Flat Pairwise Table vs. MedClash Relate Graph';
-    Object.assign(title.style, {
-      margin: '0 0 18px',
-      fontSize: '34px',
-      fontWeight: '800',
-      color: '#ffffff',
-      textAlign: 'center',
-    });
-
-    const img = document.createElement('img');
-    img.src = imgUrl;
-    img.alt = 'MedClash Ablation Benchmark Chart';
-    Object.assign(img.style, {
-      maxWidth: '1420px',
-      maxHeight: '720px',
-      width: 'auto',
-      height: 'auto',
-      borderRadius: '16px',
-      boxShadow: '0 24px 60px rgba(0,0,0,0.45)',
-      background: '#ffffff',
-      padding: '10px',
-    });
-
-    const disc = document.createElement('p');
-    disc.textContent =
-      'Built with Google Antigravity & Relate by Neo4j · Information only, not medical advice — always check with your doctor or pharmacist.';
-    Object.assign(disc.style, {
-      margin: '18px 0 0',
-      fontSize: '20px',
-      color: '#ccfbf1',
-      fontWeight: '600',
-      textAlign: 'center',
-    });
-
-    overlay.appendChild(title);
-    overlay.appendChild(img);
-    overlay.appendChild(disc);
-    document.body.appendChild(overlay);
-  }, chartDataUrl);
-}
-
 if (!fs.existsSync(path.join(webDir, 'dist', 'index.html'))) {
   console.log('Building web/ first...');
-  const build = spawnSync('npm', ['run', 'build'], {
-    cwd: webDir,
-    stdio: 'inherit',
-    shell: true,
-  });
+  const build = spawnSync('npm', ['run', 'build'], { cwd: webDir, stdio: 'inherit', shell: true });
   if (build.status !== 0) process.exit(build.status ?? 1);
 }
 
@@ -253,293 +182,299 @@ const serverProc = spawn(
   { cwd: webDir, stdio: 'ignore', shell: true }
 );
 
-const srtCues = [];
+// ---- Content clock: seconds of the FINAL video. Dead time (page load, pack switch) is cut out. ----
 let recordT0 = 0;
-
-function markCue(startMs, endMs, text) {
-  srtCues.push({ startMs, endMs, text });
+const cuts = []; // [startMs, endMs] in recording time
+function cutMs() {
+  return cuts.reduce((a, [s, e]) => a + (e - s), 0);
+}
+function clock() {
+  return (Date.now() - recordT0 - cutMs()) / 1000;
+}
+async function cut(fn) {
+  const a = Date.now() - recordT0;
+  const r = await fn();
+  cuts.push([a, Date.now() - recordT0]);
+  return r;
+}
+async function until(sec) {
+  const rem = sec - clock();
+  if (rem > 0) await sleep(rem * 1000);
 }
 
-async function waitUntilSec(targetSec) {
-  const elapsed = Date.now() - recordT0;
-  const remaining = targetSec * 1000 - elapsed;
-  if (remaining > 0) await sleep(remaining);
+const scenes = [];
+let sceneStart = 0;
+function beginScene() {
+  sceneStart = clock();
+}
+function endScene(name, narration, minSec) {
+  const end = clock();
+  const words = narration.split(/\s+/).length;
+  const need = words / 2.6;
+  if (end - sceneStart < need) console.warn(`  ! scene "${name}" ${(end - sceneStart).toFixed(1)}s < narration need ${need.toFixed(1)}s`);
+  scenes.push({ name, start: sceneStart, end, narration });
+  console.log(`  scene ${name}: ${sceneStart.toFixed(1)}-${end.toFixed(1)}s`);
+}
+
+const N = {
+  hook: "Mom's label doses of Tylenol and NyQuil: same acetaminophen, 4,300 milligrams a day against a 4,000 limit.",
+  switch: "Same graph, any country. One tap, and we're in India, the hardest case.",
+  scan: 'India has hundreds of brand names for one molecule. Scan a Dolo 650 strip and a Sinarest strip, offline in the browser. Both are paracetamol: 650 plus 500 is 1,150 milligrams in one dose.',
+  grandpa: "Grandpa's cabinet: five medicines, four clashes, all rooted in one painkiller. The path lights up hop by hop.",
+  swap: 'The safer swap is Calpol, verified by NOT EXISTS, and never a same-class NSAID. Apply it, and the clashes drop.',
+  enzyme: "Now Dad, plus grapefruit juice. Relate traces the CYP3A4 enzyme path from the juice to his statin.",
+  lang: 'Every explanation switches to Hindi or Telugu, for the family elders.',
+  why: 'Why a graph? On our 40-case benchmark, MedClash on Relate passes 40. A flat pairwise table passes 9. On a blind held-out set we never tuned against, we pass 23 of 40, with zero false alarms on 6 negative controls.',
+  cypher: 'Everything is inspectable. This Cypher playground runs read-only queries on the live graph, and write attempts are blocked.',
+  offline: "It all runs offline, backed by 48 plus 24 Python tests and 37 web tests. One graph for any family's medicine cabinet. Built on Relate. Information only, not medical advice.",
+};
+
+async function showOverlayCard(page, html, id) {
+  await page.evaluate(
+    ({ h, id }) => {
+      const o = document.createElement('div');
+      o.id = id;
+      Object.assign(o.style, { position: 'fixed', inset: '0', zIndex: '99990', background: '#0b1220', display: 'flex', alignItems: 'center', justifyContent: 'center' });
+      o.innerHTML = h;
+      const inner = o.firstElementChild;
+      inner.style.position = 'relative';
+      document.body.appendChild(o);
+    },
+    { h: html, id }
+  );
+}
+
+async function setOfflineBadge(page) {
+  await page.evaluate(() => {
+    const b = document.createElement('div');
+    b.id = 'medclash-offline-badge';
+    b.textContent = 'NETWORK OFFLINE';
+    Object.assign(b.style, { position: 'fixed', top: '52px', left: '24px', zIndex: '99998', padding: '10px 20px', borderRadius: '999px', background: '#b91c1c', color: '#fff', fontWeight: '800', fontSize: '22px', fontFamily: 'system-ui,sans-serif', letterSpacing: '.05em' });
+    document.body.appendChild(b);
+  });
 }
 
 let browser;
 try {
   await waitForServer(BASE_URL);
-  console.log('Preview server ready. Recording final 95–100s 1920x1080 submission video...');
-
+  console.log('Preview server ready. Recording US-first final cut (1920x1080)...');
   browser = await chromium.launch({ headless: true });
-
-  // Pre-warm Relate WASM cache cleanly, then start recording immediately on the problem
   const context = await browser.newContext({
     viewport: { width: 1920, height: 1080 },
-    recordVideo: {
-      dir: outDir,
-      size: { width: 1920, height: 1080 },
-    },
+    locale: 'en-US',
+    recordVideo: { dir: outDir, size: { width: 1920, height: 1080 } },
   });
-
   const page = await context.newPage();
   const video = page.video();
   recordT0 = Date.now();
 
-  // 0:00 – 0:05 · OPENING HOOK (no logo intro): land straight on MedClash & open real strips
-  await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
-  await installDemoCursor(page);
-  await setCaption(
-    page,
-    'The Problem',
-    'Dolo 650, Crocin Cold & Flu, Sinarest — different Indian brand strips, same hidden Paracetamol.'
-  );
-  markCue(
-    0,
-    5000,
-    "Last month, I looked at my grandparent's medicine box. Three different strips — Dolo 650, Crocin Cold & Flu, and Sinarest. Different names, same paracetamol."
-  );
-  await page.waitForSelector('.clash-card', { timeout: 25000 });
-  const skipTour = page.locator('[data-testid="tour-skip-btn"]');
-  if (await skipTour.count()) {
-    await skipTour.click();
-  }
-  await page.locator('.household-btn', { hasText: 'Custom' }).click();
-  await waitUntilSec(5);
+  // ---- S0 US hook: first frame already shows the red duplicate-acetaminophen card ----
+  await cut(async () => {
+    await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('.clash-card', { timeout: 30000 });
+    await installDemoCursor(page);
+    await page.mouse.move(1300, 420);
+    await setCaption(page, 'United States', "Tylenol ES 3,000 mg + NyQuil 1,300 mg = 4,300 mg/day acetaminophen (limit 4,000).");
+    await sleep(700);
+  });
+  beginScene();
+  await sleep(1800);
+  await smoothClick(page, page.locator('[data-testid="play-path-btn"]').first(), 2200);
+  await until(7.2);
+  endScene('US hook', N.hook);
 
-  // 0:05 – 0:15 · SCENE 1: Snap Two Strips (offline OCR + Relate vector search)
-  const s1Start = Date.now() - recordT0;
-  await setCaption(
-    page,
-    '1 · Offline Strip Scanner',
-    'Scan Dolo 650 + Sinarest strips 100% locally in the browser (Tesseract OCR + Relate 64-dim vector search).'
-  );
+  // ---- S1 Same graph, any country: switch to India ----
+  beginScene();
+  await setCaption(page, 'Same graph, any country', 'One tap: the same Relate graph and queries, now the India pack.');
+  const sel = page.locator('[data-testid="country-select"]');
+  const sb = await sel.boundingBox();
+  await page.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2, { steps: 20 });
+  await sleep(900);
+  await sel.selectOption('in');
+  await sleep(500);
+  await cut(async () => {
+    await page.waitForFunction(() => !/ 848 nodes/.test(document.body.textContent) && !!document.querySelector('.clash-card'), null, { timeout: 40000 });
+    await sleep(800);
+  });
+  await sleep(1200);
+  await until(sceneStart + 5.6);
+  endScene('Switch to India', N.switch);
+
+  // ---- S2 Scanner on strip photos: Dolo 650 + Sinarest ----
+  beginScene();
+  await setCaption(page, 'India · offline strip scanner', 'Dolo 650 + Sinarest: OCR + Relate vector search, 100% in the browser.');
+  await smoothClick(page, page.locator('.household-btn', { hasText: 'Custom' }), 300);
   await smoothClick(page, page.locator('[data-testid="scan-strip-btn"]'), 300);
   await smoothClick(page, page.locator('[data-testid="sample-strip-dolo-650"]'), 200);
-  await page.waitForSelector('[data-testid="ocr-match-dolo650"]', { timeout: 25000 });
-  await sleep(600);
+  await sleep(1200);
+  await cut(() => page.waitForSelector('[data-testid="ocr-match-dolo650"]', { timeout: 30000 }));
+  await sleep(1500);
   await smoothClick(page, page.locator('[data-testid="ocr-confirm-add-btn"]'), 300);
-
+  console.log('  t', clock().toFixed(1), 'second scan');
   await smoothClick(page, page.locator('[data-testid="scan-strip-btn"]'), 250);
   await smoothClick(page, page.locator('[data-testid="sample-strip-sinarest"]'), 200);
-  await page.waitForSelector('[data-testid="ocr-match-sinarest"]', { timeout: 25000 });
-  await sleep(600);
+  await sleep(1200);
+  await cut(() => page.waitForSelector('[data-testid="ocr-match-sinarest"]', { timeout: 30000 }));
+  await sleep(1500);
   await smoothClick(page, page.locator('[data-testid="ocr-confirm-add-btn"]'), 300);
+  console.log('  t', clock().toFixed(1), 'both added');
   await page.waitForSelector('.clash-card', { timeout: 10000 });
-  await waitUntilSec(15);
-  markCue(
-    s1Start,
-    Date.now() - recordT0,
-    "That's why I built MedClash. You just scan the strips right in your browser — offline OCR plus Relate's vector search matches 800 Indian brands with zero backend."
-  );
+  await sleep(1500);
+  await smoothClick(page, page.locator('[data-testid="play-path-btn"]').first(), 2200);
+  await until(sceneStart + 14.5);
+  endScene('Dolo 650 + Sinarest', N.scan);
 
-  // 0:15 – 0:24 · SCENE 2: Hidden Clash Path Lights Up Hop-by-Hop + Hindi View
-  const s2Start = Date.now() - recordT0;
-  await setCaption(
-    page,
-    '2 · Hop-by-Hop Path + हिन्दी',
-    'Red Relate path lights up hop-by-hop: Dolo 650 → Paracetamol ← Sinarest. One tap translates full explanations to Hindi.'
-  );
-  const playPathBtn = page.locator('[data-testid="play-path-btn"]').first();
-  if (await playPathBtn.count()) {
-    await smoothClick(page, playPathBtn, 2800);
-  }
-  await smoothClick(page, page.locator('[data-testid="lang-btn-hi"]'), 3500);
-  await smoothClick(page, page.locator('[data-testid="lang-btn-en"]'), 400);
-  await waitUntilSec(24);
-  markCue(
-    s2Start,
-    Date.now() - recordT0,
-    'Instantly, a red Relate graph path snaps open: both strips converge on paracetamol, easily crossing the 4,000-milligram daily limit. And one tap switches the whole explanation to Hindi or Telugu for family elders.'
-  );
+  // ---- S3 Grandpa's cabinet, path playback ----
+  beginScene();
+  await setCaption(page, "Grandpa's cabinet", 'Five medicines, four clashes. Every one cites its graph path and source.');
+  await smoothClick(page, page.locator('.household-btn', { hasText: 'Grandpa' }), 900);
+  await smoothClick(page, page.locator('[data-testid="play-path-btn"]').first(), 3500);
+  await until(sceneStart + 9);
+  endScene("Grandpa's cabinet", N.grandpa);
 
-  // 0:24 – 0:37 · SCENE 3: Dad + Grapefruit (CYP3A4) + "Why a graph?" (Flat Table Misses It) + Show Cypher
-  const s3Start = Date.now() - recordT0;
-  await setCaption(
-    page,
-    '3 · Why a Graph? (Flat Table Misses It)',
-    "Dad + Grapefruit juice: toggle 'Why a graph?' to see live what a flat pairwise table misses vs Relate's 3-hop CYP3A4 paths."
-  );
-  await smoothClick(page, page.locator('.household-btn', { hasText: 'Dad' }), 400);
-  await smoothClick(page, page.locator('[data-testid="food-chip-grapefruitjuice"]'), 700);
-  await smoothClick(page, page.locator('[data-testid="why-graph-toggle"]'), 4200);
-  await smoothClick(page, page.locator('[data-testid="why-graph-toggle"]'), 300);
+  // ---- S4 Safer swap (never a same-class NSAID) + live drop ----
+  beginScene();
+  await setCaption(page, 'Safer swap · NOT EXISTS', 'Voveran 50 (diclofenac) -> Calpol 500: no clash path in our data, never a same-class NSAID.');
+  await page.locator('.swaps-section').scrollIntoViewIfNeeded();
+  await sleep(1800);
+  await smoothClick(page, page.locator('.swap-apply-btn').first(), 3200);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  await until(sceneStart + 8.5);
+  endScene('Safer swap', N.swap);
 
-  const cypherBtn = page.locator('.clash-card .cypher-toggle-btn').first();
-  if (await cypherBtn.count()) {
-    await smoothClick(page, cypherBtn, 2600);
-    await smoothClick(page, cypherBtn, 200);
-  }
-  await waitUntilSec(37);
-  markCue(
-    s3Start,
-    Date.now() - recordT0,
-    "Now switch to Dad's cabinet and toggle grapefruit juice. Relate traces a 3-hop CYP3A4 enzyme path in milliseconds. Toggle 'Why a graph?' to see what flat pairwise tables miss, or click 'Show Cypher' to inspect the exact query."
-  );
+  // ---- S5 Dad + grapefruit: CYP3A4 enzyme path ----
+  beginScene();
+  await setCaption(page, 'Enzyme path · CYP3A4', 'Grapefruit juice inhibits CYP3A4, which processes Dad\'s atorvastatin (3-hop path).');
+  await smoothClick(page, page.locator('.household-btn', { hasText: 'Dad' }), 500);
+  await smoothClick(page, page.locator('[data-testid="foods-toggle-btn"]'), 400);
+  await smoothClick(page, page.locator('[data-testid="food-chip-grapefruitjuice"]'), 900);
+  const enz = page.locator('.clash-card', { hasText: 'CYP3A4 enzyme clash: Atorva 10' }).first();
+  await enz.scrollIntoViewIfNeeded();
+  const enzPlay = enz.locator('[data-testid="play-path-btn"]');
+  if (await enzPlay.count()) await smoothClick(page, enzPlay.first(), 3000);
+  await until(sceneStart + 10);
+  endScene('Dad + grapefruit', N.enzyme);
 
-  // 0:37 – 0:50 · SCENE 4: Apply Swap via NOT EXISTS + Live Clash Drop + 1-Click Undo
-  const s4Start = Date.now() - recordT0;
-  const swapSection = page.locator('.swaps-section');
-  if (await swapSection.count()) {
-    await swapSection.scrollIntoViewIfNeeded();
-  }
-  await setCaption(
-    page,
-    '4 · Apply Swap (NOT EXISTS) + Undo',
-    'Relate NOT EXISTS verifies Atorva 10 → Rosuvas 10 (no clash found in our data). Watch the clash count drop live — with 1-click Undo.'
-  );
-  await sleep(1600);
-  const applyBtn = page.locator('.swap-apply-btn').first();
-  if (await applyBtn.count()) {
-    await smoothClick(page, applyBtn, 3200);
-    const undoBtn = page.locator('[data-testid="swap-undo-btn"]');
-    if (await undoBtn.count()) {
-      await smoothClick(page, undoBtn, 1400);
-      await smoothClick(page, page.locator('.swap-apply-btn').first(), 2000);
-    }
-  }
-  await waitUntilSec(50);
-  markCue(
-    s4Start,
-    Date.now() - recordT0,
-    "Warnings alone aren't enough. MedClash runs a Cypher NOT EXISTS query to find alternatives with no clash found in our data — like swapping Atorva 10 to Rosuvas 10. Click Apply swap, watch the clash count drop live, or Undo in one click."
-  );
-
-  // 0:50 – 1:05 · SCENE 5: Daily Schedule (timetable.cypher) + Caregiver Assistant (OPFS)
-  const s5Start = Date.now() - recordT0;
-  await setCaption(
-    page,
-    '5 · Daily Schedule + OPFS Memory',
-    'queries/timetable.cypher builds a 5-slot Indian household schedule with verbatim SPACE_APART paths — and Caregiver Assistant writes live TAKES edges to OPFS.'
-  );
-  await smoothClick(page, page.locator('#tab-schedule'), 1400);
-  const firstWhy = page.locator('[data-testid^="timetable-why-"]').first();
-  if (await firstWhy.count()) {
-    await smoothClick(page, firstWhy, 2600);
-  }
-  await smoothClick(page, page.locator('[data-testid="ask-assistant-btn"]'), 600);
-  await smoothClick(page, page.locator('[data-testid="ask-example-2"]'), 3200);
-  await page.keyboard.press('Escape');
-  await sleep(300);
-  await waitUntilSec(65);
-  markCue(
-    s5Start,
-    Date.now() - recordT0,
-    "Relate also solves a 5-slot daily schedule honoring every SPACE_APART meal and dose rule. And when you tell the caregiver assistant 'Mom started Crocin Cold & Flu', it writes a persistent TAKES edge into browser OPFS storage and re-checks her cabinet."
-  );
-
-  // 1:05 – 1:16 · SCENE 6: Doctor Visit Sheet + WhatsApp Copy
-  const s6Start = Date.now() - recordT0;
-  await setCaption(
-    page,
-    '6 · Doctor Visit Sheet (A4 Print + WhatsApp)',
-    'One click builds an A4 printable Doctor Visit Sheet with Daily Schedule, graph paths, FDA sources, and WhatsApp summary.'
-  );
-  await smoothClick(page, page.locator('[data-testid="doctor-sheet-btn"]'), 2400);
-  await smoothClick(page, page.locator('[data-testid="copy-whatsapp-btn"]'), 2400);
-  await page.keyboard.press('Escape');
-  await sleep(300);
-  await waitUntilSec(76);
-  markCue(
-    s6Start,
-    Date.now() - recordT0,
-    'Before a clinic visit, one click generates a printable A4 Doctor Visit Sheet with the daily schedule and every cited graph path — or copies a clean summary straight to WhatsApp.'
-  );
-
-  // 1:16 – 1:27 · SCENE 7: Judge Mode (?judge=1) + Cypher Playground EXPLAIN
-  const s7Start = Date.now() - recordT0;
-  await page.goto(`${BASE_URL}/?judge=1`, { waitUntil: 'domcontentloaded' });
-  await installDemoCursor(page);
-  await page.waitForSelector('[data-testid="judge-mode-panel"]', { timeout: 15000 });
-  await page.waitForSelector('.clash-card', { timeout: 25000 });
-  const skipTour2 = page.locator('[data-testid="tour-skip-btn"]');
-  if (await skipTour2.count()) await skipTour2.click();
-  await setCaption(
-    page,
-    '7 · Judge Mode & Relate WASM Playground',
-    'Open ?judge=1 for 1-click demos of every Relate v1.6.0 feature: WASM Worker, OPFS, Cypher 25, NOT EXISTS, Hybrid Search, and live EXPLAIN/PROFILE.'
-  );
+  // ---- S6 Hindi / Telugu ----
+  beginScene();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  await setCaption(page, 'हिन्दी · తెలుగు', 'One tap switches the whole explanation to Hindi or Telugu.');
+  const langSel = page.locator('[data-testid="lang-select"]');
+  const lb = await langSel.boundingBox();
+  await page.mouse.move(lb.x + lb.width / 2, lb.y + lb.height / 2, { steps: 18 });
+  await sleep(500);
+  await langSel.selectOption('hi');
   await sleep(2400);
-  await smoothClick(page, page.locator('[data-testid="judge-demo-playground"]'), 600);
-  await page.waitForSelector('#cypher-playground-title', { timeout: 10000 });
-  await smoothClick(page, page.locator('[data-testid="playground-explain-btn"]'), 2600);
-  await page.keyboard.press('Escape');
-  await waitUntilSec(87);
-  markCue(
-    s7Start,
-    Date.now() - recordT0,
-    'Open Judge Mode with ?judge=1 to test every Relate feature in one click — including our read-only in-browser Cypher Playground with live EXPLAIN and PROFILE timings.'
-  );
+  await langSel.selectOption('te');
+  await sleep(2400);
+  await langSel.selectOption('en');
+  await sleep(300);
+  await until(sceneStart + 8);
+  endScene('Hindi / Telugu', N.lang);
 
-  // 1:27 – 1:38 · SCENE 8: Benchmark Chart (docs/img/gallery/06-benchmark-chart.png) + Disclaimer
-  const s8Start = Date.now() - recordT0;
-  if (fs.existsSync(benchmarkChartPath)) {
-    const b64 = fs.readFileSync(benchmarkChartPath).toString('base64');
-    await showBenchmarkOverlay(page, `data:image/png;base64,${b64}`);
-  } else {
-    await smoothClick(page, page.locator('#tab-explorer'), 500);
-  }
-  await setCaption(
+  // ---- S7 Why a graph + benchmarks ----
+  beginScene();
+  await setCaption(page, 'Why a graph?', 'Live on this cabinet: what a flat pairwise table misses vs the Relate graph.');
+  await smoothClick(page, page.locator('[data-testid="why-graph-toggle"]'), 4500);
+  await showOverlayCard(page, benchmarkHtml({ width: 1920, height: 1080 }), 'medclash-benchmark-overlay');
+  await setCaption(page, 'Benchmarks', 'Main 40/40 vs flat 9/40 · Blind held-out v2: 23/40, 0 false alarms on 6 negative controls.');
+  await until(sceneStart + 14.5);
+  endScene('Why a graph + benchmarks', N.why);
+  await page.evaluate(() => document.getElementById('medclash-benchmark-overlay')?.remove());
+  await page.locator('[data-testid="why-graph-toggle"]').click();
+
+  // ---- S8 Cypher playground (read-only) ----
+  beginScene();
+  await setCaption(page, 'Cypher playground', 'Read-only: Run / EXPLAIN / PROFILE on the live graph. Writes are blocked by the engine.');
+  await page.evaluate(() => window.scrollTo({ top: 0 }));
+  await smoothClick(page, page.locator('[data-testid="dev-export-summary"]'), 400);
+  await smoothClick(page, page.locator('[data-testid="cypher-playground-btn"]'), 500);
+  await page.waitForSelector('[data-testid="cypher-playground-modal"]', { timeout: 10000 });
+  await sleep(500);
+  await smoothClick(page, page.locator('[data-testid="playground-run-btn"]'), 2200);
+  await page.locator('[data-testid="playground-cypher-input"]').fill("CREATE (:Brand {key:'x'})");
+  await smoothClick(page, page.locator('[data-testid="playground-run-btn"]'), 2600);
+  await until(sceneStart + 9.5);
+  endScene('Cypher playground', N.cypher);
+  await page.keyboard.press('Escape');
+  await sleep(300);
+
+  // ---- S9 Offline + closing card ----
+  beginScene();
+  await setCaption(page, 'Offline', 'No server, no account: switch cabinets with the network cut.');
+  await context.setOffline(true);
+  await setOfflineBadge(page);
+  const closeBtn = page.locator('.modal-close-btn');
+  if (await closeBtn.count()) await closeBtn.first().click().catch(() => {});
+  await page.evaluate(() => window.scrollTo({ top: 0 }));
+  await smoothClick(page, page.locator('.household-btn', { hasText: 'Grandpa' }), 1500);
+  await smoothClick(page, page.locator('.household-btn', { hasText: 'Mom' }), 2200);
+  await showOverlayCard(
     page,
-    'MedClash · Relate by Neo4j',
-    'One portable .rl graph · Offline PWA + CLI + MCP · Built with Google Antigravity · Information only, not medical advice.'
+    `<div style="text-align:center;color:#f8fafc;font-family:system-ui,'Segoe UI',sans-serif;padding:0 120px">
+      <div style="font-size:30px;color:#34d399;font-weight:800;letter-spacing:.06em">MEDCLASH</div>
+      <h1 style="font-size:74px;line-height:1.12;margin:24px 0 20px;font-weight:900">One graph for any family's medicine cabinet.<br>Built on Relate.</h1>
+      <p style="font-size:30px;color:#cbd5e1;margin:0">Runs offline in the browser · 48 + 24 Python tests · 37 web tests</p>
+      <p style="font-size:24px;color:#94a3b8;margin-top:36px">Information only, not medical advice. Always check with your doctor or pharmacist.</p></div>`,
+    'medclash-end-card'
   );
-  await sleep(6500);
-  markCue(
-    s8Start,
-    Date.now() - recordT0,
-    'Everything runs offline from one single-file .rl graph — browser WASM PWA, CLI, and MCP — and our ablation benchmark proves how many hidden clashes flat tables miss. Built with Google Antigravity and Relate by Neo4j. Information only, not medical advice — always check with your doctor or pharmacist.'
-  );
+  await page.evaluate(() => { const c = document.getElementById('medclash-demo-caption'); if (c) c.style.display = 'none'; });
+  await until(sceneStart + 12);
+  endScene('Offline + close', N.offline);
+  const totalClock = clock();
+  const totalRecMs = Date.now() - recordT0;
 
   await context.close();
-
-  // Save SRT captions matching VOICEOVER.md & recorded scene timestamps
-  const srtPath = path.join(outDir, 'medclash-demo.srt');
-  const srtBody = srtCues
-    .map(
-      (c, i) =>
-        `${i + 1}\n${formatSrtTime(c.startMs)} --> ${formatSrtTime(c.endMs)}\n${c.text}\n`
-    )
-    .join('\n');
-  fs.writeFileSync(srtPath, srtBody, 'utf-8');
-  console.log(`Saved SRT captions: ${srtPath} (${srtCues.length} cues)`);
 
   const rawVideoPath = await video.path();
   const finalWebm = path.join(outDir, 'medclash-demo.webm');
   if (fs.existsSync(finalWebm)) fs.unlinkSync(finalWebm);
   fs.renameSync(rawVideoPath, finalWebm);
-  const webmKb = Math.round(fs.statSync(finalWebm).size / 1024);
-  console.log(`Saved WebM video: ${finalWebm} (${webmKb} KB)`);
 
-  const ffBin = ffmpegPath || 'ffmpeg';
+  // ---- ffmpeg: drop cut intervals, constant 30 fps, 1920x1080 H.264 ----
+  const keep = [];
+  let pos = 0;
+  for (const [a, b] of cuts) {
+    if (a > pos) keep.push([pos, a]);
+    pos = b;
+  }
+  keep.push([pos, null]);
+  const parts = keep.map(([a, b], i) => `[0:v]trim=start=${(a / 1000).toFixed(3)}${b != null ? `:end=${(b / 1000).toFixed(3)}` : ''},setpts=PTS-STARTPTS[v${i}]`);
+  const filter = `${parts.join(';')};${keep.map((_, i) => `[v${i}]`).join('')}concat=n=${keep.length}:v=1:a=0,fps=30,scale=1920:1080,format=yuv420p[out]`;
   const finalMp4 = path.join(outDir, 'medclash-demo.mp4');
-  console.log('Converting to 1920x1080 H.264 MP4 via', ffBin);
   const conv = spawnSync(
-    ffBin,
-    [
-      '-y',
-      '-i',
-      finalWebm,
-      '-c:v',
-      'libx264',
-      '-preset',
-      'fast',
-      '-pix_fmt',
-      'yuv420p',
-      '-crf',
-      '22',
-      '-movflags',
-      '+faststart',
-      finalMp4,
-    ],
+    ffmpegPath || 'ffmpeg',
+    ['-y', '-i', finalWebm, '-filter_complex', filter, '-map', '[out]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-movflags', '+faststart', finalMp4],
     { stdio: 'inherit' }
   );
-  if (conv.status === 0 && fs.existsSync(finalMp4)) {
-    const mp4Kb = Math.round(fs.statSync(finalMp4).size / 1024);
-    console.log(`Saved MP4 video: ${finalMp4} (${mp4Kb} KB)`);
-  } else {
-    throw new Error(`ffmpeg MP4 conversion failed with exit code ${conv.status}`);
+  if (conv.status !== 0) throw new Error(`ffmpeg failed: ${conv.status}`);
+  console.log(`MP4 saved: ${finalMp4} (${Math.round(fs.statSync(finalMp4).size / 1024)} KB); recorded ${(totalRecMs / 1000).toFixed(0)} s raw`);
+
+  // ---- SRT: one cue per sentence, time split by word count inside each scene ----
+  const probe = spawnSync(ffmpegPath || 'ffmpeg', ['-i', finalMp4], { encoding: 'utf8' });
+  const m = /Duration: (\d+):(\d+):([\d.]+)/.exec(probe.stderr || '');
+  const mp4Sec = m ? +m[1] * 3600 + +m[2] * 60 + +m[3] : totalClock;
+  const k = mp4Sec / totalClock; // webm clock drift correction
+  for (const sc of scenes) { sc.start *= k; sc.end *= k; }
+  const cues = [];
+  for (const sc of scenes) {
+    const sentences = sc.narration.match(/[^.?!:]+[.?!:]?/g).map((x) => x.trim()).filter(Boolean);
+    const total = sentences.reduce((a, x) => a + x.split(/\s+/).length, 0);
+    let t = sc.start;
+    for (const sn of sentences) {
+      const d = ((sc.end - sc.start) * sn.split(/\s+/).length) / total;
+      cues.push({ s: t, e: t + d, text: sn.replace(/:$/, '.').replace(/^./, (ch) => ch.toUpperCase()) });
+      t += d;
+    }
   }
+  fs.writeFileSync(
+    path.join(outDir, 'medclash-demo.srt'),
+    cues.map((c, i) => `${i + 1}\n${formatSrtTime(c.s * 1000)} --> ${formatSrtTime(c.e * 1000 - 40)}\n${c.text}\n`).join('\n'),
+    'utf-8'
+  );
+  fs.writeFileSync(path.join(outDir, 'scenes.json'), JSON.stringify({ totalSec: mp4Sec, scenes }, null, 2));
+  console.log(`SRT saved (${cues.length} cues); final length ${mp4Sec.toFixed(1)} s (drift k=${k.toFixed(4)})`);
+
 } finally {
   if (browser) await browser.close();
   serverProc.kill();

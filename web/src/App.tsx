@@ -633,12 +633,12 @@ export function App() {
         Skip to main content
       </a>
 
-      <div className="disclaimer-banner" role="note" aria-label="Medical disclaimer">
+      <aside className="disclaimer-banner" aria-label="Medical disclaimer">
         <ShieldAlert size={16} aria-hidden="true" />
         <span>
           <strong>{t.disclaimerStrong}</strong> {t.disclaimerRest}
         </span>
-      </div>
+      </aside>
 
       <header className="app-header">
         <div className="header-inner">
@@ -1309,14 +1309,16 @@ export function App() {
       </main>
 
       {activeTab === 'checker' && checkResult.clashes.length > 0 && (
-        <a
-          href="#first-clash-card"
-          className="mobile-clash-jump-pill"
-          data-testid="mobile-clash-jump-pill"
-        >
-          <ShieldAlert size={14} aria-hidden="true" />
-          <span>{t.mobileClashesJump(checkResult.clashes.length)}</span>
-        </a>
+        <nav aria-label="Jump to first clash">
+          <a
+            href="#first-clash-card"
+            className="mobile-clash-jump-pill"
+            data-testid="mobile-clash-jump-pill"
+          >
+            <ShieldAlert size={14} aria-hidden="true" />
+            <span>{t.mobileClashesJump(checkResult.clashes.length)}</span>
+          </a>
+        </nav>
       )}
 
       <footer className="app-footer">

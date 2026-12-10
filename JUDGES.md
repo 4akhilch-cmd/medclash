@@ -1,69 +1,57 @@
-# MedClash — Judge Evaluation Guide (1 / 3 / 5-Minute Paths)
+# MedClash: Judge Guide (3-Minute Path)
 
-**Live Browser App (`@relate/relate-wasm`):** `LIVE_URL` · **90-Second Demo Video:** `VIDEO_URL`  
+**One graph for any family's medicine cabinet. Built on Relate.**
+
+**Live app (`@relate/relate-wasm`, zero install):** `LIVE_URL` · **Demo video:** `VIDEO_URL`
 **Disclaimer:** *Information only, not medical advice. Check with your doctor or pharmacist.*
 
 ---
 
-## 1-Minute Path — Live Browser App (Zero Install)
+## The 3-minute path
 
-1. Open `LIVE_URL` (loads `data/export/medclash.cypher` directly into in-memory `@relate/relate-wasm`, zero backend, zero API keys).
-2. **Mom preset (`Dolo 650`, `Sinarest`, `Pan 40`):** See the red **Duplicate Ingredient** card (`Dolo 650 -[CONTAINS]-> Paracetamol <-[CONTAINS]- Sinarest`) summing daily paracetamol above the 4,000 mg/day FDA adult limit. Click **Show Cypher** to inspect the exact query executed in WASM.
-3. **Dad preset (`Atorva 10`, `Clopilet 75`, `Omez 20`) + toggle `Grapefruit juice`:** See both drug-enzyme (`CYP2C19`) and food-enzyme (`Atorva 10 -> Atorvastatin -> CYP3A4 <- Grapefruit juice`) clash paths with FDA citations and `NOT EXISTS`-verified alternatives.
-4. **Grandpa preset (`Ecosprin 75`, `Telma 40`, `Lasix 40`, `Voveran 50`, `Glycomet 500`):** See the 4-hop same-class dual-NSAID path (`Aspirin` + `Diclofenac`) plus the 3-drug NSAID + ARB + loop diuretic "triple whammy".
-5. Try typing a typo like `Bruffen` or `Doloo` in the search box to see 64-dim char-trigram vector search running in Relate WASM.
+1. **Open the live app** (`LIVE_URL`). It loads a Relate graph into your browser with WebAssembly: no backend, no keys. The header shows one compact `Relate WASM` status pill.
+2. **US example (about 30 s).** The country switch defaults to your locale; pick **United States**, preset **Mom** (`Tylenol Extra Strength 500` + `NyQuil Severe Cold & Flu`). The duplicate-ingredient card shows `NyQuil -[CONTAINS]-> Paracetamol <-[CONTAINS]- Tylenol` with a 4,300 mg/day sum at label doses (over the 4,000 mg adult limit, so MAJOR) and the FDA source. Acetaminophen overdose is a real US problem: [CDC researchers estimate 78,414 ED visits a year](https://pubmed.ncbi.nlm.nih.gov/21565648/) for non-abuse-related overdoses.
+3. **Switch to India (about 30 s), the hardest case.** Preset **Mom** (`Dolo 650`, `Sinarest`, `Pan 40`): one ingredient, hundreds of brands (77 of 1,026 Indian brands contain paracetamol), **4,100 mg/day** vs the 4,000 mg/day [FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information). Try **Grandpa** for the dual-NSAID path and the NSAID + ARB + diuretic "triple whammy", and type `Bruffen` or `Doloo` to see typo-tolerant fulltext + vector search.
+4. **Path playback (about 30 s).** On any clash card press the play button to walk the path hop by hop (`Brand -> Ingredient -> Enzyme <- Food`). Click **Show Cypher** for the exact query, and **Apply swap** on a `NOT EXISTS`-verified alternative to watch the clash count drop.
+5. **Why a graph? (about 30 s).** Open **Why a graph?** to compare a flat pairwise table with the Relate graph on the same cabinet. Offline ablation: **40/40 vs 9/40** (`eval/RESULTS.md`); blind held-out v2: **23/40, 0/6 false alarms**, written blind and reported as-is (`eval/HELDOUT-V2.md`).
+6. **Playground (about 30 s).** Open **Developer / Export > Cypher Playground** and run your own read-only query. Writes (`CREATE`, `MERGE`, GQL `INSERT`, ...) are rejected by Relate's own `db.classify` before execution.
 
 ---
 
-## 3-Minute Path — CLI + Caregiver Agent + Relate MCP (Offline, Zero Keys)
+## Optional: CLI, agent and MCP (offline, zero keys)
 
 ```bash
-# 1. Install in a fresh venv
-python -m venv .venv
-.venv/Scripts/activate          # macOS/Linux: source .venv/bin/activate
+python -m venv .venv && .venv/Scripts/activate      # macOS/Linux: source .venv/bin/activate
 pip install relate-db==1.6.0 -e . pytest mcp google-genai
-
-# 2. Check all 3 demo household cabinets directly against data/medclash.rl
-python -m medclash household all
-
-# 3. Ask the caregiver assistant (named Cypher queries only; quotes paths + FDA sources)
-python agent/ask.py "Can Grandpa take Brufen for knee pain?"
-
-# 4. Test transactional household memory (persists a TAKES edge in data/medclash.rl)
-python agent/ask.py "Mom started Crocin Cold & Flu"
-
-# 5. Test Relate's built-in MCP server over stdio (requires Relate CLI)
-python agent/mcp_smoke.py
+python -m medclash --country us household Mom       # US pack
+python -m medclash household all                    # India pack, all 3 cabinets
+python agent/ask.py "Can Grandpa take Brufen for knee pain?"   # named queries only, quotes paths + sources
+python agent/mcp_smoke.py                           # Relate's built-in MCP server over stdio (needs the relate CLI)
 ```
 
----
-
-## 5-Minute Path — Full Test Suite & Browser-vs-`.rl` Parity
+## Optional: full test suite and benchmark
 
 ```bash
-# Python data, query, and caregiver agent tests (includes hallucination refusal + ACID memory)
-pytest tests agent/tests -v   # 72 tests: 48 in tests/ + 24 in agent/tests/
-
-# Browser Relate WASM tests, 10-cabinet parity check against data/medclash.rl, and production build
-cd web && npm install && npm test && npm run build   # 27 Vitest tests in 11 files
-
-# Benchmark: 40-case ablation (40/40 vs 9/40 flat) plus the 30-case held-out set (17/30, honest misses in eval/HELDOUT-MISSES.md)
-python eval/benchmark.py
+pytest tests -q            # 48 tests
+pytest agent/tests -q      # 24 tests
+cd web && npm install && npx vitest run && npm run build   # 37 Vitest tests in 12 files
+python eval/benchmark.py   # MAIN 40/40 (flat table 9/40); held-out v1 is now a development set
 ```
+
+Everything else (Relate feature-by-feature table, architecture, screenshots): [`README.md`](README.md), [`docs/RELATE.md`](docs/RELATE.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/GUIDE.md`](docs/GUIDE.md).
 
 ---
 
-## Flat Pairwise Table vs. Relate Graph (Computed on `data/medclash.rl`)
+## Flat Pairwise Table vs. Relate Graph (India pack, computed on `data/medclash.rl`)
 
-A traditional flat drug-interaction checker looks up one pair of generic names at a time (`INTERACTS_WITH`). Across the 3 demo household cabinets in `data/medclash.rl`, here is what a pairwise generic table finds vs. what MedClash's multi-hop Relate graph finds:
+A flat drug-interaction checker looks up one pair of generic names at a time (`INTERACTS_WITH`). Counts from `python -m medclash household <name>` on the three demo cabinets (spacing rules excluded):
 
-| Demo Cabinet | Brands in Cabinet | Flat Pairwise Table (`INTERACTS_WITH` only) | MedClash Relate Graph (Multi-Hop) | Missed by Pairwise Table | What the Graph Catches Beyond Pairwise |
+| Demo Cabinet | Brands | Flat pairwise table | MedClash Relate graph | Missed by flat table | What the graph catches beyond pairwise |
 |---|---:|---:|---:|---:|---|
 | **Mom** | 3 | 0 | **1** | **1 (100%)** | Hidden duplicate `Paracetamol` across `Dolo 650` + `Sinarest` + daily mg sum |
-| **Grandpa** | 5 | 3 | **4** | **1 (25%)** | 4-hop `SAME_CLASS` dual-NSAID (`Aspirin` + `Diclofenac`) + `NOT EXISTS` swap |
-| **Dad** | 3 | 1 | **3** | **2 (67%)** | 4-hop `CYP2C19` / `CYP1A2` enzyme-mediated mechanism paths |
-| **Total (3 cabinets, no food)** | **11** | **4** | **8** | **4 / 8 (50%)** | Brand-to-ingredient resolution, class/enzyme hops, `NOT EXISTS` swaps |
-| **Dad + Grapefruit juice** | 3 + 1 food | 1 | **6** | **5 / 6 (83%)** | Multi-label `Food -[:INHIBITS]-> Enzyme` paths (`CYP3A4`) |
+| **Grandpa** | 5 | 3 | **4** | **1 (25%)** | 4-hop `SAME_CLASS` dual-NSAID (`Aspirin` + `Diclofenac`) |
+| **Dad** | 3 | 1 | **2** | **1 (50%)** | `CYP2C19` enzyme-mediated path (`Omez 20` blocks `Clopilet 75` activation) |
+| **Total** | **11** | **4** | **7** | **3 / 7 (43%)** | Brand-to-ingredient resolution, class and enzyme hops |
+| **Dad + Grapefruit juice** | 3 + 1 food | 1 | **5** | **4 / 5 (80%)** | `Food -[:INHIBITS]-> Enzyme` paths (`CYP3A4`) |
 
-- **With food included across the 3 demo cabinets:** MedClash surfaces **11** verifiable paths vs. **4** in a pairwise table — **64% missed** by flat lookup.
-- **Zero-clash swaps (`NOT EXISTS`):** A pairwise table cannot prove an alternative brand has *zero* duplicate-ingredient, same-class, enzyme, or direct clashes against *every* other medicine and food in the household cabinet at once.
+- **Zero-clash swaps (`NOT EXISTS`):** A pairwise table cannot prove an alternative brand has *zero* duplicate-ingredient, same-class, enzyme or direct clashes against *every* other medicine and food in the cabinet at once.

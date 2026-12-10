@@ -336,10 +336,14 @@ export class MedClashDb {
         if (seenKeys.has(clashKey)) continue;
         seenKeys.add(clashKey);
 
+        const dailyMg = typeof r.total_daily_mg === 'number' && r.total_daily_mg > 0 ? r.total_daily_mg : null;
+        const exceeds = r.exceeds_max_daily === true || (dailyMg !== null && maxMg !== null && dailyMg > maxMg);
         const doseNote =
-          mg1 && mg2
-            ? `${mg1} mg + ${mg2} mg = ${totalMg} mg per combined dose${maxMg ? ` (adult max ${maxMg} mg/day)` : ''}.`
-            : `Both medicines contain ${ing}${maxMg ? ` (adult max ${maxMg} mg/day)` : ''}.`;
+          dailyMg !== null && maxMg
+            ? `${dailyMg.toLocaleString('en-US')} mg/day of ${ing} at the current doses — ${exceeds ? 'OVER' : 'within'} the adult max of ${maxMg.toLocaleString('en-US')} mg/day (${mg1} mg + ${mg2} mg per combined dose).`
+            : mg1 && mg2
+              ? `${mg1} mg + ${mg2} mg = ${totalMg} mg per combined dose${maxMg ? ` (adult max ${maxMg} mg/day)` : ''}.`
+              : `Both medicines contain ${ing}${maxMg ? ` (adult max ${maxMg} mg/day)` : ''}.`;
 
         clashes.push({
           id: clashKey,

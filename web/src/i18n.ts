@@ -148,7 +148,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     disclaimerStrong: 'Information only, not medical advice.',
     disclaimerRest:
       'Check with your doctor or pharmacist before starting, stopping, or changing any medicine.',
-    subtitle: 'See the hidden clashes in your Indian medicine cabinet',
+    subtitle: 'See the hidden clashes in your family’s medicine cabinet',
     localEnginePill: 'Relate WASM · 100% local',
     householdTitle: 'Household cabinet',
     householdHint: 'Loads Person ─TAKES→ Brand from Relate',

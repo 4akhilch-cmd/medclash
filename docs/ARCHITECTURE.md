@@ -1,13 +1,15 @@
 # MedClash Architecture
 
-MedClash is built around one core idea: **one single-file Relate graph (`data/medclash.rl`) and one shared Cypher query set (`queries/*.cypher`) power three completely different front-ends** — a Python CLI, an AI caregiver assistant over Relate's MCP server, and a zero-backend WASM browser app.
+MedClash is **one Relate graph for any family's medicine cabinet**. The shared knowledge layer (ingredients, enzymes, classes, interactions, foods) is country-neutral; a per-country *pack* adds the local brands and a demo household. Two packs ship today: **United States** (Tylenol + NyQuil as the opening example) and **India** (the hardest case: one ingredient, hundreds of brands, e.g. Dolo 650 + Sinarest).
+
+The core idea: **one single-file Relate graph per pack (`data/medclash.rl` for India, `data/medclash-us.rl` for the US) and one shared Cypher query set (`queries/*.cypher`) power three completely different front-ends** — a Python CLI, a caregiver assistant over Relate's MCP server, and a zero-backend WASM browser app (with an India / United States switch).
 
 ## System Diagram
 
 ```mermaid
 flowchart LR
     subgraph Sources["Curated Open Data"]
-        CSV["Indian Brands CSV<br/>FDA CYP Enzyme Table<br/>openFDA Interaction Labels"]
+        CSV["India + US brand packs<br/>FDA CYP Enzyme Table<br/>openFDA Interaction Labels"]
     end
 
     subgraph Build["Deterministic Build"]
@@ -41,9 +43,39 @@ flowchart LR
 
 ![MedClash Architecture Diagram](img/architecture.svg)
 
+## Graph model and counts
+
+Counts come from `data/export/packs/{in,us}/stats.json` (current build). Both packs share 113 ingredients, 6 enzymes, 7 foods, 55 drug classes and 23 conditions; only brands, `CONTAINS` edges and the demo household differ.
+
+| | India pack (`data/medclash.rl`) | US pack (`data/medclash-us.rl`) |
+|---|---:|---:|
+| Nodes / relationships | **1,233 / 1,833** | **848 / 1,175** |
+| `Brand` | 1,026 | 641 |
+| `Ingredient`, `Enzyme`, `Food`, `DrugClass`, `Condition`, `Person` | 113, 6, 7, 55, 23, 3 | 113, 6, 7, 55, 23, 3 |
+| `CONTAINS {mg}` | 1,453 | 794 |
+| `TAKES` | 11 | 12 |
+| Brands containing paracetamol / acetaminophen | 77 | 63 |
+
+Shared edges (identical in both): `METABOLIZED_BY` 62, `INHIBITS` 18, `INDUCES` 8, `IN_CLASS` 110, `USED_FOR` 47, `INTERACTS_WITH` 111 (drug-drug and food-drug), `SPACE_APART` 13.
+
+Schema: `CREATE GRAPH TYPE medclash_schema` (65 constraints) plus 4 uniqueness constraints = 69 constraints and 6 named indexes (`relate info --database ./data/medclash.rl`): `brand_ft` (fulltext), `brand_vec` (64-dim cosine vector), and four uniqueness-backed indexes.
+
+```mermaid
+flowchart LR
+    B[Brand] -->|CONTAINS mg| I[Ingredient]
+    I -->|IN_CLASS| C[DrugClass]
+    C -->|USED_FOR| D[Condition]
+    I -->|METABOLIZED_BY| E[Enzyme]
+    I -->|INHIBITS / INDUCES| E
+    F[Food] -->|INHIBITS / INTERACTS_WITH| E
+    I -->|INTERACTS_WITH| I
+    I -->|SPACE_APART| F
+    P[Person] -->|TAKES| B
+```
+
 ## Key Architectural Decisions
 
-### 1. Single-File Mode (`data/medclash.rl`)
+### 1. Single-File Mode (`data/medclash.rl`, plus `data/medclash-us.rl` for the US pack)
 - **Knowledge + Household Memory in one artifact:** Both the pharmacological graph (`Brand → Ingredient → Enzyme / DrugClass / Condition`) and the family's live cabinet (`Person -[:TAKES]-> Brand`) live inside one portable `.rl` file.
 - **Transactional memory:** When a caregiver tells the assistant `"Mom started Crocin Cold & Flu"`, `agent/ask.py` writes `(:Person {name:'Mom'})-[:TAKES]->(:Brand {key:'crocincold&flu'})` in an ACID Relate transaction (`commit()` / `rollback()`), then immediately re-runs the clash queries. Because it is stored in the `.rl` file, every subsequent CLI, MCP, or agent run sees the updated household state.
 - **Deterministic & inspectable:** `python data/build.py` rebuilds `data/medclash.rl` and `data/export/medclash.cypher` deterministically from the versioned CSVs in `data/`.
