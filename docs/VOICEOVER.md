@@ -12,7 +12,7 @@
 | 0:07 - 0:13 | 2. Same graph, any country | Country select switches to India (pack load trimmed) |
 | 0:13 - 0:34 | 3. Strip scanner | Dolo 650 and Sinarest strips read offline, red duplicate paracetamol card, 650 + 500 = 1,150 mg per dose |
 | 0:34 - 0:43 | 4. Grandpa's cabinet | 5 medicines, 4 clashes, path playback hop by hop |
-| 0:43 - 0:52 | 5. Safer swap | Voveran 50 to Calpol 500 via NOT EXISTS, never a same-class NSAID, clashes drop |
+| 0:43 - 0:52 | 5. Swap suggestion | Voveran 50 to Calpol 500 via NOT EXISTS, never a same-class NSAID, clashes drop |
 | 0:52 - 1:02 | 6. Enzyme path | Dad + grapefruit juice, CYP3A4 path to atorvastatin |
 | 1:02 - 1:10 | 7. Hindi / Telugu | Language select |
 | 1:10 - 1:24 | 8. Why a graph + benchmarks | Live comparison panel, then the benchmark card |
@@ -33,8 +33,8 @@
 ### 0:34 - 0:43 · Grandpa's cabinet
 > "Grandpa's cabinet: five medicines, four clashes, all rooted in one painkiller. The path lights up hop by hop."
 
-### 0:43 - 0:52 · Safer swap
-> "The safer swap is Calpol, verified by NOT EXISTS, and never a same-class NSAID. Apply it, and the clashes drop."
+### 0:43 - 0:52 · Swap suggestion
+> "The swap with no clash found in our data is Calpol, verified by NOT EXISTS, and never a same-class NSAID. Apply it, and the clashes drop."
 
 ### 0:52 - 1:02 · Enzyme path
 > "Now Dad, plus grapefruit juice. Relate traces the CYP3A4 enzyme path from the juice to his statin."

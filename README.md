@@ -6,6 +6,8 @@
 
 **Hook.** In the US, Tylenol Extra Strength and NyQuil Severe Cold & Flu both contain acetaminophen, so a caregiver who treats a fever and a cold at once can double up without any strip warning them: CDC researchers estimate [78,414 US emergency-department visits a year](https://pubmed.ncbi.nlm.nih.gov/21565648/) for non-abuse-related acetaminophen overdoses (Budnitz et al., *Am J Prev Med* 2011; NEISS 2006-07, about 17% of them therapeutic misadventures), and the [FDA says](https://www.fda.gov/drugs/safe-use-over-counter-pain-relievers-and-fever-reducers/acetaminophen) not to use more than one acetaminophen-containing product at a time. India is the hardest case: one ingredient, hundreds of brands (**77 of 1,026** Indian brands in our data contain paracetamol), so **Dolo 650** + **Sinarest** reach **4,100 mg/day** against the [4,000 mg/day FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information), in a country where [49% of adults 60+ live with polypharmacy](https://pmc.ncbi.nlm.nih.gov/articles/PMC8173298/).
 
+<sub>On the 4,000 mg ceiling: it is the FDA maximum on OTC labels for healthy adults. Some manufacturers label 3,000-3,250 mg/day, and lower limits apply with liver disease or regular alcohol use. MedClash flags the 4,000 mg ceiling and still shows the daily total, so a stricter limit can be checked by eye.</sub>
+
 > **Information only, not medical advice. Check with your doctor or pharmacist.**
 
 ## Proof
@@ -33,7 +35,7 @@ cd web && npm install && npm run dev                                            
 | Cypher 25 / GQL, 12 shared named queries | [`queries/*.cypher`](queries/) (GQL `INSERT` blocking tested in [`web/tests/playground.test.ts`](web/tests/playground.test.ts)) |
 | `CREATE GRAPH TYPE` schema (65 schema + 4 unique = 69 constraints) | [`data/build.py`](data/build.py) (`medclash_schema`) |
 | `db.classify` read-only guard for the Cypher Playground | [`web/src/db.ts`](web/src/db.ts) |
-| `NOT EXISTS` safer swaps | [`queries/safer_swap.cypher`](queries/safer_swap.cypher) |
+| `NOT EXISTS` swap suggestions (never called "safe") | [`queries/safer_swap.cypher`](queries/safer_swap.cypher) |
 | Fulltext + vector brand search (`brand_ft`, `brand_vec`) | [`queries/find_brand_hybrid.cypher`](queries/find_brand_hybrid.cypher), [`queries/find_brand.cypher`](queries/find_brand.cypher) |
 | TOON compact output (45.9%-59.7% fewer tokens) | [`agent/toon.py`](agent/toon.py), [`agent/TOON_BENCHMARK.md`](agent/TOON_BENCHMARK.md) |
 | MCP via `relate serve --mcp stdio --read-only --safe` | [`agent/mcp.json`](agent/mcp.json), [`agent/mcp/`](agent/mcp/), [`agent/mcp/TRANSCRIPT.md`](agent/mcp/TRANSCRIPT.md) |
