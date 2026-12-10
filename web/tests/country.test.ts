@@ -83,3 +83,32 @@ describe('country switch loads that pack', () => {
     expect(STRINGS.en.tourStep3Title).toBe('Now the hardest case: one ingredient, hundreds of brands');
   });
 });
+
+describe('headline duplicate cards show the daily total at household doses', () => {
+  const inDb = bootNodeDb(wasmBytes, undefined, 'in');
+  const usDb = bootNodeDb(wasmBytes, undefined, 'us');
+  const dupDetail = (db: ReturnType<typeof bootNodeDb>, keys: string[]) =>
+    db.checkCabinet(keys, []).clashes.find((c) => c.type === 'duplicate_ingredient')?.detail ?? '';
+
+  it('US Mom: Tylenol Extra Strength + NyQuil = 4,300 mg/day, over the 4,000 mg max', () => {
+    const d = dupDetail(usDb, ['tylenolextrastrength500', 'nyquilseverecoldflu']);
+    expect(d).toContain('4,300 mg/day');
+    expect(d).toContain('OVER');
+  });
+
+  it('India Mom: Dolo 650 + Sinarest = 4,100 mg/day, over the 4,000 mg max', () => {
+    const d = dupDetail(inDb, ['dolo650', 'sinarest']);
+    expect(d).toContain('4,100 mg/day');
+    expect(d).toContain('OVER');
+  });
+});
+
+describe('US cards use the US drug name', () => {
+  it('says Acetaminophen (paracetamol) in the US, Paracetamol in India', () => {
+    const us = bootNodeDb(wasmBytes, undefined, 'us').checkCabinet(['tylenolextrastrength500', 'nyquilseverecoldflu'], []);
+    const ind = bootNodeDb(wasmBytes, undefined, 'in').checkCabinet(['dolo650', 'sinarest'], []);
+    expect(us.clashes[0].title).toContain('Acetaminophen (paracetamol)');
+    expect(ind.clashes[0].title).toContain('Paracetamol');
+    expect(ind.clashes[0].title).not.toContain('Acetaminophen');
+  });
+});

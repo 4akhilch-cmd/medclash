@@ -754,6 +754,21 @@ export class MedClashDb {
       }
     }
 
+    // US readers know paracetamol as acetaminophen: localise display text only (keys, Cypher and params untouched).
+    if ((this.stats as { country?: string }).country === 'us') {
+      const us = (s: unknown) =>
+        typeof s === 'string' ? s.replace(/\bParacetamol\b(?! \()/g, 'Acetaminophen (paracetamol)') : s;
+      for (const c of clashes) {
+        c.title = us(c.title) as string;
+        c.summary = us(c.summary) as string;
+        c.detail = us(c.detail) as string;
+        if (Array.isArray(c.path)) for (const step of c.path as Array<{ name?: string }>) if (step.name) step.name = us(step.name) as string;
+      }
+      for (const s of swaps as unknown as Array<Record<string, unknown>>) {
+        for (const k of ['ingredient', 'reason', 'title', 'summary']) if (k in s) s[k] = us(s[k]);
+      }
+    }
+
     return {
       clashes,
       swaps: swaps.slice(0, 6),
