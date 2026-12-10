@@ -8,7 +8,7 @@
 
 ## Use case
 
-In India, [49% of adults aged 60+ experience polypharmacy](https://pmc.ncbi.nlm.nih.gov/articles/PMC8173298/), [53.57% self-medicate](https://pmc.ncbi.nlm.nih.gov/articles/PMC7579319/), and CDSCO has banned hundreds of irrational fixed-dose combinations ([156 more in August 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11970505/)). In MedClash's curated dataset alone, **69 of 838 Indian brands** contain Paracetamol under different names — so buying **Dolo 650** and **Sinarest** at separate counters can quietly reach **4,100 mg/day** (above the [4,000 mg/day FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information)) unless a graph (`Brand → Ingredient → Enzyme / DrugClass`) exposes the path.
+In India, [49% of adults aged 60+ experience polypharmacy](https://pmc.ncbi.nlm.nih.gov/articles/PMC8173298/), [53.57% self-medicate](https://pmc.ncbi.nlm.nih.gov/articles/PMC7579319/), and CDSCO has banned hundreds of irrational fixed-dose combinations ([156 more in August 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11970505/)). In MedClash's curated dataset alone, **77 of 1,026 Indian brands** contain Paracetamol under different names — so buying **Dolo 650** and **Sinarest** at separate counters can quietly reach **4,100 mg/day** (above the [4,000 mg/day FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information)) unless a graph (`Brand → Ingredient → Enzyme / DrugClass`) exposes the path.
 
 MedClash solves this with a local, offline-first property graph built on **Relate by Neo4j**:
 - **Caregiver browser app (`@relate/relate-wasm`):** Fuzzy-search Indian brand names, toggle foods (grapefruit, alcohol), switch household members (Grandpa, Mom, Dad), inspect every clash as a Cytoscape.js graph path with **"Show Cypher"** and FDA source links, and view zero-clash alternatives.
@@ -17,7 +17,7 @@ MedClash solves this with a local, offline-first property graph built on **Relat
 
 ### How MedClash differs
 
-- **Indian brand-name resolution:** Maps 838 verified Indian brand names (`Dolo 650`, `Sinarest`, `Voveran 50`, `Telma-H`, `Ecosprin-AV 75`) directly to their active ingredients and strengths.
+- **Indian brand-name resolution:** Maps 1,026 verified Indian brand names (`Dolo 650`, `Sinarest`, `Voveran 50`, `Telma-H`, `Ecosprin-AV 75`) directly to their active ingredients and strengths.
 - **Duplicate-ingredient overdose sums:** Aggregates daily milligram totals across separate strips (e.g., `Dolo 650` + `Sinarest` reaching 4,100 mg/day vs. the 4,000 mg/day FDA adult paracetamol limit).
 - **Persistent household memory:** Stores `(:Person)-[:TAKES]->(:Brand)` edges inside the exact same `.rl` graph as the medical knowledge, updated in ACID transactions.
 - **Caregiver AI with path proofs:** Never writes free-form Cypher and never guesses from memory — every claim quotes a verified multi-hop Relate path and primary FDA/DailyMed source.
@@ -39,24 +39,24 @@ MedClash solves this with a local, offline-first property graph built on **Relat
 
 ### What the graph models
 
-**Nodes (1,013 total)**
-- `(:Brand {name, key, manufacturer, form, source, vec})` (838) — Indian brand names with 64-dim `FLOAT32` char-trigram hash vectors (`brand_vec` cosine index) and full-text index (`brand_ft`)
-- `(:Ingredient {name, key, max_daily_mg, source})` (92) — Generic active ingredients (e.g. `Paracetamol`, `Ibuprofen`, `Atorvastatin`)
+**Nodes (1,233 total)**
+- `(:Brand {name, key, manufacturer, form, source, vec})` (1,026) — Indian brand names with 64-dim `FLOAT32` char-trigram hash vectors (`brand_vec` cosine index) and full-text index (`brand_ft`)
+- `(:Ingredient {name, key, max_daily_mg, source})` (113) — Generic active ingredients (e.g. `Paracetamol`, `Ibuprofen`, `Atorvastatin`)
 - `(:Enzyme {name})` (6) — Hepatic CYP enzymes (`CYP1A2`, `CYP2C9`, `CYP2C19`, `CYP2D6`, `CYP2E1`, `CYP3A4`)
 - `(:Food {name, key})` (7) — Interacting foods & Indian diet items (`Alcohol`, `Chai / coffee (caffeine)`, `Grapefruit juice`, `Leafy greens (palak / spinach / methi)`, `Milk curd & dairy (calcium)`, `St John's wort`, `Tobacco smoke`)
-- `(:DrugClass {name})` (47) — Pharmacological classes (`NSAID`, `Statin`, `PPI`, `ARB`, `Antiplatelet`, …)
-- `(:Condition {name})` (20) — Common uses (`Fever & Pain`, `Cold & Allergy`, `Acidity / GERD`, `Blood Pressure`, `Cholesterol`, …)
+- `(:DrugClass {name})` (55) — Pharmacological classes (`NSAID`, `Statin`, `PPI`, `ARB`, `Antiplatelet`, …)
+- `(:Condition {name})` (23) — Common uses (`Fever & Pain`, `Cold & Allergy`, `Acidity / GERD`, `Blood Pressure`, `Cholesterol`, …)
 - `(:Person {name, age})` (3) — Demo household members (`Grandpa`, `Mom`, `Dad`)
 
-**Relationships (1,384 total across 9 types)**
-- `(:Brand)-[:CONTAINS {mg}]->(:Ingredient)` (1,077)
-- `(:Ingredient)-[:METABOLIZED_BY {role: 'major'|'minor', source}]->(:Enzyme)` (56)
-- `(:Ingredient|Food)-[:INHIBITS {strength: 'strong'|'moderate'|'weak', source}]->(:Enzyme)` (15)
-- `(:Ingredient|Food)-[:INDUCES {strength, source}]->(:Enzyme)` (6)
-- `(:Ingredient)-[:IN_CLASS]->(:DrugClass)` (89)
-- `(:DrugClass)-[:USED_FOR]->(:Condition)` (39)
-- `(:Ingredient|Food)-[:INTERACTS_WITH {severity: 'major'|'moderate', effect, source}]->(:Ingredient)` (75: 66 drug-drug + 9 food-drug)
-- `(:Ingredient)-[:SPACE_APART {hours, reason, source}]->(:Ingredient|Food)` (11: 7 drug-drug + 4 drug-food)
+**Relationships (1,833 total across 9 types)**
+- `(:Brand)-[:CONTAINS {mg}]->(:Ingredient)` (1,453)
+- `(:Ingredient)-[:METABOLIZED_BY {role: 'major'|'minor', source}]->(:Enzyme)` (62)
+- `(:Ingredient|Food)-[:INHIBITS {strength: 'strong'|'moderate'|'weak', source}]->(:Enzyme)` (18)
+- `(:Ingredient|Food)-[:INDUCES {strength, source}]->(:Enzyme)` (8)
+- `(:Ingredient)-[:IN_CLASS]->(:DrugClass)` (110)
+- `(:DrugClass)-[:USED_FOR]->(:Condition)` (47)
+- `(:Ingredient|Food)-[:INTERACTS_WITH {severity: 'major'|'moderate', effect, source}]->(:Ingredient)` (111: 100 drug-drug + 11 food-drug)
+- `(:Ingredient)-[:SPACE_APART {hours, reason, source}]->(:Ingredient|Food)` (13: 8 drug-drug + 5 drug-food)
 - `(:Person)-[:TAKES {dose, since}]->(:Brand)` (11)
 
 ## Setup and run
@@ -160,7 +160,7 @@ relate skill install
 
 ## Where the data lives
 
-- **Committed Relate store:** `data/medclash.rl` (single-file mode, 1,013 nodes, 1,384 relationships, ready to query immediately).
+- **Committed Relate store:** `data/medclash.rl` (single-file mode, 1,233 nodes, 1,833 relationships, ready to query immediately).
 - **Browser WASM export:** `data/export/medclash.cypher` and `data/export/stats.json`.
 - **Shared Cypher query set:** `queries/*.cypher` (**12 named queries** shared by CLI, MCP/agent, and browser).
 - **Rebuild deterministically from CSVs:**
@@ -222,7 +222,7 @@ Food-enzyme paths work through the same multi-label `Ingredient|Food` traversal 
 | **Obsidian Markdown vault export (`[[wikilinks]]`)** | `scripts/export_vault.py` exports a household to Obsidian Markdown notes with `[[wikilinks]]` (or full-graph native `relate clone --to-snapshot-format markdown` via `--native`). |
 | **`NOT EXISTS` filtering & `SPACE_APART` scheduling** | `queries/safer_swap.cypher` proves zero-clash alternatives; `queries/spacing.cypher` and `queries/timetable.cypher` schedule pills around Indian diet items (`dairy`, `caffeine`, `leafygreens`). |
 | **Parameterised Cypher (12 shared queries)** | All 12 queries in `queries/*.cypher` use named parameters (`$brands`, `$foods`, `$person`, `$qvec`) — the caregiver agent never writes free-form Cypher. |
-| **Bidirectional Neo4j Bolt bridge** | `scripts/push_to_neo4j.py` (all 1,013 nodes & 1,384 rels) and `scripts/pull_from_neo4j.py` (pull a scoped subgraph back into a standalone `.rl`). |
+| **Bidirectional Neo4j Bolt bridge** | `scripts/push_to_neo4j.py` (all 1,233 nodes & 1,833 rels) and `scripts/pull_from_neo4j.py` (pull a scoped subgraph back into a standalone `.rl`). |
 
 ## Architecture & Screenshots
 

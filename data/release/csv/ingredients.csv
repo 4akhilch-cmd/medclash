@@ -91,3 +91,24 @@ carbamazepine,Carbamazepine,1200,https://dailymed.nlm.nih.gov/dailymed/search.cf
 colchicine,Colchicine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=colchicine,false,
 phenytoin,Phenytoin,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=phenytoin,false,
 azathioprine,Azathioprine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=azathioprine,true,Narrow therapeutic index; specialist-initiated only; excluded from automated swap suggestions.
+ornidazole,Ornidazole,,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,
+tinidazole,Tinidazole,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tinidazole,false,
+metronidazole,Metronidazole,4000,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=metronidazole,false,
+thiocolchicoside,Thiocolchicoside,,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,true,EMA-restricted muscle relaxant (genotoxicity concerns; short-course and dose-limited use only); excluded from automated swap suggestions.
+levosulpiride,Levosulpiride,,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,
+itopride,Itopride,,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,
+cefpodoxime,Cefpodoxime,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cefpodoxime,false,
+cefuroxime,Cefuroxime,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cefuroxime,false,
+doxycycline,Doxycycline,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=doxycycline,false,
+sulfamethoxazole,Sulfamethoxazole,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sulfamethoxazole+trimethoprim,false,
+trimethoprim,Trimethoprim,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sulfamethoxazole+trimethoprim,false,
+theophylline,Theophylline,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=theophylline,true,Narrow therapeutic index; specialist-initiated only; excluded from automated swap suggestions.
+guaifenesin,Guaifenesin,2400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=guaifenesin,false,
+pseudoephedrine,Pseudoephedrine,240,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pseudoephedrine,false,
+doxylamine,Doxylamine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=doxylamine,false,
+bismuthsubsalicylate,Bismuth subsalicylate,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pepto-bismol,false,
+lisinopril,Lisinopril,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lisinopril,false,
+meloxicam,Meloxicam,15,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=meloxicam,false,
+oxycodone,Oxycodone,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=oxycodone,true,"Opioid analgesic (Schedule II / FDA Boxed Warning for addiction, abuse and respiratory depression); excluded from automated swap suggestions."
+hydrocodone,Hydrocodone,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=hydrocodone,true,"Opioid analgesic (Schedule II / FDA Boxed Warning for addiction, abuse and respiratory depression); excluded from automated swap suggestions."
+codeine,Codeine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=codeine,true,"Opioid analgesic (Schedule II / FDA Boxed Warning for addiction, abuse and respiratory depression); excluded from automated swap suggestions."

@@ -2,7 +2,7 @@
 
 > Information only, not medical advice. Check with your doctor or pharmacist.
 
-A self-contained, single-file Relate graph (`medclash-india-graph.rl`), matching Cypher export (`medclash-india-graph.cypher`), and normalized CSVs (`csv/*.csv`) mapping **838 Indian medicine brands → 92 active ingredients → 6 CYP enzymes, 47 drug classes, 20 conditions, 7 Indian dietary/lifestyle modifiers, 75 direct interactions, and 11 dose-spacing rules** — with every interaction, enzyme, and spacing edge carrying `severity`/`strength`, `evidence_level`, and a public regulatory `source` URL.
+A self-contained, single-file Relate graph (`medclash-india-graph.rl`), matching Cypher export (`medclash-india-graph.cypher`), and normalized CSVs (`csv/*.csv`) mapping **1,026 Indian medicine brands → 113 active ingredients → 6 CYP enzymes, 55 drug classes, 23 conditions, 7 Indian dietary/lifestyle modifiers, 111 direct interactions, and 13 dose-spacing rules** — with every interaction, enzyme, and spacing edge carrying `severity`/`strength`, `evidence_level`, and a public regulatory `source` URL.
 
 See [SCHEMA.md](./SCHEMA.md) for the Mermaid schema diagram and [../DATASHEET.md](../DATASHEET.md) for full provenance, licensing, auditing, and limitations.
 

@@ -24,6 +24,7 @@ Scores on this set must be reported as-is. Do not tune the database or matcher a
 | India (25 cases) | **12/25** | 0/25 | 0 |
 | US (15 cases) | **8/15** | 0/15 | 0 |
 | **Total** | **20/40 (50%)** | 0/40 | **0/6** |
+| 2026-12-09, after coverage round M1 (+188 India brands, +220 US brands, 21 ingredients): India 13/25, US 10/15 | **Total 23/40 (57.5%)** | 12/40 (India 7/25, US 5/15; flat pairwise table now resolves more brands) | **0/6** |
 
 Reproduce: split by `country`, then `python eval/benchmark.py --heldout <in-cases> --out /tmp/in.md` and `python eval/benchmark.py --heldout <us-cases> --db data/medclash-us.rl --out /tmp/us.md`.
 
