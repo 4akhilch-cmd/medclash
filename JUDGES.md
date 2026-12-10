@@ -3,6 +3,8 @@
 **One graph for any family's medicine cabinet. Built on Relate.**
 
 **Live app (`@relate/relate-wasm`, zero install):** **[medclash.vercel.app](https://medclash.vercel.app)** · **Demo video:** `VIDEO_URL`
+
+**One click to a clash:** [Tylenol + NyQuil (US)](https://medclash.vercel.app/#cabinet=tylenolextrastrength500,nyquilseverecoldflu&country=us) · [Dolo 650 + Sinarest (India)](https://medclash.vercel.app/#cabinet=dolo650,sinarest&country=in)
 **Disclaimer:** *Information only, not medical advice. Check with your doctor or pharmacist.*
 
 ---

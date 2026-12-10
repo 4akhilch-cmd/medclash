@@ -20,6 +20,8 @@
 
 **Live app (zero install, runs Relate in your browser):** **[medclash.vercel.app](https://medclash.vercel.app)**
 
+**One click to a clash:** [Tylenol + NyQuil (US)](https://medclash.vercel.app/#cabinet=tylenolextrastrength500,nyquilseverecoldflu&country=us) · [Dolo 650 + Sinarest (India)](https://medclash.vercel.app/#cabinet=dolo650,sinarest&country=in)
+
 ```bash
 git clone <this repo> && cd medclash && python -m venv .venv && .venv/Scripts/activate   # macOS/Linux: source .venv/bin/activate
 pip install relate-db==1.6.0 -e . && python -m medclash --country us household Mom && python -m medclash household Mom   # US, then India

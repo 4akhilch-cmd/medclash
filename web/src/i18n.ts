@@ -321,7 +321,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     shareDoctorSheetBtn: 'Share / Doctor Sheet',
     sheetTabDoctor: 'Doctor Visit Sheet',
     sheetTabPng: 'Share PNG Card',
-    addFoodToggle: (n) => `+ Add food / chai / dairy (${n})`,
+    addFoodToggle: (n) => `+ Add food / drink (${n})`,
     mobileClashesJump: (n) => `${n} ${n === 1 ? 'clash' : 'clashes'} ↓`,
     moreSwapsToggle: (n) => `Show ${n} more verified swap ${n === 1 ? 'option' : 'options'}`,
     voiceUnsupported: (loc) =>

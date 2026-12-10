@@ -54,7 +54,7 @@ self.onmessage = async (event: MessageEvent<{ id: number; method: string; args?:
       const requested = (args[0] as CountryCode | undefined) ?? activeCountry;
       const db = await ensureDb(requested);
       result = buildBootPayload(db, requested);
-      self.postMessage({ id, ok: true, result });
+      self.postMessage({ id, ok: true, result: localizeForCountry(result, requested) });
       return;
     }
 
@@ -123,7 +123,7 @@ self.onmessage = async (event: MessageEvent<{ id: number; method: string; args?:
         throw new Error(`Unknown worker method: ${method}`);
     }
 
-    self.postMessage({ id, ok: true, result });
+    self.postMessage({ id, ok: true, result: localizeForCountry(result, activeCountry) });
   } catch (err) {
     self.postMessage({
       id,
@@ -132,3 +132,20 @@ self.onmessage = async (event: MessageEvent<{ id: number; method: string; args?:
     });
   }
 };
+
+/** US packs say "Acetaminophen", the name on every US label; India keeps "Paracetamol". */
+export function localizeForCountry<T>(value: T, country: CountryCode): T {
+  if (country !== 'us') return value;
+  const fix = (s: string) => s.replace(/(?<!\()\bParacetamol\b(?! \()/g, 'Acetaminophen');
+  const walk = (v: unknown): unknown => {
+    if (typeof v === 'string') return fix(v);
+    if (Array.isArray(v)) return v.map(walk);
+    if (v && typeof v === 'object') {
+      const out: Record<string, unknown> = {};
+      for (const [k, x] of Object.entries(v as Record<string, unknown>)) out[k] = walk(x);
+      return out;
+    }
+    return v;
+  };
+  return walk(value) as T;
+}
