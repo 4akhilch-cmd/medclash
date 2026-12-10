@@ -38,6 +38,7 @@ cd web && npm install && npm run dev                                            
 | TOON compact output (45.9%-59.7% fewer tokens) | [`agent/toon.py`](agent/toon.py), [`agent/TOON_BENCHMARK.md`](agent/TOON_BENCHMARK.md) |
 | MCP via `relate serve --mcp stdio --read-only --safe` | [`agent/mcp.json`](agent/mcp.json), [`agent/mcp/`](agent/mcp/), [`agent/mcp/TRANSCRIPT.md`](agent/mcp/TRANSCRIPT.md) |
 | `relate skill install` | [`agent/SKILL_DISCOVERY.md`](agent/SKILL_DISCOVERY.md) |
+| Same graph and the same `.cypher` files on a live Neo4j 5 server (Bolt push, counts match 1,233 / 1,833) | [`docs/NEO4J-LIVE.md`](docs/NEO4J-LIVE.md), [`scripts/push_to_neo4j.py`](scripts/push_to_neo4j.py) |
 
 Every row, with the command to see it live: [`docs/RELATE.md`](docs/RELATE.md).
 

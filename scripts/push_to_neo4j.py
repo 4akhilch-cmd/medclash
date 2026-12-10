@@ -35,13 +35,13 @@ NODE_EXPORTS: list[tuple[str, str, str]] = [
         "Brand",
         "key",
         "MATCH (n:Brand) RETURN n.key AS key, n.name AS name, n.manufacturer AS manufacturer, "
-        "n.form AS form, n.source AS source, coalesce(n.popular, 0) AS popular ORDER BY n.key",
+        "n.form AS form, n.source AS source, n.country AS country, coalesce(n.popular, 0) AS popular ORDER BY n.key",
     ),
     (
         "Ingredient",
         "key",
         "MATCH (n:Ingredient) RETURN n.key AS key, n.name AS name, "
-        "n.max_daily_mg AS max_daily_mg, n.source AS source ORDER BY n.key",
+        "n.max_daily_mg AS max_daily_mg, n.source AS source, coalesce(n.excluded_from_swaps, false) AS excluded_from_swaps, n.exclusion_reason AS exclusion_reason ORDER BY n.key",
     ),
     (
         "Enzyme",
@@ -82,42 +82,42 @@ REL_EXPORTS: list[tuple[str, str, str]] = [
     (
         "METABOLIZED_BY",
         "MATCH (i:Ingredient)-[r:METABOLIZED_BY]->(e:Enzyme) "
-        "RETURN i.key AS src, e.name AS dst, r.role AS role, r.source AS source ORDER BY i.key, e.name",
+        "RETURN i.key AS src, e.name AS dst, r.role AS role, r.source AS source, r.evidence_level AS evidence_level ORDER BY i.key, e.name",
         "UNWIND $rows AS row "
         "MATCH (i:Ingredient {key: row.src}), (e:Enzyme {name: row.dst}) "
-        "MERGE (i)-[r:METABOLIZED_BY]->(e) SET r.role = row.role, r.source = row.source",
+        "MERGE (i)-[r:METABOLIZED_BY]->(e) SET r.role = row.role, r.source = row.source, r.evidence_level = row.evidence_level",
     ),
     (
         "INHIBITS_INGREDIENT",
         "MATCH (i:Ingredient)-[r:INHIBITS]->(e:Enzyme) "
-        "RETURN i.key AS src, e.name AS dst, r.strength AS strength, r.source AS source ORDER BY i.key, e.name",
+        "RETURN i.key AS src, e.name AS dst, r.strength AS strength, r.source AS source, r.evidence_level AS evidence_level ORDER BY i.key, e.name",
         "UNWIND $rows AS row "
         "MATCH (i:Ingredient {key: row.src}), (e:Enzyme {name: row.dst}) "
-        "MERGE (i)-[r:INHIBITS]->(e) SET r.strength = row.strength, r.source = row.source",
+        "MERGE (i)-[r:INHIBITS]->(e) SET r.strength = row.strength, r.source = row.source, r.evidence_level = row.evidence_level",
     ),
     (
         "INHIBITS_FOOD",
         "MATCH (f:Food)-[r:INHIBITS]->(e:Enzyme) "
-        "RETURN f.key AS src, e.name AS dst, r.strength AS strength, r.source AS source ORDER BY f.key, e.name",
+        "RETURN f.key AS src, e.name AS dst, r.strength AS strength, r.source AS source, r.evidence_level AS evidence_level ORDER BY f.key, e.name",
         "UNWIND $rows AS row "
         "MATCH (f:Food {key: row.src}), (e:Enzyme {name: row.dst}) "
-        "MERGE (f)-[r:INHIBITS]->(e) SET r.strength = row.strength, r.source = row.source",
+        "MERGE (f)-[r:INHIBITS]->(e) SET r.strength = row.strength, r.source = row.source, r.evidence_level = row.evidence_level",
     ),
     (
         "INDUCES_INGREDIENT",
         "MATCH (i:Ingredient)-[r:INDUCES]->(e:Enzyme) "
-        "RETURN i.key AS src, e.name AS dst, r.strength AS strength, r.source AS source ORDER BY i.key, e.name",
+        "RETURN i.key AS src, e.name AS dst, r.strength AS strength, r.source AS source, r.evidence_level AS evidence_level ORDER BY i.key, e.name",
         "UNWIND $rows AS row "
         "MATCH (i:Ingredient {key: row.src}), (e:Enzyme {name: row.dst}) "
-        "MERGE (i)-[r:INDUCES]->(e) SET r.strength = row.strength, r.source = row.source",
+        "MERGE (i)-[r:INDUCES]->(e) SET r.strength = row.strength, r.source = row.source, r.evidence_level = row.evidence_level",
     ),
     (
         "INDUCES_FOOD",
         "MATCH (f:Food)-[r:INDUCES]->(e:Enzyme) "
-        "RETURN f.key AS src, e.name AS dst, r.strength AS strength, r.source AS source ORDER BY f.key, e.name",
+        "RETURN f.key AS src, e.name AS dst, r.strength AS strength, r.source AS source, r.evidence_level AS evidence_level ORDER BY f.key, e.name",
         "UNWIND $rows AS row "
         "MATCH (f:Food {key: row.src}), (e:Enzyme {name: row.dst}) "
-        "MERGE (f)-[r:INDUCES]->(e) SET r.strength = row.strength, r.source = row.source",
+        "MERGE (f)-[r:INDUCES]->(e) SET r.strength = row.strength, r.source = row.source, r.evidence_level = row.evidence_level",
     ),
     (
         "IN_CLASS",
@@ -138,42 +138,42 @@ REL_EXPORTS: list[tuple[str, str, str]] = [
     (
         "INTERACTS_WITH",
         "MATCH (a:Ingredient)-[r:INTERACTS_WITH]->(b:Ingredient) "
-        "RETURN a.key AS src, b.key AS dst, r.severity AS severity, r.effect AS effect, r.source AS source "
+        "RETURN a.key AS src, b.key AS dst, r.severity AS severity, r.effect AS effect, r.source AS source, r.evidence_level AS evidence_level "
         "ORDER BY a.key, b.key",
         "UNWIND $rows AS row "
         "MATCH (a:Ingredient {key: row.src}), (b:Ingredient {key: row.dst}) "
         "MERGE (a)-[r:INTERACTS_WITH]->(b) "
-        "SET r.severity = row.severity, r.effect = row.effect, r.source = row.source",
+        "SET r.severity = row.severity, r.effect = row.effect, r.source = row.source, r.evidence_level = row.evidence_level",
     ),
     (
         "INTERACTS_WITH_FOOD",
         "MATCH (f:Food)-[r:INTERACTS_WITH]->(i:Ingredient) "
-        "RETURN f.key AS src, i.key AS dst, r.severity AS severity, r.effect AS effect, r.source AS source "
+        "RETURN f.key AS src, i.key AS dst, r.severity AS severity, r.effect AS effect, r.source AS source, r.evidence_level AS evidence_level "
         "ORDER BY f.key, i.key",
         "UNWIND $rows AS row "
         "MATCH (f:Food {key: row.src}), (i:Ingredient {key: row.dst}) "
         "MERGE (f)-[r:INTERACTS_WITH]->(i) "
-        "SET r.severity = row.severity, r.effect = row.effect, r.source = row.source",
+        "SET r.severity = row.severity, r.effect = row.effect, r.source = row.source, r.evidence_level = row.evidence_level",
     ),
     (
         "SPACE_APART_DRUG",
         "MATCH (a:Ingredient)-[r:SPACE_APART]->(b:Ingredient) "
-        "RETURN a.key AS src, b.key AS dst, r.hours AS hours, r.reason AS reason, r.source AS source "
+        "RETURN a.key AS src, b.key AS dst, r.hours AS hours, r.reason AS reason, r.source AS source, r.evidence_level AS evidence_level "
         "ORDER BY a.key, b.key",
         "UNWIND $rows AS row "
         "MATCH (a:Ingredient {key: row.src}), (b:Ingredient {key: row.dst}) "
         "MERGE (a)-[r:SPACE_APART]->(b) "
-        "SET r.hours = row.hours, r.reason = row.reason, r.source = row.source",
+        "SET r.hours = row.hours, r.reason = row.reason, r.source = row.source, r.evidence_level = row.evidence_level",
     ),
     (
         "SPACE_APART_FOOD",
         "MATCH (i:Ingredient)-[r:SPACE_APART]->(f:Food) "
-        "RETURN i.key AS src, f.key AS dst, r.hours AS hours, r.reason AS reason, r.source AS source "
+        "RETURN i.key AS src, f.key AS dst, r.hours AS hours, r.reason AS reason, r.source AS source, r.evidence_level AS evidence_level "
         "ORDER BY i.key, f.key",
         "UNWIND $rows AS row "
         "MATCH (i:Ingredient {key: row.src}), (f:Food {key: row.dst}) "
         "MERGE (i)-[r:SPACE_APART]->(f) "
-        "SET r.hours = row.hours, r.reason = row.reason, r.source = row.source",
+        "SET r.hours = row.hours, r.reason = row.reason, r.source = row.source, r.evidence_level = row.evidence_level",
     ),
     (
         "TAKES",
