@@ -18,7 +18,7 @@
 
 ## Try it in 10 seconds
 
-**Live app (zero install, runs Relate in your browser):** `LIVE_URL`
+**Live app (zero install, runs Relate in your browser):** **[medclash.vercel.app](https://medclash.vercel.app)**
 
 ```bash
 git clone <this repo> && cd medclash && python -m venv .venv && .venv/Scripts/activate   # macOS/Linux: source .venv/bin/activate

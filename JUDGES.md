@@ -2,14 +2,14 @@
 
 **One graph for any family's medicine cabinet. Built on Relate.**
 
-**Live app (`@relate/relate-wasm`, zero install):** `LIVE_URL` · **Demo video:** `VIDEO_URL`
+**Live app (`@relate/relate-wasm`, zero install):** **[medclash.vercel.app](https://medclash.vercel.app)** · **Demo video:** `VIDEO_URL`
 **Disclaimer:** *Information only, not medical advice. Check with your doctor or pharmacist.*
 
 ---
 
 ## The 3-minute path
 
-1. **Open the live app** (`LIVE_URL`). It loads a Relate graph into your browser with WebAssembly: no backend, no keys. The header shows one compact `Relate WASM` status pill.
+1. **Open the live app** (**[medclash.vercel.app](https://medclash.vercel.app)**). It loads a Relate graph into your browser with WebAssembly: no backend, no keys. The header shows one compact `Relate WASM` status pill.
 2. **US example (about 30 s).** The country switch defaults to your locale; pick **United States**, preset **Mom** (`Tylenol Extra Strength 500` + `NyQuil Severe Cold & Flu`). The duplicate-ingredient card shows `NyQuil -[CONTAINS]-> Paracetamol <-[CONTAINS]- Tylenol` with a 4,300 mg/day sum at label doses (over the 4,000 mg adult limit, so MAJOR) and the FDA source. Acetaminophen overdose is a real US problem: [CDC researchers estimate 78,414 ED visits a year](https://pubmed.ncbi.nlm.nih.gov/21565648/) for non-abuse-related overdoses.
 3. **Switch to India (about 30 s), the hardest case.** Preset **Mom** (`Dolo 650`, `Sinarest`, `Pan 40`): one ingredient, hundreds of brands (77 of 1,026 Indian brands contain paracetamol), **4,100 mg/day** vs the 4,000 mg/day [FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information). Try **Grandpa** for the dual-NSAID path and the NSAID + ARB + diuretic "triple whammy", and type `Bruffen` or `Doloo` to see typo-tolerant fulltext + vector search.
 4. **Path playback (about 30 s).** On any clash card press the play button to walk the path hop by hop (`Brand -> Ingredient -> Enzyme <- Food`). Click **Show Cypher** for the exact query, and **Apply swap** on a `NOT EXISTS`-verified alternative to watch the clash count drop.

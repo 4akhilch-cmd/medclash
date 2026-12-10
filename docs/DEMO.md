@@ -3,7 +3,7 @@
 **Target length:** 90 seconds (1:30)  
 **Narration word count:** ~201 words (≤ 220 words, ~2.2 words/sec for calm delivery)  
 **Pre-flight checklist:**
-- Open the MedClash browser app (`LIVE_URL` or `cd web && npm run dev`) at 1920×1080 on **Grandpa**'s household preset.
+- Open the MedClash browser app (**[medclash.vercel.app](https://medclash.vercel.app)** or `cd web && npm run dev`) at 1920×1080 on **Grandpa**'s household preset.
 - Have a clean terminal open at the repository root with `.venv` activated (font size 16pt+).
 - Keep `agent/mcp_smoke.py` ready (`relate` CLI installed).
 
