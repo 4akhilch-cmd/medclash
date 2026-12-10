@@ -49,7 +49,7 @@ Counts come from `data/export/packs/{in,us}/stats.json` (current build). Both pa
 
 | | India pack (`data/medclash.rl`) | US pack (`data/medclash-us.rl`) |
 |---|---:|---:|
-| Nodes / relationships | **1,233 / 1,833** | **848 / 1,175** |
+| Nodes / relationships | **1,233 / 1,861** | **848 / 1,203** |
 | `Brand` | 1,026 | 641 |
 | `Ingredient`, `Enzyme`, `Food`, `DrugClass`, `Condition`, `Person` | 113, 6, 7, 55, 23, 3 | 113, 6, 7, 55, 23, 3 |
 | `CONTAINS {mg}` | 1,453 | 794 |

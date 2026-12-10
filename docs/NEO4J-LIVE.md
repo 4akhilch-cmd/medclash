@@ -20,7 +20,7 @@ MATCH p=(:Brand {key:'dolo650'})-[:CONTAINS]->(:Ingredient)<-[:CONTAINS]-(:Brand
 | Check | Relate (`data/medclash.rl`) | Neo4j 5 (after push) |
 |---|---|---|
 | Nodes | 1,233 | **1,233** |
-| Relationships | 1,833 | **1,833** |
+| Relationships | 1,861 | **1,861** |
 | Ingredients excluded from swaps (opioids, withdrawn, narrow-therapeutic-index) | 18 | **18** |
 | Edges carrying an evidence level | 212 | **212** |
 | `queries/duplicate_ingredient.cypher` (Dolo 650 + Sinarest) | 4,100 mg/day, major | **4,100 mg/day, major** |

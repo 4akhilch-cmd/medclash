@@ -2,7 +2,7 @@
 
 **Delivery:** calm, natural, about 2.3 words per second, read over the 1920x1080 video produced by `demo/record-demo.mjs`. The video is recorded from the live production build (`vite preview` of `web/dist`) and cut to length by the script. `demo/out/medclash-demo.srt` carries exactly these lines, split by sentence.
 **Framing:** US first (Tylenol + NyQuil), India as the hardest case. Never call a combination "safe": say "no clash found in our data" and end with the disclaimer.
-**Numbers (all from real runs):** main benchmark 40/40 vs flat table 9/40 (`eval/RESULTS.md`); blind held-out v2 23/40 with 0 false alarms on 6 negative controls (`eval/HELDOUT-V2.md`); 48 + 24 Python tests; 37 web tests. Label doses for Mom: Tylenol Extra Strength 2 caplets 3x daily = 3,000 mg plus NyQuil 2 at bedtime + 2 overnight = 1,300 mg, so 4,300 mg/day against the 4,000 mg limit (`data/packs/us/household.csv`).
+**Numbers (all from real runs):** main benchmark 40/40 vs flat table 9/40 (`eval/RESULTS.md`); blind held-out v2 24/40 with 0 false alarms on 6 negative controls (`eval/HELDOUT-V2.md`); 48 + 24 Python tests; 37 web tests. Label doses for Mom: Tylenol Extra Strength 2 caplets 3x daily = 3,000 mg plus NyQuil 2 at bedtime + 2 overnight = 1,300 mg, so 4,300 mg/day against the 4,000 mg limit (`data/packs/us/household.csv`).
 
 ## Scene list (timings from `demo/out/scenes.json`, last recorded run)
 
@@ -43,7 +43,7 @@
 > "Every explanation switches to Hindi or Telugu, for the family elders."
 
 ### 1:10 - 1:24 · Why a graph + benchmarks
-> "Why a graph? On our 40-case benchmark, MedClash on Relate passes 40. A flat pairwise table passes 9. On a blind held-out set we never tuned against, we pass 23 of 40, with zero false alarms on 6 negative controls."
+> "Why a graph? On our 40-case benchmark, MedClash on Relate passes 40. A flat pairwise table passes 9. On a blind held-out set we never tuned against, we pass 24 of 40, with zero false alarms on 6 negative controls."
 
 ### 1:25 - 1:35 · Cypher playground
 > "Everything is inspectable. This Cypher playground runs read-only queries on the live graph, and write attempts are blocked."

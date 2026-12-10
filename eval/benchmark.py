@@ -33,8 +33,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from medclash.trigram import normalize_key
+
 from agent.ask import answer_offline
-from agent.tools import DISCLAIMER, MedClashTools, normalize_key
+from agent.tools import DISCLAIMER, MedClashTools
 
 DEFAULT_CASES = Path(__file__).resolve().parent / "cases.jsonl"
 DEFAULT_OUT = Path(__file__).resolve().parent / "RESULTS.md"
@@ -183,7 +185,7 @@ def _evaluate_relate(
         rules_fired = list(
             dict.fromkeys(str(c.get("clash_type", "")) for c in res.get("clashes", []))
         )
-        if verdict == "NOT_FOUND" and "I found no path" in text:
+        if verdict == "NOT_FOUND" and "not checked" in text and "no clash" not in text.lower():
             rules_fired.append("refusal")
         if "No household cabinet found for" in text:
             rules_fired.append("unknown_person_warning")

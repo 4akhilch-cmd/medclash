@@ -1,6 +1,6 @@
 {
   "nodes": 848,
-  "relationships": 1175,
+  "relationships": 1203,
   "labels": {
     "Brand": 641,
     "Ingredient": 113,
@@ -17,7 +17,7 @@
     "INDUCES": 8,
     "IN_CLASS": 110,
     "USED_FOR": 47,
-    "INTERACTS_WITH": 111,
+    "INTERACTS_WITH": 139,
     "SPACE_APART": 13,
     "TAKES": 12
   },

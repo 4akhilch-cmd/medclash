@@ -6,7 +6,7 @@
   "disclaimer": "Information only, not medical advice. Check with your doctor or pharmacist.",
   "graph_counts": {
     "nodes": 1233,
-    "relationships": 1833,
+    "relationships": 1861,
     "labels": {
       "Brand": 1026,
       "Ingredient": 113,
@@ -23,7 +23,7 @@
       "INDUCES": 8,
       "IN_CLASS": 110,
       "USED_FOR": 47,
-      "INTERACTS_WITH": 111,
+      "INTERACTS_WITH": 139,
       "SPACE_APART": 13,
       "TAKES": 11
     },
@@ -31,12 +31,12 @@
   },
   "artifacts": {
     "medclash-india-graph.rl": {
-      "bytes": 1548288,
-      "sha256": "8727ceff37e068152a34f4e97e97972df8a82071dd040ca0494ba95c5e84b9dd"
+      "bytes": 1564672,
+      "sha256": "2efe03cccdb37d455f8401516fd06016b5f2f93346b348faa286cfa371ce22b9"
     },
     "medclash-india-graph.cypher": {
-      "bytes": 837550,
-      "sha256": "d908bb6144be08440bf59b9d3e6e9b47a3e2b1c054b0d1bda9f8aa991a3a12a7"
+      "bytes": 850041,
+      "sha256": "3cfa80e9098ab886d3bc4dceaabcf6b6a9d9fb3418c3c98ce5db09351500a432"
     }
   },
   "csv_files": {
@@ -62,8 +62,8 @@
     },
     "enzymes.csv": {
       "rows": 90,
-      "bytes": 16001,
-      "sha256": "84e65452d6939cc0e4e3cdeafb789991664d65e185647690da41070f4bab8818"
+      "bytes": 15688,
+      "sha256": "1f8a82cc5b0a0df1712397e263171f8c876e69ec7809cc11daec5e71b4800ef4"
     },
     "food_interactions.csv": {
       "rows": 11,
@@ -82,18 +82,18 @@
     },
     "ingredients.csv": {
       "rows": 113,
-      "bytes": 14959,
-      "sha256": "438b00ee91988b157138da4a8d822bd7206f6a72e0a24f61e54f0d9e739a900e"
+      "bytes": 16161,
+      "sha256": "7385fc43252642676d1fec71a936199eb2556b0163bedc2c19b3a9956f7a8307"
     },
     "interactions.csv": {
-      "rows": 100,
-      "bytes": 24992,
-      "sha256": "1472645b77f979bcf3e992838f935a71ac6f86d6d26fe8db93e4b8621ef4161a"
+      "rows": 128,
+      "bytes": 32143,
+      "sha256": "3ee00fdca3969e67dd6e9349f56ed4fa1747b64232a10cb053dd70648189bb2e"
     },
     "spacing.csv": {
       "rows": 13,
-      "bytes": 3652,
-      "sha256": "92d371a54c5d836d3c75ec4e618865cc2acd0df409c51609bddae0bf7bbbfb87"
+      "bytes": 3671,
+      "sha256": "44b44ea9f7987baa6dd122a25baef3163a0d01d3c35fadd4b3236a7f94aea1e8"
     }
   }
 }

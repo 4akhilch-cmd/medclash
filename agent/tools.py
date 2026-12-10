@@ -24,8 +24,8 @@ DATA_DIR = REPO_ROOT / "data"
 if str(DATA_DIR) not in sys.path:
     sys.path.insert(0, str(DATA_DIR))
 
+from medclash.safety import build_swap_refusal
 from medclash.trigram import DIM, trigram_vector
-from medclash.trigram import normalize_key as normalize_key  # re-exported for agent.ask
 
 DEFAULT_DB_PATH = DATA_DIR / "medclash.rl"
 FIXTURE_DB_PATH = Path(__file__).resolve().parent / "fixture" / "medclash.rl"
@@ -45,6 +45,7 @@ REQUIRED_QUERIES = (
 OPTIONAL_QUERIES = (
     "blocked_escape.cypher",
     "find_brand_hybrid.cypher",
+    "high_risk_cabinet.cypher",
 )
 
 
@@ -442,6 +443,13 @@ class MedClashTools:
             return []
         return self._run_named_query("blocked_escape", {"brands": brands, "foods": foods or []})
 
+    def swap_refusal(self, brands: list[str]) -> dict[str, Any] | None:
+        """High-risk cabinet (anticoagulant, ACEi/ARB + diuretic, lithium, methotrexate): refuse swaps."""
+        if "high_risk_cabinet" not in self._queries or not brands:
+            return None
+        rows = self._run_named_query("high_risk_cabinet", {"brands": brands})
+        return build_swap_refusal(rows[0] if rows else None)
+
     def check_cabinet(
         self,
         brands: list[str],
@@ -501,7 +509,8 @@ class MedClashTools:
             flagged_keys.append(row.get("brand1_key", ""))
 
         swaps: dict[str, list[dict[str, Any]]] = {}
-        if clashes:
+        refusal = self.swap_refusal(unique_brands)
+        if clashes and not refusal:
             swap_targets: list[str] = []
             if candidate_brand and candidate_brand in flagged_keys:
                 swap_targets = [candidate_brand]
@@ -518,4 +527,5 @@ class MedClashTools:
             "foods": unique_foods,
             "clashes": clashes,
             "swaps": swaps,
+            "swap_refusal": refusal,
         }

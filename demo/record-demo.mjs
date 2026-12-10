@@ -4,7 +4,7 @@
  * Plays the real app (vite preview of web/dist) with Playwright and a smooth cursor, burns in short captions,
  * cuts dead time (cold page load, country-pack load) with ffmpeg, and writes demo/out/scenes.json with the
  * actual scene timings that docs/VOICEOVER.md mirrors. Scenes: US hook, switch to India, scanner (Dolo 650 +
- * Sinarest), Grandpa path playback, safer swap, enzyme path, Hindi/Telugu, Why a graph + benchmarks,
+ * Sinarest), Grandpa path playback + swap refusal, Dad swap, enzyme path, Hindi/Telugu, Why a graph + benchmarks,
  * read-only Cypher playground, offline + closing card.
  *
  * Outputs demo/out/medclash-demo.{webm,mp4,srt}. Run: `npm run demo` inside demo/ (after `npm run build` in web/).
@@ -220,13 +220,13 @@ const N = {
   hook: "Mom's label doses of Tylenol and NyQuil: same acetaminophen, 4,300 milligrams a day against a 4,000 limit.",
   switch: "Same graph, any country. One tap, and we're in India, the hardest case.",
   scan: 'India has hundreds of brand names for one molecule. Scan a Dolo 650 strip and a Sinarest strip, offline in the browser. Both are paracetamol: 650 plus 500 is 1,150 milligrams in one dose.',
-  grandpa: "Grandpa's cabinet: five medicines, four clashes, all rooted in one painkiller. The path lights up hop by hop.",
-  swap: 'The safer swap is Calpol, verified by NOT EXISTS, and never a same-class NSAID. Apply it, and the clashes drop.',
-  enzyme: "Now Dad, plus grapefruit juice. Relate traces the CYP3A4 enzyme path from the juice to his statin.",
+  grandpa: "Grandpa's cabinet: five medicines, four clashes, all rooted in one painkiller. He also takes a blood-pressure pill and a water pill, so MedClash suggests no swaps here. Ask a pharmacist.",
+  swap: "Dad's stomach pill blocks the enzyme that activates his heart pill. The swap with no clash found in our data is famotidine, verified by NOT EXISTS. Apply it, and the clashes drop.",
+  enzyme: "Add grapefruit juice, and Relate traces the CYP3A4 enzyme path from the juice to Dad's statin.",
   lang: 'Every explanation switches to Hindi or Telugu, for the family elders.',
-  why: 'Why a graph? On our 40-case benchmark, MedClash on Relate passes 40. A flat pairwise table passes 9. On a blind held-out set we never tuned against, we pass 23 of 40, with zero false alarms on 6 negative controls.',
+  why: 'Why a graph? On our 40-case benchmark, MedClash on Relate passes 40. A flat pairwise table passes 9. On a blind held-out set we never tuned against, we pass 24 of 40, with zero false alarms on 6 negative controls.',
   cypher: 'Everything is inspectable. This Cypher playground runs read-only queries on the live graph, and write attempts are blocked.',
-  offline: "It all runs offline, backed by 48 plus 24 Python tests and 37 web tests. One graph for any family's medicine cabinet. Built on Relate. Information only, not medical advice.",
+  offline: "It all runs offline, backed by over 90 Python tests and over 45 web tests. One graph for any family's medicine cabinet. Built on Relate. Information only, not medical advice.",
 };
 
 async function showOverlayCard(page, html, id) {
@@ -329,23 +329,27 @@ try {
   await setCaption(page, "Grandpa's cabinet", 'Five medicines, four clashes. Every one cites its graph path and source.');
   await smoothClick(page, page.locator('.household-btn', { hasText: 'Grandpa' }), 900);
   await smoothClick(page, page.locator('[data-testid="play-path-btn"]').first(), 3500);
-  await until(sceneStart + 9);
+  await setCaption(page, 'Knows when to step back', 'ARB + diuretic in this cabinet (high_risk_cabinet.cypher): no swaps, ask a pharmacist.');
+  await page.locator('[data-testid="swap-refusal"]').scrollIntoViewIfNeeded();
+  await sleep(2500);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  await until(sceneStart + 13);
   endScene("Grandpa's cabinet", N.grandpa);
 
-  // ---- S4 Safer swap (never a same-class NSAID) + live drop ----
+  // ---- S4 Dad: clopidogrel + omeprazole, swap via NOT EXISTS + live drop ----
   beginScene();
-  await setCaption(page, 'Safer swap · NOT EXISTS', 'Voveran 50 (diclofenac) -> Calpol 500: no clash path in our data, never a same-class NSAID.');
+  await setCaption(page, 'Swap suggestion · NOT EXISTS', 'Omez 20 blocks CYP2C19, which activates Clopilet 75. Famotidine: no clash path in our data.');
+  await smoothClick(page, page.locator('.household-btn', { hasText: 'Dad' }), 900);
   await page.locator('.swaps-section').scrollIntoViewIfNeeded();
   await sleep(1800);
   await smoothClick(page, page.locator('.swap-apply-btn').first(), 3200);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
-  await until(sceneStart + 8.5);
-  endScene('Safer swap', N.swap);
+  await until(sceneStart + 13);
+  endScene('Swap suggestion', N.swap);
 
   // ---- S5 Dad + grapefruit: CYP3A4 enzyme path ----
   beginScene();
   await setCaption(page, 'Enzyme path · CYP3A4', 'Grapefruit juice inhibits CYP3A4, which processes Dad\'s atorvastatin (3-hop path).');
-  await smoothClick(page, page.locator('.household-btn', { hasText: 'Dad' }), 500);
   await smoothClick(page, page.locator('[data-testid="foods-toggle-btn"]'), 400);
   await smoothClick(page, page.locator('[data-testid="food-chip-grapefruitjuice"]'), 900);
   const enz = page.locator('.clash-card', { hasText: 'CYP3A4 enzyme clash: Atorva 10' }).first();
@@ -377,8 +381,8 @@ try {
   await setCaption(page, 'Why a graph?', 'Live on this cabinet: what a flat pairwise table misses vs the Relate graph.');
   await smoothClick(page, page.locator('[data-testid="why-graph-toggle"]'), 4500);
   await showOverlayCard(page, benchmarkHtml({ width: 1920, height: 1080 }), 'medclash-benchmark-overlay');
-  await setCaption(page, 'Benchmarks', 'Main 40/40 vs flat 9/40 · Blind held-out v2: 23/40, 0 false alarms on 6 negative controls.');
-  await until(sceneStart + 14.5);
+  await setCaption(page, 'Benchmarks', 'Main 40/40 vs flat 9/40 · Blind held-out v2: 24/40, 0 false alarms on 6 negative controls.');
+  await until(sceneStart + 16);
   endScene('Why a graph + benchmarks', N.why);
   await page.evaluate(() => document.getElementById('medclash-benchmark-overlay')?.remove());
   await page.locator('[data-testid="why-graph-toggle"]').click();

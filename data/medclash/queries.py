@@ -8,6 +8,8 @@ from typing import Any
 
 import relate
 
+from .name_match import pick_brand
+from .safety import build_swap_refusal
 from .trigram import normalize_key, trigram_vector
 
 DISCLAIMER = "Information only, not medical advice. Check with your doctor or pharmacist."
@@ -201,16 +203,21 @@ class MedClashClient:
         return rows
 
     def resolve_brand_key(self, text: str) -> str | None:
-        """Resolve a user-entered brand name or key to its canonical Brand key."""
+        """Resolve a typed brand name or key to its Brand key; None when unknown or ambiguous."""
+        return self.resolve_brand(text)[0]
+
+    def resolve_brand(self, text: str) -> tuple[str | None, list[str]]:
+        """Resolve a typed name to `(brand_key, [])`, or `(None, choices)` when no hit is a confident match.
+
+        Search ranks candidates; `pick_brand` accepts a typo ("Sinarast") but never a different
+        product or strength, and turns a bare family name ("Tylenol") into a list of choices.
+        """
         key = normalize_key(text)
-        # Try vector search and match exact key first, then top hit
-        hits = self.find_brand(text, limit=5)
+        hits = self.find_brand(text, limit=15)
         for h in hits:
             if h.get("key") == key:
-                return str(h["key"])
-        if hits and float(hits[0].get("score") or 0.0) >= 0.45:
-            return str(hits[0]["key"])
-        return None
+                return str(h["key"]), []
+        return pick_brand(text, hits)
 
     def normalize_food_key(self, text: str) -> str:
         k = normalize_key(text)
@@ -284,7 +291,8 @@ class MedClashClient:
                     flagged.append(str(v))
 
         swaps: dict[str, list[dict[str, Any]]] = {}
-        for fkey in flagged[:4]:
+        refusal = self.swap_refusal(unique_brands)
+        for fkey in [] if refusal else flagged[:4]:
             found = self.run_query(
                 "safer_swap",
                 {"flagged_brand": fkey, "brands": unique_brands, "foods": unique_foods},
@@ -299,5 +307,18 @@ class MedClashClient:
             "food_interactions": self.food_interactions(unique_brands, unique_foods),
             "spacing": self.spacing(unique_brands, unique_foods),
             "swaps": swaps,
+            "swap_refusal": refusal,
             "disclaimer": DISCLAIMER,
         }
+
+    def swap_refusal(self, brands: list[str]) -> dict[str, Any] | None:
+        """Run `queries/high_risk_cabinet.cypher`; a high-risk cabinet gets a refusal instead of swaps."""
+        rows = self.run_query("high_risk_cabinet", {"brands": list(dict.fromkeys(b for b in brands if b))})
+        return build_swap_refusal(rows[0] if rows else None)
+
+    def likely_ingredient(self, text: str) -> str | None:
+        """Name of a known Ingredient contained in an unmatched medicine name (`likely_ingredient.cypher`)."""
+        if not text.strip():
+            return None
+        rows = self.run_query("likely_ingredient", {"text": text})
+        return str(rows[0]["ingredient"]) if rows else None

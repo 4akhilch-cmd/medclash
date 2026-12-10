@@ -1,3 +1,4 @@
+import type { SwapRefusal } from './clinicalSafety';
 import type { GuardrailProof } from './db';
 import type { CaregiverAnswer } from './caregiverAsk';
 import type { OcrBrandMatch } from './ocr';
@@ -19,6 +20,7 @@ import type {
 export interface CheckCabinetResult {
   clashes: ClashItem[];
   swaps: SaferSwapItem[];
+  swapRefusal?: SwapRefusal | null;
   elapsedMs: number;
 }
 

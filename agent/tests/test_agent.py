@@ -115,7 +115,8 @@ def test_q5_unknown_brand_refuses_to_hallucinate(temp_db: Path) -> None:
     res = answer_offline("Can Mom take Xylobanzene 9000?", tools)
 
     assert res["verdict"] == "NOT_FOUND"
-    assert "I found no path" in res["text"]
+    assert "not checked" in res["text"]
+    assert "no clash" not in res["text"].lower()
     _assert_medical_guardrails(res["text"])
     _assert_named_tools_only(res["tool_trace"])
 

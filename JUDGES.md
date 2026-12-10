@@ -7,6 +7,7 @@
 **See the Relate features live:** press **Under the hood** in the app header (or open [medclash.vercel.app/?judge=1](https://medclash.vercel.app/?judge=1)): one-click demos of the WASM store, multi-hop paths, NOT EXISTS swaps, hybrid search, the read-only playground, and *Try to break it* (the graph type rejects a malformed node; `db.classify()` flags a DELETE as a write before it runs).
 
 **One click to a clash:** [US Mom: Tylenol + NyQuil, 4,300 mg/day](https://medclash.vercel.app/#country=us&person=Mom) · [India Mom: Dolo 650 + Sinarest, 4,100 mg/day](https://medclash.vercel.app/#country=in&person=Mom)
+**It knows when to step back:** India **Grandpa** takes an ARB, a diuretic and an NSAID, so instead of swaps he gets *"Ask a pharmacist before changing anything in this cabinet"* ([`high_risk_cabinet.cypher`](queries/high_risk_cabinet.cypher)); **Dad** gets a swap (Omez blocks the enzyme that activates Clopilet; famotidine has no clash path). A misspelt name resolves (`Sinarast`), but an unknown or ambiguous one (`Tylenol`: 10 products) is shown as *not checked*, never as a guess.
 **Disclaimer:** *Information only, not medical advice. Check with your doctor or pharmacist.*
 
 ---
@@ -17,7 +18,7 @@
 2. **US example (about 30 s).** The country switch defaults to your locale; pick **United States**, preset **Mom** (`Tylenol Extra Strength 500` + `NyQuil Severe Cold & Flu`). The duplicate-ingredient card shows `NyQuil -[CONTAINS]-> Paracetamol <-[CONTAINS]- Tylenol` with a 4,300 mg/day sum at label doses (over the 4,000 mg adult limit, so MAJOR) and the FDA source. Acetaminophen overdose is a real US problem: [CDC researchers estimate 78,414 ED visits a year](https://pubmed.ncbi.nlm.nih.gov/21565648/) for non-abuse-related overdoses.
 3. **Switch to India (about 30 s), the hardest case.** Preset **Mom** (`Dolo 650`, `Sinarest`, `Pan 40`): one ingredient, hundreds of brands (77 of 1,026 Indian brands contain paracetamol), **4,100 mg/day** vs the 4,000 mg/day [FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information). Try **Grandpa** for the dual-NSAID path and the NSAID + ARB + diuretic "triple whammy", and type `Bruffen` or `Doloo` to see typo-tolerant fulltext + vector search.
 4. **Path playback (about 30 s).** On any clash card press the play button to walk the path hop by hop (`Brand -> Ingredient -> Enzyme <- Food`). Click **Show Cypher** for the exact query, and **Apply swap** on a `NOT EXISTS`-verified alternative to watch the clash count drop.
-5. **Why a graph? (about 30 s).** Open **Why a graph?** to compare a flat pairwise table with the Relate graph on the same cabinet. Offline ablation: **40/40 vs 9/40** (`eval/RESULTS.md`); blind held-out v2: **23/40, 0/6 false alarms**, written blind and reported as-is (`eval/HELDOUT-V2.md`).
+5. **Why a graph? (about 30 s).** Open **Why a graph?** to compare a flat pairwise table with the Relate graph on the same cabinet. Offline ablation: **40/40 vs 9/40** (`eval/RESULTS.md`); blind held-out v2: **24/40, 0/6 false alarms**, written blind and reported as-is (`eval/HELDOUT-V2.md`).
 6. **Playground (about 30 s).** Open **Developer / Export > Cypher Playground** and run your own read-only query. Writes (`CREATE`, `MERGE`, GQL `INSERT`, ...) are rejected by Relate's own `db.classify` before execution.
 
 ---

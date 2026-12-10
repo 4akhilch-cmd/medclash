@@ -1,3 +1,4 @@
+import { swapRefusalText, type SwapRefusal } from './clinicalSafety';
 import { formatPathText } from './doctorSheet';
 import { normalizeBrandKey } from './trigram';
 import type { BrandSummary, ClashItem, FoodItem, PersonItem, SaferSwapItem } from './types';
@@ -9,7 +10,7 @@ export interface CaregiverDbLike {
   checkCabinet(
     brandKeys: string[],
     foodKeys: string[]
-  ): { clashes: ClashItem[]; swaps: SaferSwapItem[]; elapsedMs: number };
+  ): { clashes: ClashItem[]; swaps: SaferSwapItem[]; swapRefusal?: SwapRefusal | null; elapsedMs: number };
   recordPersonTakes(
     personName: string,
     brandKey: string,
@@ -35,8 +36,14 @@ export interface CaregiverAnswer {
     detail: string;
   }[];
   swaps: { forBrand: string; swapBrand: string; ingredient: string; condition: string }[];
+  /** Set instead of swaps for a high-risk cabinet (queries/high_risk_cabinet.cypher). */
+  swapRefusal?: string;
   elapsedMs: number;
   disclaimer: string;
+}
+
+function refusalNote(check: { swapRefusal?: SwapRefusal | null }): string | undefined {
+  return check.swapRefusal ? swapRefusalText(check.swapRefusal) : undefined;
 }
 
 const DISCLAIMER =
@@ -250,6 +257,7 @@ export function askCaregiverInBrowser(question: string, db: CaregiverDbLike): Ca
         ingredient: s.ingredient,
         condition: s.condition,
       })),
+      swapRefusal: refusalNote(check),
       elapsedMs: check.elapsedMs,
       disclaimer: DISCLAIMER,
     };
@@ -339,6 +347,7 @@ export function askCaregiverInBrowser(question: string, db: CaregiverDbLike): Ca
       ingredient: s.ingredient,
       condition: s.condition,
     })),
+    swapRefusal: refusalNote(check),
     elapsedMs: check.elapsedMs,
     disclaimer: DISCLAIMER,
   };

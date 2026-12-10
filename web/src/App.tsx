@@ -38,6 +38,8 @@ import { CypherPlaygroundDrawer } from './components/CypherPlaygroundDrawer';
 import { DoctorVisitSheet } from './components/DoctorVisitSheet';
 import { GuidedTour, TOUR_STORAGE_KEY, type TourStep } from './components/GuidedTour';
 import { SaferSwapCard } from './components/SaferSwapCard';
+import { ScopeNotes } from './components/ScopeNotes';
+import { SwapRefusalCard } from './components/SwapRefusalCard';
 import { StripScanner } from './components/StripScanner';
 
 const GraphExplorer = lazy(() => import('./components/GraphExplorer'));
@@ -570,6 +572,26 @@ export function App() {
     [db, opfsBridge]
   );
 
+  // Judge Mode "Apply swap": a refused cabinet (e.g. Grandpa: ARB + diuretic) has no swaps, so the
+  // demo switches to Dad (clopidogrel + omeprazole) and applies his first swap once it is computed.
+  const pendingSwapDemoRef = useRef(false);
+  const handleSwapDemo = () => {
+    setActiveTab('checker');
+    const firstSwap = checkResult.swaps[0];
+    if (firstSwap) {
+      handleApplySwap(firstSwap.forBrandKey, firstSwap.swapBrandKey);
+      return;
+    }
+    pendingSwapDemoRef.current = true;
+    handleSelectPerson('Dad');
+  };
+  useEffect(() => {
+    const firstSwap = checkResult.swaps[0];
+    if (!pendingSwapDemoRef.current || !firstSwap) return;
+    pendingSwapDemoRef.current = false;
+    handleApplySwap(firstSwap.forBrandKey, firstSwap.swapBrandKey);
+  }, [checkResult, handleApplySwap]);
+
   // Guided tour handlers
   const handleStartTour = () => {
     setActiveTab('checker');
@@ -785,11 +807,7 @@ export function App() {
                 setSelectedFoodKeys(['grapefruitjuice']);
                 setShowWhyGraph(true);
               }}
-              onDemoNotExistsSwap={() => {
-                setActiveTab('checker');
-                const firstSwap = checkResult.swaps[0];
-                if (firstSwap) handleApplySwap(firstSwap.forBrandKey, firstSwap.swapBrandKey);
-              }}
+              onDemoNotExistsSwap={handleSwapDemo}
               onDemoHybridSearch={() => {
                 setJudgeSearchSeed('Bruffen');
                 window.setTimeout(() => setJudgeSearchSeed(''), 300);
@@ -1292,6 +1310,10 @@ export function App() {
                     ))}
                   </div>
 
+                  {checkResult.swapRefusal && (
+                    <SwapRefusalCard refusal={checkResult.swapRefusal} heading={t.swapRefusalHeading} />
+                  )}
+
                   {checkResult.swaps.length > 0 && (
                     <div className="swaps-section">
                       <h2 className="swaps-heading">{t.swapsHeading}</h2>
@@ -1344,6 +1366,7 @@ export function App() {
       )}
 
       <footer className="app-footer">
+        <ScopeNotes />
         <p>{t.footerText}</p>
       </footer>
     </div>

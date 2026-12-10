@@ -4009,3 +4009,47 @@ details:not([open]) > :not(summary) {
     flex-wrap: wrap;
   }
 }
+
+.swap-refusal {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--amber-300, #fcd34d);
+  border-radius: 12px;
+  background: var(--amber-50, #fffbeb);
+}
+
+.swap-refusal .swaps-heading {
+  color: var(--amber-900, #78350f);
+}
+
+.swap-refusal-text {
+  margin: 0;
+  font-weight: 600;
+  color: var(--amber-900, #78350f);
+}
+
+.swap-refusal-source {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+  color: var(--slate-600, #475569);
+}
+
+.scope-notes {
+  max-width: 720px;
+  margin: 0 auto 0.75rem;
+  text-align: left;
+  font-size: 0.85rem;
+}
+
+.scope-notes summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.scope-notes ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.scope-notes li {
+  margin-bottom: 0.3rem;
+}

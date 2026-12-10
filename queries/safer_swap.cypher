@@ -35,6 +35,13 @@ WHERE alt.key <> $flagged_brand
   }
   AND NOT (si.key = 'aspirin' AND coalesce(ca.mg, 0) <= 150 AND sc.name = 'NSAID')
   AND NOT (fc.name = 'Antiplatelet' AND sc.name <> 'Antiplatelet')
+  // Never move someone ONTO an NSAID (FDA boxed warning: heart attack, stroke, GI bleeding) from a
+  // medicine that is not one, e.g. no Dolo 650 (paracetamol) -> Brufen; Voveran -> Calpol is still allowed.
+  // Checked on every ingredient of the alternative, so a combination (Advil Allergy Sinus) is covered too.
+  AND NOT (
+    EXISTS { MATCH (alt)-[:CONTAINS]->(:Ingredient)-[:IN_CLASS]->(:DrugClass {name: 'NSAID'}) }
+    AND NOT EXISTS { MATCH (flagged)-[:CONTAINS]->(:Ingredient)-[:IN_CLASS]->(:DrugClass {name: 'NSAID'}) }
+  )
   AND NOT (cond.name = 'Fever & Pain' AND EXISTS {
     MATCH (alt)-[cap:CONTAINS]->(api:Ingredient)-[:IN_CLASS]->(:DrugClass {name: 'Antiplatelet'})
     WHERE api.key <> 'aspirin' OR coalesce(cap.mg, 0) <= 150

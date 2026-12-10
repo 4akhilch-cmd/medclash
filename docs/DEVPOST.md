@@ -25,7 +25,7 @@ MedClash turns a family's medicine box into a property graph on **Relate by Neo4
 2. **Grounded caregiver assistant (`agent/ask.py`) + Relate MCP.** Runs offline by default; calls only named queries, refuses to guess on unknown brands, quotes the exact path and source, and records household updates (`"Mom started Crocin Cold & Flu"`) as ACID `TAKES` edges.
 3. **Python CLI and Neo4j bridge.** `python -m medclash [--country us] household Mom`, `spacing`, `timetable`, `--toon` output, `relate serve` over HTTP/Bolt/MCP, and push/pull to Neo4j (`docs/NEO4J.md`).
 
-Data (current build): **India** 1,233 nodes / 1,833 relationships (1,026 brands); **United States** 848 nodes / 1,175 relationships (641 brands); both share 113 ingredients, 6 enzymes, 7 foods, 55 drug classes and 23 conditions.
+Data (current build): **India** 1,233 nodes / 1,861 relationships (1,026 brands); **United States** 848 nodes / 1,203 relationships (641 brands); both share 113 ingredients, 6 enzymes, 7 foods, 55 drug classes and 23 conditions.
 
 ---
 
@@ -64,7 +64,7 @@ Full feature-by-feature proof with commands: `docs/RELATE.md`.
 ## Accomplishments we're proud of
 
 - **40/40 vs 9/40:** all 40 ablation cases pass on the graph (34/34 clashes caught, 0 false alarms, 30/30 traps) vs a flat pairwise table (`eval/RESULTS.md`).
-- **Blind held-out v2: 23/40 (57.5%), 0/6 false alarms**, flat table 12/40. It scored 20/40 on its first run; the gain came from general brand coverage, not from the cases (`eval/HELDOUT-V2.md`). Held-out v1 (30 cases) is now a development set (30/30 after data fixes) and we do not present it as generalisation.
+- **Blind held-out v2: 24/40 (60%), 0/6 false alarms**, flat table 13/40. It scored 20/40 on its first run; the gain came from general brand coverage and a data audit, not from the cases (`eval/HELDOUT-V2.md`). Held-out v1 (30 cases) is now a development set (30/30 after data fixes) and we do not present it as generalisation.
 - **72 Python tests (48 + 24) and 37 web tests** pass offline; 0 serious/critical axe issues in the browser a11y suite.
 - One graph, two countries, three surfaces, zero keys.
 
@@ -74,7 +74,7 @@ Full feature-by-feature proof with commands: `docs/RELATE.md`.
 
 - A shared knowledge layer plus a thin per-country brand layer is what makes "any country" cheap: the US pack reused every query unchanged.
 - Engine-native guards (`db.classify`, `CREATE GRAPH TYPE`) beat regexes and hand-written validation.
-- Reporting a modest blind score (23/40) is more useful than a tuned 100%; the misses are brands missing from the data, not rule failures.
+- Reporting a modest blind score (24/40) is more useful than a tuned 100%; the misses are brands missing from the data, not rule failures.
 
 ---
 

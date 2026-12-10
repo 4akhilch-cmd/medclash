@@ -35,4 +35,4 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 # scripts and tests put the repo root on sys.path before importing project modules
 "{scripts,tests,eval,agent/tests,agent/mcp}/**" = ["E402"]
-"{data/build.py,agent/tools.py}" = ["E402"]
+"{data/build.py,agent/tools.py,agent/ask.py}" = ["E402"]

@@ -177,6 +177,12 @@ export function CaregiverAskDrawer({
                       </div>
                     )}
 
+                    {item.answer.swapRefusal && (
+                      <div className="ask-swaps" data-testid="ask-swap-refusal">
+                        <strong>Alternatives:</strong> {item.answer.swapRefusal}
+                      </div>
+                    )}
+
                     {item.answer.swaps.length > 0 && (
                       <div className="ask-swaps">
                         <strong>Zero-clash alternatives (NOT EXISTS):</strong>{' '}

@@ -20,12 +20,20 @@ import sys
 from pathlib import Path
 from typing import Any
 
-# Allow running both as `python agent/ask.py` and `python -m agent.ask`
-if str(Path(__file__).resolve().parent.parent) not in sys.path:
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+# Allow running both as `python agent/ask.py` and `python -m agent.ask`; data/ holds the medclash package.
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+if str(_REPO_ROOT / "data") not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT / "data"))
 
-from agent.tools import DISCLAIMER, MedClashTools, normalize_key
+from medclash.name_match import is_confident_match
+from medclash.safety import swap_refusal_text, unknown_medicine_text
+from medclash.trigram import normalize_key
+
+from agent.tools import DISCLAIMER, MedClashTools
 from agent.toon import compare_json_vs_toon, format_evidence_toon
+from agent.wording import neutralize_safety_claims
 
 FOOD_ALIASES: dict[str, str] = {
     "grapefruit": "grapefruit",
@@ -157,7 +165,7 @@ def _resolve_brand_phrase(
     # 2. Fuzzy match: require both cosine score and real trigram overlap (prevents 64-dim hash collisions)
     top = candidates[0]
     score = float(top.get("score") or 0.0)
-    if score >= BRAND_SIMILARITY_THRESHOLD:
+    if score >= BRAND_SIMILARITY_THRESHOLD and is_confident_match(phrase, str(top.get("key", "")), str(top.get("name", ""))):
         q_tri = _trigrams(phrase)
         c_tri = _trigrams(str(top.get("name", "")))
         overlap = len(q_tri & c_tri) / max(1, min(len(q_tri), len(c_tri)))
@@ -476,6 +484,14 @@ def _render_swap_lines(
     return lines
 
 
+def _render_swap_section(check: dict[str, Any], key_to_name: dict[str, str]) -> list[str]:
+    """Swap lines, or the pharmacist refusal when the cabinet is high risk (`high_risk_cabinet.cypher`)."""
+    refusal = check.get("swap_refusal")
+    if refusal:
+        return [f"Alternatives: {swap_refusal_text(refusal)}"]
+    return _render_swap_lines(check["swaps"], key_to_name)
+
+
 def answer_offline(question: str, tools: MedClashTools) -> dict[str, Any]:
     """Answer a caregiver question deterministically using ONLY Relate named queries."""
     q = question.strip()
@@ -493,7 +509,7 @@ def answer_offline(question: str, tools: MedClashTools) -> dict[str, Any]:
         matched = _resolve_brand_phrase(tools, brand_phrase)
         if not matched:
             text = (
-                f"Verdict: I found no path for '{brand_phrase}' in my data, so nothing was recorded.\n\n"
+                f"Verdict: {unknown_medicine_text(brand_phrase)} Nothing was recorded.\n\n"
                 f"Disclaimer: {DISCLAIMER}"
             )
             return {
@@ -522,7 +538,7 @@ def answer_offline(question: str, tools: MedClashTools) -> dict[str, Any]:
                 f"Verdict: CLASH FOUND ({len(check['clashes'])} graph path(s) after adding {recorded['brand']})."
             )
             lines.extend(_render_clash_lines(check["clashes"]))
-            swap_lines = _render_swap_lines(check["swaps"], key_to_name)
+            swap_lines = _render_swap_section(check, key_to_name)
             if swap_lines:
                 lines.append("")
                 lines.extend(swap_lines)
@@ -541,6 +557,7 @@ def answer_offline(question: str, tools: MedClashTools) -> dict[str, Any]:
             "recorded": recorded,
             "clashes": check["clashes"],
             "swaps": check["swaps"],
+            "swap_refusal": check.get("swap_refusal"),
             "text": "\n".join(lines),
             "tool_trace": tools.tool_trace,
         }
@@ -579,9 +596,9 @@ def answer_offline(question: str, tools: MedClashTools) -> dict[str, Any]:
 
     # If the user asked about an unknown brand and we have no foods or cabinet-only intent
     if unresolved_phrases and not resolved_brands and not foods:
-        missing = ", ".join(unresolved_phrases)
+        not_checked = "\n".join(f"Not checked: {unknown_medicine_text(ph)}" for ph in unresolved_phrases)
         text = (
-            f"{unknown_note}Verdict: I found no path for '{missing}' in my data.\n"
+            f"{unknown_note}{not_checked}\n"
             f"MedClash only answers from verified graph paths in {tools.db_path.name}.\n\n"
             f"Disclaimer: {DISCLAIMER}"
         )
@@ -628,6 +645,7 @@ def answer_offline(question: str, tools: MedClashTools) -> dict[str, Any]:
         header_lines.append(f"Medicine(s) checked: {checked_str}")
     if foods:
         header_lines.append(f"Food/substance checked: {', '.join(foods)}")
+    header_lines.extend(f"Not checked: {unknown_medicine_text(ph)}" for ph in unresolved_phrases)
 
     lines = list(header_lines)
     if lines:
@@ -643,14 +661,15 @@ def answer_offline(question: str, tools: MedClashTools) -> dict[str, Any]:
             f"Verdict: CLASH FOUND — {len(check['clashes'])} graph path(s) detected."
         )
         lines.extend(_render_clash_lines(check["clashes"]))
-        swap_lines = _render_swap_lines(check["swaps"], key_to_name)
+        swap_lines = _render_swap_section(check, key_to_name)
         if swap_lines:
             lines.append("")
             lines.extend(swap_lines)
     elif not unknown_person:
         verdict = "NO_CLASH_FOUND"
+        scope = "among the medicines checked (the rest were NOT checked) " if unresolved_phrases else ""
         lines.append(
-            "Verdict: No clash found in our data across duplicate ingredients, same drug class, "
+            f"Verdict: No clash found in our data {scope}across duplicate ingredients, same drug class, "
             "CYP enzyme pathways, or documented direct interactions."
         )
 
@@ -675,6 +694,7 @@ def answer_offline(question: str, tools: MedClashTools) -> dict[str, Any]:
         "foods_checked": foods,
         "clashes": check["clashes"],
         "swaps": check["swaps"],
+        "swap_refusal": check.get("swap_refusal"),
         "text": "\n".join(lines),
         "tool_trace": tools.tool_trace,
     }
@@ -700,6 +720,7 @@ def build_evidence_payload(grounded: dict[str, Any]) -> dict[str, Any]:
             for c in grounded.get("clashes", [])
         ],
         "swaps": grounded.get("swaps", {}),
+        "swap_refusal": grounded.get("swap_refusal"),
     }
 
 
@@ -746,7 +767,7 @@ def answer_with_gemini(
             f"1. Only state facts present in the {fmt_label} tool output. Never invent medical facts.\n"
             "2. Quote every graph path verbatim from the `path` field and cite its `source`.\n"
             "3. Never use the word 'safe'. Say 'no clash found in our data' when clashes is empty.\n"
-            "4. If verdict is NOT_FOUND, say 'I found no path for that in my data.'\n"
+            "4. If verdict is NOT_FOUND, say the medicine is not in MedClash's data yet, so it was not checked.\n"
             f"5. End with the exact disclaimer: {DISCLAIMER}"
         )
 
@@ -764,7 +785,7 @@ def answer_with_gemini(
                 temperature=0.1,
             ),
         )
-        model_text = (resp.text or "").strip()
+        model_text = neutralize_safety_claims((resp.text or "").strip())
         if model_text and DISCLAIMER.lower() in model_text.lower():
             grounded["text"] = model_text
             grounded["mode"] = "gemini"

@@ -13,7 +13,51 @@ import sys
 from pathlib import Path
 
 from .queries import DISCLAIMER, MedClashClient
+from .safety import swap_refusal_text, unknown_medicine_text
 from .timetable import SLOTS, build_timetable
+
+
+def _resolve_names(client: MedClashClient, names: list[str]) -> tuple[list[str], list[dict]]:
+    """Resolve typed names to Brand keys; unmatched names come back with their likely ingredient."""
+    resolved: list[str] = []
+    unknown: list[dict] = []
+    for raw in names:
+        bkey, choices = client.resolve_brand(raw)
+        if bkey:
+            resolved.append(bkey)
+        else:
+            unknown.append({"name": raw, "likely_ingredient": client.likely_ingredient(raw), "choices": choices})
+    return resolved, unknown
+
+
+def _print_unknown(unknown: list[dict], file=None) -> None:
+    """Print the 'not checked' notice for every name that matched no Brand."""
+    for item in unknown:
+        print(f"Not checked: {unknown_medicine_text(item['name'], item.get('likely_ingredient'), item.get('choices'))}", file=file)
+
+
+def _no_clash_line(result: dict) -> str:
+    """Verdict line when no clash path was found; never says 'no clash found' if a name was not checked."""
+    if result.get("unknown_medicines"):
+        checked = ", ".join(result["brands"]) or "none"
+        return f"\nNothing flagged among the medicines we could check ({checked}); the rest were NOT checked."
+    if result.get("spacing") or result.get("food_interactions"):
+        return "\nNo medicine-to-medicine clash found; see the food and dose-spacing warnings below."
+    return "\nNo clash found in our data."
+
+
+def _print_swaps(result: dict) -> None:
+    """Print swap alternatives, or the pharmacist refusal for a high-risk cabinet."""
+    refusal = result.get("swap_refusal")
+    if refusal:
+        print(f"\nAlternatives: {swap_refusal_text(refusal)}")
+        return
+    swaps = result.get("swaps") or {}
+    if swaps:
+        print("\nAlternatives with no clash found in our data (NOT EXISTS):")
+        for fkey, items in swaps.items():
+            names = [f"{it['swap_brand']} ({it['ingredient']}, for {it['condition']})" for it in items[:3]]
+            print(f"  - Instead of {fkey}: {', '.join(names)}")
 
 
 def _print_result(title: str, result: dict) -> None:
@@ -21,14 +65,13 @@ def _print_result(title: str, result: dict) -> None:
     print(f"Brands: {', '.join(result['brands']) or '(none)'}")
     if result["foods"]:
         print(f"Foods:  {', '.join(result['foods'])}")
+    if result.get("unknown_medicines"):
+        print()
+        _print_unknown(result["unknown_medicines"])
 
     clashes = result["clashes"]
-    has_other = bool(result.get("spacing") or result.get("food_interactions"))
     if not clashes:
-        if has_other:
-            print("\nNo medicine-to-medicine clash found; see the food and dose-spacing warnings below.")
-        else:
-            print("\nNo clash found in our data.")
+        print(_no_clash_line(result))
     else:
         print(f"\nFound {len(clashes)} clash(es):")
         for idx, c in enumerate(clashes, start=1):
@@ -56,14 +99,7 @@ def _print_result(title: str, result: dict) -> None:
             print(f"     Path:   {c.get('path_str', '')}")
             print(f"     Source: {c.get('source', '')}")
 
-        swaps = result.get("swaps") or {}
-        if swaps:
-            print("\nAlternatives with no clash found in our data (NOT EXISTS):")
-            for fkey, items in swaps.items():
-                names = []
-                for it in items[:3]:
-                    names.append(f"{it['swap_brand']} ({it['ingredient']}, for {it['condition']})")
-                print(f"  - Instead of {fkey}: {', '.join(names)}")
+        _print_swaps(result)
 
     spacing_rows = result.get("spacing") or []
     if spacing_rows:
@@ -151,33 +187,25 @@ def main(argv: list[str] | None = None) -> int:
     client = MedClashClient(db_path=args.db, country=args.country)
 
     if args.cmd == "check":
-        resolved: list[str] = []
-        for raw in args.brands:
-            bkey = client.resolve_brand_key(raw)
-            if not bkey:
-                print(f"Warning: brand '{raw}' not found in our data.", file=sys.stderr)
-            else:
-                resolved.append(bkey)
+        resolved, unknown = _resolve_names(client, args.brands)
         res = client.check_cabinet(resolved, args.food)
         res["spacing"] = client.spacing(resolved, args.food)
         res["food_interactions"] = client.food_interactions(resolved, args.food)
+        res["unknown_medicines"] = unknown
         _print_result("Cabinet Check", res)
         return 0
 
     if args.cmd == "spacing":
-        resolved_s: list[str] = []
-        for raw in args.brands:
-            bkey = client.resolve_brand_key(raw)
-            if not bkey:
-                print(f"Warning: brand '{raw}' not found in our data.", file=sys.stderr)
-            else:
-                resolved_s.append(bkey)
+        resolved_s, unknown_s = _resolve_names(client, args.brands)
+        _print_unknown(unknown_s, file=sys.stderr)
         rows = client.spacing(resolved_s, args.food)
         print("\n=== Dose Spacing Check ===")
         print(f"Brands: {', '.join(resolved_s) or '(none)'}")
         if args.food:
             print(f"Foods:  {', '.join(client.normalize_food_key(f) for f in args.food)}")
-        if not rows:
+        if not rows and unknown_s:
+            print("\nNo spacing rule among the medicines we could check; the rest were NOT checked.")
+        elif not rows:
             print("\nNo spacing conflict found in our data.")
         else:
             print(f"\nFound {len(rows)} dose-spacing rule(s):")
@@ -218,12 +246,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "timetable":
         resolved_tt: list[str] = []
         if not args.person and args.brands:
-            for raw in args.brands:
-                bkey = client.resolve_brand_key(raw)
-                if bkey:
-                    resolved_tt.append(bkey)
-                else:
-                    print(f"Warning: brand '{raw}' not found in our data.", file=sys.stderr)
+            resolved_tt, unknown_tt = _resolve_names(client, args.brands)
+            _print_unknown(unknown_tt, file=sys.stderr)
         tt = build_timetable(client, person=args.person, brands=resolved_tt)
         label = args.person or (", ".join(resolved_tt) or "Custom")
         print(f"\n=== Daily Pill Timetable (to discuss with your doctor): {label} ===")

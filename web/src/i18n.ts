@@ -46,6 +46,7 @@ export interface UiStrings {
   noClashBody: (medCount: number, foodCount: number) => string;
   noClashNote: string;
   swapsHeading: string;
+  swapRefusalHeading: string;
   footerText: string;
   majorClashBadge: string;
   moderateClashBadge: string;
@@ -178,6 +179,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     noClashNote:
       'Information only, not medical advice. Absence of a clash in our data does not guarantee there is no risk — always confirm with your doctor or pharmacist.',
     swapsHeading: 'Alternative swap candidates (verified via Relate NOT EXISTS)',
+    swapRefusalHeading: 'No swap suggestions for this cabinet',
     footerText:
       'MedClash · Powered by Relate by Neo4j (WASM) · Built with Google Antigravity · Information only, not medical advice.',
     majorClashBadge: 'Major clash',
@@ -368,6 +370,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     noClashNote:
       'केवल जानकारी के लिए, चिकित्सकीय सलाह नहीं। हमारे डेटा में टकराव न मिलने का अर्थ जोखिम न होना नहीं है — हमेशा डॉक्टर या फार्मासिस्ट से पुष्टि करें।',
     swapsHeading: 'वैकल्पिक सुझाव (Relate NOT EXISTS से सत्यापित)',
+    swapRefusalHeading: 'इस दवा-सूची के लिए कोई बदलाव सुझाव नहीं',
     footerText:
       'MedClash · Relate by Neo4j (WASM) द्वारा संचालित · Google Antigravity से निर्मित · केवल जानकारी के लिए, चिकित्सकीय सलाह नहीं।',
     majorClashBadge: 'गंभीर टकराव',
@@ -558,6 +561,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     noClashNote:
       'ఇది కేవలం సమాచారం మాత్రమే, వైద్య సలహా కాదు. మా డేటాలో ఘర్షణ లేకపోవడం ప్రమాదం లేదని హామీ కాదు — ఎల్లప్పుడూ డాక్టర్ లేదా ఫార్మసిస్ట్‌ను నిర్ధారించుకోండి.',
     swapsHeading: 'ప్రత్యామ్నాయ సూచనలు (Relate NOT EXISTS ద్వారా ధృవీకరించబడింది)',
+    swapRefusalHeading: 'ఈ మందుల జాబితాకు మార్పు సూచనలు లేవు',
     footerText:
       'MedClash · Relate by Neo4j (WASM) ఆధారితం · Google Antigravity తో నిర్మించబడింది · కేవలం సమాచారం మాత్రమే, వైద్య సలహా కాదు.',
     majorClashBadge: 'ప్రధాన ఘర్షణ',

@@ -12,6 +12,7 @@ import { FALLBACK_QUERIES } from './fallbackQueries';
 import { solveTimetableFromRows, type TimetableQueryRow } from './timetable';
 import { normalizeBrandKey, trigramVector } from './trigram';
 import { batchSeedStatements } from './seedBatch';
+import { buildSwapRefusal, type SwapRefusal } from './clinicalSafety';
 import type {
   BrandSummary,
   ClashItem,
@@ -331,13 +332,13 @@ export class MedClashDb {
   public checkCabinet(
     brandKeys: string[],
     foodKeys: string[]
-  ): { clashes: ClashItem[]; swaps: SaferSwapItem[]; elapsedMs: number } {
+  ): { clashes: ClashItem[]; swaps: SaferSwapItem[]; swapRefusal: SwapRefusal | null; elapsedMs: number } {
     const t0 = performance.now();
     const uniqueBrands = Array.from(new Set(brandKeys.filter(Boolean)));
     const uniqueFoods = Array.from(new Set(foodKeys.filter(Boolean)));
 
     if (uniqueBrands.length === 0) {
-      return { clashes: [], swaps: [], elapsedMs: 0 };
+      return { clashes: [], swaps: [], swapRefusal: null, elapsedMs: 0 };
     }
 
     const clashes: ClashItem[] = [];
@@ -747,8 +748,9 @@ export class MedClashDb {
     const flaggedBrandKeys = Array.from(new Set(clashes.flatMap((c) => c.brandKeys)));
     const { cypher: swapCypher, source: swapSource } = this.getQuery('safer_swap');
     const seenSwaps = new Set<string>();
+    const swapRefusal = this.swapRefusal(uniqueBrands);
 
-    for (const flaggedKey of flaggedBrandKeys.slice(0, 4)) {
+    for (const flaggedKey of swapRefusal ? [] : flaggedBrandKeys.slice(0, 4)) {
       const params = {
         flagged_brand: flaggedKey,
         brands: uniqueBrands,
@@ -798,8 +800,16 @@ export class MedClashDb {
     return {
       clashes,
       swaps: swaps.slice(0, 6),
+      swapRefusal,
       elapsedMs: Math.round((performance.now() - t0) * 10) / 10,
     };
+  }
+
+  /** queries/high_risk_cabinet.cypher: a cabinet with a blood thinner, ACEi/ARB + diuretic, lithium or methotrexate gets no swaps. */
+  public swapRefusal(brandKeys: string[]): SwapRefusal | null {
+    const { cypher } = this.getQuery('high_risk_cabinet');
+    if (!cypher || brandKeys.length === 0) return null;
+    return buildSwapRefusal(this.run(cypher, { brands: brandKeys }).rows[0]);
   }
 
   public getNamedQueryPresets(): NamedQueryPreset[] {

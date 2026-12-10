@@ -17,6 +17,7 @@ function medclashAssetsPlugin(): Plugin {
     'enzyme_clash',
     'direct_interaction',
     'blocked_escape',
+    'high_risk_cabinet',
     'food_interaction',
     'spacing',
     'timetable',

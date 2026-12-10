@@ -30,18 +30,25 @@ describe('MedClash Relate WASM engine', () => {
     expect(results[0].name).toBe('Dolo 650');
   });
 
-  it('finds >= 3 clashes for Grandpa immediately and suggests safer swaps', () => {
-    const people = medDb.listPeople();
-    const grandpa = people.find((p) => p.name === 'Grandpa');
-    expect(grandpa).toBeDefined();
+  it('finds >= 3 clashes for Grandpa and refuses swaps (ARB + diuretic in his cabinet)', () => {
+    const grandpa = medDb.listPeople().find((p) => p.name === 'Grandpa');
     expect(grandpa!.brands.length).toBeGreaterThanOrEqual(3);
 
-    const { clashes, swaps } = medDb.checkCabinet(
+    const { clashes, swaps, swapRefusal } = medDb.checkCabinet(
       grandpa!.brands.map((b) => b.key),
       []
     );
     expect(clashes.length).toBeGreaterThanOrEqual(3);
-    expect(swaps.length).toBeGreaterThan(0);
+    expect(swaps).toEqual([]);
+    expect(swapRefusal?.reasons).toContain('an ACE inhibitor or ARB together with a diuretic');
+  });
+
+  it('suggests a swap for Dad: famotidine instead of omeprazole next to clopidogrel', () => {
+    const dad = medDb.listPeople().find((p) => p.name === 'Dad');
+    const { clashes, swaps, swapRefusal } = medDb.checkCabinet(dad!.brands.map((b) => b.key), []);
+    expect(clashes.length).toBeGreaterThanOrEqual(2);
+    expect(swapRefusal).toBeNull();
+    expect(swaps.some((s) => s.forBrandKey === 'omez20' && s.ingredient === 'Famotidine')).toBe(true);
   });
 
   it('finds duplicate paracetamol for Mom and enzyme clash for Atorva 10 + grapefruit', () => {

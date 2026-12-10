@@ -6,7 +6,7 @@ export const BENCH = {
   main: { relate: 40, flat: 9, total: 40 },
   positives: { relate: 34, flat: 5, total: 34 },
   traps: { relate: 30, flat: 0, total: 30 },
-  blind: { relate: 23, flat: 12, total: 40, falseAlarms: 0, negatives: 6 },
+  blind: { relate: 24, flat: 13, total: 40, falseAlarms: 0, negatives: 6 },
   pythonTests: '48 + 24',
   webTests: 37,
 };

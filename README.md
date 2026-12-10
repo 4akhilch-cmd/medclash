@@ -14,7 +14,7 @@
 
 | Ablation, 40 cases | Blind held-out v2, 40 cases | Tests |
 |---|---|---|
-| **40/40** vs **9/40** for a flat pairwise table ([`eval/RESULTS.md`](eval/RESULTS.md)) | **23/40**, **0/6 false alarms**; written blind, reported as-is ([`eval/HELDOUT-V2.md`](eval/HELDOUT-V2.md)) | **48 + 24** Python, **37** web (Vitest), all offline |
+| **40/40** vs **9/40** for a flat pairwise table ([`eval/RESULTS.md`](eval/RESULTS.md)) | **24/40**, **0/6 false alarms**; written blind, reported as-is ([`eval/HELDOUT-V2.md`](eval/HELDOUT-V2.md)) | **48 + 24** Python, **37** web (Vitest), all offline |
 
 ## Try it in 10 seconds
 
@@ -43,7 +43,7 @@ cd web && npm install && npm run dev                                            
 | MCP via `relate serve --mcp stdio --read-only --safe` | [`agent/mcp.json`](agent/mcp.json), [`agent/mcp/`](agent/mcp/), [`agent/mcp/TRANSCRIPT.md`](agent/mcp/TRANSCRIPT.md) |
 | `relate skill install` | [`agent/SKILL_DISCOVERY.md`](agent/SKILL_DISCOVERY.md) |
 | Cypher vs SQL on the same data: identical answers on 200 cabinets, half the query length, zero joins (SQLite is faster on raw latency; numbers published) | [`docs/GRAPH-VS-SQL.md`](docs/GRAPH-VS-SQL.md), [`scripts/graph_vs_sql.py`](scripts/graph_vs_sql.py) |
-| Same graph and the same `.cypher` files on a live Neo4j 5 server (Bolt push, counts match 1,233 / 1,833) | [`docs/NEO4J-LIVE.md`](docs/NEO4J-LIVE.md), [`scripts/push_to_neo4j.py`](scripts/push_to_neo4j.py) |
+| Same graph and the same `.cypher` files on a live Neo4j 5 server (Bolt push, counts match 1,233 / 1,861) | [`docs/NEO4J-LIVE.md`](docs/NEO4J-LIVE.md), [`scripts/push_to_neo4j.py`](scripts/push_to_neo4j.py) |
 
 Every row, with the command to see it live: [`docs/RELATE.md`](docs/RELATE.md).
 
@@ -60,7 +60,7 @@ flowchart LR
     P["Person<br/>Mom, Grandpa"] -->|TAKES| B
 ```
 
-Every warning is a multi-hop path through this graph, with an FDA or DailyMed source on the edge. Two country packs (India: 1,233 nodes, 1,833 relationships; US: 848 nodes, 1,175 relationships) share one ingredient/enzyme/interaction layer, and the browser app, CLI and caregiver agent all run the same 12 queries. The agent never writes free-form Cypher and never calls any medicine "safe": with no path, it says "no clash found in our data".
+Every warning is a multi-hop path through this graph, with an FDA or DailyMed source on the edge. Two country packs (India: 1,233 nodes, 1,861 relationships; US: 848 nodes, 1,203 relationships) share one ingredient/enzyme/interaction layer, and the browser app, CLI and caregiver agent all run the same 12 queries. The agent never writes free-form Cypher and never calls any medicine "safe": with no path, it says "no clash found in our data".
 
 ## Docs
 
@@ -76,6 +76,16 @@ Every warning is a multi-hop path through this graph, with an FDA or DailyMed so
 ## Disclosure
 
 MedClash uses only open, cited data. No patient data is collected, stored remotely or sent anywhere: the default mode makes zero network calls and needs no API keys. The optional `--gemini` phrasing mode sends only the already-computed evidence payload (never free-form Cypher) to the Gemini API when you supply your own key. The `relate-db==1.6.0` package is pinned in `requirements.txt` and `pyproject.toml`.
+
+## Clinical scope and limitations
+
+- **What it checks:** duplicate ingredients (with daily totals at household doses), two medicines from the same drug class, enzyme (CYP) paths, direct interactions, food interactions and dose spacing. It is not a diagnosis tool and does not judge whether a medicine is right for a person.
+- **Coverage:** 1,026 Indian and 641 US brands mapped to 113 ingredients, with 139 interaction edges. A name that matches no brand, or matches several products, is reported as **not checked**, never as "no clash".
+- **Adult label doses only:** no children's dosing, no kidney or liver dose adjustment, no pregnancy or breastfeeding guidance, no allergies.
+- **High-risk cabinets get no swap suggestions:** with a blood thinner, an ACE inhibitor or ARB plus a diuretic, lithium or methotrexate, MedClash says "Ask a pharmacist before changing anything in this cabinet" ([`queries/high_risk_cabinet.cypher`](queries/high_risk_cabinet.cypher)).
+- **Sources:** FDA drug labels (DailyMed) and FDA safety communications, cited on every edge. The data has not yet been reviewed by a licensed pharmacist.
+- **Demo households** (Mom, Dad, Grandpa) are synthetic, not real patients.
+- **Found an error?** Please [open an issue](https://github.com/4akhilch-cmd/medclash/issues) with the medicine names and the source you checked.
 
 ## Disclaimer
 

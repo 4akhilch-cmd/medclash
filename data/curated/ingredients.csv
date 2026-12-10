@@ -10,8 +10,8 @@ etoricoxib,Etoricoxib,120,https://www.medicines.org.uk/emc/search?q=etoricoxib,f
 aspirin,Aspirin,4000,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=aspirin,false,
 clopidogrel,Clopidogrel,75,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=clopidogrel,false,
 warfarin,Warfarin,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=warfarin,true,Narrow therapeutic index anticoagulant requiring INR monitoring; excluded from automated swap suggestions.
-apixaban,Apixaban,20,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=apixaban,false,
-rivaroxaban,Rivaroxaban,30,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rivaroxaban,false,
+apixaban,Apixaban,20,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=apixaban,true,Anticoagulant; specialist-managed; excluded from automated swap suggestions.
+rivaroxaban,Rivaroxaban,30,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rivaroxaban,true,Anticoagulant; specialist-managed; excluded from automated swap suggestions.
 chlorpheniramine,Chlorpheniramine,24,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=chlorpheniramine,false,
 phenylephrine,Phenylephrine,60,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=phenylephrine,false,
 cetirizine,Cetirizine,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cetirizine,false,
@@ -50,15 +50,15 @@ vildagliptin,Vildagliptin,100,https://www.ema.europa.eu/en/medicines/human/EPAR/
 teneligliptin,Teneligliptin,40,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,
 dapagliflozin,Dapagliflozin,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=dapagliflozin,false,
 empagliflozin,Empagliflozin,25,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=empagliflozin,false,
-levothyroxine,Levothyroxine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levothyroxine,false,
+levothyroxine,Levothyroxine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levothyroxine,true,Narrow therapeutic index; brand/dose changes need TSH monitoring; excluded from automated swap suggestions.
 azithromycin,Azithromycin,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=azithromycin,false,
 clarithromycin,Clarithromycin,1000,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=clarithromycin,false,
 amoxycillin,Amoxycillin,3000,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amoxicillin,false,
 clavulanicacid,Clavulanic Acid,375,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amoxicillin+clavulanate,false,
 ciprofloxacin,Ciprofloxacin,1500,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ciprofloxacin,false,
-levofloxacin,Levofloxacin,750,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levofloxacin,false,
+levofloxacin,Levofloxacin,750,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levofloxacin,true,Schedule H1 antibiotic in India (prescription-only; antimicrobial-resistance control); excluded from automated swap suggestions.
 ofloxacin,Ofloxacin,800,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ofloxacin,false,
-cefixime,Cefixime,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cefixime,false,
+cefixime,Cefixime,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cefixime,true,Schedule H1 antibiotic in India (prescription-only; antimicrobial-resistance control); excluded from automated swap suggestions.
 fluconazole,Fluconazole,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fluconazole,false,
 fluoxetine,Fluoxetine,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fluoxetine,false,
 escitalopram,Escitalopram,20,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=escitalopram,false,
@@ -83,13 +83,13 @@ dextromethorphan,Dextromethorphan,120,https://dailymed.nlm.nih.gov/dailymed/sear
 loratadine,Loratadine,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=loratadine,false,
 ticagrelor,Ticagrelor,180,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ticagrelor,false,
 amiodarone,Amiodarone,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amiodarone,true,Narrow therapeutic index; specialist-initiated only; excluded from automated swap suggestions.
-sildenafil,Sildenafil,100,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sildenafil,false,
+sildenafil,Sildenafil,100,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sildenafil,true,Prescription-only; contraindicated with nitrates; excluded from automated swap suggestions.
 methotrexate,Methotrexate,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=methotrexate,true,Narrow therapeutic index; specialist-initiated only; excluded from automated swap suggestions.
 lithium,Lithium,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lithium,true,Narrow therapeutic index; specialist-initiated only; excluded from automated swap suggestions.
-rifampicin,Rifampicin,600,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rifampin,false,
-carbamazepine,Carbamazepine,1200,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=carbamazepine,false,
-colchicine,Colchicine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=colchicine,false,
-phenytoin,Phenytoin,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=phenytoin,false,
+rifampicin,Rifampicin,600,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rifampin,true,Antitubercular drug (Schedule H1 in India); specialist-prescribed and a strong enzyme inducer; excluded from automated swap suggestions.
+carbamazepine,Carbamazepine,1200,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=carbamazepine,true,Narrow therapeutic index; specialist-managed antiepileptic (strong enzyme inducer); excluded from automated swap suggestions.
+colchicine,Colchicine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=colchicine,true,Narrow therapeutic margin (fatal toxicity reported with interacting drugs); excluded from automated swap suggestions.
+phenytoin,Phenytoin,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=phenytoin,true,Narrow therapeutic index; specialist-managed antiepileptic; excluded from automated swap suggestions.
 azathioprine,Azathioprine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=azathioprine,true,Narrow therapeutic index; specialist-initiated only; excluded from automated swap suggestions.
 ornidazole,Ornidazole,,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,
 tinidazole,Tinidazole,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tinidazole,false,
@@ -97,7 +97,7 @@ metronidazole,Metronidazole,4000,https://dailymed.nlm.nih.gov/dailymed/search.cf
 thiocolchicoside,Thiocolchicoside,,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,true,EMA-restricted muscle relaxant (genotoxicity concerns; short-course and dose-limited use only); excluded from automated swap suggestions.
 levosulpiride,Levosulpiride,,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,
 itopride,Itopride,,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,
-cefpodoxime,Cefpodoxime,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cefpodoxime,false,
+cefpodoxime,Cefpodoxime,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cefpodoxime,true,Schedule H1 antibiotic in India (prescription-only; antimicrobial-resistance control); excluded from automated swap suggestions.
 cefuroxime,Cefuroxime,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cefuroxime,false,
 doxycycline,Doxycycline,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=doxycycline,false,
 sulfamethoxazole,Sulfamethoxazole,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sulfamethoxazole+trimethoprim,false,

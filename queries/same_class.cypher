@@ -16,7 +16,7 @@ RETURN
     WHEN dc.name IN ['NSAID', 'Anticoagulant', 'Antiplatelet', 'Sulfonylurea', 'SSRI'] THEN 'major'
     ELSE 'moderate'
   END AS severity,
-  b1.name + ' (' + i1.name + ') and ' + b2.name + ' (' + i2.name + ') are both ' + dc.name + ' medicines, so taking them together doubles side-effect risk.' AS explain,
+  b1.name + ' (' + i1.name + ') and ' + b2.name + ' (' + i2.name + ') are both ' + dc.name + ' medicines; taking them together can add up overlapping side effects, so check with a pharmacist that both are needed.' AS explain,
   coalesce(i1.source, 'FDA Drug Class Guidance') AS source,
   'FDA / Regulatory Class Guidance' AS evidence_level,
   [

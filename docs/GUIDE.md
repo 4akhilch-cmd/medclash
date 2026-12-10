@@ -106,7 +106,7 @@ relate skill install
 
 ## Where the data lives
 
-- **Committed Relate stores:** `data/medclash.rl` (India, 1,233 nodes, 1,833 relationships) and `data/medclash-us.rl` (US, 848 nodes, 1,175 relationships).
+- **Committed Relate stores:** `data/medclash.rl` (India, 1,233 nodes, 1,861 relationships) and `data/medclash-us.rl` (US, 848 nodes, 1,203 relationships).
 - **Browser WASM exports:** `data/export/medclash.cypher` (India, default) and `data/export/packs/{in,us}/` (`medclash.cypher` + `stats.json`).
 - **Shared Cypher query set:** `queries/*.cypher` (12 named queries shared by CLI, MCP/agent and browser).
 - **Rebuild deterministically from CSVs:** `python data/build.py`.
@@ -115,7 +115,7 @@ relate skill install
 
 Flat lookup tables check one pair of generics at a time; vector search alone retrieves similar text without proving a mechanism. In MedClash, **every warning is a verifiable multi-hop path** in Relate.
 
-**Reproducible 40-case offline ablation benchmark (`python eval/benchmark.py`, [`eval/RESULTS.md`](../eval/RESULTS.md)):** **MedClash on Relate scores 40/40 (100.0%)** — **34/34 clashes & spacing rules caught, 0 missed, 0 false alarms, 30/30 traps passed** (`p50` roughly 0.1-0.2 s per case on a developer laptop; run it yourself for your machine) vs **9/40 (22.5%)** for a flat pairwise generic interaction table (**5/34 caught, 29 missed, 0/30 traps passed**). **Held-out sets, reported honestly:** held-out v1 (`eval/heldout.jsonl`, 30 cases) was first scored 17/30 and has since been used to fix data gaps, so it is now a development set (30/30 today) and is not evidence of generalisation. **Blind held-out v2** (`eval/heldout_v2.jsonl`, 40 cases, 25 India + 15 US, written without reading the data) scored 20/40 on its first run and **23/40 (57.5%) after the M1 brand-coverage round, 0/6 false alarms on negative controls** (flat table 12/40). Misses are brands missing from the graph, not rule failures; see [`eval/HELDOUT-V2.md`](../eval/HELDOUT-V2.md).
+**Reproducible 40-case offline ablation benchmark (`python eval/benchmark.py`, [`eval/RESULTS.md`](../eval/RESULTS.md)):** **MedClash on Relate scores 40/40 (100.0%)** — **34/34 clashes & spacing rules caught, 0 missed, 0 false alarms, 30/30 traps passed** (`p50` roughly 0.1-0.2 s per case on a developer laptop; run it yourself for your machine) vs **9/40 (22.5%)** for a flat pairwise generic interaction table (**5/34 caught, 29 missed, 0/30 traps passed**). **Held-out sets, reported honestly:** held-out v1 (`eval/heldout.jsonl`, 30 cases) was first scored 17/30 and has since been used to fix data gaps, so it is now a development set (30/30 today) and is not evidence of generalisation. **Blind held-out v2** (`eval/heldout_v2.jsonl`, 40 cases, 25 India + 15 US, written without reading the data) scored 20/40 on its first run and **24/40 (60%) after brand-coverage work and the 11 Dec data audit, 0/6 false alarms on negative controls** (flat table 13/40). Misses are brands missing from the graph, not rule failures; see [`eval/HELDOUT-V2.md`](../eval/HELDOUT-V2.md).
 
 Running `python -m medclash household all` against `data/medclash.rl` surfaces verifiable multi-hop paths across all 5 clash rules for the demo household (Mom, Grandpa, Dad):
 
