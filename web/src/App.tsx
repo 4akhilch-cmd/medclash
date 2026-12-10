@@ -1212,7 +1212,7 @@ export function App() {
                 <div className="empty-state-card" role="status">
                   <div className="spinner" aria-hidden="true" />
                   <h2>Booting Relate WASM…</h2>
-                  <p>Loading Indian medicine knowledge graph into browser memory (100% local, zero API keys).</p>
+                  <p>Loading the medicine knowledge graph into browser memory (100% local, zero API keys).</p>
                 </div>
               ) : selectedBrandKeys.length === 0 ? (
                 <div className="empty-state-card">

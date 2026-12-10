@@ -158,7 +158,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     inCabinet: (n) => `In this cabinet (${n})`,
     clearAll: 'Clear all',
     emptyCabinetHint:
-      'Search for Indian brand names above, scan a medicine strip, or pick Grandpa, Mom, or Dad.',
+      'Search for a brand name above, scan a medicine strip, or pick Grandpa, Mom, or Dad.',
     alsoHas: 'Also has (food & lifestyle CYP modifiers)',
     tabClashPaths: 'Clash Paths',
     tabGraphExplorer: 'Graph Explorer',
