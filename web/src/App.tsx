@@ -701,6 +701,18 @@ export function App() {
               <span>{t.largeTextLabel}</span>
             </label>
 
+            <button
+              type="button"
+              className={`elder-mode-btn ${judgeMode ? 'is-active' : ''}`}
+              aria-pressed={judgeMode}
+              data-testid="under-the-hood-btn"
+              title="Show the Relate features behind this app, with live demos"
+              onClick={() => setJudgeMode((v) => !v)}
+            >
+              <Cpu size={14} aria-hidden="true" />
+              <span>Under the hood</span>
+            </button>
+
             <div className="engine-telemetry">
               <span
                 className={`telemetry-pill ${storageMode === 'opfs' ? 'telemetry-opfs' : ''}`}
@@ -783,6 +795,7 @@ export function App() {
                 );
                 btn?.click();
               }}
+              onProveGuardrails={db ? () => db.proveGuardrails() : undefined}
               onClose={() => setJudgeMode(false)}
             />
           </Suspense>

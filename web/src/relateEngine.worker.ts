@@ -86,6 +86,9 @@ self.onmessage = async (event: MessageEvent<{ id: number; method: string; args?:
       case 'listFoods':
         result = db.listFoods();
         break;
+      case 'proveGuardrails':
+        result = db.proveGuardrails();
+        break;
       case 'listPeople':
         result = db.listPeople();
         break;

@@ -9,7 +9,9 @@ import {
   Terminal,
   X,
 } from 'lucide-react';
+import { useState } from 'react';
 import type { GraphStats } from '../types';
+import type { GuardrailProof } from '../db';
 
 export interface JudgeModePanelProps {
   stats: GraphStats | null;
@@ -20,6 +22,7 @@ export interface JudgeModePanelProps {
   onDemoNotExistsSwap: () => void;
   onDemoHybridSearch: () => void;
   onDemoPlayground: () => void;
+  onProveGuardrails?: () => Promise<GuardrailProof>;
   onClose: () => void;
 }
 
@@ -36,8 +39,11 @@ export function JudgeModePanel({
   onDemoNotExistsSwap,
   onDemoHybridSearch,
   onDemoPlayground,
+  onProveGuardrails,
   onClose,
 }: JudgeModePanelProps) {
+  const [proof, setProof] = useState<GuardrailProof | null>(null);
+  const [proofBusy, setProofBusy] = useState(false);
   const items = [
     {
       id: 'wasm',
@@ -140,6 +146,40 @@ export function JudgeModePanel({
             </div>
           );
         })}
+        {onProveGuardrails && (
+          <div className="judge-feature-card" data-testid="judge-guardrails">
+            <div className="judge-feature-info">
+              <span className="judge-feature-title">
+                <Cpu size={14} aria-hidden="true" />
+                Try to break it: graph type + db.classify()
+              </span>
+              <span className="judge-feature-meta">
+                {proof ? (
+                  <>
+                    {proof.schemaRejected ? 'Schema rejected a Brand with no name/country: ' : 'Schema: '}
+                    <code>{proof.schemaMessage.slice(0, 90)}</code>
+                    {' · '}DETACH DELETE classified <code>{proof.deleteType}</code> (write, blocked in the playground) · MATCH…RETURN classified <code>{proof.readType}</code> (read)
+                  </>
+                ) : (
+                  'Writes a malformed node and classifies a DELETE, live in your browser'
+                )}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="judge-demo-btn"
+              data-testid="judge-demo-guardrails"
+              disabled={proofBusy}
+              onClick={async () => {
+                setProofBusy(true);
+                try { setProof(await onProveGuardrails()); } finally { setProofBusy(false); }
+              }}
+            >
+              <Play size={11} aria-hidden="true" />
+              Run
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

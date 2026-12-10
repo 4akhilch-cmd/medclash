@@ -1,3 +1,4 @@
+import type { GuardrailProof } from './db';
 import type { CaregiverAnswer } from './caregiverAsk';
 import type { OcrBrandMatch } from './ocr';
 import type {
@@ -48,6 +49,7 @@ export interface MedClashWorkerClient {
   getBrandsByKeys(keys: string[]): Promise<BrandSummary[]>;
   searchBrands(query: string, limit?: number): Promise<SearchBrandsResult>;
   listPeople(): Promise<PersonItem[]>;
+  proveGuardrails(): Promise<GuardrailProof>;
   checkCabinet(brandKeys: string[], foodKeys: string[]): Promise<CheckCabinetResult>;
   buildDailyTimetable(personName: string, brandKeys: string[]): Promise<TimetableResult>;
   getNamedQueryPresets(): Promise<NamedQueryPreset[]>;
@@ -131,6 +133,7 @@ export function bootWorkerClient(
       getBrandsByKeys: (keys) => call<BrandSummary[]>('getBrandsByKeys', keys),
       searchBrands: (query, limit = 8) => call<SearchBrandsResult>('searchBrands', query, limit),
       listPeople: () => call<PersonItem[]>('listPeople'),
+      proveGuardrails: () => call<GuardrailProof>('proveGuardrails'),
       checkCabinet: (brandKeys, foodKeys) =>
         call<CheckCabinetResult>('checkCabinet', brandKeys, foodKeys),
       buildDailyTimetable: (personName, brandKeys) =>

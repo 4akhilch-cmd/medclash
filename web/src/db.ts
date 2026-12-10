@@ -85,6 +85,13 @@ export function extractTelemetry(env: WireEnvelope): QueryTelemetry {
   };
 }
 
+export interface GuardrailProof {
+  schemaRejected: boolean;
+  schemaMessage: string;
+  deleteType: string;
+  readType: string;
+}
+
 export class MedClashDb {
   private db: RelateDb;
   public readonly stats: GraphStats;
@@ -92,6 +99,24 @@ export class MedClashDb {
   private deferredIndexStatements: string[];
   private brandsCache: BrandSummary[] | null = null;
   private ingredientsCache: IngredientBrandGroup[] | null = null;
+
+  /**
+   * Live proof that Relate's guardrails are real, not UI checks: the graph type rejects a Brand
+   * without its required properties, and db.classify() labels a DETACH DELETE as a write
+   * before anything runs. Nothing is changed (a node that slipped through would be removed).
+   */
+  proveGuardrails(): GuardrailProof {
+    const probe = JSON.parse(this.db.execute("CREATE (:Brand {key: '__schema_probe'})", null)) as WireEnvelope;
+    if (!probe.error) this.db.execute("MATCH (b:Brand {key: '__schema_probe'}) DETACH DELETE b", null);
+    const del = JSON.parse(this.db.classify('MATCH (n) DETACH DELETE n', null)) as WireEnvelope & { queryType?: string };
+    const read = JSON.parse(this.db.classify('MATCH (b:Brand) RETURN count(b)', null)) as WireEnvelope & { queryType?: string };
+    return {
+      schemaRejected: Boolean(probe.error),
+      schemaMessage: probe.error ? String(probe.error) : 'accepted (graph type not enforced)',
+      deleteType: String(del.queryType ?? del.error ?? '?'),
+      readType: String(read.queryType ?? read.error ?? '?'),
+    };
+  }
 
   constructor(db: RelateDb, stats: GraphStats, deferredIndexStatements: string[] = []) {
     this.db = db;
