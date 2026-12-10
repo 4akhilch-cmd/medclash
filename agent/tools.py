@@ -11,7 +11,7 @@ import re
 import sys
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -24,7 +24,8 @@ DATA_DIR = REPO_ROOT / "data"
 if str(DATA_DIR) not in sys.path:
     sys.path.insert(0, str(DATA_DIR))
 
-from medclash.trigram import DIM, normalize_key, trigram_vector
+from medclash.trigram import DIM, trigram_vector
+from medclash.trigram import normalize_key as normalize_key  # re-exported for agent.ask
 
 DEFAULT_DB_PATH = DATA_DIR / "medclash.rl"
 FIXTURE_DB_PATH = Path(__file__).resolve().parent / "fixture" / "medclash.rl"
@@ -317,7 +318,7 @@ class MedClashTools:
     ) -> dict[str, Any]:
         """Persist an auditable `(:CheckRun)` provenance node + edges in one ACID transaction."""
         run_id = f"chk-{uuid.uuid4().hex[:12]}"
-        ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        ts = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
         clean_brands = list(dict.fromkeys(b for b in (brand_keys or []) if b))
         clean_rules = list(dict.fromkeys(r for r in (rules_fired or []) if r))
         clean_paths = [str(p) for p in (paths or []) if p]

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Activity,
   AlertCircle,
@@ -61,7 +61,7 @@ export function CypherPlaygroundDrawer({
   const [result, setResult] = useState<PlaygroundResult | null>(null);
   const [parseError, setParseError] = useState<string | null>(null);
 
-  const buildDefaultParams = (presetId: string): Record<string, unknown> => {
+  const buildDefaultParams = useCallback((presetId: string): Record<string, unknown> => {
     const brands =
       selectedBrandKeys.length > 0 ? selectedBrandKeys : ['ecosprin75', 'voveran50', 'telma40'];
     const foods = selectedFoodKeys;
@@ -83,7 +83,7 @@ export function CypherPlaygroundDrawer({
       return { brands };
     }
     return { brands, foods };
-  };
+  }, [selectedBrandKeys, selectedFoodKeys, activePerson]);
 
   useEffect(() => {
     if (!open) return;
@@ -108,7 +108,7 @@ export function CypherPlaygroundDrawer({
     return () => {
       cancelled = true;
     };
-  }, [open, presets.length, db]);
+  }, [open, presets.length, db, buildDefaultParams]);
 
   const handleSelectPreset = (preset: NamedQueryPreset) => {
     setActivePresetId(preset.id);

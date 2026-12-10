@@ -15,7 +15,6 @@ from pathlib import Path
 
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
-
 from medclash.queries import DISCLAIMER, MedClashClient
 from medclash.timetable import build_timetable
 

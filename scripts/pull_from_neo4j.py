@@ -271,8 +271,8 @@ def materialize_into_relate(
     # Verify counts from a fresh read-only open
     check = relate.connect(str(out_path), read_only=True)
     try:
-        node_cnt = list(check.execute("MATCH (n) RETURN count(n) AS cnt"))[0]["cnt"]
-        rel_cnt = list(check.execute("MATCH ()-[r]->() RETURN count(r) AS cnt"))[0]["cnt"]
+        node_cnt = next(iter(check.execute("MATCH (n) RETURN count(n) AS cnt")))["cnt"]
+        rel_cnt = next(iter(check.execute("MATCH ()-[r]->() RETURN count(r) AS cnt")))["cnt"]
     finally:
         check.close()
 

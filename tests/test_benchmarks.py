@@ -7,9 +7,7 @@ import sys
 import time
 from pathlib import Path
 
-import pytest
 import relate
-
 from medclash.queries import MedClashClient, load_query
 from medclash.timetable import build_timetable
 from medclash.trigram import trigram_vector

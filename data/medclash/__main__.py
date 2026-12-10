@@ -173,7 +173,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 resolved_s.append(bkey)
         rows = client.spacing(resolved_s, args.food)
-        print(f"\n=== Dose Spacing Check ===")
+        print("\n=== Dose Spacing Check ===")
         print(f"Brands: {', '.join(resolved_s) or '(none)'}")
         if args.food:
             print(f"Foods:  {', '.join(client.normalize_food_key(f) for f in args.food)}")

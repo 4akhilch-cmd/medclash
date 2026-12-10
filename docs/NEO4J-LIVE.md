@@ -8,7 +8,7 @@ MedClash keeps its graph in one embedded Relate file. The same graph can be push
 docker run -d --name medclash-neo4j -p 127.0.0.1:7474:7474 -p 127.0.0.1:7687:7687 \
   -e NEO4J_AUTH=neo4j/medclash-local neo4j:5-community
 NEO4J_PASSWORD=medclash-local python scripts/push_to_neo4j.py      # Relate .rl -> Neo4j (Bolt)
-python scripts/verify_neo4j_parity.py .                            # counts + shared queries on Neo4j
+NEO4J_PASSWORD=medclash-local python scripts/verify_neo4j_parity.py                          # counts + shared queries on Neo4j
 ```
 Then open http://localhost:7474 (neo4j / medclash-local) and run, for example:
 ```cypher

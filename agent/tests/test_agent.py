@@ -8,7 +8,6 @@ Runs fully offline with zero API keys or network calls.
 from __future__ import annotations
 
 import re
-import shutil
 import sys
 from pathlib import Path
 

@@ -19,7 +19,7 @@ import relate
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from push_to_neo4j import extract_from_relate  # noqa: E402
+from push_to_neo4j import extract_from_relate
 
 DB = ROOT / "data" / "medclash.rl"
 
@@ -122,7 +122,7 @@ CREATE INDEX k_i ON in_class(ing); CREATE INDEX k_c ON in_class(cls);
 
 
 def lines(q: str) -> int:
-    return len([l for l in q.strip().splitlines() if l.strip()])
+    return len([ln for ln in q.strip().splitlines() if ln.strip()])
 
 
 def joins(q: str) -> int:
@@ -147,7 +147,7 @@ def main() -> int:
             tg.append((time.perf_counter() - t) * 1000)
             ph = ",".join("?" * len(cab))
             sql = q["sql"].format(ph=ph)
-            args = cab * sql.count("({ph})".format(ph=ph))
+            args = cab * sql.count(f"({ph})")
             t = time.perf_counter()
             s = sorted(set(con.execute(sql, args).fetchall()))
             ts.append((time.perf_counter() - t) * 1000)

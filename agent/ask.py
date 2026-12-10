@@ -289,9 +289,8 @@ def _detect_person(question: str, people: list[str]) -> str | None:
             return person
     known_by_lower = {p.lower(): p for p in people}
     for alias, canonical in _SORTED_KINSHIP_ALIASES:
-        if _match_alias_in_text(alias, question):
-            if canonical.lower() in known_by_lower:
-                return known_by_lower[canonical.lower()]
+        if _match_alias_in_text(alias, question) and canonical.lower() in known_by_lower:
+            return known_by_lower[canonical.lower()]
     return None
 
 
@@ -300,9 +299,8 @@ def _detect_foods(question: str) -> list[str]:
     q_lower = question.lower()
     found: list[str] = []
     for phrase, key in FOOD_ALIASES.items():
-        if re.search(rf"\b{re.escape(phrase)}\b", q_lower):
-            if key not in found:
-                found.append(key)
+        if re.search(rf"\b{re.escape(phrase)}\b", q_lower) and key not in found:
+            found.append(key)
     return found
 
 
@@ -583,7 +581,7 @@ def answer_offline(question: str, tools: MedClashTools) -> dict[str, Any]:
     if unresolved_phrases and not resolved_brands and not foods:
         missing = ", ".join(unresolved_phrases)
         text = (
-            f"Verdict: I found no path for '{missing}' in my data.\n"
+            f"{unknown_note}Verdict: I found no path for '{missing}' in my data.\n"
             f"MedClash only answers from verified graph paths in {tools.db_path.name}.\n\n"
             f"Disclaimer: {DISCLAIMER}"
         )

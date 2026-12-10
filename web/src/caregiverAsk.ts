@@ -43,7 +43,7 @@ const DISCLAIMER =
   'Information only, not medical advice. Check with your doctor or pharmacist.';
 
 const REMEMBER_RE =
-  /^(?:remember\s*[:\-]?\s*)?(?<person>[A-Za-z]+)\s+(?:started|began|is\s+now\s+taking|now\s+takes|added|takes)\s+(?<brand>.+?)(?:\s+(?:for|since|daily|twice|once)\b.*)?[.!?]?$/i;
+  /^(?:remember\s*[:-]?\s*)?(?<person>[A-Za-z]+)\s+(?:started|began|is\s+now\s+taking|now\s+takes|added|takes)\s+(?<brand>.+?)(?:\s+(?:for|since|daily|twice|once)\b.*)?[.!?]?$/i;
 
 const STOP_WORDS = new Set([
   'can', 'could', 'should', 'may', 'is', 'it', 'ok', 'okay', 'safe', 'to', 'take', 'have',

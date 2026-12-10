@@ -108,9 +108,12 @@ class FlatPairwiseBaseline:
             for idx_b in range(idx_a + 1, len(ings_per_brand)):
                 for ia in ings_per_brand[idx_a]:
                     for ib in ings_per_brand[idx_b]:
-                        if ia != ib and frozenset((ia, ib)) in self.direct_pairs:
-                            if "direct_interaction" not in rules_fired:
-                                rules_fired.append("direct_interaction")
+                        if (
+                            ia != ib
+                            and frozenset((ia, ib)) in self.direct_pairs
+                            and "direct_interaction" not in rules_fired
+                        ):
+                            rules_fired.append("direct_interaction")
 
         verdict = "CLASH_FOUND" if rules_fired else "NO_CLASH_FOUND"
         elapsed = (time.perf_counter() - t0) * 1000.0
@@ -237,7 +240,7 @@ def _percentile(values: list[float], p: float) -> float:
     if not values:
         return 0.0
     ordered = sorted(values)
-    idx = max(0, min(len(ordered) - 1, int(round((p / 100.0) * (len(ordered) - 1)))))
+    idx = max(0, min(len(ordered) - 1, round((p / 100.0) * (len(ordered) - 1))))
     return round(ordered[idx], 2)
 
 

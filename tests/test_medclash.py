@@ -64,7 +64,7 @@ def test_demo_household_covers_all_four_clash_types(client: MedClashClient) -> N
     assert {"Grandpa", "Mom", "Dad"} <= set(by_person.keys())
 
     found_types: set[str] = set()
-    for person, bkeys in by_person.items():
+    for bkeys in by_person.values():
         res = client.check_cabinet(bkeys, [])
         for c in res["clashes"]:
             found_types.add(str(c["clash_type"]))
@@ -80,14 +80,14 @@ def test_safer_swap_returns_zero_clash_candidate(client: MedClashClient) -> None
         "safer_swap",
         {
             "flagged_brand": "brufen400",
-            "brands": other_brands + ["brufen400"],
+            "brands": [*other_brands, "brufen400"],
             "foods": [],
         },
     )
     assert len(swaps) > 0
     for s in swaps:
         swap_key = str(s["swap_brand_key"])
-        recheck = client.check_cabinet(other_brands + [swap_key], [])
+        recheck = client.check_cabinet([*other_brands, swap_key], [])
         assert recheck["clashes"] == [], (
             f"Swap {swap_key} unexpectedly clashed: {recheck['clashes']}"
         )
@@ -329,7 +329,7 @@ def test_uniqueness_constraints_reject_duplicates(tmp_path: Path) -> None:
             "CREATE (:Enzyme {name: 'CYP3A4'})",
             "CREATE (:Person {name: 'Grandpa', age: 72})",
         ):
-            with pytest.raises(Exception, match="Constraint|unique|Unique"):
+            with pytest.raises(Exception, match=r"Constraint|unique|Unique"):
                 db.execute(cypher)
     finally:
         db.close()
@@ -371,7 +371,7 @@ def test_blocked_escape_rule_and_demo_household(client: MedClashClient) -> None:
     assert not any(r["brand1_key"] == "atorva10" for r in dad_single)
 
     # Demo household + multi-enzyme drug: Dad + Nexito 5 + Grapefruit juice blocks BOTH CYP2C19 (Omez 20) & CYP3A4 (Grapefruit)
-    dad_multi = client.blocked_escape(dad_brands + ["nexito5"], ["grapefruitjuice"])
+    dad_multi = client.blocked_escape([*dad_brands, "nexito5"], ["grapefruitjuice"])
     assert any(
         r["brand1_key"] == "nexito5" and int(r["enzyme_count"]) == 2 for r in dad_multi
     ), f"Expected Nexito 5 multi-enzyme blocked_escape with Dad + grapefruit: {dad_multi}"
@@ -407,6 +407,7 @@ def test_fresh_build_matches_committed_stats_json(tmp_path: Path) -> None:
 def test_push_to_neo4j_dry_run_matches_stats() -> None:
     """scripts/push_to_neo4j.py --dry-run matches exact live graph node/rel counts with no hard-coding."""
     import importlib.util
+
     import relate
 
     script_path = REPO_ROOT / "scripts" / "push_to_neo4j.py"
@@ -616,7 +617,7 @@ def test_safer_swap_excludes_opioids_and_withdrawn_drugs(client: MedClashClient)
     grandpa_keys = [r["brand_key"] for r in client.household_cabinet("Grandpa")]
     pain_swaps = client.run_query(
         "safer_swap",
-        {"flagged_brand": "brufen400", "brands": grandpa_keys + ["brufen400"], "foods": []},
+        {"flagged_brand": "brufen400", "brands": [*grandpa_keys, "brufen400"], "foods": []},
     )
     for row in pain_swaps:
         assert row["swap_brand_key"] not in forbidden_brands, f"Forbidden pain swap suggested: {row}"

@@ -106,9 +106,8 @@ def _preferred_slots(row: dict[str, Any]) -> tuple[list[str], str]:
 def _food_distance_ok(slot: TimeSlot, food_key: str, min_hours: float) -> bool:
     """True when `slot` is at least `min_hours` away from every slot containing `food_key`."""
     for other_slot in SLOTS:
-        if food_key in other_slot.foods_present:
-            if abs(slot.hour - other_slot.hour) < min_hours:
-                return False
+        if food_key in other_slot.foods_present and abs(slot.hour - other_slot.hour) < min_hours:
+            return False
     return True
 
 

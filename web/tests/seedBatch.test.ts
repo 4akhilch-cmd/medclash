@@ -7,7 +7,7 @@ const sig = (db: RelateDb) => ['MATCH (n) RETURN labels(n)[0] AS l, count(*) AS 
 test.each(['in', 'us'])('batched seed equals original (%s)', (c) => {
   initSync({ module: readFileSync(require.resolve('@relate/relate-wasm/relate_bg.wasm')) });
   const st = split(readFileSync(`../data/export/packs/${c}/medclash.cypher`, 'utf8'));
-  const run = (list: string[]) => { const db = new RelateDb(false, null, undefined as any); const t = performance.now(); for (const s of list) { const r = JSON.parse(db.execute(s, null)); if (r.error) throw new Error(r.error + ' :: ' + s.slice(0, 200)); } return { db, ms: Math.round(performance.now() - t) }; };
+  const run = (list: string[]) => { const db = new RelateDb(false, null, undefined as unknown as never); const t = performance.now(); for (const s of list) { const r = JSON.parse(db.execute(s, null)); if (r.error) throw new Error(r.error + ' :: ' + s.slice(0, 200)); } return { db, ms: Math.round(performance.now() - t) }; };
   const a = run(st), b = run(batchSeedStatements(st, 400));
   expect(b.ms).toBeLessThan(a.ms);
   const A=sig(a.db).split('\n'), B=sig(b.db).split('\n'); A.forEach((x,i)=>{ if(x!==B[i]) console.log('DIFF',i,'\nA',x.slice(0,600),'\nB',B[i].slice(0,600)); }); expect(B).toEqual(A);

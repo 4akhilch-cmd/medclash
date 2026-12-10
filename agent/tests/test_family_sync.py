@@ -15,10 +15,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from agent.ask import answer_offline, answer_with_gemini, build_evidence_payload
+from agent.ask import answer_with_gemini, build_evidence_payload
 from agent.fixture.build_fixture import build_fixture
 from agent.tools import FIXTURE_QUERIES_DIR, MedClashTools
-from agent.toon import compare_json_vs_toon, format_evidence_toon
+from agent.toon import format_evidence_toon
 from scripts.family_sync import SyncOperation, run_concurrent_family_sync
 
 

@@ -25,6 +25,9 @@ jobs:
           pip install -r requirements.txt
           pip install -e .
 
+      - name: Lint (ruff)
+        run: pip install ruff && ruff check .
+
       - name: Rebuild Relate database and browser export
         run: python data/build.py
 
@@ -54,6 +57,9 @@ jobs:
 
       - name: Install web dependencies
         run: npm ci
+
+      - name: Lint (ESLint) and typecheck
+        run: npm run lint && npm run typecheck
 
       - name: Run Vitest + Relate WASM parity & OCR tests
         run: npm test

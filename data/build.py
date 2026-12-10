@@ -192,10 +192,7 @@ def generate_cypher_statements(country: str = "in") -> list[str]:
     # 2. Ingredients
     for row in sorted(ingredients, key=lambda r: r["key"]):
         max_mg = row.get("max_daily_mg", "").strip()
-        if max_mg:
-            mg_part = f"max_daily_mg: {float(max_mg) if '.' in max_mg else int(max_mg)}, "
-        else:
-            mg_part = ""
+        mg_part = f"max_daily_mg: {float(max_mg) if '.' in max_mg else int(max_mg)}, " if max_mg else ""
         excluded = (row.get("excluded_from_swaps") or "").strip().lower() == "true"
         reason = (row.get("exclusion_reason") or "").strip()
         excl_part = f"excluded_from_swaps: {'true' if excluded else 'false'}, "

@@ -7,7 +7,6 @@ from pathlib import Path
 
 import pytest
 import relate
-
 from medclash.queries import MedClashClient, load_query
 from medclash.trigram import trigram_vector
 

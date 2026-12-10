@@ -17,3 +17,22 @@ include = ["medclash*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["spike", "briefs", "demo/out"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PERF"]
+ignore = [
+  "E501",                       # long Cypher strings and messages
+  "RUF001", "RUF002", "RUF003", # Hindi/Telugu glyphs are intentional
+  "PERF401",                    # explicit loops kept where they read better
+  "SIM117",                     # nested async with: the MCP session depends on the stdio streams
+]
+
+[tool.ruff.lint.per-file-ignores]
+# scripts and tests put the repo root on sys.path before importing project modules
+"{scripts,tests,eval,agent/tests,agent/mcp}/**" = ["E402"]
+"{data/build.py,agent/tools.py}" = ["E402"]

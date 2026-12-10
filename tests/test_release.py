@@ -9,7 +9,6 @@ import re
 from pathlib import Path
 
 import relate
-
 from medclash.queries import DISCLAIMER
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
