@@ -11,6 +11,7 @@ import {
 import { FALLBACK_QUERIES } from './fallbackQueries';
 import { solveTimetableFromRows, type TimetableQueryRow } from './timetable';
 import { normalizeBrandKey, trigramVector } from './trigram';
+import { batchSeedStatements } from './seedBatch';
 import type {
   BrandSummary,
   ClashItem,
@@ -1262,8 +1263,9 @@ async function loadScriptIntoDbAsync(db: RelateDb, cypherScript: string): Promis
   }
   if (buf) statements.push(buf);
 
-  for (let i = 0; i < statements.length; i++) {
-    const raw = db.execute(statements[i]!, null);
+  const batched = batchSeedStatements(statements);
+  for (let i = 0; i < batched.length; i++) {
+    const raw = db.execute(batched[i]!, null);
     const parsed = JSON.parse(raw) as WireEnvelope;
     if (parsed.error) {
       throw new Error(`Graph load failed at statement #${i + 1}: ${parsed.error}`);

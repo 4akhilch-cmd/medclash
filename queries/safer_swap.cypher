@@ -1,6 +1,28 @@
 // Purpose: Suggest alternative brands sharing a Condition with a flagged brand that have NO clash path to the rest of the cabinet (verified via NOT EXISTS). Uses split MATCH clauses so same-class swaps (e.g. Atorva 10 -> Rosuvas 10) work, separates low-dose antiplatelet aspirin from fever/pain swaps, and returns at most 2 popular brands per distinct ingredient.
 // Params: $flagged_brand (brand key), $brands (list of cabinet brand keys), $foods (list of food keys)
 // Example: { "flagged_brand": "atorva10", "brands": ["atorva10"], "foods": ["grapefruitjuice"] }
+// Cabinet context is computed ONCE (not per candidate): ingredients in the rest of the cabinet, the
+// ingredients that interact with them, the classes those interactors belong to, the cabinet's own classes,
+// and the enzymes the cabinet (or the chosen foods) inhibit or induce. Each candidate is then checked by
+// list membership, which gives the same answers as per-candidate NOT EXISTS path searches, much faster.
+OPTIONAL MATCH (other:Brand)-[:CONTAINS]->(oi:Ingredient)
+WHERE other.key IN $brands AND other.key <> $flagged_brand
+WITH collect(DISTINCT oi.key) AS cab_ings
+OPTIONAL MATCH (x:Ingredient)-[:INTERACTS_WITH]-(ci:Ingredient)
+WHERE ci.key IN cab_ings
+WITH cab_ings, collect(DISTINCT x.key) AS interactors
+OPTIONAL MATCH (peer:Ingredient)-[:IN_CLASS]->(bc:DrugClass)
+WHERE peer.key IN interactors
+WITH cab_ings, interactors, collect(DISTINCT bc.name) AS bad_classes
+OPTIONAL MATCH (ci2:Ingredient)-[:IN_CLASS]->(cc:DrugClass)
+WHERE ci2.key IN cab_ings
+WITH cab_ings, interactors, bad_classes, collect(DISTINCT cc.name) AS cab_classes
+OPTIONAL MATCH (ci3:Ingredient)-[:INHIBITS|INDUCES]->(ce:Enzyme)
+WHERE ci3.key IN cab_ings
+WITH cab_ings, interactors, bad_classes, cab_classes, collect(DISTINCT ce.name) AS cab_enz
+OPTIONAL MATCH (fd:Food)-[:INHIBITS|INDUCES]->(fe:Enzyme)
+WHERE fd.key IN $foods OR (fd.key = 'grapefruitjuice' AND 'grapefruit' IN $foods)
+WITH cab_ings, interactors, bad_classes, cab_classes, cab_enz, collect(DISTINCT fe.name) AS food_enz
 MATCH (flagged:Brand {key: $flagged_brand})-[cf:CONTAINS]->(fi:Ingredient)-[:IN_CLASS]->(fc:DrugClass)-[:USED_FOR]->(cond:Condition)
 WHERE NOT (fi.key = 'aspirin' AND coalesce(cf.mg, 0) <= 150 AND fc.name = 'NSAID')
 MATCH (cond)<-[:USED_FOR]-(sc:DrugClass)<-[:IN_CLASS]-(si:Ingredient)<-[ca:CONTAINS]-(alt:Brand)
@@ -17,32 +39,13 @@ WHERE alt.key <> $flagged_brand
     MATCH (alt)-[cap:CONTAINS]->(api:Ingredient)-[:IN_CLASS]->(:DrugClass {name: 'Antiplatelet'})
     WHERE api.key <> 'aspirin' OR coalesce(cap.mg, 0) <= 150
   })
-  AND NOT EXISTS {
-    MATCH (alt)-[:CONTAINS]->(ai:Ingredient)<-[:CONTAINS]-(other:Brand)
-    WHERE other.key IN $brands AND other.key <> $flagged_brand
-  }
-  AND NOT EXISTS {
-    MATCH (alt)-[:CONTAINS]->(ai:Ingredient)-[:INTERACTS_WITH]-(oi:Ingredient)<-[:CONTAINS]-(other:Brand)
-    WHERE other.key IN $brands AND other.key <> $flagged_brand
-  }
+  AND NOT EXISTS { MATCH (alt)-[:CONTAINS]->(ai:Ingredient) WHERE ai.key IN cab_ings }
+  AND NOT EXISTS { MATCH (alt)-[:CONTAINS]->(ai:Ingredient) WHERE ai.key IN interactors }
   // Class-level inheritance: if any class-mate of the alternative interacts with something in the
   // cabinet (e.g. ibuprofen<->telmisartan), the whole class is skipped (so no Advil -> Aleve swap).
-  AND NOT EXISTS {
-    MATCH (alt)-[:CONTAINS]->(:Ingredient)-[:IN_CLASS]->(:DrugClass)<-[:IN_CLASS]-(peer:Ingredient)-[:INTERACTS_WITH]-(:Ingredient)<-[:CONTAINS]-(other:Brand)
-    WHERE other.key IN $brands AND other.key <> $flagged_brand
-  }
-  AND NOT EXISTS {
-    MATCH (alt)-[:CONTAINS]->(ai:Ingredient)-[:IN_CLASS]->(dc:DrugClass)<-[:IN_CLASS]-(oi:Ingredient)<-[:CONTAINS]-(other:Brand)
-    WHERE other.key IN $brands AND other.key <> $flagged_brand AND ai.key <> oi.key
-  }
-  AND NOT EXISTS {
-    MATCH (alt)-[:CONTAINS]->(ai:Ingredient)-[:METABOLIZED_BY]->(e:Enzyme)<-[:INHIBITS|INDUCES]-(f:Food)
-    WHERE f.key IN $foods OR (f.key = 'grapefruitjuice' AND 'grapefruit' IN $foods)
-  }
-  AND NOT EXISTS {
-    MATCH (alt)-[:CONTAINS]->(ai:Ingredient)-[:METABOLIZED_BY]->(e:Enzyme)<-[:INHIBITS|INDUCES]-(oi:Ingredient)<-[:CONTAINS]-(other:Brand)
-    WHERE other.key IN $brands AND other.key <> $flagged_brand AND ai.key <> oi.key
-  }
+  AND NOT EXISTS { MATCH (alt)-[:CONTAINS]->(:Ingredient)-[:IN_CLASS]->(dc:DrugClass) WHERE dc.name IN bad_classes }
+  AND NOT EXISTS { MATCH (alt)-[:CONTAINS]->(:Ingredient)-[:IN_CLASS]->(dc:DrugClass) WHERE dc.name IN cab_classes }
+  AND NOT EXISTS { MATCH (alt)-[:CONTAINS]->(:Ingredient)-[:METABOLIZED_BY]->(e:Enzyme) WHERE e.name IN food_enz OR e.name IN cab_enz }
 WITH flagged, cond, sc, si, alt, COUNT { (alt)-[:CONTAINS]->(:Ingredient) } AS n_ing
 ORDER BY n_ing ASC, coalesce(alt.popular, 0) DESC, alt.name ASC
 WITH flagged, si, sc, cond, collect(DISTINCT alt)[0..2] AS top_alts
