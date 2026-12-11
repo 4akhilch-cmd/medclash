@@ -2,7 +2,7 @@
 
 **One graph for any family's medicine cabinet. Built on Relate.**
 
-**[▶ Try it live: medclash.vercel.app](https://medclash.vercel.app)** (no install, runs fully in your browser) · **Demo video:** VIDEO_URL · **[3-minute judge path](JUDGES.md)**
+**[▶ Try it live: medclash.vercel.app](https://medclash.vercel.app)** (no install, runs fully in your browser) · **[▶ Demo video](https://youtu.be/afncut5KQ5E)** · **[3-minute judge path](JUDGES.md)**
 
 ![MedClash: US Tylenol + NyQuil, then India Dolo 650 + Sinarest, as Relate graph paths](docs/img/hero.gif)
 
@@ -31,6 +31,8 @@ cd web && npm install && npm run dev                                            
 ```
 
 ## Why Relate
+
+**Relate mode: single file.** Each country's whole graph (medicine knowledge plus household memory) is one embedded `.rl` file in this repo: [`data/medclash.rl`](data/medclash.rl) (India) and [`data/medclash-us.rl`](data/medclash-us.rl) (US). One file needs no server, so the same graph serves the CLI, the caregiver agent and Relate's MCP server, and the browser app loads the same build in WebAssembly.
 
 | Relate feature | Where in this repo |
 |---|---|

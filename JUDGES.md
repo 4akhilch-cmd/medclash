@@ -2,7 +2,7 @@
 
 **One graph for any family's medicine cabinet. Built on Relate.**
 
-**Live app (`@relate/relate-wasm`, zero install):** **[medclash.vercel.app](https://medclash.vercel.app)** · **Demo video:** `VIDEO_URL`
+**Live app (`@relate/relate-wasm`, zero install):** **[medclash.vercel.app](https://medclash.vercel.app)** · **Demo video:** **[https://youtu.be/afncut5KQ5E](https://youtu.be/afncut5KQ5E)**
 
 **See the Relate features live:** press **Under the hood** in the app header (or open [medclash.vercel.app/?judge=1](https://medclash.vercel.app/?judge=1)): one-click demos of the WASM store, multi-hop paths, NOT EXISTS swaps, hybrid search, the read-only playground, and *Try to break it* (the graph type rejects a malformed node; `db.classify()` flags a DELETE as a write before it runs).
 
