@@ -160,8 +160,18 @@ try {
   console.log('  ✓ Country switch (keyboard + brand search follows country) passed');
 
   // Verify hop-by-hop path playback & "Why a graph?" live side-by-side comparison
-  await page.locator('[data-testid="play-path-btn"]').first().click();
-  await page.waitForSelector('[data-testid="path-hop-caption"]', { timeout: 10000 });
+  // The clash cards re-render after the country switch, so retry the first click if it lands on a card being replaced.
+  await page.waitForSelector('#first-clash-card', { timeout: 25000 });
+  let sawHopCaption = false;
+  for (let attempt = 0; attempt < 3 && !sawHopCaption; attempt++) {
+    const playBtn = page.locator('[data-testid="play-path-btn"][aria-pressed="false"]').first();
+    await playBtn.waitFor({ state: 'visible', timeout: 10000 });
+    await playBtn.click();
+    sawHopCaption = await page
+      .waitForSelector('[data-testid="path-hop-caption"]', { timeout: 4000 })
+      .then(() => true, () => false);
+  }
+  if (!sawHopCaption) throw new Error('Path playback caption never appeared');
   await page.locator('[data-testid="play-path-btn"]').first().click();
   await page.locator('[data-testid="why-graph-toggle"]').click();
   await page.waitForSelector('[data-testid="why-graph-panel"]', { timeout: 10000 });
