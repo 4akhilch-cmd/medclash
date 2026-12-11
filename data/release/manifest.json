@@ -42,33 +42,33 @@
   "csv_files": {
     "brands.csv": {
       "rows": 1026,
-      "bytes": 153109,
-      "sha256": "c4b979722db164afae7db0975b2e6a1d26b1aefab25cdaff96f994239ecf560b"
+      "bytes": 152082,
+      "sha256": "2caf1ebfc067841dc8d220618b348592c36f660402f2e4404fd25b44a462a4f6"
     },
     "classes.csv": {
       "rows": 110,
-      "bytes": 3102,
-      "sha256": "a4bb10259bebef5806ba8e3e8b8a59c49fd5800037d3c9b4b91200b2aace3fbb"
+      "bytes": 2991,
+      "sha256": "021df0d56c3a1758bb1d6376a985a75f832f498dd3182cfc7abb3726aab5cb08"
     },
     "conditions.csv": {
       "rows": 47,
-      "bytes": 1602,
-      "sha256": "1d5c4899681ecea27cf10e99eafbca54ee901d920deeae8ca47029e9bc400449"
+      "bytes": 1554,
+      "sha256": "0ada7b526075c0b2a18721d5ecee82d517bf461aa245114de3c93297fa515009"
     },
     "contains.csv": {
       "rows": 1453,
-      "bytes": 37719,
-      "sha256": "39f3f279e51b7e1be75fe51d1819e897efdd91bf6bf2c18dc85026bea3d4f457"
+      "bytes": 36265,
+      "sha256": "9c0a75d3e34c36ab0dfed421949a9ed268cfa7715162cf1c86c2e8fd9ca897d7"
     },
     "enzymes.csv": {
       "rows": 90,
-      "bytes": 15688,
-      "sha256": "1f8a82cc5b0a0df1712397e263171f8c876e69ec7809cc11daec5e71b4800ef4"
+      "bytes": 15597,
+      "sha256": "d23e79af8d6d41758dd94d07350aec7cad8de3fd1db9d111329892069fb736a2"
     },
     "food_interactions.csv": {
       "rows": 11,
-      "bytes": 2643,
-      "sha256": "80ad8821dda12f51768fe1341ba9ee8170c0ef14c3d25a6ff35f32b77adfd436"
+      "bytes": 2631,
+      "sha256": "3e6d7ffc19548c098cbe11cfa8ea409e2bb2bd778f07df82e393420b2674de84"
     },
     "foods.csv": {
       "rows": 7,
@@ -82,8 +82,8 @@
     },
     "ingredients.csv": {
       "rows": 113,
-      "bytes": 16161,
-      "sha256": "7385fc43252642676d1fec71a936199eb2556b0163bedc2c19b3a9956f7a8307"
+      "bytes": 16047,
+      "sha256": "d8934380f3afe5a331825ebec99ccd99f652c9f68d6b1dcf294a626df9943c92"
     },
     "interactions.csv": {
       "rows": 128,
@@ -92,8 +92,8 @@
     },
     "spacing.csv": {
       "rows": 13,
-      "bytes": 3671,
-      "sha256": "44b44ea9f7987baa6dd122a25baef3163a0d01d3c35fadd4b3236a7f94aea1e8"
+      "bytes": 3658,
+      "sha256": "62e2893ed6345765daf3d3a036a8399c60fa3e1044bd2e594e28bd3d45f29097"
     }
   }
 }

@@ -47,7 +47,7 @@ def package_release() -> dict:
     csv_files: dict[str, dict] = {}
     for csv_src in sorted(CURATED_DIR.glob("*.csv")):
         csv_dst = RELEASE_CSV_DIR / csv_src.name
-        shutil.copyfile(csv_src, csv_dst)
+        csv_dst.write_bytes(csv_src.read_bytes().replace(b"\r\n", b"\n"))
         with csv_dst.open(encoding="utf-8", newline="") as f:
             row_count = sum(1 for _ in csv.DictReader(f))
         csv_files[csv_src.name] = {

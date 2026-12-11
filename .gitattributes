@@ -1,1 +1,3 @@
 *.cypher text eol=lf
+data/curated/*.csv text eol=lf
+data/release/csv/*.csv text eol=lf
