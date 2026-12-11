@@ -31,6 +31,18 @@ function waitForServer(url, timeoutMs = 20000) {
 }
 
 async function assertNoSeriousViolations(page, viewName) {
+  // Let finite CSS transitions finish so colour contrast is measured on final colours, not mid-fade.
+  await page.evaluate(() =>
+    Promise.race([
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => {}))
+      ),
+      new Promise((resolve) => setTimeout(resolve, 2000)),
+    ])
+  );
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
