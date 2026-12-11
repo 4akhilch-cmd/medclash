@@ -1,0 +1,93 @@
+// Effects that keep the check result, timetable and brand cache in sync with the selected cabinet.
+import { startTransition, useEffect } from 'react';
+import { parseCabinetHash } from '../shareHash';
+import type { MedClashWorkerClient } from '../workerClient';
+import { brandSig, EMPTY_CHECK, type CabinetState } from './useCabinetState';
+
+export function useCabinetChecks(db: MedClashWorkerClient | null, cabinet: CabinetState): void {
+  const {
+    foods, brandByKey, activePerson, selectedBrandKeys, selectedFoodKeys,
+    setAllBrands, setLastSwapDiff, setActivePerson, setSelectedBrandKeys, setSelectedFoodKeys,
+    setCheckResult, setTimetable, lastCheckedSigRef, lastTimetableSigRef,
+  } = cabinet;
+
+  // A pasted/edited `#cabinet=` link replaces the current cabinet.
+  useEffect(() => {
+    if (!db) return;
+    const onHashChange = () => {
+      void db.getAllBrands().then((fullBrands) => {
+        const parsed = parseCabinetHash(
+          window.location.hash,
+          fullBrands.map((b) => b.key),
+          foods.map((f) => f.key)
+        );
+        if (!parsed) return;
+        setAllBrands(fullBrands);
+        setLastSwapDiff(null);
+        setActivePerson('Custom');
+        setSelectedBrandKeys(parsed.brandKeys);
+        setSelectedFoodKeys(parsed.foodKeys);
+      });
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [db, foods, setAllBrands, setLastSwapDiff, setActivePerson, setSelectedBrandKeys, setSelectedFoodKeys]);
+
+  // Fetch brand details for selected keys that are not in the cached list yet.
+  useEffect(() => {
+    if (!db || selectedBrandKeys.length === 0) return;
+    const missing = selectedBrandKeys.filter((k) => !brandByKey.has(k));
+    if (missing.length === 0) return;
+    let cancelled = false;
+    void db.getBrandsByKeys(missing).then((fetched) => {
+      if (cancelled || fetched.length === 0) return;
+      setAllBrands((prev) => {
+        const seen = new Set(prev.map((b) => b.key));
+        return [...prev, ...fetched.filter((b) => !seen.has(b.key) && seen.add(b.key))];
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [db, selectedBrandKeys, brandByKey, setAllBrands]);
+
+  // Re-run the clash check when the cabinet changes.
+  useEffect(() => {
+    if (!db) return;
+    if (selectedBrandKeys.length === 0) {
+      lastCheckedSigRef.current = '';
+      setCheckResult(EMPTY_CHECK);
+      return;
+    }
+    const sig = brandSig(selectedBrandKeys, selectedFoodKeys);
+    if (sig === lastCheckedSigRef.current) return;
+    lastCheckedSigRef.current = sig;
+    let cancelled = false;
+    void db.checkCabinet(selectedBrandKeys, selectedFoodKeys).then((res) => {
+      if (!cancelled) startTransition(() => setCheckResult(res));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [db, selectedBrandKeys, selectedFoodKeys, lastCheckedSigRef, setCheckResult]);
+
+  // Rebuild the daily timetable when the person or cabinet changes.
+  useEffect(() => {
+    if (!db) return;
+    if (selectedBrandKeys.length === 0) {
+      lastTimetableSigRef.current = '';
+      setTimetable(null);
+      return;
+    }
+    const sig = `${activePerson}|${selectedBrandKeys.join(',')}`;
+    if (sig === lastTimetableSigRef.current) return;
+    lastTimetableSigRef.current = sig;
+    let cancelled = false;
+    void db.buildDailyTimetable(activePerson, selectedBrandKeys).then((tt) => {
+      if (!cancelled) startTransition(() => setTimetable(tt));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [db, activePerson, selectedBrandKeys, lastTimetableSigRef, setTimetable]);
+}

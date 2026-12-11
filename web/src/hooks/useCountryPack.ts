@@ -1,0 +1,44 @@
+// Country pack switching (India/US): swaps the engine pack and resets the cabinet.
+import { useCallback } from 'react';
+import { persistCountry } from '../country';
+import type { CountryCode } from '../types';
+import type { MedClashWorkerClient } from '../workerClient';
+import { EMPTY_CHECK, type CabinetState } from './useCabinetState';
+
+export function useCountryPack(db: MedClashWorkerClient | null, cabinet: CabinetState) {
+  const {
+    country, people, setCountry, setFoods, setPeople, setAllBrands, setTimetable, setCheckResult,
+    setSelectedFoodKeys, setSelectedBrandKeys, setLastSwapDiff, setActivePerson, loadPerson,
+    lastCheckedSigRef, lastTimetableSigRef,
+  } = cabinet;
+
+  const switchCountry = useCallback(
+    async (next: CountryCode, personName?: string) => {
+      if (!db) return;
+      if (next === country && !personName) return;
+      let nextPeople = people;
+      if (next !== country) {
+        const boot = await db.switchCountry(next);
+        nextPeople = boot.people;
+        setCountry(next);
+        persistCountry(next);
+        setFoods(boot.foods);
+        setPeople(boot.people);
+        setAllBrands(boot.initialBrands);
+        lastCheckedSigRef.current = '';
+        lastTimetableSigRef.current = '';
+        setTimetable(null);
+        setCheckResult(EMPTY_CHECK);
+        setSelectedFoodKeys([]);
+        setLastSwapDiff(null);
+        setActivePerson(boot.initialPerson);
+        setSelectedBrandKeys(boot.initialBrandKeys);
+      }
+      const person = personName ? nextPeople.find((p) => p.name === personName) : undefined;
+      if (person) loadPerson(person);
+    },
+    [db, country, people, setCountry, setFoods, setPeople, setAllBrands, setTimetable, setCheckResult, setSelectedFoodKeys, setSelectedBrandKeys, setLastSwapDiff, setActivePerson, loadPerson, lastCheckedSigRef, lastTimetableSigRef]
+  );
+
+  return { switchCountry };
+}
