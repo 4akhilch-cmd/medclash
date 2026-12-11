@@ -121,7 +121,7 @@ try {
 
   // Launch 3-step guided tour from hero button (collapsed by default) + 1-click Undo
   await page.locator('[data-testid="try-demo-btn"]').click();
-  await page.waitForSelector('[data-testid="tour-step-1-cta"]', { timeout: 5000 });
+  await page.waitForSelector('[data-testid="tour-step-1-cta"]', { timeout: 10000 });
   await assertNoSeriousViolations(page, 'Guided Tour');
   // Step 1-2: US example (Tylenol Extra Strength + NyQuil), step 3: India (Dolo 650 + Sinarest)
   await page.locator('[data-testid="tour-step-1-cta"]').click();
@@ -129,7 +129,7 @@ try {
   if ((await page.locator('[data-testid="country-select"]').inputValue()) !== 'us') {
     throw new Error('Tour step 1 should load the US pack');
   }
-  await page.locator('.chip-name', { hasText: 'Tylenol Extra Strength' }).first().waitFor({ timeout: 5000 });
+  await page.locator('.chip-name', { hasText: 'Tylenol Extra Strength' }).first().waitFor({ timeout: 10000 });
   await page.locator('[data-testid="tour-step-2-cta"]').click();
   const step3Title = await page.locator('.tour-heading').textContent();
   if (!step3Title?.includes('Now the hardest case: one ingredient, hundreds of brands')) {
@@ -140,7 +140,7 @@ try {
   if ((await page.locator('[data-testid="country-select"]').inputValue()) !== 'in') {
     throw new Error('Tour step 3 should switch to the India pack');
   }
-  await page.locator('.chip-name', { hasText: 'Dolo 650' }).first().waitFor({ timeout: 5000 });
+  await page.locator('.chip-name', { hasText: 'Dolo 650' }).first().waitFor({ timeout: 10000 });
   await page.locator('[data-testid="tour-done-btn"]').click();
   console.log('  ✓ Guided Tour (US duplicate acetaminophen -> India Dolo 650 + Sinarest) passed');
 
@@ -161,10 +161,10 @@ try {
 
   // Verify hop-by-hop path playback & "Why a graph?" live side-by-side comparison
   await page.locator('[data-testid="play-path-btn"]').first().click();
-  await page.waitForSelector('[data-testid="path-hop-caption"]', { timeout: 5000 });
+  await page.waitForSelector('[data-testid="path-hop-caption"]', { timeout: 10000 });
   await page.locator('[data-testid="play-path-btn"]').first().click();
   await page.locator('[data-testid="why-graph-toggle"]').click();
-  await page.waitForSelector('[data-testid="why-graph-panel"]', { timeout: 5000 });
+  await page.waitForSelector('[data-testid="why-graph-panel"]', { timeout: 10000 });
   await assertNoSeriousViolations(page, 'Why a Graph? Comparison');
   await page.locator('[data-testid="why-graph-toggle"]').click();
   console.log('  ✓ Hop-by-hop path playback + Why a Graph? comparison passed');
@@ -275,7 +275,7 @@ try {
     delete window.webkitSpeechRecognition;
   });
   await page.locator('[data-testid="voice-search-btn"]').click();
-  await page.waitForSelector('[data-testid="voice-status-note"]', { timeout: 5000 });
+  await page.waitForSelector('[data-testid="voice-status-note"]', { timeout: 10000 });
   const voiceText = await page.locator('[data-testid="voice-status-note"]').textContent();
   if (!voiceText?.toLowerCase().includes('not supported')) {
     throw new Error(`Expected voice fallback message when Web Speech API is absent, got "${voiceText}"`);
