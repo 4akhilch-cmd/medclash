@@ -11,6 +11,7 @@ import {
 import { FALLBACK_QUERIES } from './fallbackQueries';
 import { solveTimetableFromRows, type TimetableQueryRow } from './timetable';
 import { normalizeBrandKey, trigramVector } from './trigram';
+import { normaliseQuery } from './nameNormalise';
 import { batchSeedStatements } from './seedBatch';
 import { buildSwapRefusal, type SwapRefusal } from './clinicalSafety';
 import type {
@@ -226,7 +227,7 @@ export class MedClashDb {
     querySource: string;
     vectorPreview: number[];
   } {
-    const trimmed = query.trim();
+    const trimmed = normaliseQuery(query);
     const hybrid = this.getQuery('find_brand_hybrid');
     const useHybrid = Boolean(hybrid.cypher);
     const { cypher, source } = useHybrid ? hybrid : this.getQuery('find_brand');

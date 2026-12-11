@@ -28,7 +28,8 @@ if str(_REPO_ROOT / "data") not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT / "data"))
 
 from medclash.name_match import is_confident_match
-from medclash.safety import swap_refusal_text, unknown_medicine_text
+from medclash.name_normalise import normalise_query
+from medclash.safety import country_from_db_path, localise_result, swap_refusal_text, unknown_medicine_text
 from medclash.trigram import normalize_key
 
 from agent.tools import DISCLAIMER, MedClashTools
@@ -139,6 +140,7 @@ def _resolve_brand_phrase(
     tools: MedClashTools, phrase: str
 ) -> dict[str, Any] | None:
     """Resolve a free-text brand phrase using Relate's `find_brand` vector search."""
+    phrase = normalise_query(phrase)
     candidates = tools.find_brand(phrase, limit=5)
     if not candidates:
         return None
@@ -907,6 +909,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             result = answer_offline(question, tools)
             result["mode"] = "offline"
+        result = localise_result(result, country_from_db_path(str(tools.db_path)))
 
         if args.log:
             clashes = result.get("clashes") or []

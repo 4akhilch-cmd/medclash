@@ -59,6 +59,7 @@ export interface UiStrings {
   swapBadge: string;
   trySwapBtn: string;
   inCabinetTag: string;
+  didYouMean: (name: string) => string;
   clashTypes: Record<ClashType, string>;
   scanner: StripScannerStrings;
   doctorSheetBtn: string;
@@ -193,6 +194,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     swapBadge: 'No clash found in our data',
     trySwapBtn: 'Apply swap',
     inCabinetTag: 'In cabinet',
+    didYouMean: (name) => `Did you mean ${name}?`,
     clashTypes: {
       duplicate_ingredient: 'Duplicate Ingredient',
       direct_interaction: 'Direct Interaction',
@@ -384,6 +386,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     swapBadge: 'हमारे डेटा में बिना टकराव विकल्प',
     trySwapBtn: 'विकल्प लागू करें',
     inCabinetTag: 'अलमारी में है',
+    didYouMean: (name) => `क्या आपका मतलब ${name} है?`,
     clashTypes: {
       duplicate_ingredient: 'एक ही घटक दो बार',
       direct_interaction: 'सीधा दवा टकराव',
@@ -575,6 +578,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     swapBadge: 'మా డేటాలో ఘర్షణ లేని ప్రత్యామ్నాయం',
     trySwapBtn: 'ప్రత్యామ్నాయం అమలు చేయండి',
     inCabinetTag: 'పెట్టెలో ఉంది',
+    didYouMean: (name) => `మీరు ${name} అని అనుకున్నారా?`,
     clashTypes: {
       duplicate_ingredient: 'ఒకే మూలపదార్థం పునరావృతం',
       direct_interaction: 'నేరుగా ఔషధ ఘర్షణ',

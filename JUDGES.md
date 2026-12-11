@@ -37,9 +37,9 @@ python agent/mcp_smoke.py                           # Relate's built-in MCP serv
 ## Optional: full test suite and benchmark
 
 ```bash
-pytest tests -q            # 48 tests
+pytest tests -q            # 106 tests
 pytest agent/tests -q      # 24 tests
-cd web && npm install && npx vitest run && npm run build   # 37 Vitest tests in 12 files
+cd web && npm install && npx vitest run && npm run build   # 54 Vitest tests in 17 files
 python eval/benchmark.py   # MAIN 40/40 (flat table 9/40); held-out v1 is now a development set
 ```
 

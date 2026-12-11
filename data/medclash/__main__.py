@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 from .queries import DISCLAIMER, MedClashClient
-from .safety import swap_refusal_text, unknown_medicine_text
+from .safety import localise_result, swap_refusal_text, unknown_medicine_text
 from .timetable import SLOTS, build_timetable
 
 
@@ -22,9 +22,12 @@ def _resolve_names(client: MedClashClient, names: list[str]) -> tuple[list[str],
     resolved: list[str] = []
     unknown: list[dict] = []
     for raw in names:
-        bkey, choices = client.resolve_brand(raw)
+        bkey, bname, choices = client.resolve_brand_named(raw)
         if bkey:
             resolved.append(bkey)
+            guess = client.did_you_mean(raw, bkey, bname)
+            if guess:
+                print(f"Did you mean {guess}? Checking {guess} for '{raw}'.")
         else:
             unknown.append({"name": raw, "likely_ingredient": client.likely_ingredient(raw), "choices": choices})
     return resolved, unknown
@@ -60,7 +63,8 @@ def _print_swaps(result: dict) -> None:
             print(f"  - Instead of {fkey}: {', '.join(names)}")
 
 
-def _print_result(title: str, result: dict) -> None:
+def _print_result(title: str, result: dict, country: str = "in") -> None:
+    result = localise_result(result, country)
     print(f"\n=== {title} ===")
     print(f"Brands: {', '.join(result['brands']) or '(none)'}")
     if result["foods"]:
@@ -192,7 +196,7 @@ def main(argv: list[str] | None = None) -> int:
         res["spacing"] = client.spacing(resolved, args.food)
         res["food_interactions"] = client.food_interactions(resolved, args.food)
         res["unknown_medicines"] = unknown
-        _print_result("Cabinet Check", res)
+        _print_result("Cabinet Check", res, args.country)
         return 0
 
     if args.cmd == "spacing":
@@ -229,7 +233,7 @@ def main(argv: list[str] | None = None) -> int:
             by_person.setdefault(str(r["person"]), []).append(str(r["brand_key"]))
         for pname, bkeys in by_person.items():
             res = client.check_cabinet(bkeys, args.food)
-            _print_result(f"Household Cabinet: {pname}", res)
+            _print_result(f"Household Cabinet: {pname}", res, args.country)
         return 0
 
     if args.cmd == "find":

@@ -65,7 +65,7 @@ Full feature-by-feature proof with commands: `docs/RELATE.md`.
 
 - **40/40 vs 9/40:** all 40 ablation cases pass on the graph (34/34 clashes caught, 0 false alarms, 30/30 traps) vs a flat pairwise table (`eval/RESULTS.md`).
 - **Blind held-out v2: 24/40 (60%), 0/6 false alarms**, flat table 13/40. It scored 20/40 on its first run; the gain came from general brand coverage and a data audit, not from the cases (`eval/HELDOUT-V2.md`). Held-out v1 (30 cases) is now a development set (30/30 after data fixes) and we do not present it as generalisation.
-- **72 Python tests (48 + 24) and 37 web tests** pass offline; 0 serious/critical axe issues in the browser a11y suite.
+- **130 Python tests (106 + 24) and 54 web tests** pass offline; 0 serious/critical axe issues in the browser a11y suite.
 - One graph, two countries, three surfaces, zero keys.
 
 ---

@@ -4,6 +4,8 @@ import type { MedClashWorkerClient } from '../workerClient';
 import type { BrandSummary, CountryCode } from '../types';
 
 import { STRINGS, type Lang } from '../i18n';
+import { normaliseQuery } from '../nameNormalise';
+import { normalizeBrandKey } from '../trigram';
 
 interface SpeechRecognitionAlternativeLike {
   transcript: string;
@@ -170,6 +172,10 @@ export function BrandSearch({
     inputRef.current?.focus();
   };
 
+  const top = results[0];
+  const typedKey = normalizeBrandKey(normaliseQuery(query));
+  const suggestion = top && typedKey && top.key !== typedKey && !top.key.startsWith(typedKey) ? top.name : null;
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
@@ -238,6 +244,12 @@ export function BrandSearch({
       {voiceNote && (
         <p className="voice-status-note" role="status" data-testid="voice-status-note">
           {voiceNote}
+        </p>
+      )}
+
+      {suggestion && (
+        <p className="voice-status-note" role="status" data-testid="did-you-mean">
+          {t.didYouMean(suggestion)}
         </p>
       )}
 

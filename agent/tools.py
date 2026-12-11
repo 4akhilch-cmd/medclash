@@ -24,6 +24,7 @@ DATA_DIR = REPO_ROOT / "data"
 if str(DATA_DIR) not in sys.path:
     sys.path.insert(0, str(DATA_DIR))
 
+from medclash.name_normalise import normalise_query
 from medclash.safety import build_swap_refusal
 from medclash.trigram import DIM, trigram_vector
 
@@ -192,6 +193,7 @@ class MedClashTools:
 
     def find_brand(self, query: str, limit: int = 5) -> list[dict[str, Any]]:
         """Fuzzy-search Indian medicine brands using hybrid fulltext+vector or vector search."""
+        query = normalise_query(query)
         vec = trigram_vec(query)
         clean_q = re.sub(r"[^A-Za-z0-9 \-]", " ", query).strip()
         if "find_brand_hybrid" in self._queries and clean_q:

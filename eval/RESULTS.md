@@ -126,3 +126,9 @@ Evaluated strictly as-is without modifying data or queries. Misses are triaged i
 | heldout-28 | `same_class` | `any` | MISS | **PASS** | 275.64 | Double NSAID: Zerodol P + Voveran 50 |
 | heldout-29 | `food_drug` | `any` | MISS | **PASS** | 56.52 | Dolo 650 + Alcohol liver toxicity |
 | heldout-30 | `food_drug` | `any` | MISS | **PASS** | 9.02 | Ciplox 500 + Chai (caffeine) jitters and palpitations |
+
+## Fuzzy-name set (separate from blind held-out v2)
+
+`eval/fuzzy_cases.jsonl` (15 cases: typos, spoken numbers, partial strip text, Devanagari/Telugu phonetic, plus negative controls that must stay "not checked"). Run: `python eval/fuzzy_runner.py`.
+
+Result 2026-12-11: **14/15 (93%)**, 0 wrong matches. Failure: f-13 `Zyrtek 10` (US) is not resolved to Zyrtec 10 and stays "not checked". The matcher was not loosened. This set is written by the same author as the resolver, so it is a development set; it makes no claim about blind v2 (that row only moves with catalogue expansion).

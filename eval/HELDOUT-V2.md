@@ -26,6 +26,11 @@ Scores on this set must be reported as-is. Do not tune the database or matcher a
 | **Total** | **20/40 (50%)** | 0/40 | **0/6** |
 | 2026-12-09, after coverage round M1 (+188 India brands, +220 US brands, 21 ingredients): India 13/25, US 10/15 | **Total 23/40 (57.5%)** | 12/40 (India 7/25, US 5/15; flat pairwise table now resolves more brands) | **0/6** |
 | 2026-12-11, after the data audit (28 anticoagulant bleeding interactions from FDA labels, not chosen from this file) and strict brand-name matching: India 13/25, US 11/15 | **Total 24/40 (60%)** | 13/40 (India 7/25, US 6/15) | **0/6** |
+| 2026-12-11, frozen set re-run UNCHANGED after the Relate fulltext+vector name resolver, spoken-number/abbreviation/Devanagari/Telugu normalisation and "Did you mean" (India 13/25, US 11/15). No cases, data or matcher thresholds changed. | **Total 24/40 (60%)**, same as the previous row | not re-measured (unchanged code path) | **0/6** |
+
+Why the score did not move: `eval/benchmark.py` passes exact brand names, so it never exercises typo or spoken-name resolution. The resolver is scored on its own set, `eval/fuzzy_cases.jsonl` (see `eval/RESULTS.md`); it does not improve this row.
+
+Per-case failures of the 2026-12-11 re-run (16): India v2-01, 03, 04, 05, 08, 09, 12, 15, 17, 18, 20, 21; US v2-27, 28, 35, 36. All are rule or coverage misses (brand or interaction absent from the graph), none is a name-resolution failure.
 
 Reproduce: split by `country`, then `python eval/benchmark.py --heldout <in-cases> --out /tmp/in.md` and `python eval/benchmark.py --heldout <us-cases> --db data/medclash-us.rl --out /tmp/us.md`.
 

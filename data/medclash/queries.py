@@ -9,6 +9,7 @@ from typing import Any
 import relate
 
 from .name_match import pick_brand
+from .name_normalise import normalise_query
 from .safety import build_swap_refusal
 from .trigram import normalize_key, trigram_vector
 
@@ -160,6 +161,7 @@ class MedClashClient:
 
     def find_brand(self, query: str, limit: int = 8) -> list[dict[str, Any]]:
         """Hybrid brand search via Relate FULLTEXT (`brand_ft`) + VECTOR (`brand_vec`)."""
+        query = normalise_query(query)
         vec = trigram_vector(query)
         clean = query.strip()
         ft_query = re.sub(r"[^A-Za-z0-9\s]+", " ", clean).strip()
@@ -209,15 +211,30 @@ class MedClashClient:
     def resolve_brand(self, text: str) -> tuple[str | None, list[str]]:
         """Resolve a typed name to `(brand_key, [])`, or `(None, choices)` when no hit is a confident match.
 
-        Search ranks candidates; `pick_brand` accepts a typo ("Sinarast") but never a different
-        product or strength, and turns a bare family name ("Tylenol") into a list of choices.
+        Spoken numbers, abbreviations and Devanagari/Telugu are normalised first, search ranks
+        candidates, then `pick_brand` accepts a typo ("Sinarast") but never a different product or
+        strength, and turns a bare family name ("Tylenol") into a list of choices.
         """
+        key, _name, choices = self.resolve_brand_named(text)
+        return key, choices
+
+    def resolve_brand_named(self, text: str) -> tuple[str | None, str | None, list[str]]:
+        """Like `resolve_brand` but also returns the brand name, so callers can say "Did you mean ...?"."""
+        text = normalise_query(text)
         key = normalize_key(text)
         hits = self.find_brand(text, limit=15)
         for h in hits:
             if h.get("key") == key:
-                return str(h["key"]), []
-        return pick_brand(text, hits)
+                return str(h["key"]), str(h.get("name", "")), []
+        picked, choices = pick_brand(text, hits)
+        names = {str(h.get("key")): str(h.get("name", "")) for h in hits}
+        return picked, (names.get(picked) if picked else None), choices
+
+    def did_you_mean(self, typed: str, key: str | None, name: str | None) -> str | None:
+        """The brand name to suggest when the resolved brand differs from what was typed, else None."""
+        if not key or not name or normalize_key(normalise_query(typed)) == key:
+            return None
+        return name
 
     def normalize_food_key(self, text: str) -> str:
         k = normalize_key(text)

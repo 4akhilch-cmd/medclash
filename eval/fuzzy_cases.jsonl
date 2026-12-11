@@ -1,0 +1,15 @@
+{"id":"f-01","country":"in","kind":"typo","typed":"Sinarast","expected":"sinarest"}
+{"id":"f-02","country":"in","kind":"typo","typed":"Azithrol 500","expected":"azithral500"}
+{"id":"f-03","country":"in","kind":"typo","typed":"Crocinn Advance","expected":"crocinadvance"}
+{"id":"f-04","country":"in","kind":"spoken_number","typed":"dolo six fifty","expected":"dolo650"}
+{"id":"f-05","country":"in","kind":"spoken_number","typed":"azithral five hundred","expected":"azithral500"}
+{"id":"f-06","country":"in","kind":"partial_strip","typed":"DOLO 650 TAB","expected":"dolo650"}
+{"id":"f-07","country":"in","kind":"partial_strip","typed":"Dolo","expected":"dolo650"}
+{"id":"f-08","country":"in","kind":"devanagari","typed":"डोलो ६५०","expected":"dolo650"}
+{"id":"f-09","country":"in","kind":"devanagari","typed":"सिनारेस्ट","expected":"sinarest"}
+{"id":"f-10","country":"in","kind":"telugu","typed":"సినారెస్ట్","expected":"sinarest"}
+{"id":"f-11","country":"us","kind":"abbreviation","typed":"tylenol xs","expected":"tylenolextrastrength500"}
+{"id":"f-12","country":"us","kind":"ambiguous_family","typed":"Tylenol","expected":null}
+{"id":"f-13","country":"us","kind":"typo","typed":"Zyrtek 10","expected":"zyrtec10"}
+{"id":"f-14","country":"in","kind":"negative_control","typed":"Zzzfoo","expected":null}
+{"id":"f-15","country":"in","kind":"wrong_strength","typed":"Dolo 50","expected":null}

@@ -14,7 +14,7 @@
 
 | Ablation, 40 cases | Blind held-out v2, 40 cases | Tests |
 |---|---|---|
-| **40/40** vs **9/40** for a flat pairwise table ([`eval/RESULTS.md`](eval/RESULTS.md)) | **24/40**, **0/6 false alarms**; written blind, reported as-is ([`eval/HELDOUT-V2.md`](eval/HELDOUT-V2.md)) | **48 + 24** Python, **37** web (Vitest), all offline |
+| **40/40** vs **9/40** for a flat pairwise table ([`eval/RESULTS.md`](eval/RESULTS.md)) | **24/40**, **0/6 false alarms**; written blind, reported as-is ([`eval/HELDOUT-V2.md`](eval/HELDOUT-V2.md)); separate typo/spoken/Devanagari/Telugu name set: **14/15** ([`eval/RESULTS.md`](eval/RESULTS.md)), not part of the blind score |  **106 + 24** Python, **54** web (Vitest), all offline |
 
 ## Try it in 10 seconds
 

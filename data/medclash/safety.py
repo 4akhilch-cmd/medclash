@@ -12,6 +12,7 @@ says exactly the same thing:
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 SWAP_REFUSAL_MESSAGE = "Ask a pharmacist before changing anything in this cabinet"
@@ -60,3 +61,30 @@ def unknown_medicine_text(name: str, likely_ingredient: str | None = None, choic
     if likely_ingredient:
         text += f" It may contain {likely_ingredient} (the name includes that ingredient)."
     return text
+
+
+US_COUNTRY = "us"
+_PARACETAMOL_RE = re.compile(r"\bParacetamol\b(?! \(acetaminophen)")
+
+
+def localise_text(text: str, country: str) -> str:
+    """US readers know paracetamol as acetaminophen: rewrite display text only (keys and Cypher untouched)."""
+    if country.strip().lower() != US_COUNTRY:
+        return text
+    return _PARACETAMOL_RE.sub("Acetaminophen (paracetamol)", text)
+
+
+def localise_result(value: Any, country: str) -> Any:
+    """Apply `localise_text` to every string inside a result structure (dicts, lists, strings)."""
+    if isinstance(value, str):
+        return localise_text(value, country)
+    if isinstance(value, list):
+        return [localise_result(v, country) for v in value]
+    if isinstance(value, dict):
+        return {k: localise_result(v, country) for k, v in value.items()}
+    return value
+
+
+def country_from_db_path(path: str) -> str:
+    """`data/medclash-us.rl` -> "us"; anything else is the India pack ("in")."""
+    return US_COUNTRY if re.search(r"-us\.rl$", str(path).lower()) else "in"
