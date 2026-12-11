@@ -41,7 +41,8 @@ def package_release() -> dict:
 
     cypher_src = EXPORT_DIR / "medclash.cypher"
     cypher_dst = RELEASE_DIR / "medclash-india-graph.cypher"
-    shutil.copyfile(cypher_src, cypher_dst)
+    # Always ship LF line endings so size and SHA-256 match on every OS.
+    cypher_dst.write_bytes(cypher_src.read_bytes().replace(b"\r\n", b"\n"))
 
     csv_files: dict[str, dict] = {}
     for csv_src in sorted(CURATED_DIR.glob("*.csv")):
