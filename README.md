@@ -2,6 +2,8 @@
 
 **One graph for any family's medicine cabinet. Built on Relate.**
 
+**[▶ Try it live: medclash.vercel.app](https://medclash.vercel.app)** (no install, runs fully in your browser) · **Demo video:** VIDEO_URL · **[3-minute judge path](JUDGES.md)**
+
 ![MedClash: US Tylenol + NyQuil, then India Dolo 650 + Sinarest, as Relate graph paths](docs/img/hero.gif)
 
 **Hook.** In the US, Tylenol Extra Strength and NyQuil Severe Cold & Flu both contain acetaminophen, so a caregiver who treats a fever and a cold at once can double up without any strip warning them: CDC researchers estimate [78,414 US emergency-department visits a year](https://pubmed.ncbi.nlm.nih.gov/21565648/) for non-abuse-related acetaminophen overdoses (Budnitz et al., *Am J Prev Med* 2011; NEISS 2006-07, about 17% of them therapeutic misadventures), and the [FDA says](https://www.fda.gov/drugs/safe-use-over-counter-pain-relievers-and-fever-reducers/acetaminophen) not to use more than one acetaminophen-containing product at a time. India is the hardest case: one ingredient, hundreds of brands (**77 of 1,026** Indian brands in our data contain paracetamol), so **Dolo 650** + **Sinarest** reach **4,100 mg/day** against the [4,000 mg/day FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information), in a country where [49% of adults 60+ live with polypharmacy](https://pmc.ncbi.nlm.nih.gov/articles/PMC8173298/).
