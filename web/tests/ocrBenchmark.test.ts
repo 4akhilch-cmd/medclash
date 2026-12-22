@@ -65,7 +65,7 @@ describe('Real-world OCR benchmark over data/strips/open/ (38 labeled photos)', 
       const wasmBytes = fs.readFileSync(wasmPath);
       const medDb = bootNodeDb(wasmBytes);
 
-      const WORKER_COUNT = 4;
+      const WORKER_COUNT = 2;
       const workers = await Promise.all(
         Array.from({ length: WORKER_COUNT }, () =>
           createWorker('eng', 1, { langPath: tessdataDir, cacheMethod: 'none' })

@@ -52,7 +52,7 @@ export interface MedClashWorkerClient {
   searchBrands(query: string, limit?: number): Promise<SearchBrandsResult>;
   listPeople(): Promise<PersonItem[]>;
   proveGuardrails(): Promise<GuardrailProof>;
-  checkCabinet(brandKeys: string[], foodKeys: string[]): Promise<CheckCabinetResult>;
+  checkCabinet(brandKeys: string[], foodKeys: string[], person?: string): Promise<CheckCabinetResult>;
   buildDailyTimetable(personName: string, brandKeys: string[]): Promise<TimetableResult>;
   getNamedQueryPresets(): Promise<NamedQueryPreset[]>;
   runReadOnlyPlayground(
@@ -136,8 +136,8 @@ export function bootWorkerClient(
       searchBrands: (query, limit = 8) => call<SearchBrandsResult>('searchBrands', query, limit),
       listPeople: () => call<PersonItem[]>('listPeople'),
       proveGuardrails: () => call<GuardrailProof>('proveGuardrails'),
-      checkCabinet: (brandKeys, foodKeys) =>
-        call<CheckCabinetResult>('checkCabinet', brandKeys, foodKeys),
+      checkCabinet: (brandKeys, foodKeys, person) =>
+        call<CheckCabinetResult>('checkCabinet', brandKeys, foodKeys, person),
       buildDailyTimetable: (personName, brandKeys) =>
         call<TimetableResult>('buildDailyTimetable', personName, brandKeys),
       getNamedQueryPresets: () => call<NamedQueryPreset[]>('getNamedQueryPresets'),

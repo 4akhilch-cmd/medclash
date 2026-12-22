@@ -171,6 +171,8 @@ class MedClashTools:
         cypher = self._queries[query_name]
         expected = _extract_param_names(cypher)
         bound = {k: v for k, v in params.items() if k in expected}
+        if "person" in expected and "person" not in bound:
+            bound["person"] = ""
 
         t0 = time.perf_counter()
         db = self._get_db()
@@ -213,11 +215,17 @@ class MedClashTools:
         """Return all medicines taken by `person` (or the entire household if empty)."""
         return self._run_named_query("household_cabinet", {"person": person})
 
-    def duplicate_ingredient(self, brands: list[str]) -> list[dict[str, Any]]:
+    def duplicate_ingredient(
+        self, brands: list[str], person: str = ""
+    ) -> list[dict[str, Any]]:
         """Find duplicate active ingredients across cabinet brands."""
         if len(brands) < 2:
             return []
-        return self._run_named_query("duplicate_ingredient", {"brands": brands})
+        person_clean = (person or "").strip()
+        person_param = "" if person_clean.lower() == "custom" else person_clean
+        return self._run_named_query(
+            "duplicate_ingredient", {"brands": brands, "person": person_param}
+        )
 
     def same_class(self, brands: list[str]) -> list[dict[str, Any]]:
         """Find two different ingredients belonging to the same DrugClass."""
@@ -457,12 +465,13 @@ class MedClashTools:
         brands: list[str],
         foods: list[str] | None = None,
         candidate_brand: str | None = None,
+        person: str = "",
     ) -> dict[str, Any]:
         """Run all clash queries (4 core + optional blocked_escape) + safer_swap."""
         unique_brands = list(dict.fromkeys(brands))
         unique_foods = list(dict.fromkeys(foods or []))
 
-        duplicates = self.duplicate_ingredient(unique_brands)
+        duplicates = self.duplicate_ingredient(unique_brands, person=person)
         same_cls = self.same_class(unique_brands)
         enzymes = self.enzyme_clash(unique_brands, unique_foods)
         direct = self.direct_interaction(unique_brands)

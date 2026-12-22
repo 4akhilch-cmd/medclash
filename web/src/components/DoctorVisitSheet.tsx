@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, ClipboardList, Copy, Printer, Share2, ShieldAlert, X } from 'lucide-react';
 import { buildDoctorQuestions, buildWhatsAppSummary, formatPathText } from '../doctorSheet';
 import { STRINGS, localizeClash, type Lang } from '../i18n';
+import { uncheckedPairs } from '../pairMatrix';
 import { TIMETABLE_SLOTS } from '../timetable';
 import type {
   BrandSummary,
@@ -11,6 +12,7 @@ import type {
   TimetableResult,
 } from '../types';
 import { ShareCardPanel } from './ShareCardModal';
+import { SheetGapsSection } from './SheetGapsSection';
 
 interface DoctorVisitSheetProps {
   personName: string;
@@ -272,6 +274,8 @@ export function DoctorVisitSheet({
                   </div>
                 )}
               </section>
+
+              <SheetGapsSection gaps={uncheckedPairs(brands, clashes)} lang={lang} />
 
               {timingNotes.length > 0 && (
                 <section className="sheet-section" data-testid="sheet-timing-notes">

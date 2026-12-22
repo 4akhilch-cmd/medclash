@@ -16,9 +16,11 @@ tylenolcoldmultisymptom,phenylephrine,5
 tylenolcoldmultisymptom,dextromethorphan,10
 nyquilcoldflu,paracetamol,325
 nyquilcoldflu,dextromethorphan,15
+nyquilcoldflu,doxylamine,6.25
 nyquilseverecoldflu,paracetamol,325
 nyquilseverecoldflu,phenylephrine,5
 nyquilseverecoldflu,dextromethorphan,10
+nyquilseverecoldflu,doxylamine,6.25
 dayquilcoldflu,paracetamol,325
 dayquilcoldflu,phenylephrine,5
 dayquilcoldflu,dextromethorphan,10

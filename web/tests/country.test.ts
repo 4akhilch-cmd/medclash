@@ -74,11 +74,13 @@ describe('country switch loads that pack', () => {
 
   it('has the new hero line and country strings in en/hi/te', () => {
     expect(STRINGS.en.heroHeadline).toBe(
-      "One graph for any family's medicine cabinet. Built on Relate."
+      "Catch the double dose hiding in your family's medicine cabinet."
     );
     for (const lang of ['en', 'hi', 'te'] as const) {
       expect(STRINGS[lang].countryLabel.length).toBeGreaterThan(1);
       expect(STRINGS[lang].tourStep3Title.length).toBeGreaterThan(5);
+      expect(STRINGS[lang].heroProofDetail).toMatch(/36.*26/);
+      expect(STRINGS[lang].heroProofScore).toBe('37/40');
     }
     expect(STRINGS.en.tourStep3Title).toBe('Now the hardest case: one ingredient, hundreds of brands');
   });
@@ -87,17 +89,17 @@ describe('country switch loads that pack', () => {
 describe('headline duplicate cards show the daily total at household doses', () => {
   const inDb = bootNodeDb(wasmBytes, undefined, 'in');
   const usDb = bootNodeDb(wasmBytes, undefined, 'us');
-  const dupDetail = (db: ReturnType<typeof bootNodeDb>, keys: string[]) =>
-    db.checkCabinet(keys, []).clashes.find((c) => c.type === 'duplicate_ingredient')?.detail ?? '';
+  const dupDetail = (db: ReturnType<typeof bootNodeDb>, keys: string[], person?: string) =>
+    db.checkCabinet(keys, [], person).clashes.find((c) => c.type === 'duplicate_ingredient')?.detail ?? '';
 
   it('US Mom: Tylenol Extra Strength + NyQuil = 4,300 mg/day, over the 4,000 mg max', () => {
-    const d = dupDetail(usDb, ['tylenolextrastrength500', 'nyquilseverecoldflu']);
+    const d = dupDetail(usDb, ['tylenolextrastrength500', 'nyquilseverecoldflu'], 'Mom');
     expect(d).toContain('4,300 mg/day');
     expect(d).toContain('OVER');
   });
 
   it('India Mom: Dolo 650 + Sinarest = 4,100 mg/day, over the 4,000 mg max', () => {
-    const d = dupDetail(inDb, ['dolo650', 'sinarest']);
+    const d = dupDetail(inDb, ['dolo650', 'sinarest'], 'Mom');
     expect(d).toContain('4,100 mg/day');
     expect(d).toContain('OVER');
   });

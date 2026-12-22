@@ -1,14 +1,50 @@
-// Hero strip with the headline, tagline and the "Try 3-step demo" button.
+// Hero strip: headline, tagline, the headline benchmark result and the "Try 3-step demo" button.
 import { Play } from 'lucide-react';
 import type { UiStrings } from '../i18n';
+
+const RESULTS_URL = 'https://github.com/4akhilch-cmd/medclash/blob/main/eval/LLM-BASELINE.md';
 
 interface HeroStripProps {
   t: UiStrings;
   showDemoButton: boolean;
   onStartTour: () => void;
+  /** True once the recorded benchmark has loaded; the pill then opens the comparison instead of linking out. */
+  hasBenchmark?: boolean;
+  compareOpen?: boolean;
+  onToggleCompare?: () => void;
 }
 
-export function HeroStrip({ t, showDemoButton, onStartTour }: HeroStripProps) {
+function ProofContent({ score, detail }: { score: string; detail: string }) {
+  return (
+    <>
+      <strong className="hero-proof-score">{score}</strong>
+      <span className="hero-proof-detail">{detail}</span>
+    </>
+  );
+}
+
+function HeroProof({ t, hasBenchmark, compareOpen, onToggleCompare }: Omit<HeroStripProps, 'showDemoButton' | 'onStartTour'>) {
+  if (hasBenchmark && onToggleCompare) {
+    return (
+      <button
+        type="button"
+        className="hero-proof"
+        data-testid="ai-vs-graph-btn"
+        aria-expanded={Boolean(compareOpen)}
+        onClick={onToggleCompare}
+      >
+        <ProofContent score={t.heroProofScore} detail={t.heroProofDetail} />
+      </button>
+    );
+  }
+  return (
+    <a className="hero-proof" data-testid="hero-proof" href={RESULTS_URL} target="_blank" rel="noopener noreferrer">
+      <ProofContent score={t.heroProofScore} detail={t.heroProofDetail} />
+    </a>
+  );
+}
+
+export function HeroStrip({ t, showDemoButton, onStartTour, ...proof }: HeroStripProps) {
   return (
     <section className="hero-strip" aria-label="Introduction">
       <div className="hero-inner">
@@ -18,12 +54,15 @@ export function HeroStrip({ t, showDemoButton, onStartTour }: HeroStripProps) {
             {t.heroTagline}
           </p>
         </div>
-        {showDemoButton && (
-          <button type="button" className="hero-demo-btn" data-testid="try-demo-btn" onClick={onStartTour}>
-            <Play size={14} aria-hidden="true" />
-            <span>{t.tryDemoBtn}</span>
-          </button>
-        )}
+        <div className="hero-actions">
+          <HeroProof t={t} {...proof} />
+          {showDemoButton && (
+            <button type="button" className="hero-demo-btn" data-testid="try-demo-btn" onClick={onStartTour}>
+              <Play size={14} aria-hidden="true" />
+              <span>{t.tryDemoBtn}</span>
+            </button>
+          )}
+        </div>
       </div>
     </section>
   );

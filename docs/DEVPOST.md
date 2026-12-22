@@ -9,9 +9,9 @@ One graph for any family's medicine cabinet. Built on Relate.
 
 ## Inspiration
 
-Treat a fever with **Tylenol Extra Strength** and a cold with **NyQuil Severe Cold & Flu** and you have taken acetaminophen twice, with nothing on either box connecting the two. This is a global problem, and in the US it is measured: CDC researchers estimated [78,414 emergency-department visits a year](https://pubmed.ncbi.nlm.nih.gov/21565648/) for non-abuse-related overdoses of acetaminophen-containing products (Budnitz et al., *Am J Prev Med* 2011; NEISS 2006-07; about 17% were therapeutic misadventures), and the [FDA's consumer guidance](https://www.fda.gov/drugs/safe-use-over-counter-pain-relievers-and-fever-reducers/acetaminophen) says not to use more than one acetaminophen-containing product at a time.
+Treat a fever with **Tylenol Extra Strength** and a cold with **NyQuil Severe Cold & Flu** and you have taken acetaminophen twice. The warning is in the small print, and it only helps if you know both products contain it. This is a global problem, and in the US it is measured: CDC researchers estimated [78,414 emergency-department visits a year](https://pubmed.ncbi.nlm.nih.gov/21565648/) for non-abuse-related overdoses of acetaminophen-containing products (Budnitz et al., *Am J Prev Med* 2011; NEISS 2006-07; most were self-harm; about 17%, roughly 13,000 a year, were medicine-taking mistakes), and the [FDA's consumer guidance](https://www.fda.gov/drugs/safe-use-over-counter-pain-relievers-and-fever-reducers/acetaminophen) says not to use more than one acetaminophen-containing product at a time.
 
-India is the hardest, deepest case. One ingredient is sold under hundreds of brand names: in our curated data **77 of 1,026 Indian brands** contain Paracetamol, so **Dolo 650** (4x daily) and **Sinarest** (3x daily) reach **4,100 mg/day**, above the [4,000 mg/day FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information). A national meta-analysis of adults aged 60+ found [49% polypharmacy, 31% hyperpolypharmacy and 28% potentially inappropriate medication use](https://pmc.ncbi.nlm.nih.gov/articles/PMC8173298/); [53.57% self-medicate](https://pmc.ncbi.nlm.nih.gov/articles/PMC7579319/); and CDSCO has repeatedly banned irrational fixed-dose combinations ([344 in 2016, 328 in 2018, 156 more in August 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11970505/)).
+India is the hardest, deepest case. One ingredient is sold under many brand names: in our data **77 of 1,026 Indian brands** contain Paracetamol, so **Dolo 650** (4x daily) and **Sinarest** (3x daily) reach **4,100 mg/day**, above the [4,000 mg/day FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information). A meta-analysis of studies of Indian adults aged 60+, many of them hospital patients, found [49% polypharmacy, 31% hyperpolypharmacy and 28% potentially inappropriate medication use](https://pmc.ncbi.nlm.nih.gov/articles/PMC8173298/); [53.57% self-medicate](https://pmc.ncbi.nlm.nih.gov/articles/PMC7579319/); and CDSCO has repeatedly banned irrational fixed-dose combinations ([344 in 2016, 328 in 2018, 156 more in August 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11970505/)).
 
 Flat pairwise tables miss brand aliases, multi-ingredient combinations and liver-enzyme pathways. A property graph (`Brand -> Ingredient -> Enzyme / DrugClass / Food`) matches the real pharmacology, so one design serves any country: only the brand layer changes.
 
@@ -19,9 +19,9 @@ Flat pairwise tables miss brand aliases, multi-ingredient combinations and liver
 
 ## What it does
 
-MedClash turns a family's medicine box into a property graph on **Relate by Neo4j**, with one **country switch (India / United States)**, one shared set of **12 parameterised Cypher queries**, and three zero-key surfaces:
+MedClash turns a family's medicine box into a property graph on **Relate by Neo4j**, with one **country switch (India / United States)**, one shared set of **12 parameterised Cypher queries**, and three surfaces:
 
-1. **Zero-backend browser app (`@relate/relate-wasm` + OPFS).** Search brands with typo tolerance (`Bruffen`, `Doloo`) or scan strips offline (Tesseract.js OCR). Clashes appear as interactive paths with **hop-by-hop path playback**: duplicate ingredient (with daily mg sum), same class, CYP450 enzyme clashes (drugs and foods), direct interactions, `blocked_escape`, and `SPACE_APART` dose spacing plus a daily timetable. **Show Cypher**, **Why a graph?** (flat table vs graph on the same cabinet), a read-only **Cypher Playground**, **Apply swap** on `NOT EXISTS`-verified alternatives, English / Hindi / Telugu, and a Doctor Visit Sheet (print or WhatsApp text).
+1. **Browser app (the graph runs with no backend; `@relate/relate-wasm` + OPFS).** Search brands with typo tolerance (`Bruffen`, `Doloo`) or scan strips offline (Tesseract.js OCR). Clashes appear as interactive paths with **hop-by-hop path playback**: duplicate ingredient (with daily mg sum), same class, CYP450 enzyme clashes (drugs and foods), direct interactions, `blocked_escape`, and `SPACE_APART` dose spacing plus a daily timetable. **Show Cypher**, **Why a graph?** (flat table vs graph on the same cabinet), a read-only **Cypher Playground**, **Apply swap** on `NOT EXISTS`-verified alternatives, English / Hindi / Telugu, and a Doctor Visit Sheet (print or WhatsApp text).
 2. **Grounded caregiver assistant (`agent/ask.py`) + Relate MCP.** Runs offline by default; calls only named queries, refuses to guess on unknown brands, quotes the exact path and source, and records household updates (`"Mom started Crocin Cold & Flu"`) as ACID `TAKES` edges.
 3. **Python CLI and Neo4j bridge.** `python -m medclash [--country us] household Mom`, `spacing`, `timetable`, `--toon` output, `relate serve` over HTTP/Bolt/MCP, and push/pull to Neo4j (`docs/NEO4J.md`).
 
@@ -63,10 +63,11 @@ Full feature-by-feature proof with commands: `docs/RELATE.md`.
 
 ## Accomplishments we're proud of
 
-- **40/40 vs 9/40:** all 40 ablation cases pass on the graph (34/34 clashes caught, 0 false alarms, 30/30 traps) vs a flat pairwise table (`eval/RESULTS.md`).
-- **Blind held-out v2: 24/40 (60%), 0/6 false alarms**, flat table 13/40. It scored 20/40 on its first run; the gain came from general brand coverage and a data audit, not from the cases (`eval/HELDOUT-V2.md`). Held-out v1 (30 cases) is now a development set (30/30 after data fixes) and we do not present it as generalisation.
-- **130 Python tests (106 + 24) and 54 web tests** pass offline; 0 serious/critical axe issues in the browser a11y suite.
-- One graph, two countries, three surfaces, zero keys.
+- **We tested against plain Gemini and published a result that did not flatter us:** on the blind set the AI alone scored 36/40, our graph 26/40, both together 37/40 (`eval/LLM-BASELINE.md`).
+- **Our own 40 cases:** 40/40 for the graph (34/34 clashes, 0 false alarms) vs 9/40 for a flat pairwise table. These cases were also used while building the rules (`eval/RESULTS.md`).
+- **Blind held-out v2: 26/40 (65%), 0/6 false alarms**, flat table 13/40. It scored 20/40 on its first run; the gain came from general brand coverage and a data audit, not from the cases (`eval/HELDOUT-V2.md`). Held-out v1 (30 cases) is now a development set (30/30 after data fixes) and we do not present it as generalisation.
+- **148 Python tests (124 + 24) and 176 web tests** run offline; 0 serious/critical axe issues in the browser a11y suite.
+- One graph, two countries, three surfaces.
 
 ---
 
@@ -74,7 +75,7 @@ Full feature-by-feature proof with commands: `docs/RELATE.md`.
 
 - A shared knowledge layer plus a thin per-country brand layer is what makes "any country" cheap: the US pack reused every query unchanged.
 - Engine-native guards (`db.classify`, `CREATE GRAPH TYPE`) beat regexes and hand-written validation.
-- Reporting a modest blind score (24/40) is more useful than a tuned 100%; the misses are brands missing from the data, not rule failures.
+- Reporting a modest blind score (26/40) is more useful than a tuned 100%; the misses are brands missing from the data, not rule failures.
 
 ---
 

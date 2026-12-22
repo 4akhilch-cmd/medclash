@@ -248,3 +248,61 @@ Each sampled edge was independently cross-checked against a **second public regu
 | 28 | FOOD | `caffeine + ciprofloxacin` | DailyMed (ciprofloxacin) | FDA CYP Table (CYP1A2 strong inhibitor) & UK EMC SmPC | **CONFIRMED** | Ciprofloxacin strongly inhibits CYP1A2, reducing caffeine clearance and increasing CNS/cardiac stimulation. |
 | 29 | DDI | `warfarin + ciprofloxacin` | DailyMed (ciprofloxacin) | UK EMC Ciproxin SmPC / BNF | **CONFIRMED** | Ciprofloxacin enhances warfarin anticoagulation via CYP1A2 inhibition and gut flora alteration. |
 | 30 | DDI | `allopurinol + warfarin` | DailyMed (allopurinol) | UK EMC Zyloric SmPC / BNF | **CONFIRMED** | Allopurinol can inhibit hepatic coumarin metabolism and prolong prothrombin time (INR). |
+
+---
+
+## 6. FDA Label Coverage Expansion, Link Fixes & US NyQuil Audit (22 Dec 2026)
+
+### Before / After Counts per Pack
+
+| Metric | India Before | India After | US Before | US After |
+|---|---:|---:|---:|---:|
+| Total nodes | 1,233 | **1,233** | 848 | **848** |
+| Total relationships | 1,861 | **1,911** | 1,203 | **1,255** |
+| `CONTAINS` edges | 1,453 | **1,453** | 794 | **796** |
+| `INTERACTS_WITH` (drug–drug + food–drug) | 139 (128 + 11) | **187 (174 + 13)** | 139 (128 + 11) | **187 (174 + 13)** |
+| `METABOLIZED_BY` / `INHIBITS` / `INDUCES` | 62 / 18 / 8 | **63 / 18 / 8** | 62 / 18 / 8 | **63 / 18 / 8** |
+| `SPACE_APART` edges | 13 | **14** | 13 | **14** |
+| Ingredients with DDI / enzyme / spacing edge | 81 / 113 | **96 / 113** | 81 / 113 | **96 / 113** |
+| Brands with ≥1 uncovered ingredient ("not enough data") | **371 / 1,026** (36.2%) | **170 / 1,026** (16.6%) | **137 / 641** (21.4%) | **61 / 641** (9.5%) |
+
+### Dead Link, Source Accuracy & Composition Fixes
+
+- **5 dead FDA URLs replaced** with verified HTTP 200 pages:
+  1. `aspirin + ibuprofen` (`interactions.csv`): replaced 404 FDA URL with `https://www.fda.gov/drugs/postmarket-drug-safety-information-patients-and-providers/information-about-taking-ibuprofen-and-aspirin-together`.
+  2. `omeprazole + clopidogrel`, `esomeprazole + clopidogrel` (`interactions.csv`), and `esomeprazole INHIBITS CYP2C19` (`enzymes.csv`): replaced 404 Plavix Safety Communication URL with DailyMed Plavix label `https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=de8b0b67-eb25-4684-83b5-7ad785314227` (Section 5.1 explicitly states to avoid omeprazole and esomeprazole).
+  3. `alcohol + ibuprofen` (`food_interactions.csv`): replaced 404 NSAID Safety Communication URL with DailyMed OTC Ibuprofen label `https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00653b7c-7099-487e-9a01-e89781c21323` (stomach bleeding warning for 3+ alcoholic drinks/day).
+  4. `tramadol + alprazolam` (`interactions.csv`): replaced 404 opioid/benzodiazepine URL with DailyMed Tramadol HCl label `https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=004de5a4-80f8-4040-a6ea-be5e99352a36` (Boxed Warning for opioids + benzodiazepines).
+  5. `tramadol + gabapentin` / `tramadol + pregabalin` (`interactions.csv`): replaced 404 gabapentinoid URL with DailyMed Gabapentin (`setid=01b810b7-f4c8-4412-bbc5-b9220d8770d8`) and Pregabalin (`setid=0101cd1f-4a95-40e9-86a8-ccde8d656e3d`) labels (Section 5 CNS/respiratory depression with opioids).
+- **Source & schema hygiene fixes:**
+  - `clarithromycin + domperidone` (`interactions.csv`): relabeled `evidence_level` from `FDA Boxed Warning / Contraindicated` to `EMA / MHRA / UK EMC SmPC` to match its EMA source URL.
+  - `omeprazole INHIBITS CYP2C19` (`enzymes.csv`): updated source URL to FDA's *Examples of Drugs that Interact with CYP Enzymes* page (`healthcare-professionals-fdas-examples-drugs-interact-cyp-enzymes-and-transporter-systems`), which lists omeprazole as a weak CYP2C19 inhibitor.
+  - Repaired swapped columns on `dextromethorphan METABOLIZED_BY CYP2D6` in `enzymes.csv` (was silently dropped by `build.py`). Removed malformed `loratadine` CYP3A4 row because OTC FDA loratadine labels do not list CYP3A4 metabolism.
+- **US NyQuil composition fix (`data/packs/us/contains.csv`):**
+  - Added missing `doxylamine,6.25` mg per caplet/liquicap to `nyquilseverecoldflu` (DailyMed `setid=724d0889-5ba5-3125-e053-2a91aa0a92c1`: Acetaminophen 325 mg, Dextromethorphan HBr 10 mg, Doxylamine succinate 6.25 mg, Phenylephrine HCl 5 mg) and `nyquilcoldflu` (DailyMed `setid=330d42da-5041-3059-e063-6394a90a2d55` / `03ae7b9a-cf91-0e8c-e063-6394a90aac08`: 6.25 mg per single unit / 12.5 mg per 2-unit dose). US Mom household remains unchanged at 4,300 mg/day paracetamol; `NyQuil + Unisom SleepTabs` now flags duplicate doxylamine.
+
+### Newly Added FDA-Label-Cited Edges (15 Ingredients + Fexofenadine Food Interaction)
+
+All edges below were extracted directly from openFDA/DailyMed labels verified at HTTP 200:
+- `metformin` (`setid=056072d8-6228-4914-831d-ee7c0661b742`, `079c828c-148f-45b9-966e-d8906043b2a2`): `+ glimepiride`, `+ gliclazide` (hypoglycemia), `+ trimethoprim` (OCT2 clearance inhibition).
+- `olmesartan` (`setid=04f0107b-4194-4412-9ebb-3219da5a9ac9`): `+ spironolactone`, `+ ibuprofen/diclofenac/naproxen/meloxicam`, `+ ramipril/enalapril/lisinopril` (dual RAS blockade), `+ lithium`.
+- `chlorthalidone` (`setid=01065eda-7515-46bc-b858-a062c3aa35bd`, Lithium `01c4facd-ed79-4078-ba33-2044de372d0f`): `+ digoxin` (hypokalemia), `+ lithium` (reduced renal clearance).
+- `amoxycillin` (`setid=039d2677-b04f-436c-e063-6294a90ac519`): `+ warfarin` (elevated INR), `+ allopurinol` (increased rash risk).
+- `azithromycin` (`setid=0c926669-62b2-4ad3-8289-173c5818a9c1`, Digoxin `0a88434e-4a1b-4ade-a51e-38145e22a232`): `+ warfarin`, `+ digoxin`, `+ colchicine`.
+- `atenolol` (`setid=0fadc652-b075-46ec-ae05-beaf7d91ae13`): `+ amiodarone` (additive bradycardia/heart block), `+ digoxin` (AV conduction/bradycardia).
+- `dapagliflozin` (`setid=01f90c94-71cb-4a1f-81ff-8004b850529b`): `+ glimepiride`, `+ gliclazide` (hypoglycemia), `+ lithium` (lower serum lithium).
+- `famotidine`, `cefpodoxime`, `cefuroxime` (`setid=2af8f061-c0e1-3a1c-e054-00144ff8d46c`, `1b405104-650b-c8e3-e063-6294a90a9e8a`): `cefuroxime + famotidine/omeprazole/pantoprazole/rabeprazole/esomeprazole`, `cefpodoxime + famotidine` (reduced gastric-pH absorption), plus `SPACE_APART` `cefuroxime <-> calciumcarbonate` (2h per Section 7.1 short-acting antacids).
+- `cefixime` (`setid=6f1df975-f825-4301-87da-d7eba56a6890`): `+ carbamazepine` (elevated carbamazepine levels), `+ warfarin` (elevated INR).
+- `empagliflozin` (`setid=334f1b3d-5670-6685-e063-6294a90a7e47`): `+ furosemide/hydrochlorothiazide/chlorthalidone` (volume depletion), `+ glimepiride/gliclazide` (hypoglycemia), `+ lithium` (lower serum lithium).
+- `trimethoprim` (`setid=079c828c-148f-45b9-966e-d8906043b2a2`, Digoxin `0a88434e-4a1b-4ade-a51e-38145e22a232`): `+ metformin` (OCT2), `+ digoxin` (+22–28%), `+ pioglitazone` (CYP2C8), `+ lisinopril/ramipril` (hyperkalemia in older adults).
+- `dicyclomine` (`setid=0590c805-537e-46d3-9500-f4942c1df2ea`): `+ amitriptyline`, `+ alprazolam`, `+ diphenhydramine` (additive anticholinergic effects).
+- `doxylamine` (`setid=005b5ad8-d762-46b5-a7a5-e0ff11ba936a`): `+ alprazolam` (sedative/tranquilizer CNS depression), plus `alcohol + doxylamine` in `food_interactions.csv`.
+- `fexofenadine` (`setid=0a3d4d1f-a99f-4d0a-bb28-b2409a9e073a` & FDA Grapefruit Juice Consumer Update): added `grapefruitjuice + fexofenadine` to `food_interactions.csv`.
+
+### Remaining Uncovered Ingredients (17) & Doubtful / Nuanced Entries
+
+- **Left as "not enough data" — FDA label states no clinically significant interaction with modeled ingredients (7):** `cetirizine` (26 brands), `levocetirizine` (17), `phenylephrine` (32; MAOIs only, none in graph), `pseudoephedrine` (12; MAOIs only), `loratadine` (9; OTC label states none), `guaifenesin` (6; states none), `fexofenadine` (33; grapefruit juice modeled in `food_interactions.csv`, no numeric spacing hours stated and Al/Mg antacids / erythromycin / ketoconazole not modeled).
+- **Left as "not enough data" — no US FDA label (9):** `cilnidipine` (24 IN), `vildagliptin` (20 IN), `teneligliptin` (18 IN), `ornidazole` (4 IN), `levosulpiride` (4 IN), `thiocolchicoside` (2 IN), `itopride` (2 IN), `ranitidine` (1 IN, withdrawn in US), `propyphenazone` (1 IN).
+- **Doubtful / nuanced entry — `clavulanicacid` (31 brands: 25 IN, 6 US):** Co-formulated exclusively with `amoxycillin` (e.g., Augmentin). While the combo label header mentions oral anticoagulants, Section 7.2 explicitly attributes INR prolongation to amoxicillin and Section 7.3 states there are no concurrent allopurinol data for the combination. Left `clavulanicacid` without duplicate edges to avoid double-firing on Augmentin + Warfarin and over-attributing interactions to clavulanic acid.
+- **Doubtful / nuanced entry — `cefuroxime <-> calciumcarbonate` (2h spacing):** Section 7.1 specifies "at least 1 hour before or 2 hours after administration of short-acting antacids"; calcium carbonate (Tums/Shelcal) is a short-acting antacid, so 2h is conservative and label-grounded.
+- **Doubtful / nuanced entry — `trimethoprim + lisinopril/ramipril`:** FDA label cites 3 literature cases of hyperkalemia in elderly patients with trimethoprim-sulfamethoxazole + ACE inhibitors; kept as `moderate` with explicit elderly/potassium-monitoring wording.

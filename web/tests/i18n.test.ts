@@ -9,10 +9,13 @@ describe('i18n translations (English / Hindi / Telugu)', () => {
       const s = STRINGS[lang];
       expect(s.disclaimerStrong.length).toBeGreaterThan(8);
       expect(s.disclaimerRest.length).toBeGreaterThan(15);
+      expect(s.sampleHouseholdNote.length).toBeGreaterThan(15);
       expect(s.noClashTitle.length).toBeGreaterThan(8);
       expect(/\bsafe\b/i.test(s.noClashTitle)).toBe(false);
       expect(/\bsafe\b/i.test(s.noClashNote)).toBe(false);
     }
+    expect(STRINGS.en.sampleHouseholdNote).toMatch(/sample/i);
+    expect(STRINGS.en.sampleHouseholdNote).toMatch(/not real people/i);
   });
 
   it('localizes clash explanations while keeping brand and ingredient names intact', () => {
@@ -66,7 +69,7 @@ describe('i18n translations (English / Hindi / Telugu)', () => {
     expect(localizeSwapReason(sampleSwap, 'te')).toContain('Rosuvas 10');
 
     // Judge 4 checks: 5 clash rules, "in our data" swapBadge, blocked_escape HI/TE
-    expect(STRINGS.en.noClashBody(2, 0)).toContain('all 5 multi-hop');
+    expect(STRINGS.en.noClashBody(2, 0)).toContain('all 5 clash rules');
     expect(STRINGS.hi.noClashBody(2, 0)).toContain('सभी 5');
     expect(STRINGS.te.noClashBody(2, 0)).toContain('మొత్తం 5');
     expect(STRINGS.en.swapBadge).toContain('in our data');

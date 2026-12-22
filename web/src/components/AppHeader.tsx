@@ -1,5 +1,7 @@
-// App header: brand mark, country and language pickers, large-text and Under-the-hood toggles, engine pill.
-import { Cpu, Globe, Languages, Network, Type } from 'lucide-react';
+// App header: brand mark plus the settings (country, language, large text, Under the hood).
+// On small screens the settings fold behind one button.
+import { Cpu, Globe, Languages, Network, Settings2, Type, WifiOff } from 'lucide-react';
+import { useId, useState } from 'react';
 import type { StorageMode } from '../appTypes';
 import { LANG_OPTIONS, type Lang, type UiStrings } from '../i18n';
 import type { CountryCode } from '../types';
@@ -26,8 +28,49 @@ function enginePillTitle(t: UiStrings, db: MedClashWorkerClient | null, storageM
   return `${t.localEnginePill} · ${nodes} nodes · ${relationships} edges in ${loadMs} ms · ${storage} (${cypherSource})`;
 }
 
+function LocaleSelects(p: AppHeaderProps) {
+  const { t, db } = p;
+  return (
+    <>
+      <label className="lang-select-wrap country-select-wrap">
+        <Globe size={14} className="lang-icon" aria-hidden="true" />
+        <select
+          className="lang-select"
+          aria-label={t.countryLabel}
+          data-testid="country-select"
+          value={p.country}
+          disabled={!db}
+          onChange={(e) => p.onCountryChange(e.target.value as CountryCode)}
+        >
+          <option value="in">{t.countryIn}</option>
+          <option value="us">{t.countryUs}</option>
+        </select>
+      </label>
+
+      <label className="lang-select-wrap">
+        <Languages size={14} className="lang-icon" aria-hidden="true" />
+        <select
+          className="lang-select"
+          aria-label="Language"
+          data-testid="lang-select"
+          value={p.lang}
+          onChange={(e) => p.onLangChange(e.target.value as Lang)}
+        >
+          {LANG_OPTIONS.map((opt) => (
+            <option key={opt.code} value={opt.code}>
+              {opt.nativeLabel}
+            </option>
+          ))}
+        </select>
+      </label>
+    </>
+  );
+}
+
 export function AppHeader(p: AppHeaderProps) {
   const { t, db, storageMode } = p;
+  const settingsId = useId();
+  const [settingsOpen, setSettingsOpen] = useState(false);
   return (
     <header className="app-header">
       <div className="header-inner">
@@ -41,38 +84,20 @@ export function AppHeader(p: AppHeaderProps) {
           </div>
         </div>
 
-        <div className="header-right-controls">
-          <label className="lang-select-wrap country-select-wrap">
-            <Globe size={14} className="lang-icon" aria-hidden="true" />
-            <select
-              className="lang-select"
-              aria-label={t.countryLabel}
-              data-testid="country-select"
-              value={p.country}
-              disabled={!db}
-              onChange={(e) => p.onCountryChange(e.target.value as CountryCode)}
-            >
-              <option value="in">{t.countryIn}</option>
-              <option value="us">{t.countryUs}</option>
-            </select>
-          </label>
+        <button
+          type="button"
+          className="settings-toggle"
+          data-testid="settings-toggle"
+          aria-expanded={settingsOpen}
+          aria-controls={settingsId}
+          onClick={() => setSettingsOpen((v) => !v)}
+        >
+          <Settings2 size={18} aria-hidden="true" />
+          {t.settingsBtn}
+        </button>
 
-          <label className="lang-select-wrap">
-            <Languages size={14} className="lang-icon" aria-hidden="true" />
-            <select
-              className="lang-select"
-              aria-label="Language"
-              data-testid="lang-select"
-              value={p.lang}
-              onChange={(e) => p.onLangChange(e.target.value as Lang)}
-            >
-              {LANG_OPTIONS.map((opt) => (
-                <option key={opt.code} value={opt.code}>
-                  {opt.nativeLabel}
-                </option>
-              ))}
-            </select>
-          </label>
+        <div id={settingsId} className={`header-right-controls ${settingsOpen ? 'is-open' : ''}`}>
+          <LocaleSelects {...p} />
 
           <label
             className={`elder-mode-btn ${p.elderMode ? 'is-active' : ''}`}
@@ -95,11 +120,10 @@ export function AppHeader(p: AppHeaderProps) {
             className={`elder-mode-btn ${p.judgeMode ? 'is-active' : ''}`}
             aria-pressed={p.judgeMode}
             data-testid="under-the-hood-btn"
-            title="Show the Relate features behind this app, with live demos"
             onClick={p.onToggleJudgeMode}
           >
             <Cpu size={14} aria-hidden="true" />
-            <span>Under the hood</span>
+            <span>{t.underTheHood}</span>
           </button>
 
           <div className="engine-telemetry">
@@ -107,10 +131,10 @@ export function AppHeader(p: AppHeaderProps) {
               className={`telemetry-pill ${storageMode === 'opfs' ? 'telemetry-opfs' : ''}`}
               data-testid="storage-mode-pill"
               data-storage-mode={storageMode}
-              title={enginePillTitle(t, db, storageMode)}
+              title={p.judgeMode ? enginePillTitle(t, db, storageMode) : undefined}
             >
-              <Cpu size={13} aria-hidden="true" />
-              {db ? `Relate WASM · ${db.stats.nodes} nodes` : t.localEnginePill}
+              <WifiOff size={13} aria-hidden="true" />
+              {p.judgeMode && db ? t.engineReadyPill(db.stats.nodes) : t.worksOffline}
             </span>
           </div>
         </div>

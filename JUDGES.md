@@ -1,8 +1,8 @@
 # MedClash: Judge Guide (3-Minute Path)
 
-**One graph for any family's medicine cabinet. Built on Relate.**
+**AI proposes, the graph proves: an AI second opinion on a family's medicines, checked against a graph you can inspect.**
 
-**Live app (`@relate/relate-wasm`, zero install):** **[medclash.vercel.app](https://medclash.vercel.app)** · **Demo video:** `VIDEO_URL`
+**Live app (`@relate/relate-wasm`, zero install):** **[medclash.vercel.app](https://medclash.vercel.app)** · **Demo video:** coming soon
 
 **See the Relate features live:** press **Under the hood** in the app header (or open [medclash.vercel.app/?judge=1](https://medclash.vercel.app/?judge=1)): one-click demos of the WASM store, multi-hop paths, NOT EXISTS swaps, hybrid search, the read-only playground, and *Try to break it* (the graph type rejects a malformed node; `db.classify()` flags a DELETE as a write before it runs).
 
@@ -14,11 +14,11 @@
 
 ## The 3-minute path
 
-1. **Open the live app** (**[medclash.vercel.app](https://medclash.vercel.app)**). It loads a Relate graph into your browser with WebAssembly: no backend, no keys. The header shows one compact `Relate WASM` status pill.
-2. **US example (about 30 s).** The country switch defaults to your locale; pick **United States**, preset **Mom** (`Tylenol Extra Strength 500` + `NyQuil Severe Cold & Flu`). The duplicate-ingredient card shows `NyQuil -[CONTAINS]-> Paracetamol <-[CONTAINS]- Tylenol` with a 4,300 mg/day sum at label doses (over the 4,000 mg adult limit, so MAJOR) and the FDA source. Acetaminophen overdose is a real US problem: [CDC researchers estimate 78,414 ED visits a year](https://pubmed.ncbi.nlm.nih.gov/21565648/) for non-abuse-related overdoses.
-3. **Switch to India (about 30 s), the hardest case.** Preset **Mom** (`Dolo 650`, `Sinarest`, `Pan 40`): one ingredient, hundreds of brands (77 of 1,026 Indian brands contain paracetamol), **4,100 mg/day** vs the 4,000 mg/day [FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information). Try **Grandpa** for the dual-NSAID path and the NSAID + ARB + diuretic "triple whammy", and type `Bruffen` or `Doloo` to see typo-tolerant fulltext + vector search.
+1. **Open the live app** (**[medclash.vercel.app](https://medclash.vercel.app)**). It loads a Relate graph into your browser with WebAssembly; no account or key needed. The header shows one compact `Relate WASM` status pill.
+2. **US example (about 30 s).** The country switch defaults to your locale; pick **United States**, preset **Mom** (`Tylenol Extra Strength 500` + `NyQuil Severe Cold & Flu`). The duplicate-ingredient card shows `NyQuil -[CONTAINS]-> Paracetamol <-[CONTAINS]- Tylenol` with a 4,300 mg/day sum at label doses (over the 4,000 mg adult limit, so MAJOR) and the FDA source. Acetaminophen overdose is a real US problem: [CDC researchers estimated 78,414 ED visits a year](https://pubmed.ncbi.nlm.nih.gov/21565648/) (2006-07) for overdoses not related to drug abuse; about 17%, roughly 13,000, were medicine-taking mistakes.
+3. **Switch to India (about 30 s), the hardest case.** Preset **Mom** (`Dolo 650`, `Sinarest`, `Pan 40`): one ingredient, many brands (77 of the 1,026 Indian brands in our data contain paracetamol), **4,100 mg/day** vs the 4,000 mg/day [FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information). Try **Grandpa** for the dual-NSAID path and the NSAID + ARB + diuretic "triple whammy", and type `Bruffen` or `Doloo` to see typo-tolerant fulltext + vector search.
 4. **Path playback (about 30 s).** On any clash card press the play button to walk the path hop by hop (`Brand -> Ingredient -> Enzyme <- Food`). Click **Show Cypher** for the exact query, and **Apply swap** on a `NOT EXISTS`-verified alternative to watch the clash count drop.
-5. **Why a graph? (about 30 s).** Open **Why a graph?** to compare a flat pairwise table with the Relate graph on the same cabinet. Offline ablation: **40/40 vs 9/40** (`eval/RESULTS.md`); blind held-out v2: **24/40, 0/6 false alarms**, written blind and reported as-is (`eval/HELDOUT-V2.md`).
+5. **AI second opinion (about 30 s).** Click **Get an AI second opinion**. Gemini reviews the same list on its own, and each finding is marked *confirmed by both*, *AI only, not verified* or *graph only*. If Gemini is busy, a recorded real answer is shown and labelled. Blind set of 40: Gemini alone **36**, our graph alone **26**, together **37**, 0/6 false alarms ([`eval/LLM-BASELINE.md`](eval/LLM-BASELINE.md)). Then open **Every pair checked** to see which pairs we could not check.
 6. **Playground (about 30 s).** Open **Developer / Export > Cypher Playground** and run your own read-only query. Writes (`CREATE`, `MERGE`, GQL `INSERT`, ...) are rejected by Relate's own `db.classify` before execution.
 
 ---
@@ -37,9 +37,9 @@ python agent/mcp_smoke.py                           # Relate's built-in MCP serv
 ## Optional: full test suite and benchmark
 
 ```bash
-pytest tests -q            # 106 tests
+pytest tests -q            # 124 tests
 pytest agent/tests -q      # 24 tests
-cd web && npm install && npx vitest run && npm run build   # 54 Vitest tests in 17 files
+cd web && npm install && npx vitest run && npm run build   # 176 Vitest tests
 python eval/benchmark.py   # MAIN 40/40 (flat table 9/40); held-out v1 is now a development set
 ```
 

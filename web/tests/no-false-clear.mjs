@@ -1,0 +1,49 @@
+// Browser check: "No clash found" must never appear while a clashing medicine is being added.
+// Usage: node tests/no-false-clear.mjs [dist folder]
+import { spawn } from 'node:child_process';
+import { chromium } from 'playwright';
+
+const PORT = 4191;
+const URL = `http://127.0.0.1:${PORT}/#cabinet=sinarest`;
+const server = spawn(
+  process.execPath,
+  ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort', '--outDir', process.argv[2] ?? 'dist'],
+  { stdio: 'ignore' }
+);
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage({ locale: 'en-US' });
+  for (let i = 0; i < 40; i++) {
+    if (await page.goto(`http://127.0.0.1:${PORT}/?country=in`).catch(() => null)) break;
+    await page.waitForTimeout(250);
+  }
+  await page.goto('about:blank');
+  await page.goto(URL.replace('#', '#country=in&'));
+  await page.locator('.no-clash-card').waitFor({ timeout: 30_000 });
+  await page.evaluate(() => {
+    window.__log = [];
+    const note = () => {
+      const now = document.querySelector('.no-clash-card')
+        ? `clear:${document.querySelectorAll('.pair-matrix').length}`
+        : document.querySelector('[data-testid="check-pending"]')
+          ? 'checking'
+          : document.querySelector('#first-clash-card')
+            ? 'clash'
+            : 'other';
+      if (window.__log.at(-1) !== now) window.__log.push(now);
+    };
+    new MutationObserver(note).observe(document.body, { childList: true, subtree: true });
+  });
+  const search = page.locator('input[role="combobox"]').first();
+  await search.fill('Dolo 650');
+  await page.getByRole('option').filter({ hasText: 'Dolo 650' }).first().click();
+  await page.locator('#first-clash-card').waitFor({ timeout: 15_000 });
+  const log = await page.evaluate(() => window.__log);
+  console.log('states seen:', log.join(' -> '));
+  const falseClear = log.slice(log.indexOf('checking')).some((s) => s.startsWith('clear'));
+  if (!log.includes('checking') || falseClear || log.includes('clear:1')) throw new Error('false "No clash found" shown');
+  console.log('PASS: no false "No clash found"');
+} finally {
+  await browser.close();
+  server.kill();
+}

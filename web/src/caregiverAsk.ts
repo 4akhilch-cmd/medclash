@@ -9,7 +9,8 @@ export interface CaregiverDbLike {
   searchBrands(query: string, limit?: number): { results: BrandSummary[] };
   checkCabinet(
     brandKeys: string[],
-    foodKeys: string[]
+    foodKeys: string[],
+    person?: string
   ): { clashes: ClashItem[]; swaps: SaferSwapItem[]; swapRefusal?: SwapRefusal | null; elapsedMs: number };
   recordPersonTakes(
     personName: string,
@@ -231,7 +232,7 @@ export function askCaregiverInBrowser(question: string, db: CaregiverDbLike): Ca
     const updatedPeople = db.listPeople();
     const personObj = updatedPeople.find((p) => p.name.toLowerCase() === matchedPerson.toLowerCase());
     const brandKeys = personObj?.brands.map((b) => b.key) ?? [matchedBrand.key];
-    const check = db.checkCabinet(brandKeys, []);
+    const check = db.checkCabinet(brandKeys, [], recorded.person);
 
     return {
       intent: 'remember',
@@ -314,7 +315,8 @@ export function askCaregiverInBrowser(question: string, db: CaregiverDbLike): Ca
 
   const check = db.checkCabinet(
     allBrandKeys,
-    matchedFoods.map((f) => f.key)
+    matchedFoods.map((f) => f.key),
+    personObj?.name
   );
 
   const warning = unknownPerson

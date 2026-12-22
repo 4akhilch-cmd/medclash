@@ -140,6 +140,8 @@ class MedClashClient:
         """Execute a Cypher query only after Relate 1.6.0 `db.classify()` proves it is read-only (`r`)."""
         expected = set(re.findall(r"\$([A-Za-z_][A-Za-z0-9_]*)", cypher))
         bound = {k: v for k, v in (params or {}).items() if k in expected}
+        if "person" in expected and "person" not in bound:
+            bound["person"] = ""
 
         db = relate.connect(str(self.db_path), read_only=True)
         try:
@@ -272,19 +274,24 @@ class MedClashClient:
         return rows
 
     def check_cabinet(
-        self, brands: list[str], foods: list[str] | None = None
+        self,
+        brands: list[str],
+        foods: list[str] | None = None,
+        person: str = "",
     ) -> dict[str, Any]:
         """Run all 4 clash queries + safer_swap on a list of brand keys and food keys."""
         unique_brands = list(dict.fromkeys(b for b in brands if b))
         unique_foods = list(
             dict.fromkeys(self.normalize_food_key(f) for f in (foods or []) if f)
         )
+        person_clean = (person or "").strip()
+        person_param = "" if person_clean.lower() == "custom" else person_clean
 
         clashes: list[dict[str, Any]] = []
         seen_keys: set[str] = set()
 
         for qname, params in (
-            ("duplicate_ingredient", {"brands": unique_brands}),
+            ("duplicate_ingredient", {"brands": unique_brands, "person": person_param}),
             ("direct_interaction", {"brands": unique_brands}),
             ("enzyme_clash", {"brands": unique_brands, "foods": unique_foods}),
             ("same_class", {"brands": unique_brands}),

@@ -14,6 +14,7 @@ import { normalizeBrandKey, trigramVector } from './trigram';
 import { normaliseQuery } from './nameNormalise';
 import { batchSeedStatements } from './seedBatch';
 import { buildSwapRefusal, type SwapRefusal } from './clinicalSafety';
+import { KNOWN_INGREDIENTS_CYPHER, tagCoverage } from './coverageQuery';
 import type {
   BrandSummary,
   ClashItem,
@@ -196,7 +197,7 @@ export class MedClashDb {
              collect({name: i.name, mg: c.mg}) AS ingredients
       ORDER BY b.name ASC
     `);
-    this.brandsCache = res.rows.map(parseBrandRow);
+    this.brandsCache = tagCoverage(res.rows.map(parseBrandRow), this.knownIngredients());
     return this.brandsCache;
   }
 
@@ -218,7 +219,11 @@ export class MedClashDb {
       `,
       { keys: unique }
     );
-    return res.rows.map(parseBrandRow);
+    return tagCoverage(res.rows.map(parseBrandRow), this.knownIngredients());
+  }
+
+  private knownIngredients(): Set<string> {
+    return new Set(this.run(KNOWN_INGREDIENTS_CYPHER).rows.map((r) => String(r.name ?? '')));
   }
 
   public searchBrands(query: string, limit = 8): {
@@ -332,11 +337,13 @@ export class MedClashDb {
 
   public checkCabinet(
     brandKeys: string[],
-    foodKeys: string[]
+    foodKeys: string[],
+    person?: string
   ): { clashes: ClashItem[]; swaps: SaferSwapItem[]; swapRefusal: SwapRefusal | null; elapsedMs: number } {
     const t0 = performance.now();
     const uniqueBrands = Array.from(new Set(brandKeys.filter(Boolean)));
     const uniqueFoods = Array.from(new Set(foodKeys.filter(Boolean)));
+    const personParam = person && person.trim().toLowerCase() !== 'custom' ? person.trim() : '';
 
     if (uniqueBrands.length === 0) {
       return { clashes: [], swaps: [], swapRefusal: null, elapsedMs: 0 };
@@ -348,7 +355,7 @@ export class MedClashDb {
     // 1. Duplicate ingredient
     {
       const { cypher, source } = this.getQuery('duplicate_ingredient');
-      const params = { brands: uniqueBrands };
+      const params = { brands: uniqueBrands, person: personParam };
       const { env: res, telemetry } = this.runWithTelemetry('duplicate_ingredient', cypher, params);
       for (const r of res.rows) {
         const b1 = String(r.brand1 ?? '');
@@ -366,12 +373,7 @@ export class MedClashDb {
 
         const dailyMg = typeof r.total_daily_mg === 'number' && r.total_daily_mg > 0 ? r.total_daily_mg : null;
         const exceeds = r.exceeds_max_daily === true || (dailyMg !== null && maxMg !== null && dailyMg > maxMg);
-        const doseNote =
-          dailyMg !== null && maxMg
-            ? `${dailyMg.toLocaleString('en-US')} mg/day of ${ing} at the current doses — ${exceeds ? 'OVER' : 'within'} the adult max of ${maxMg.toLocaleString('en-US')} mg/day (${mg1} mg + ${mg2} mg per combined dose).`
-            : mg1 && mg2
-              ? `${mg1} mg + ${mg2} mg = ${totalMg} mg per combined dose${maxMg ? ` (adult max ${maxMg} mg/day)` : ''}.`
-              : `Both medicines contain ${ing}${maxMg ? ` (adult max ${maxMg} mg/day)` : ''}.`;
+        const doseNote = formatDuplicateDoseNote({ ing, mg1, mg2, totalMg, dailyMg, maxMg, exceeds });
 
         clashes.push({
           id: clashKey,
@@ -883,7 +885,11 @@ export class MedClashDb {
     }
 
     const strippedLeading = trimmed.replace(/^(?:EXPLAIN|PROFILE)\s+/i, '');
-    const paramsJson = Object.keys(params).length > 0 ? JSON.stringify(params) : null;
+    const effectiveParams =
+      /\$person\b/.test(strippedLeading) && !('person' in params)
+        ? { ...params, person: '' }
+        : params;
+    const paramsJson = Object.keys(effectiveParams).length > 0 ? JSON.stringify(effectiveParams) : null;
 
     // Engine-native read-only guard: classify via Relate parser/planner (never executes)
     // and enforce Relate's { readOnly: true } access mode on execution.
@@ -1183,6 +1189,30 @@ export class MedClashDb {
     }
     return lines.join('\n');
   }
+}
+
+interface DuplicateDoseArgs {
+  ing: string;
+  mg1: number | null;
+  mg2: number | null;
+  totalMg: number;
+  dailyMg: number | null;
+  maxMg: number | null;
+  exceeds: boolean;
+}
+
+function formatDuplicateDoseNote(a: DuplicateDoseArgs): string {
+  const maxText = a.maxMg ? `${a.maxMg.toLocaleString('en-US')} mg/day` : '';
+  if (a.dailyMg !== null && a.maxMg) {
+    return `${a.dailyMg.toLocaleString('en-US')} mg/day of ${a.ing} at the current doses — ${a.exceeds ? 'OVER' : 'within'} the adult max of ${maxText} (${a.mg1} mg + ${a.mg2} mg per combined dose).`;
+  }
+  if (a.dailyMg !== null) {
+    return `${a.dailyMg.toLocaleString('en-US')} mg/day of ${a.ing} at the current doses (${a.mg1} mg + ${a.mg2} mg per combined dose).`;
+  }
+  if (a.mg1 && a.mg2) {
+    return `Daily total is unknown because no dose was entered (${a.mg1} mg + ${a.mg2} mg = ${a.totalMg} mg per combined dose${maxText ? `; adult limit: ${maxText}` : ''}).`;
+  }
+  return `Daily total is unknown because no dose was entered${maxText ? ` (adult limit: ${maxText})` : ''}.`;
 }
 
 function parseBrandRow(r: Record<string, unknown>): BrandSummary {

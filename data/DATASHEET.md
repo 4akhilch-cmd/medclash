@@ -15,17 +15,19 @@ Structured following Gebru et al., *"Datasheets for Datasets"* (Communications o
 
 ## 2. Composition
 
-- **Graph size (`v1.0.0`):** `977` nodes and `1,340` relationships packaged as:
-  - `data/release/medclash-india-graph.rl` (Relate 1.6.0 embedded DB, ~1.1 MB)
+- **Graph size (India pack, `data/medclash.rl` & `data/release/`):** `1,233` nodes and `1,911` relationships packaged as:
+  - `data/release/medclash-india-graph.rl` (Relate 1.6.0 embedded DB)
   - `data/release/medclash-india-graph.cypher` (deterministic Cypher script)
   - `data/release/csv/*.csv` (11 normalized UTF-8 CSV tables)
-- **Entity breakdown:**
-  - `824` `Brand` nodes (Indian OTC & prescription trade names, including multi-ingredient FDCs, with 64-dim trigram vectors for typo-tolerant search)
-  - `80` `Ingredient` nodes (100% coverage of the 60 most-prescribed generics for Indian adults aged 60+ per published Indian geriatric prescription-pattern studies + NLEM 2022)
+- **US pack (`data/medclash-us.rl` & `data/export/packs/us/`):** `848` nodes and `1,255` relationships (`641` `Brand` nodes, `796` `CONTAINS`, `12` `TAKES`, sharing the same `113` `Ingredient`, `6` `Enzyme`, `7` `Food`, `55` `DrugClass`, `23` `Condition`, and interaction/enzyme/spacing tables).
+- **Entity breakdown (India pack):**
+  - `1,026` `Brand` nodes (Indian OTC & prescription trade names, including multi-ingredient FDCs, with 64-dim trigram vectors for typo-tolerant search)
+  - `113` `Ingredient` nodes (100% coverage of the 60 most-prescribed generics for Indian adults aged 60+ per published Indian geriatric prescription-pattern studies + NLEM 2022, plus common US/India OTC and chronic ingredients)
   - `6` `Enzyme` nodes (`CYP3A4`, `CYP2C19`, `CYP2C9`, `CYP2D6`, `CYP1A2`, `CYP2E1`)
   - `7` `Food` nodes (`grapefruitjuice`, `alcohol`, `stjohnswort`, `tobaccosmoke`, `dairy`, `leafygreens`, `caffeine`)
-  - `38` `DrugClass` nodes, `19` `Condition` nodes, `3` synthetic demo `Person` nodes (`Grandpa`, `Mom`, `Dad`)
-- **Edge breakdown:** `1,063` `CONTAINS`, `63` `INTERACTS_WITH` (54 drug–drug + 9 food–drug), `56` `METABOLIZED_BY`, `15` `INHIBITS`, `6` `INDUCES`, `77` `IN_CLASS`, `38` `USED_FOR`, `11` `SPACE_APART`, `11` `TAKES`.
+  - `55` `DrugClass` nodes, `23` `Condition` nodes, `3` synthetic demo `Person` nodes (`Grandpa`, `Mom`, `Dad`)
+- **Edge breakdown (India pack):** `1,453` `CONTAINS`, `187` `INTERACTS_WITH` (`174` drug–drug + `13` food–drug), `63` `METABOLIZED_BY`, `18` `INHIBITS`, `8` `INDUCES`, `110` `IN_CLASS`, `47` `USED_FOR`, `14` `SPACE_APART`, `11` `TAKES`.
+- **Interaction coverage (honest gaps):** `96 / 113` ingredients have at least one drug–drug `INTERACTS_WITH`, CYP enzyme, or `SPACE_APART` edge. Brands with at least one ingredient lacking such edges ("not enough data"): **India `170 / 1,026`** (down from `371 / 1,026`); **US `61 / 641`** (down from `137 / 641`). The remaining `17` uncovered ingredients are either non-US-FDA drugs (`cilnidipine`, `vildagliptin`, `teneligliptin`, `ornidazole`, `levosulpiride`, `thiocolchicoside`, `itopride`, `ranitidine`, `propyphenazone`), drugs whose FDA labels state no clinically significant interaction with modeled ingredients (`cetirizine`, `levocetirizine`, `phenylephrine`, `pseudoephedrine`, `loratadine`, `guaifenesin`, plus `fexofenadine` which carries a grapefruit-juice food interaction without a numeric spacing interval), or `clavulanicacid` (co-formulated with amoxicillin; label warfarin interaction is attributed to amoxicillin).
 - **Evidence provenance:** Every `INTERACTS_WITH`, `METABOLIZED_BY`, `INHIBITS`, `INDUCES`, and `SPACE_APART` edge includes `severity`/`strength`, a controlled `evidence_level` (`FDA Boxed Warning / Contraindicated`, `FDA Safety Communication`, `FDA Drug Label (DailyMed)`, `EMA / MHRA / UK EMC SmPC`, `FDA CYP Table (Regulatory)`), and an HTTP `source` URL.
 - **Personal data:** **None.** The 3 `Person` nodes (`Grandpa`, `Mom`, `Dad`) are synthetic demo cabinets; no real patient records or PII exist anywhere in the dataset.
 
@@ -48,7 +50,7 @@ Structured following Gebru et al., *"Datasheets for Datasets"* (Communications o
 1. **Declarative schema enforcement:** `data/build.py` constructs `data/medclash.rl` deterministically from `data/curated/*.csv`, enforcing `UNIQUE` constraints (`Brand.key`, `Ingredient.key`, `Enzyme.name`, `Person.name`) and a Relate 1.6.0 declarative `CREATE GRAPH TYPE` / `ALTER CURRENT GRAPH TYPE SET` schema requiring `NOT NULL` provenance fields and valid endpoint labels on every build.
 2. **Data accuracy audits (`data/AUDIT.md`):**
    - Full audit of initial `enzymes.csv` (30 rows), `interactions.csv` (35 rows), and `ingredients.csv` `max_daily_mg` (64 rows) — fixed 7 `max_daily_mg` ceilings (e.g., blanked individualized warfarin/azithromycin limits), corrected `paracetamol -> CYP2E1`, and removed unconfirmed `alcohol INHIBITS CYP2C9`.
-   - Deterministic 30-edge independent second-source cross-check (`seed=20261209`) — 28 confirmed, 1 narrowed (`ofloxacin <-> dairy` → `ofloxacin <-> calciumcarbonate`), 1 false positive removed (`azithromycin <-> dairy`).
+   - December 2026 FDA label coverage & link audit — replaced 5 dead FDA URLs with verified HTTP 200 DailyMed `setid` or FDA URLs, fixed `clarithromycin+domperidone` EMA evidence level and `omeprazole` CYP2C19 URL, fixed malformed `dextromethorphan` row and removed unverified OTC `loratadine` row in `enzymes.csv`, added missing `doxylamine` (`6.25 mg`) to US `NyQuil Cold & Flu` and `NyQuil Severe Cold & Flu`, and added 46 drug–drug, 2 food–drug, and 1 spacing edge verified directly from openFDA/DailyMed labels.
 3. **Automated quality gates (`tests/`):**
    - Zero missing `severity`, `evidence_level`, or HTTP `source` URLs across all clash/enzyme/spacing edges (`test_medclash.py`).
    - Relate 1.6.0 `db.classify()` read-only gate and Graph Type constraint tests (`test_relate_160_features.py`).
@@ -59,7 +61,7 @@ Structured following Gebru et al., *"Datasheets for Datasets"* (Communications o
 
 ## 5. Known Gaps & Biases
 
-- **Formulation & scope coverage:** Covers `824` high-frequency Indian brands across `80` oral/chronic generics (strong on 60+ geriatric cardiometabolic, analgesic, GI, thyroid, neuropathic, and common antibiotic regimens). Does **not** exhaustively cover oncology agents, biologics, HIV/TB combination regimens (e.g., rifampicin, phenytoin, carbamazepine, lithium, methotrexate, colchicine, amiodarone), injectables, or Ayurvedic/Unani/Siddha/homeopathic preparations.
+- **Formulation & scope coverage:** Covers `1,026` Indian brands and `641` US brands across `113` oral/chronic generics (strong on 60+ geriatric cardiometabolic, analgesic, GI, thyroid, neuropathic, and common antibiotic regimens). Does **not** exhaustively cover oncology agents, biologics, HIV regimens, injectables, or Ayurvedic/Unani/Siddha/homeopathic preparations. `17` of `113` ingredients remain without drug–drug, enzyme, or spacing edges (non-US-FDA drugs or FDA labels stating no clinically significant interaction with other modeled ingredients) and are explicitly surfaced as "not enough data".
 - **No patient-specific pharmacology:** Does not adjust for age, pediatric dosing, pregnancy/lactation, eGFR/renal impairment, hepatic Child–Pugh class, pharmacogenomics (e.g., CYP2C19 poor metabolizer prevalence in South Asians), or exact dosing frequency beyond optional `TAKES.doses_per_day`.
 - **Indian brand variability:** Indian manufacturers occasionally reformulate FDC strengths under similar brand names; users should always verify the printed composition on the physical blister strip.
 - **Absence of a clash is not clearance:** An empty query result means no clash was modeled in this graph — it **never** implies a combination is risk-free.

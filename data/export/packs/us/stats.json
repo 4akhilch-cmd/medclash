@@ -1,6 +1,6 @@
 {
   "nodes": 848,
-  "relationships": 1203,
+  "relationships": 1255,
   "labels": {
     "Brand": 641,
     "Ingredient": 113,
@@ -11,14 +11,14 @@
     "Person": 3
   },
   "relationship_types": {
-    "CONTAINS": 794,
-    "METABOLIZED_BY": 62,
+    "CONTAINS": 796,
+    "METABOLIZED_BY": 63,
     "INHIBITS": 18,
     "INDUCES": 8,
     "IN_CLASS": 110,
     "USED_FOR": 47,
-    "INTERACTS_WITH": 139,
-    "SPACE_APART": 13,
+    "INTERACTS_WITH": 187,
+    "SPACE_APART": 14,
     "TAKES": 12
   },
   "country": "us"

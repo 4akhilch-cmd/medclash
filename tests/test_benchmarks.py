@@ -34,7 +34,7 @@ def test_all_twelve_named_queries_within_generous_budget() -> None:
     """Every named Cypher query on the full graph must finish well under 500 ms (warm connection)."""
     q_vec = trigram_vector("dolo")
     specs = [
-        ("duplicate_ingredient", {"brands": TEN_BRANDS}),
+        ("duplicate_ingredient", {"brands": TEN_BRANDS, "person": ""}),
         ("same_class", {"brands": TEN_BRANDS}),
         ("direct_interaction", {"brands": TEN_BRANDS}),
         ("enzyme_clash", {"brands": TEN_BRANDS, "foods": FOODS}),

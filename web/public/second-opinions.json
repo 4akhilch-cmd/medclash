@@ -1,0 +1,252 @@
+{
+  "version": 1,
+  "recordings": [
+    {
+      "id": "in-dolo-sinarest",
+      "country": "in",
+      "brands": [
+        "Dolo 650",
+        "Sinarest"
+      ],
+      "foods": [],
+      "lang": "en",
+      "recorded_at": "2026-12-22",
+      "opinion": {
+        "model": "gemini-3.5-flash-lite",
+        "concerns": [
+          {
+            "type": "duplicate_ingredient",
+            "severity": "moderate",
+            "items": [
+              "Dolo 650",
+              "Sinarest"
+            ],
+            "reason": "Both Dolo 650 containing paracetamol and Sinarest containing paracetamol deliver the same active ingredient, increasing the risk of excess intake."
+          }
+        ],
+        "unrecognised": []
+      }
+    },
+    {
+      "id": "in-dad",
+      "country": "in",
+      "brands": [
+        "Atorva 10",
+        "Clopilet 75",
+        "Omez 20"
+      ],
+      "foods": [],
+      "lang": "en",
+      "recorded_at": "2026-12-22",
+      "opinion": {
+        "model": "gemini-3.5-flash-lite",
+        "concerns": [
+          {
+            "type": "drug_interaction",
+            "severity": "moderate",
+            "items": [
+              "Atorva 10",
+              "Clopilet 75"
+            ],
+            "reason": "Atorvastatin and clopidogrel may interact, potentially altering the effectiveness of clopidogrel."
+          }
+        ],
+        "unrecognised": []
+      }
+    },
+    {
+      "id": "in-grandpa",
+      "country": "in",
+      "brands": [
+        "Ecosprin 75",
+        "Glycomet 500",
+        "Lasix 40",
+        "Telma 40",
+        "Voveran 50"
+      ],
+      "foods": [],
+      "lang": "en",
+      "recorded_at": "2026-12-22",
+      "opinion": {
+        "model": "gemini-3.5-flash-lite",
+        "concerns": [
+          {
+            "type": "drug_interaction",
+            "severity": "major",
+            "items": [
+              "Ecosprin 75",
+              "Voveran 50"
+            ],
+            "reason": "Combining aspirin in Ecosprin 75 and diclofenac in Voveran 50 increases the risk of gastrointestinal bleeding and ulcers."
+          },
+          {
+            "type": "drug_interaction",
+            "severity": "moderate",
+            "items": [
+              "Lasix 40",
+              "Telma 40"
+            ],
+            "reason": "Furosemide in Lasix 40 and telmisartan in Telma 40 together can cause a significant drop in blood pressure and affect kidney function."
+          },
+          {
+            "type": "drug_interaction",
+            "severity": "moderate",
+            "items": [
+              "Lasix 40",
+              "Voveran 50"
+            ],
+            "reason": "Diclofenac in Voveran 50 can reduce the diuretic and blood pressure-lowering effects of furosemide in Lasix 40."
+          },
+          {
+            "type": "drug_interaction",
+            "severity": "moderate",
+            "items": [
+              "Ecosprin 75",
+              "Telma 40"
+            ],
+            "reason": "Aspirin in Ecosprin 75 can decrease the antihypertensive effect of telmisartan in Telma 40."
+          }
+        ],
+        "unrecognised": []
+      }
+    },
+    {
+      "id": "in-mom",
+      "country": "in",
+      "brands": [
+        "Dolo 650",
+        "Pan 40",
+        "Sinarest"
+      ],
+      "foods": [],
+      "lang": "en",
+      "recorded_at": "2026-12-22",
+      "opinion": {
+        "model": "gemini-3.5-flash-lite",
+        "concerns": [
+          {
+            "type": "duplicate_ingredient",
+            "severity": "moderate",
+            "items": [
+              "Dolo 650",
+              "Sinarest"
+            ],
+            "reason": "Dolo 650 contains paracetamol, and Sinarest also contains paracetamol, which can lead to excessive intake if taken together."
+          }
+        ],
+        "unrecognised": []
+      }
+    },
+    {
+      "id": "us-dad",
+      "country": "us",
+      "brands": [
+        "Advil 200",
+        "Glucophage 500",
+        "Micardis 40"
+      ],
+      "foods": [],
+      "lang": "en",
+      "recorded_at": "2026-12-22",
+      "opinion": {
+        "model": "gemini-3.5-flash-lite",
+        "concerns": [
+          {
+            "type": "drug_interaction",
+            "severity": "moderate",
+            "items": [
+              "Advil 200",
+              "Micardis 40"
+            ],
+            "reason": "Combining ibuprofen and telmisartan can decrease the blood pressure-lowering effect and increase the risk of kidney impairment."
+          }
+        ],
+        "unrecognised": []
+      }
+    },
+    {
+      "id": "us-grandpa",
+      "country": "us",
+      "brands": [
+        "Bayer Low Dose Aspirin 81",
+        "Lasix 40",
+        "Lipitor 20",
+        "Plavix 75",
+        "Prilosec OTC 20"
+      ],
+      "foods": [],
+      "lang": "en",
+      "recorded_at": "2026-12-22",
+      "opinion": {
+        "model": "gemini-3.5-flash-lite",
+        "concerns": [
+          {
+            "type": "drug_interaction",
+            "severity": "major",
+            "items": [
+              "Bayer Low Dose Aspirin 81",
+              "Plavix 75"
+            ],
+            "reason": "Combining aspirin and clopidogrel increases the risk of bleeding complications."
+          },
+          {
+            "type": "drug_interaction",
+            "severity": "moderate",
+            "items": [
+              "Lasix 40",
+              "Bayer Low Dose Aspirin 81"
+            ],
+            "reason": "Furosemide may have decreased effectiveness when taken with aspirin."
+          },
+          {
+            "type": "drug_interaction",
+            "severity": "major",
+            "items": [
+              "Prilosec OTC 20",
+              "Plavix 75"
+            ],
+            "reason": "Omeprazole can reduce the antiplatelet effect of clopidogrel."
+          }
+        ],
+        "unrecognised": []
+      }
+    },
+    {
+      "id": "us-mom",
+      "country": "us",
+      "brands": [
+        "NyQuil Severe Cold & Flu",
+        "Synthroid 50",
+        "Tums Regular Strength 500",
+        "Tylenol Extra Strength 500"
+      ],
+      "foods": [],
+      "lang": "en",
+      "recorded_at": "2026-12-22",
+      "opinion": {
+        "model": "gemini-3.5-flash-lite",
+        "concerns": [
+          {
+            "type": "duplicate_ingredient",
+            "severity": "major",
+            "items": [
+              "NyQuil Severe Cold & Flu",
+              "Tylenol Extra Strength 500"
+            ],
+            "reason": "Both NyQuil Severe Cold & Flu and Tylenol Extra Strength 500 contain acetaminophen, which risks accidental overdose."
+          },
+          {
+            "type": "drug_interaction",
+            "severity": "moderate",
+            "items": [
+              "Synthroid 50",
+              "Tums Regular Strength 500"
+            ],
+            "reason": "Calcium carbonate in Tums Regular Strength 500 can bind to levothyroxine in Synthroid 50 and reduce its absorption."
+          }
+        ],
+        "unrecognised": []
+      }
+    }
+  ]
+}

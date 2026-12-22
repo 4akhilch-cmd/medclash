@@ -1,6 +1,7 @@
-import { ArrowRightLeft, Code2, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowRightLeft, Sparkles } from 'lucide-react';
 import { STRINGS, localizeSwapReason, type Lang } from '../i18n';
 import type { SaferSwapItem } from '../types';
+import { QueryDetails } from './QueryDetails';
 
 interface SaferSwapCardProps {
   swap: SaferSwapItem;
@@ -23,7 +24,7 @@ export function SaferSwapCard({ swap, onApplySwap, lang = 'en' }: SaferSwapCardP
 
       <div className="swap-headline">
         <span className="swap-from">{swap.forBrand}</span>
-        <ArrowRightLeft size={15} className="swap-arrow" aria-hidden="true" />
+        <ArrowRight size={15} className="swap-arrow" aria-hidden="true" />
         <span className="swap-to">{swap.swapBrand}</span>
       </div>
 
@@ -38,22 +39,7 @@ export function SaferSwapCard({ swap, onApplySwap, lang = 'en' }: SaferSwapCardP
           <ArrowRightLeft size={14} aria-hidden="true" />
           {t.trySwapBtn}
         </button>
-        <details className="cypher-details">
-          <summary className="cypher-toggle-btn">
-            <Code2 size={14} aria-hidden="true" />
-            <span>{t.showCypher}</span>
-          </summary>
-          <div className="cypher-drawer">
-            <div className="cypher-drawer-bar">
-              <span className="cypher-file">{swap.querySource} (NOT EXISTS filter)</span>
-            </div>
-            <pre className="cypher-code">{swap.cypher}</pre>
-            <div className="cypher-params">
-              <span className="params-label">Params:</span>
-              <code>{JSON.stringify(swap.params)}</code>
-            </div>
-          </div>
-        </details>
+        <QueryDetails t={t} cypher={swap.cypher} querySource={swap.querySource} params={swap.params} />
       </div>
     </article>
   );

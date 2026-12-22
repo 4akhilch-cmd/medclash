@@ -1,10 +1,10 @@
 // Left panel: household tabs, brand search, scanner/assistant, cabinet chips, foods and the export menu.
-import { Suspense } from 'react';
-import { User } from 'lucide-react';
+import { ChevronDown, Pill } from 'lucide-react';
+import { Suspense, useEffect, useState } from 'react';
 import type { StorageMode } from '../appTypes';
-import type { Lang, UiStrings } from '../i18n';
-import type { CabinetState } from '../hooks/useCabinetState';
 import type { CaregiverAnswer } from '../caregiverAsk';
+import type { CabinetState } from '../hooks/useCabinetState';
+import type { Lang, UiStrings } from '../i18n';
 import type { MedClashWorkerClient } from '../workerClient';
 import { BrandSearch } from './BrandSearch';
 import { CabinetChips } from './CabinetChips';
@@ -33,12 +33,35 @@ interface CabinetPanelProps {
   actions: CabinetPanelActions;
 }
 
-function SearchOrBooting({ db, cabinet, lang, searchSeed }: Pick<CabinetPanelProps, 'db' | 'cabinet' | 'lang' | 'searchSeed'>) {
+const isDesktopViewport = () =>
+  typeof window === 'undefined' || typeof window.matchMedia !== 'function'
+    ? true
+    : window.matchMedia('(min-width: 768px)').matches;
+
+function useCabinetDrawerOpen(forceOpen: boolean): [boolean, (next: boolean) => void] {
+  const [open, setOpen] = useState(isDesktopViewport);
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(min-width: 768px)');
+    const onChange = () => setOpen(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  return [open || forceOpen, setOpen];
+}
+
+function SearchOrBooting({
+  t,
+  db,
+  cabinet,
+  lang,
+  searchSeed,
+}: Pick<CabinetPanelProps, 't' | 'db' | 'cabinet' | 'lang' | 'searchSeed'>) {
   if (!db) {
     return (
       <div className="engine-loading-inline" role="status">
         <div className="spinner spinner-sm" aria-hidden="true" />
-        <span>Booting Relate WASM knowledge graph locally…</span>
+        <span>{t.loadingTitle}</span>
       </div>
     );
   }
@@ -55,7 +78,13 @@ function SearchOrBooting({ db, cabinet, lang, searchSeed }: Pick<CabinetPanelPro
   );
 }
 
-function ScannerRow({ t, lang, db, cabinet, actions }: Pick<CabinetPanelProps, 't' | 'lang' | 'db' | 'cabinet' | 'actions'>) {
+function ScannerRow({
+  t,
+  lang,
+  db,
+  cabinet,
+  actions,
+}: Pick<CabinetPanelProps, 't' | 'lang' | 'db' | 'cabinet' | 'actions'>) {
   if (!db) return <div className="scanner-row" />;
   return (
     <div className="scanner-row">
@@ -81,16 +110,17 @@ function ScannerRow({ t, lang, db, cabinet, actions }: Pick<CabinetPanelProps, '
 
 export function CabinetPanel(props: CabinetPanelProps) {
   const { t, lang, db, cabinet, storageMode, actions } = props;
+  const forceOpen =
+    Boolean(db) &&
+    (cabinet.activePerson === 'Custom' ||
+      cabinet.selectedBrandKeys.length === 0 ||
+      Boolean(props.searchSeed));
+  const [drawerOpen, setDrawerOpen] = useCabinetDrawerOpen(forceOpen);
+
   return (
     <section className="cabinet-panel" aria-label="Medicine cabinet builder">
       <div className="panel-card">
-        <div className="section-head">
-          <h2 className="section-title">
-            <User size={17} aria-hidden="true" />
-            {t.householdTitle}
-          </h2>
-          <span className="section-hint">{t.householdHint}</span>
-        </div>
+        <h2 className="section-title">{t.householdTitle}</h2>
 
         <HouseholdTabs
           t={t}
@@ -98,39 +128,62 @@ export function CabinetPanel(props: CabinetPanelProps) {
           activePerson={cabinet.activePerson}
           onSelect={cabinet.selectPerson}
         />
+        <p className="sample-data-note" data-testid="sample-data-note">
+          {t.sampleHouseholdNote}
+        </p>
 
-        <div className="divider" />
+        <details
+          className="cabinet-edit-disclosure"
+          data-testid="cabinet-edit-disclosure"
+          open={drawerOpen}
+        >
+          <summary
+            className="cabinet-edit-summary"
+            data-testid="cabinet-edit-toggle"
+            onClick={(e) => {
+              e.preventDefault();
+              setDrawerOpen(!drawerOpen);
+            }}
+          >
+            <Pill size={15} aria-hidden="true" />
+            <span>{t.editCabinetToggle(cabinet.selectedBrandKeys.length)}</span>
+            <ChevronDown size={16} className="disclosure-chevron" aria-hidden="true" />
+          </summary>
 
-        <SearchOrBooting db={db} cabinet={cabinet} lang={lang} searchSeed={props.searchSeed} />
-        <ScannerRow t={t} lang={lang} db={db} cabinet={cabinet} actions={actions} />
-
-        <CabinetChips
-          t={t}
-          selectedKeys={cabinet.selectedBrandKeys}
-          brandByKey={cabinet.brandByKey}
-          severityByKey={cabinet.clashingBrandKeys}
-          onRemove={cabinet.removeBrand}
-        />
-        <FoodToggles
-          t={t}
-          foods={cabinet.foods}
-          selectedKeys={cabinet.selectedFoodKeys}
-          onToggle={cabinet.toggleFood}
-        />
-        <DevExportMenu
-          t={t}
-          db={db}
-          lang={lang}
-          activePerson={cabinet.activePerson}
-          selectedBrandKeys={cabinet.selectedBrandKeys}
-          selectedFoodKeys={cabinet.selectedFoodKeys}
-          storageMode={storageMode}
-          linkCopied={actions.linkCopied}
-          onShare={actions.shareLink}
-          onDownloadCypher={actions.downloadCypher}
-          onClear={cabinet.clearCabinet}
-          onResetDemo={actions.resetDemo}
-        />
+          <div className="cabinet-edit-body">
+            <SearchOrBooting t={t} db={db} cabinet={cabinet} lang={lang} searchSeed={props.searchSeed} />
+            <ScannerRow t={t} lang={lang} db={db} cabinet={cabinet} actions={actions} />
+            <CabinetChips
+              t={t}
+              selectedKeys={cabinet.selectedBrandKeys}
+              brandByKey={cabinet.brandByKey}
+              severityByKey={cabinet.clashingBrandKeys}
+              onRemove={cabinet.removeBrand}
+            />
+            <div className="cabinet-extras">
+              <FoodToggles
+                t={t}
+                foods={cabinet.foods}
+                selectedKeys={cabinet.selectedFoodKeys}
+                onToggle={cabinet.toggleFood}
+              />
+              <DevExportMenu
+                t={t}
+                db={db}
+                lang={lang}
+                activePerson={cabinet.activePerson}
+                selectedBrandKeys={cabinet.selectedBrandKeys}
+                selectedFoodKeys={cabinet.selectedFoodKeys}
+                storageMode={storageMode}
+                linkCopied={actions.linkCopied}
+                onShare={actions.shareLink}
+                onDownloadCypher={actions.downloadCypher}
+                onClear={cabinet.clearCabinet}
+                onResetDemo={actions.resetDemo}
+              />
+            </div>
+          </div>
+        </details>
       </div>
     </section>
   );

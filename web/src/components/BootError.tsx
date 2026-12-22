@@ -6,8 +6,8 @@ export function BootError({ message }: { message: string }) {
     <div className="boot-screen">
       <div className="boot-card boot-error" role="alert">
         <AlertCircle size={32} aria-hidden="true" />
-        <h1>Could not start Relate WASM</h1>
-        <p>MedClash runs an in-browser Relate graph database. Please reload or check console logs.</p>
+        <h1>MedClash could not start</h1>
+        <p>The medicine checker runs inside your browser. Please reload the page, or try a current version of Chrome, Edge, Firefox or Safari.</p>
         <pre>{message}</pre>
       </div>
     </div>

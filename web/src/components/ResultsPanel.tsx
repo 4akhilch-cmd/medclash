@@ -8,6 +8,7 @@ import { ClashResults } from './ClashResults';
 import { DoctorVisitSheet } from './DoctorVisitSheet';
 import { ResultsSummaryBar } from './ResultsSummaryBar';
 import { ResultsTabs } from './ResultsTabs';
+import { SecondOpinionPanel } from './SecondOpinionPanel';
 import { SwapDiffBanner } from './SwapDiffBanner';
 
 const GraphExplorer = lazy(() => import('./GraphExplorer'));
@@ -54,6 +55,7 @@ function CheckerPanel(p: ResultsPanelProps) {
         showWhyGraph={p.showWhyGraph}
         onToggleWhyGraph={p.onToggleWhyGraph}
       />
+      {p.db && <SecondOpinionPanel lang={lang} cabinet={cabinet} />}
       {p.showWhyGraph && selectedBrandKeys.length > 0 && (
         <Suspense fallback={null}>
           <WhyGraphCompare

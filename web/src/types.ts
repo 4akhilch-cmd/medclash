@@ -149,6 +149,8 @@ export interface BrandSummary {
   ingredients: { name: string; mg: number | null }[];
   score?: number;
   popular?: number;
+  /** Ingredients the graph holds no interaction data for; absent means not looked up (treat as a gap). */
+  unknownIngredients?: string[];
 }
 
 export interface IngredientBrandGroup {

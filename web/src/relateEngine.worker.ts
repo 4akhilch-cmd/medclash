@@ -18,16 +18,14 @@ async function ensureDb(country: CountryCode = activeCountry): Promise<MedClashD
 function buildBootPayload(db: MedClashDb, country: CountryCode) {
   const foods = db.listFoods();
   const people = db.listPeople();
-  // In US pack, Mom showcases Tylenol + NyQuil duplicate acetaminophen; in India, Grandpa showcases 5-med clashes
-  const preferredName = country === 'us' ? 'Mom' : 'Grandpa';
+  // Mom shows the clearest case in both packs: one ingredient in two brands, over the daily limit.
   const defaultPerson =
-    people.find((p) => p.name === preferredName) ??
-    people.find((p) => p.name === 'Grandpa') ??
+    people.find((p) => p.name === 'Mom') ??
     people[0] ??
     null;
   const initialBrandKeys = defaultPerson ? defaultPerson.brands.map((b) => b.key) : [];
   const initialBrands = db.getBrandsByKeys(initialBrandKeys);
-  const initialCheck = db.checkCabinet(initialBrandKeys, []);
+  const initialCheck = db.checkCabinet(initialBrandKeys, [], defaultPerson?.name);
   const initialTimetable = db.buildDailyTimetable(
     defaultPerson?.name ?? '',
     initialBrandKeys
@@ -93,7 +91,11 @@ self.onmessage = async (event: MessageEvent<{ id: number; method: string; args?:
         result = db.listPeople();
         break;
       case 'checkCabinet':
-        result = db.checkCabinet(args[0] as string[], args[1] as string[]);
+        result = db.checkCabinet(
+          args[0] as string[],
+          args[1] as string[],
+          args[2] as string | undefined
+        );
         break;
       case 'getCabinetSubgraph':
         result = db.getCabinetSubgraph(args[0] as string[], args[1] as string[]);

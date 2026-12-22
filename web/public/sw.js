@@ -1,66 +1,74 @@
-const CACHE_NAME = 'medclash-pwa-v1';
-const CORE_ASSETS = [
-  '/',
-  '/index.html',
-  '/favicon.svg',
-  '/manifest.webmanifest',
-];
+const CACHE_PREFIX = 'medclash-pwa-';
+const CACHE_NAME = 'medclash-pwa-dev';
+const PRECACHE_ASSETS = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest'];
+
+function isApiPath(pathname) {
+  return pathname === '/api' || pathname.startsWith('/api/');
+}
+
+function isCacheableRequest(req, url) {
+  if (req.method !== 'GET') return false;
+  if (url.origin !== self.location.origin) return false;
+  if (isApiPath(url.pathname)) return false;
+  if (url.pathname === '/sw.js' || url.pathname === '/precache-manifest.json') return false;
+  return true;
+}
+
+async function precacheAll() {
+  const cache = await caches.open(CACHE_NAME);
+  await cache.addAll(PRECACHE_ASSETS);
+}
+
+async function pruneOldCaches() {
+  const keys = await caches.keys();
+  await Promise.all(
+    keys
+      .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME)
+      .map((k) => caches.delete(k))
+  );
+}
+
+async function handleNavigation(req) {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    const res = await fetch(req);
+    if (res.ok && res.type === 'basic') {
+      void cache.put('/index.html', res.clone());
+    }
+    return res;
+  } catch {
+    const fallback = (await cache.match('/index.html')) || (await cache.match('/'));
+    if (fallback) return fallback;
+    return new Response('Offline and app shell not cached.', { status: 503 });
+  }
+}
+
+async function handleStaticAsset(req) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(req);
+  if (cached) return cached;
+  const res = await fetch(req);
+  if (res.ok && res.type === 'basic') {
+    void cache.put(req, res.clone());
+  }
+  return res;
+}
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS))
-      .catch(() => undefined)
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil(precacheAll().then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-      )
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil(pruneOldCaches().then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET') return;
-
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-
-  // Navigation requests: network-first with cached index.html fallback for offline reloads
+  if (!isCacheableRequest(req, url)) return;
   if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            void caches.open(CACHE_NAME).then((c) => c.put('/index.html', copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match('/index.html').then((m) => m || caches.match('/')))
-    );
+    event.respondWith(handleNavigation(req));
     return;
   }
-
-  // Static assets (JS, CSS, WASM, workers, tessdata, sample strips): cache-first + network populate
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
-        if (res.ok) {
-          const copy = res.clone();
-          void caches.open(CACHE_NAME).then((c) => c.put(req, copy));
-        }
-        return res;
-      });
-    })
-  );
+  event.respondWith(handleStaticAsset(req));
 });

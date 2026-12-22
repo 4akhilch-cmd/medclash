@@ -84,6 +84,6 @@ describe('Doctor Visit Sheet formatting & WhatsApp export', () => {
       swaps: [],
       lang: 'hi',
     });
-    expect(outHi).toContain('केवल जानकारी के लिए, चिकित्सकीय सलाह नहीं।');
+    expect(outHi).toContain('केवल जानकारी के लिए, डॉक्टरी सलाह नहीं।');
   });
 });

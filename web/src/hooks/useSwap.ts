@@ -1,6 +1,7 @@
 // Applying a safer swap (with before/after diff) and the Judge Mode "Apply swap" demo.
 import { useCallback, useEffect, useRef } from 'react';
 import type { ResultsTab } from '../appTypes';
+import { brandSig } from '../checkStatus';
 import type { MedClashWorkerClient } from '../workerClient';
 import type { CabinetState } from './useCabinetState';
 
@@ -20,7 +21,7 @@ export function useSwap(
 ) {
   const {
     checkResult, selectedBrandKeys, selectedFoodKeys, brandByKey, selectPerson,
-    setActivePerson, setSelectedBrandKeys, setCheckResult, setLastSwapDiff,
+    setActivePerson, setSelectedBrandKeys, recordCheck, setLastSwapDiff,
   } = cabinet;
 
   const applySwap = useCallback(
@@ -34,7 +35,7 @@ export function useSwap(
       setSelectedBrandKeys(nextKeys);
 
       void db.checkCabinet(nextKeys, selectedFoodKeys).then((afterCheck) => {
-        setCheckResult(afterCheck);
+        recordCheck(afterCheck, brandSig('Custom', nextKeys, selectedFoodKeys));
         setLastSwapDiff({
           oldKey,
           newKey,
@@ -49,7 +50,7 @@ export function useSwap(
       });
     },
     [db, checkResult.clashes.length, selectedBrandKeys, selectedFoodKeys, brandByKey, onSwapApplied,
-      setActivePerson, setSelectedBrandKeys, setCheckResult, setLastSwapDiff]
+      setActivePerson, setSelectedBrandKeys, recordCheck, setLastSwapDiff]
   );
 
   // Judge Mode "Apply swap": a refused cabinet (e.g. Grandpa: ARB + diuretic) has no swaps, so the

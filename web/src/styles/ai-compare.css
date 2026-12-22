@@ -1,0 +1,42 @@
+/* Benchmark comparison panel: additions to the shared avg-* styles */
+.avg-panel ul.avg-scores {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.avg-panel .avg-llm .avg-fill {
+  background: #6366f1;
+}
+
+.avg-both .avg-fill {
+  background: #047857;
+}
+
+.avg-alarms {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.avg-case.avg-case-neutral {
+  border-color: var(--border);
+  background: var(--surface-muted);
+}
+
+.avg-quote {
+  margin: 0.25rem 0;
+  padding-left: 0.7rem;
+  border-left: 3px solid var(--border-strong);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.avg-panel .avg-close {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+}
+
+.avg-panel .avg-dot {
+  min-height: 2rem;
+}

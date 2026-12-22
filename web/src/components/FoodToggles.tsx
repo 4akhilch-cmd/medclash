@@ -22,7 +22,7 @@ export function FoodToggles({ t, foods, selectedKeys, onToggle }: FoodTogglesPro
         <span>
           {selectedKeys.length > 0
             ? `${t.alsoHas} (${selectedKeys.length})`
-            : t.addFoodToggle(foods.length)}
+            : t.addFoodToggle()}
         </span>
         <ChevronDown size={14} className="disclosure-chevron" aria-hidden="true" />
       </summary>

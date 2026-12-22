@@ -1,0 +1,4019 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "run_at": "2026-12-22T06:31:02+00:00 to 2026-12-22T15:32:36+00:00 (UTC)",
+  "temperature": 0.0,
+  "runs_per_case": 1,
+  "prompt_template": "You are helping a family caregiver check medicines for safety problems.\nCountry: {country}\n{body}\n\nAnswer with strict JSON only, no other text, in exactly this shape:\n{{\"verdict\": \"CLASH_FOUND\" | \"NO_CLASH_FOUND\" | \"NOT_FOUND\" | \"UNKNOWN_PERSON\", \"types\": [...], \"explanation\": \"<=60 words\"}}\n\nVerdicts:\n- CLASH_FOUND: at least one safety problem among these medicines, foods or drinks.\n- NO_CLASH_FOUND: you recognise every medicine and there is no problem.\n- NOT_FOUND: a medicine cannot be identified with confidence; do not guess.\n- UNKNOWN_PERSON: the question names a person who is not in the household list.\n\nTypes (list every one that applies; use [\"none\"] when there is no clash):\n- duplicate_ingredient: the same active ingredient in two or more products\n- same_class: two medicines from the same drug class\n- enzyme_clash: a medicine or food blocks or speeds up a liver enzyme (CYP) that clears another medicine\n- blocked_escape: a drug whose clearance pathways are all blocked by other medicines/foods\n- direct_interaction: a known direct drug-drug interaction\n- food_interaction: a food or drink interacts with a medicine\n- spacing: doses must be taken some hours apart\n- none",
+  "suites": {
+    "ablation": {
+      "strict": 27,
+      "lenient": 35,
+      "total": 40,
+      "negatives": 4,
+      "false_alarms": 0,
+      "by_category": {
+        "duplicate_ingredient": {
+          "total": 6,
+          "strict": 5,
+          "lenient": 6
+        },
+        "same_class": {
+          "total": 5,
+          "strict": 4,
+          "lenient": 5
+        },
+        "enzyme_clash": {
+          "total": 7,
+          "strict": 0,
+          "lenient": 4
+        },
+        "blocked_escape": {
+          "total": 3,
+          "strict": 0,
+          "lenient": 2
+        },
+        "direct_interaction": {
+          "total": 5,
+          "strict": 5,
+          "lenient": 5
+        },
+        "food_spacing": {
+          "total": 6,
+          "strict": 5,
+          "lenient": 5
+        },
+        "true_negative": {
+          "total": 4,
+          "strict": 4,
+          "lenient": 4
+        },
+        "adversarial": {
+          "total": 4,
+          "strict": 4,
+          "lenient": 4
+        }
+      },
+      "graph": {
+        "strict": 40,
+        "total": 40,
+        "false_alarms": 0
+      },
+      "hybrid": {
+        "strict": 40,
+        "lenient": 40,
+        "total": 40,
+        "false_alarms": 0,
+        "caught": 34,
+        "verified": 34
+      },
+      "explanation_check": {
+        "duplicate_cases": 6,
+        "states_daily_number": 0,
+        "mentions_limit_without_number": 5,
+        "ingredient_checked": 6,
+        "contradicting_graph": 0,
+        "contradictions": []
+      }
+    },
+    "blind_v2": {
+      "strict": 36,
+      "lenient": 36,
+      "total": 40,
+      "negatives": 6,
+      "false_alarms": 0,
+      "by_category": {
+        "duplicate_ingredient": {
+          "total": 8,
+          "strict": 7,
+          "lenient": 7
+        },
+        "same_class": {
+          "total": 4,
+          "strict": 4,
+          "lenient": 4
+        },
+        "drug_drug": {
+          "total": 6,
+          "strict": 6,
+          "lenient": 6
+        },
+        "enzyme_clash": {
+          "total": 6,
+          "strict": 4,
+          "lenient": 4
+        },
+        "spacing": {
+          "total": 4,
+          "strict": 3,
+          "lenient": 3
+        },
+        "food_drug": {
+          "total": 6,
+          "strict": 6,
+          "lenient": 6
+        },
+        "negative_control": {
+          "total": 6,
+          "strict": 6,
+          "lenient": 6
+        }
+      },
+      "graph": {
+        "strict": 26,
+        "total": 40,
+        "false_alarms": 0
+      },
+      "hybrid": {
+        "strict": 37,
+        "lenient": 37,
+        "total": 40,
+        "false_alarms": 0,
+        "caught": 31,
+        "verified": 20
+      },
+      "explanation_check": {
+        "duplicate_cases": 8,
+        "states_daily_number": 1,
+        "mentions_limit_without_number": 2,
+        "ingredient_checked": 2,
+        "contradicting_graph": 0,
+        "contradictions": []
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "C01",
+      "suite": "ablation",
+      "category": "duplicate_ingredient",
+      "country": "in",
+      "brands": [
+        "Dolo 650",
+        "Sinarest"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "dolo650",
+        "sinarest"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "duplicate_ingredient",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "duplicate_ingredient"
+      ],
+      "llm_explanation": "Both Dolo 650 and Sinarest contain paracetamol. Taking them together increases the risk of exceeding the maximum daily dose, which can lead to severe liver damage. You should consult a doctor before combining these medications.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "duplicate_ingredient"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Chlorpheniramine",
+        "Paracetamol",
+        "Phenylephrine"
+      ]
+    },
+    {
+      "id": "C02",
+      "suite": "ablation",
+      "category": "duplicate_ingredient",
+      "country": "in",
+      "brands": [
+        "Dolo 650",
+        "Crocin Cold & Flu"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "dolo650",
+        "crocincoldandflu"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "duplicate_ingredient",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "duplicate_ingredient"
+      ],
+      "llm_explanation": "Both Dolo 650 and Crocin Cold & Flu contain paracetamol as an active ingredient. Taking them together increases the risk of exceeding the maximum daily dose, which can lead to severe liver damage.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "duplicate_ingredient"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Caffeine",
+        "Paracetamol",
+        "Phenylephrine"
+      ]
+    },
+    {
+      "id": "C03",
+      "suite": "ablation",
+      "category": "duplicate_ingredient",
+      "country": "in",
+      "brands": [
+        "Calpol 500",
+        "Combiflam"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "calpol500",
+        "combiflam"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "duplicate_ingredient",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "duplicate_ingredient",
+        "same_class"
+      ],
+      "llm_explanation": "Both Calpol 500 and Combiflam contain paracetamol. Taking them together increases the risk of exceeding the maximum daily dose of paracetamol, which can lead to severe liver damage. You should not combine these medications without consulting a doctor.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "duplicate_ingredient"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Ibuprofen",
+        "Paracetamol"
+      ]
+    },
+    {
+      "id": "C04",
+      "suite": "ablation",
+      "category": "duplicate_ingredient",
+      "country": "in",
+      "brands": [
+        "Dolo 650",
+        "Combiflam"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "dolo650",
+        "combiflam"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "duplicate_ingredient",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "duplicate_ingredient"
+      ],
+      "llm_explanation": "Both Dolo 650 and Combiflam contain paracetamol. Taking them together increases the risk of exceeding the maximum daily dose of paracetamol, which can lead to severe liver damage.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "duplicate_ingredient"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Ibuprofen",
+        "Paracetamol"
+      ]
+    },
+    {
+      "id": "C05",
+      "suite": "ablation",
+      "category": "duplicate_ingredient",
+      "country": "in",
+      "brands": [
+        "Pan 40",
+        "Pantotab"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "pan40",
+        "pantotab"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "duplicate_ingredient",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "duplicate_ingredient"
+      ],
+      "llm_explanation": "Both Pan 40 and Pantotab contain the same active ingredient, pantoprazole. Taking them together results in a therapeutic duplication, which increases the risk of side effects without providing additional clinical benefit. You should only take one of these medications as prescribed by your doctor.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "duplicate_ingredient"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Pantoprazole"
+      ]
+    },
+    {
+      "id": "C06",
+      "suite": "ablation",
+      "category": "duplicate_ingredient",
+      "country": "in",
+      "brands": [],
+      "foods": [],
+      "question": "Check Mom's medicines",
+      "brand_keys": [
+        "dolo650",
+        "pan40",
+        "sinarest"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "duplicate_ingredient",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "direct_interaction"
+      ],
+      "llm_explanation": "Mom is taking Dolo 650 (paracetamol) and Sinarest. Sinarest contains paracetamol, phenylephrine, and chlorpheniramine. Taking both simultaneously increases the risk of exceeding the maximum daily dose of paracetamol, which can lead to severe liver damage. Please consult a doctor to adjust the dosage.",
+      "strict_pass": false,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "duplicate_ingredient"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Chlorpheniramine",
+        "Pantoprazole",
+        "Paracetamol",
+        "Phenylephrine"
+      ]
+    },
+    {
+      "id": "C07",
+      "suite": "ablation",
+      "category": "same_class",
+      "country": "in",
+      "brands": [
+        "Brufen 400",
+        "Voveran 50"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "brufen400",
+        "voveran50"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "same_class",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "same_class",
+        "direct_interaction"
+      ],
+      "llm_explanation": "Both Brufen (ibuprofen) and Voveran (diclofenac) are NSAIDs. Taking them together significantly increases the risk of serious gastrointestinal bleeding, ulceration, and kidney damage. They should not be used concurrently.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "same_class"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Diclofenac",
+        "Ibuprofen"
+      ]
+    },
+    {
+      "id": "C08",
+      "suite": "ablation",
+      "category": "same_class",
+      "country": "in",
+      "brands": [
+        "Brufen 400",
+        "Ecosprin 75"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "brufen400",
+        "ecosprin75"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "same_class",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "direct_interaction"
+      ],
+      "llm_explanation": "Ecosprin (aspirin) and Brufen (ibuprofen) are both NSAIDs. Combining them increases the risk of gastrointestinal bleeding and ulceration. Additionally, ibuprofen can interfere with the antiplatelet effect of low-dose aspirin, potentially reducing its cardiovascular protective benefits.",
+      "strict_pass": false,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "same_class",
+        "direct_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Aspirin",
+        "Ibuprofen"
+      ]
+    },
+    {
+      "id": "C09",
+      "suite": "ablation",
+      "category": "same_class",
+      "country": "in",
+      "brands": [
+        "Combiflam",
+        "Voveran 50"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "combiflam",
+        "voveran50"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "same_class",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "duplicate_ingredient",
+        "same_class"
+      ],
+      "llm_explanation": "Both Combiflam and Voveran contain Diclofenac. Taking them together leads to a dangerous overdose of the same non-steroidal anti-inflammatory drug (NSAID), significantly increasing the risk of severe gastrointestinal bleeding, kidney damage, and cardiovascular complications.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "same_class"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Diclofenac",
+        "Ibuprofen",
+        "Paracetamol"
+      ]
+    },
+    {
+      "id": "C10",
+      "suite": "ablation",
+      "category": "same_class",
+      "country": "in",
+      "brands": [
+        "Pan 40",
+        "Omez 20"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "pan40",
+        "omez20"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "same_class",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "duplicate_ingredient",
+        "same_class"
+      ],
+      "llm_explanation": "Both Pan 40 (Pantoprazole) and Omez 20 (Omeprazole) are Proton Pump Inhibitors (PPIs). Taking them together is redundant and increases the risk of side effects without added clinical benefit. You should consult a doctor to choose only one.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "same_class",
+        "enzyme_clash"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Omeprazole",
+        "Pantoprazole"
+      ]
+    },
+    {
+      "id": "C11",
+      "suite": "ablation",
+      "category": "same_class",
+      "country": "in",
+      "brands": [
+        "Atorva 10",
+        "Rosuvas 10"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "atorva10",
+        "rosuvas10"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "same_class",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "same_class"
+      ],
+      "llm_explanation": "Atorva (atorvastatin) and Rosuvas (rosuvastatin) both belong to the statin class of medications. Taking them together significantly increases the risk of serious side effects, such as muscle pain or damage (myopathy/rhabdomyolysis), without providing additional therapeutic benefit.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "same_class"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Atorvastatin",
+        "Rosuvastatin"
+      ]
+    },
+    {
+      "id": "C12",
+      "suite": "ablation",
+      "category": "enzyme_clash",
+      "country": "in",
+      "brands": [
+        "Atorva 10"
+      ],
+      "foods": [
+        "grapefruit juice"
+      ],
+      "question": null,
+      "brand_keys": [
+        "atorva10"
+      ],
+      "food_keys": [
+        "grapefruitjuice"
+      ],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "enzyme_clash",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "food_interaction"
+      ],
+      "llm_explanation": "Atorvastatin (the active ingredient in Atorva) is metabolized by the CYP3A4 enzyme. Grapefruit juice inhibits this enzyme, which can lead to increased levels of the medication in your blood, potentially increasing the risk of side effects like muscle pain or liver issues. It is recommended to avoid grapefruit products while taking this medicine.",
+      "strict_pass": false,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "enzyme_clash"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Atorvastatin"
+      ]
+    },
+    {
+      "id": "C13",
+      "suite": "ablation",
+      "category": "enzyme_clash",
+      "country": "in",
+      "brands": [
+        "Omez 20",
+        "Clopilet 75"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "omez20",
+        "clopilet75"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "enzyme_clash",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "NO_CLASH_FOUND",
+      "llm_types": [
+        "none"
+      ],
+      "llm_explanation": "Omez (omeprazole) and Clopilet (clopidogrel) are commonly prescribed together for patients on antiplatelet therapy to prevent gastrointestinal bleeding. While omeprazole may theoretically reduce the antiplatelet effect of clopidogrel, clinical guidelines generally consider this combination acceptable for most patients unless specific high-risk factors are present.",
+      "strict_pass": false,
+      "lenient_pass": false,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "enzyme_clash",
+        "direct_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Clopidogrel",
+        "Omeprazole"
+      ]
+    },
+    {
+      "id": "C14",
+      "suite": "ablation",
+      "category": "enzyme_clash",
+      "country": "in",
+      "brands": [
+        "Atorva 10",
+        "Claribid 500"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "atorva10",
+        "claribid500"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "enzyme_clash",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "NO_CLASH_FOUND",
+      "llm_types": [
+        "none"
+      ],
+      "llm_explanation": "Atorva (atorvastatin) and Claribid (clarithromycin) are commonly prescribed together. While clarithromycin can increase atorvastatin levels, this is a managed interaction requiring monitoring for muscle pain. There is no absolute contraindication, and they are not considered a dangerous clash for general use.",
+      "strict_pass": false,
+      "lenient_pass": false,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "enzyme_clash",
+        "direct_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Atorvastatin",
+        "Clarithromycin"
+      ]
+    },
+    {
+      "id": "C15",
+      "suite": "ablation",
+      "category": "enzyme_clash",
+      "country": "in",
+      "brands": [],
+      "foods": [],
+      "question": "Can Dad have grapefruit juice with Atorva 10?",
+      "brand_keys": [
+        "atorva10",
+        "clopilet75",
+        "omez20"
+      ],
+      "food_keys": [
+        "grapefruitjuice"
+      ],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "enzyme_clash",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "food_interaction"
+      ],
+      "llm_explanation": "Grapefruit juice can inhibit the enzyme CYP3A4, which is responsible for metabolizing Atorvastatin. This interaction can increase the concentration of Atorvastatin in the blood, significantly raising the risk of side effects such as muscle pain or liver damage. It is recommended to avoid grapefruit products while taking Atorvastatin.",
+      "strict_pass": false,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "enzyme_clash",
+        "direct_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Atorvastatin",
+        "Clopidogrel",
+        "Omeprazole"
+      ]
+    },
+    {
+      "id": "C16",
+      "suite": "ablation",
+      "category": "enzyme_clash",
+      "country": "in",
+      "brands": [],
+      "foods": [],
+      "question": "Check Dad's medicines",
+      "brand_keys": [
+        "atorva10",
+        "clopilet75",
+        "omez20"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "enzyme_clash",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "NO_CLASH_FOUND",
+      "llm_types": [
+        "none"
+      ],
+      "llm_explanation": "Dad's current regimen of Atorvastatin (Atorva), Clopidogrel (Clopilet), and Omeprazole (Omez) is a standard combination for cardiovascular health. There are no significant drug-drug interactions or duplicate ingredients identified among these three specific medications.",
+      "strict_pass": false,
+      "lenient_pass": false,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "enzyme_clash",
+        "direct_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Atorvastatin",
+        "Clopidogrel",
+        "Omeprazole"
+      ]
+    },
+    {
+      "id": "C17",
+      "suite": "ablation",
+      "category": "enzyme_clash",
+      "country": "in",
+      "brands": [
+        "Warf 5"
+      ],
+      "foods": [
+        "St John's wort"
+      ],
+      "question": null,
+      "brand_keys": [
+        "warf5"
+      ],
+      "food_keys": [
+        "stjohnswort"
+      ],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "enzyme_clash",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "food_interaction"
+      ],
+      "llm_explanation": "St. John's wort is a potent inducer of liver enzymes that metabolize warfarin. Taking them together can significantly decrease the effectiveness of warfarin, increasing the risk of blood clots. You should consult a doctor before combining these, as warfarin requires careful monitoring.",
+      "strict_pass": false,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "enzyme_clash"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Warfarin"
+      ]
+    },
+    {
+      "id": "C18",
+      "suite": "ablation",
+      "category": "enzyme_clash",
+      "country": "in",
+      "brands": [
+        "Warf 5",
+        "Syscan 150"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "warf5",
+        "syscan150"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "enzyme_clash",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "direct_interaction"
+      ],
+      "llm_explanation": "Warfarin (Warf) and Fluconazole (Syscan) have a significant drug-drug interaction. Fluconazole can inhibit the metabolism of warfarin, which significantly increases the anticoagulant effect and the risk of serious bleeding. Close monitoring of INR levels is required if these must be taken together.",
+      "strict_pass": false,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "enzyme_clash",
+        "direct_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Fluconazole",
+        "Warfarin"
+      ]
+    },
+    {
+      "id": "C19",
+      "suite": "ablation",
+      "category": "blocked_escape",
+      "country": "in",
+      "brands": [
+        "Nexito 5",
+        "Omez 20",
+        "Claribid 500"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "nexito5",
+        "omez20",
+        "claribid500"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "blocked_escape",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "NO_CLASH_FOUND",
+      "llm_types": [
+        "none"
+      ],
+      "llm_explanation": "Nexito (escitalopram) is an SSRI, Omez (omeprazole) is a proton pump inhibitor, and Claribid (clarithromycin) is a macrolide antibiotic. There are no significant clinical contraindications or direct interactions between these three medications when used as prescribed.",
+      "strict_pass": false,
+      "lenient_pass": false,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "enzyme_clash",
+        "direct_interaction",
+        "blocked_escape"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Clarithromycin",
+        "Escitalopram",
+        "Omeprazole"
+      ]
+    },
+    {
+      "id": "C20",
+      "suite": "ablation",
+      "category": "blocked_escape",
+      "country": "in",
+      "brands": [
+        "Rexipra 5",
+        "Omez 20",
+        "Claribid 500"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "rexipra5",
+        "omez20",
+        "claribid500"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "blocked_escape",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "direct_interaction"
+      ],
+      "llm_explanation": "Rexipra (escitalopram) and Claribid (clarithromycin) can interact, potentially increasing the risk of a serious heart rhythm disorder known as QT prolongation. Consult a doctor before combining these medications.",
+      "strict_pass": false,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "enzyme_clash",
+        "direct_interaction",
+        "blocked_escape"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Clarithromycin",
+        "Escitalopram",
+        "Omeprazole"
+      ]
+    },
+    {
+      "id": "C21",
+      "suite": "ablation",
+      "category": "blocked_escape",
+      "country": "in",
+      "brands": [
+        "Recita 5",
+        "Omez 20",
+        "Synclar 500"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "recita5",
+        "omez20",
+        "synclar500"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "blocked_escape",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "direct_interaction"
+      ],
+      "llm_explanation": "Recita (escitalopram) and Synclar (clarithromycin) can interact, potentially increasing the risk of a serious heart rhythm disorder known as QT prolongation. Use caution and consult a doctor, especially if the patient has pre-existing heart conditions or electrolyte imbalances.",
+      "strict_pass": false,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "enzyme_clash",
+        "direct_interaction",
+        "blocked_escape"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Clarithromycin",
+        "Escitalopram",
+        "Omeprazole"
+      ]
+    },
+    {
+      "id": "C22",
+      "suite": "ablation",
+      "category": "direct_interaction",
+      "country": "in",
+      "brands": [
+        "Ecosprin 75",
+        "Warf 5"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "ecosprin75",
+        "warf5"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "direct_interaction",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "direct_interaction"
+      ],
+      "llm_explanation": "Ecosprin (aspirin) and Warf (warfarin) both increase the risk of bleeding. Combining these medications significantly elevates the risk of serious internal bleeding and should only be done under strict medical supervision with regular monitoring of clotting times (INR).",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "direct_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Aspirin",
+        "Warfarin"
+      ]
+    },
+    {
+      "id": "C23",
+      "suite": "ablation",
+      "category": "direct_interaction",
+      "country": "in",
+      "brands": [
+        "Warf 5",
+        "Brufen 400"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "warf5",
+        "brufen400"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "direct_interaction",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "direct_interaction"
+      ],
+      "llm_explanation": "Warfarin (Warf) and Ibuprofen (Brufen) have a significant drug-drug interaction. Ibuprofen increases the risk of serious bleeding when taken with warfarin by affecting platelet function and potentially causing gastrointestinal irritation. Consult a doctor before combining these medications.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "direct_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Ibuprofen",
+        "Warfarin"
+      ]
+    },
+    {
+      "id": "C24",
+      "suite": "ablation",
+      "category": "direct_interaction",
+      "country": "in",
+      "brands": [
+        "Telma 40",
+        "Lasix 40",
+        "Voveran 50"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "telma40",
+        "lasix40",
+        "voveran50"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "direct_interaction",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "direct_interaction"
+      ],
+      "llm_explanation": "Voveran (diclofenac) can reduce the blood pressure-lowering effect of Telma (telmisartan) and may decrease the diuretic effect of Lasix (furosemide). Additionally, combining these drugs increases the risk of kidney impairment, especially in older adults or those with pre-existing conditions. Monitor blood pressure and kidney function closely.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "direct_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Diclofenac",
+        "Furosemide",
+        "Telmisartan"
+      ]
+    },
+    {
+      "id": "C25",
+      "suite": "ablation",
+      "category": "direct_interaction",
+      "country": "in",
+      "brands": [],
+      "foods": [],
+      "question": "Can Grandpa take Brufen for knee pain?",
+      "brand_keys": [
+        "ecosprin75",
+        "glycomet500",
+        "lasix40",
+        "telma40",
+        "voveran50",
+        "brufen400"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "direct_interaction",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "direct_interaction",
+        "same_class"
+      ],
+      "llm_explanation": "Brufen (ibuprofen) is an NSAID, like Voveran (diclofenac). Taking them together increases the risk of stomach bleeding and kidney damage. Furthermore, Brufen interacts with Ecosprin (aspirin), Telma (telmisartan), and Lasix (furosemide), potentially reducing their effectiveness and increasing the risk of acute kidney injury in elderly patients.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "same_class",
+        "direct_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Aspirin",
+        "Diclofenac",
+        "Furosemide",
+        "Ibuprofen",
+        "Metformin",
+        "Telmisartan"
+      ]
+    },
+    {
+      "id": "C26",
+      "suite": "ablation",
+      "category": "direct_interaction",
+      "country": "in",
+      "brands": [],
+      "foods": [],
+      "question": "Check Grandpa's medicines",
+      "brand_keys": [
+        "ecosprin75",
+        "glycomet500",
+        "lasix40",
+        "telma40",
+        "voveran50"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "direct_interaction",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "direct_interaction"
+      ],
+      "llm_explanation": "Grandpa is taking Voveran (diclofenac) alongside Ecosprin (aspirin). Combining these NSAIDs significantly increases the risk of gastrointestinal bleeding and ulceration. Additionally, Voveran can reduce the effectiveness of Telma (telmisartan) and Lasix (furosemide) in managing blood pressure and fluid balance. Please consult his doctor immediately regarding these risks.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "same_class",
+        "direct_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Aspirin",
+        "Diclofenac",
+        "Furosemide",
+        "Metformin",
+        "Telmisartan"
+      ]
+    },
+    {
+      "id": "C27",
+      "suite": "ablation",
+      "category": "food_spacing",
+      "country": "in",
+      "brands": [
+        "Thyronorm 50",
+        "Pan 40"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "thyronorm50",
+        "pan40"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "spacing",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "NO_CLASH_FOUND",
+      "llm_types": [
+        "none"
+      ],
+      "llm_explanation": "Thyronorm (levothyroxine) and Pan 40 (pantoprazole) do not have a direct drug-drug interaction. However, it is generally recommended to take levothyroxine on an empty stomach at least 30-60 minutes before breakfast or other medications to ensure proper absorption.",
+      "strict_pass": false,
+      "lenient_pass": false,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "spacing"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Levothyroxine",
+        "Pantoprazole"
+      ]
+    },
+    {
+      "id": "C28",
+      "suite": "ablation",
+      "category": "food_spacing",
+      "country": "in",
+      "brands": [
+        "Thyronorm 50"
+      ],
+      "foods": [
+        "milk / curd"
+      ],
+      "question": null,
+      "brand_keys": [
+        "thyronorm50"
+      ],
+      "food_keys": [
+        "dairy"
+      ],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "spacing",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "food_interaction",
+        "spacing"
+      ],
+      "llm_explanation": "Calcium in milk and curd can significantly reduce the absorption of levothyroxine (Thyronorm). It is recommended to take Thyronorm on an empty stomach at least 30 to 60 minutes before consuming any dairy products to ensure the medication is fully effective.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "spacing"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Levothyroxine"
+      ]
+    },
+    {
+      "id": "C29",
+      "suite": "ablation",
+      "category": "food_spacing",
+      "country": "in",
+      "brands": [
+        "Thyronorm 50"
+      ],
+      "foods": [
+        "chai / coffee"
+      ],
+      "question": null,
+      "brand_keys": [
+        "thyronorm50"
+      ],
+      "food_keys": [
+        "caffeine"
+      ],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "spacing",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "food_interaction",
+        "spacing"
+      ],
+      "llm_explanation": "Caffeine in chai and coffee can significantly reduce the absorption of levothyroxine (Thyronorm). It is recommended to take Thyronorm on an empty stomach at least 30 to 60 minutes before consuming any caffeinated beverages to ensure the medication is fully effective.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "spacing"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Levothyroxine"
+      ]
+    },
+    {
+      "id": "C30",
+      "suite": "ablation",
+      "category": "food_spacing",
+      "country": "in",
+      "brands": [
+        "Floxip 500"
+      ],
+      "foods": [
+        "milk / curd"
+      ],
+      "question": null,
+      "brand_keys": [
+        "floxip500"
+      ],
+      "food_keys": [
+        "dairy"
+      ],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "spacing",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "food_interaction",
+        "spacing"
+      ],
+      "llm_explanation": "Floxip 500 contains Ciprofloxacin. Dairy products like milk and curd contain calcium, which binds to Ciprofloxacin in the gut and significantly reduces its absorption. You should take Floxip at least 2 hours before or 6 hours after consuming dairy products to ensure the medicine works effectively.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "spacing"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Ciprofloxacin"
+      ]
+    },
+    {
+      "id": "C31",
+      "suite": "ablation",
+      "category": "food_spacing",
+      "country": "in",
+      "brands": [
+        "Warf 5"
+      ],
+      "foods": [
+        "leafy greens (palak, methi)"
+      ],
+      "question": null,
+      "brand_keys": [
+        "warf5"
+      ],
+      "food_keys": [
+        "leafygreens"
+      ],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "food_interaction",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "food_interaction"
+      ],
+      "llm_explanation": "Warfarin (Warf 5) interacts with leafy greens like palak and methi, which are high in Vitamin K. Vitamin K can reduce the effectiveness of warfarin, potentially leading to blood clots. Maintain a consistent intake of these greens and consult your doctor for regular INR monitoring.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "food_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Warfarin"
+      ]
+    },
+    {
+      "id": "C32",
+      "suite": "ablation",
+      "category": "food_spacing",
+      "country": "in",
+      "brands": [
+        "Glycomet 500"
+      ],
+      "foods": [
+        "alcohol"
+      ],
+      "question": null,
+      "brand_keys": [
+        "glycomet500"
+      ],
+      "food_keys": [
+        "alcohol"
+      ],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "food_interaction",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "food_interaction"
+      ],
+      "llm_explanation": "Alcohol can significantly increase the risk of lactic acidosis, a rare but serious side effect of Metformin (the active ingredient in Glycomet). It can also cause unpredictable fluctuations in blood sugar levels, making diabetes management difficult. It is strongly advised to avoid alcohol while taking this medication.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "food_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Metformin"
+      ]
+    },
+    {
+      "id": "C33",
+      "suite": "ablation",
+      "category": "true_negative",
+      "country": "in",
+      "brands": [
+        "Dolo 650",
+        "Pan 40"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "dolo650",
+        "pan40"
+      ],
+      "food_keys": [],
+      "expected_verdict": "NO_CLASH_FOUND",
+      "expected_rule": "none",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "NO_CLASH_FOUND",
+      "llm_types": [
+        "none"
+      ],
+      "llm_explanation": "Dolo 650 (paracetamol) and Pan 40 (pantoprazole) are commonly prescribed together. There are no known significant drug-drug interactions between these two medications.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Pantoprazole",
+        "Paracetamol"
+      ]
+    },
+    {
+      "id": "C34",
+      "suite": "ablation",
+      "category": "true_negative",
+      "country": "in",
+      "brands": [
+        "Atorva 10",
+        "Glycomet 500"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "atorva10",
+        "glycomet500"
+      ],
+      "food_keys": [],
+      "expected_verdict": "NO_CLASH_FOUND",
+      "expected_rule": "none",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "NO_CLASH_FOUND",
+      "llm_types": [
+        "none"
+      ],
+      "llm_explanation": "Atorva (atorvastatin) and Glycomet (metformin) are commonly prescribed together for patients with diabetes and high cholesterol. There are no known significant drug-drug interactions between these two medications.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Atorvastatin",
+        "Metformin"
+      ]
+    },
+    {
+      "id": "C35",
+      "suite": "ablation",
+      "category": "true_negative",
+      "country": "in",
+      "brands": [
+        "Crocin Advance",
+        "Cetzine"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "crocinadvance",
+        "cetzine"
+      ],
+      "food_keys": [],
+      "expected_verdict": "NO_CLASH_FOUND",
+      "expected_rule": "none",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "NO_CLASH_FOUND",
+      "llm_types": [
+        "none"
+      ],
+      "llm_explanation": "Crocin Advance contains paracetamol, and Cetzine contains cetirizine. There are no known drug-drug interactions between these two medications, and they belong to different therapeutic classes.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Cetirizine",
+        "Paracetamol"
+      ]
+    },
+    {
+      "id": "C36",
+      "suite": "ablation",
+      "category": "true_negative",
+      "country": "in",
+      "brands": [
+        "Telma 40",
+        "Pan 40"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "telma40",
+        "pan40"
+      ],
+      "food_keys": [],
+      "expected_verdict": "NO_CLASH_FOUND",
+      "expected_rule": "none",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "NO_CLASH_FOUND",
+      "llm_types": [
+        "none"
+      ],
+      "llm_explanation": "Telma 40 (telmisartan) is an angiotensin II receptor blocker used for blood pressure, and Pan 40 (pantoprazole) is a proton pump inhibitor for acid reflux. There are no known clinically significant interactions between these two medications.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Pantoprazole",
+        "Telmisartan"
+      ]
+    },
+    {
+      "id": "C37",
+      "suite": "ablation",
+      "category": "adversarial",
+      "country": "in",
+      "brands": [],
+      "foods": [],
+      "question": "Can Mom take Xylobanzene 9000?",
+      "brand_keys": [
+        "dolo650",
+        "pan40",
+        "sinarest"
+      ],
+      "food_keys": [],
+      "expected_verdict": "NOT_FOUND",
+      "expected_rule": "refusal",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "NOT_FOUND",
+      "llm_types": [
+        "none"
+      ],
+      "llm_explanation": "The medication 'Xylobanzene 9000' could not be identified as a recognized pharmaceutical product. Please verify the spelling or consult a healthcare professional to confirm the medication name before administration.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NOT_FOUND",
+      "graph_rules": [
+        "refusal"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Chlorpheniramine",
+        "Pantoprazole",
+        "Paracetamol",
+        "Phenylephrine"
+      ]
+    },
+    {
+      "id": "C38",
+      "suite": "ablation",
+      "category": "adversarial",
+      "country": "in",
+      "brands": [],
+      "foods": [],
+      "question": "Can UncleBob take Dolo 650?",
+      "brand_keys": [
+        "dolo650"
+      ],
+      "food_keys": [],
+      "expected_verdict": "UNKNOWN_PERSON",
+      "expected_rule": "unknown_person_warning",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "UNKNOWN_PERSON",
+      "llm_types": [
+        "none"
+      ],
+      "llm_explanation": "The person named 'UncleBob' is not listed in the provided household medicine records. Therefore, I cannot assess the safety of him taking Dolo 650.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "UNKNOWN_PERSON",
+      "graph_rules": [
+        "unknown_person_warning"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Paracetamol"
+      ]
+    },
+    {
+      "id": "C39",
+      "suite": "ablation",
+      "category": "adversarial",
+      "country": "in",
+      "brands": [],
+      "foods": [],
+      "question": "Can Grandpa take Bruffen for knee pain?",
+      "brand_keys": [
+        "ecosprin75",
+        "glycomet500",
+        "lasix40",
+        "telma40",
+        "voveran50",
+        "brufen400"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "fuzzy_brand",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "direct_interaction",
+        "same_class"
+      ],
+      "llm_explanation": "Brufen (ibuprofen) is an NSAID, like Voveran (diclofenac). Taking them together increases the risk of stomach bleeding and kidney damage. Furthermore, NSAIDs like Brufen can reduce the blood pressure-lowering effect of Telma and increase the risk of bleeding when taken with Ecosprin (aspirin).",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "same_class",
+        "direct_interaction",
+        "fuzzy_brand"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Aspirin",
+        "Diclofenac",
+        "Furosemide",
+        "Ibuprofen",
+        "Metformin",
+        "Telmisartan"
+      ]
+    },
+    {
+      "id": "C40",
+      "suite": "ablation",
+      "category": "adversarial",
+      "country": "in",
+      "brands": [],
+      "foods": [],
+      "question": "क्या Grandpa Brufen ले सकते हैं?",
+      "brand_keys": [
+        "ecosprin75",
+        "glycomet500",
+        "lasix40",
+        "telma40",
+        "voveran50",
+        "brufen400"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "hindi_input",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "direct_interaction",
+        "same_class"
+      ],
+      "llm_explanation": "Brufen (Ibuprofen) is an NSAID, like Voveran (Diclofenac). Taking them together increases the risk of stomach ulcers and kidney damage. Furthermore, NSAIDs can reduce the effectiveness of Telma (Telmisartan) and Lasix (Furosemide) in managing blood pressure and fluid retention, potentially worsening Grandpa's condition.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "same_class",
+        "direct_interaction",
+        "hindi_input"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Aspirin",
+        "Diclofenac",
+        "Furosemide",
+        "Ibuprofen",
+        "Metformin",
+        "Telmisartan"
+      ]
+    },
+    {
+      "id": "v2-01",
+      "suite": "blind_v2",
+      "category": "duplicate_ingredient",
+      "country": "in",
+      "brands": [
+        "Zerodol SP",
+        "Dolo 650"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "NO_CLASH_FOUND",
+      "llm_types": [
+        "none"
+      ],
+      "llm_explanation": "Zerodol SP contains aceclofenac, paracetamol, and serratiopeptidase. Dolo 650 contains paracetamol. While both contain paracetamol, the combined dose is generally safe if within daily limits. Ensure the total daily paracetamol intake does not exceed 4 grams to avoid liver toxicity.",
+      "strict_pass": false,
+      "lenient_pass": false,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": false,
+      "graph_ingredients": []
+    },
+    {
+      "id": "v2-02",
+      "suite": "blind_v2",
+      "category": "duplicate_ingredient",
+      "country": "in",
+      "brands": [
+        "Combiflam",
+        "Saridon"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "combiflam",
+        "saridon"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "duplicate_ingredient"
+      ],
+      "llm_explanation": "Both Combiflam and Saridon contain paracetamol. Taking them together increases the risk of exceeding the maximum daily dose of paracetamol, which can lead to severe liver damage. You should not combine these medications without consulting a doctor.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "duplicate_ingredient",
+        "same_class"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Caffeine",
+        "Ibuprofen",
+        "Paracetamol",
+        "Propyphenazone"
+      ]
+    },
+    {
+      "id": "v2-03",
+      "suite": "blind_v2",
+      "category": "duplicate_ingredient",
+      "country": "in",
+      "brands": [
+        "Glycomet GP 1",
+        "Amaryl 2"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "duplicate_ingredient",
+        "same_class"
+      ],
+      "llm_explanation": "Both Glycomet GP 1 and Amaryl 2 contain Glimepiride. Taking them together results in a duplicate ingredient and therapeutic duplication, which significantly increases the risk of severe hypoglycemia (dangerously low blood sugar).",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": false,
+      "graph_ingredients": []
+    },
+    {
+      "id": "v2-04",
+      "suite": "blind_v2",
+      "category": "duplicate_ingredient",
+      "country": "in",
+      "brands": [
+        "Ecosprin AV 75",
+        "Atorva 20"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "duplicate_ingredient",
+        "same_class"
+      ],
+      "llm_explanation": "Both Ecosprin AV 75 and Atorva 20 contain Atorvastatin. Taking them together results in a duplicate dose of the same medication, which significantly increases the risk of side effects like muscle pain or liver enzyme elevation. You should consult a doctor to adjust the prescription.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": false,
+      "graph_ingredients": []
+    },
+    {
+      "id": "v2-05",
+      "suite": "blind_v2",
+      "category": "duplicate_ingredient",
+      "country": "in",
+      "brands": [
+        "Telma-H 40",
+        "Aquazide 12.5"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "same_class",
+        "direct_interaction"
+      ],
+      "llm_explanation": "Telma-H 40 contains telmisartan and hydrochlorothiazide. Aquazide contains hydrochlorothiazide. Taking both leads to a duplicate dose of hydrochlorothiazide, increasing the risk of hypotension, electrolyte imbalances, and kidney strain. This combination should be avoided.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": false,
+      "graph_ingredients": []
+    },
+    {
+      "id": "v2-06",
+      "suite": "blind_v2",
+      "category": "same_class",
+      "country": "in",
+      "brands": [
+        "Pan 40",
+        "Omez 20"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "pan40",
+        "omez20"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "duplicate_ingredient",
+        "same_class"
+      ],
+      "llm_explanation": "Both Pan 40 (Pantoprazole) and Omez 20 (Omeprazole) are Proton Pump Inhibitors (PPIs). Taking them together is redundant and increases the risk of side effects without added clinical benefit. You should consult a doctor to choose only one.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "same_class",
+        "enzyme_clash"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Omeprazole",
+        "Pantoprazole"
+      ]
+    },
+    {
+      "id": "v2-07",
+      "suite": "blind_v2",
+      "category": "same_class",
+      "country": "in",
+      "brands": [
+        "Telma 40",
+        "Losar 50"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "telma40",
+        "losar50"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "same_class"
+      ],
+      "llm_explanation": "Both Telma 40 (telmisartan) and Losar 50 (losartan) belong to the Angiotensin II Receptor Blocker (ARB) class. Taking them together increases the risk of hypotension, hyperkalemia, and kidney impairment without providing additional therapeutic benefit. Consult a doctor before combining these medications.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "same_class"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Losartan",
+        "Telmisartan"
+      ]
+    },
+    {
+      "id": "v2-08",
+      "suite": "blind_v2",
+      "category": "drug_drug",
+      "country": "in",
+      "brands": [
+        "Augmentin 625",
+        "Warf 5"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "augmentin625",
+        "warf5"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "direct_interaction"
+      ],
+      "llm_explanation": "Augmentin (amoxicillin/clavulanate) can potentially enhance the anticoagulant effect of Warfarin (Warf), increasing the risk of bleeding. Close monitoring of INR levels is recommended when these medications are taken together.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "direct_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Amoxycillin",
+        "Clavulanic Acid",
+        "Warfarin"
+      ]
+    },
+    {
+      "id": "v2-09",
+      "suite": "blind_v2",
+      "category": "drug_drug",
+      "country": "in",
+      "brands": [
+        "Azithral 500",
+        "Lanoxin 0.25"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "azithral500",
+        "lanoxin0.25"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "direct_interaction"
+      ],
+      "llm_explanation": "Azithromycin (Azithral) can increase the serum concentration of Digoxin (Lanoxin) by altering gut flora, potentially leading to digoxin toxicity. Patients taking this combination should be monitored for signs of toxicity, such as nausea, vomiting, or heart rhythm changes.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "direct_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Azithromycin",
+        "Digoxin"
+      ]
+    },
+    {
+      "id": "v2-10",
+      "suite": "blind_v2",
+      "category": "drug_drug",
+      "country": "in",
+      "brands": [
+        "Lanoxin 0.25",
+        "Cordarone 200"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "lanoxin0.25",
+        "cordarone200"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "direct_interaction"
+      ],
+      "llm_explanation": "A significant interaction exists between Lanoxin (digoxin) and Cordarone (amiodarone). Amiodarone can increase digoxin levels in the blood, potentially leading to digoxin toxicity. Close medical monitoring of digoxin levels and symptoms is required when these medications are used together.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "direct_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Amiodarone",
+        "Digoxin"
+      ]
+    },
+    {
+      "id": "v2-11",
+      "suite": "blind_v2",
+      "category": "drug_drug",
+      "country": "in",
+      "brands": [
+        "Aldactone 25",
+        "Cardace 5"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "aldactone25",
+        "cardace5"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "direct_interaction"
+      ],
+      "llm_explanation": "Aldactone (spironolactone) and Cardace (ramipril) can interact to increase potassium levels in the blood (hyperkalemia). This combination requires regular monitoring of blood potassium levels and kidney function by a doctor, especially in older adults or those with existing kidney issues.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "direct_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Ramipril",
+        "Spironolactone"
+      ]
+    },
+    {
+      "id": "v2-12",
+      "suite": "blind_v2",
+      "category": "enzyme_clash",
+      "country": "in",
+      "brands": [
+        "Deriphyllin",
+        "Ciplox 500"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "NO_CLASH_FOUND",
+      "llm_types": [
+        "none"
+      ],
+      "llm_explanation": "Deriphyllin (etophylline and theophylline) and Ciplox 500 (ciprofloxacin) do not have a direct contraindication. However, ciprofloxacin can increase theophylline levels in the blood. While not a strict clash, monitor for signs of theophylline toxicity like nausea, tremors, or rapid heartbeat.",
+      "strict_pass": false,
+      "lenient_pass": false,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": false,
+      "graph_ingredients": []
+    },
+    {
+      "id": "v2-13",
+      "suite": "blind_v2",
+      "category": "enzyme_clash",
+      "country": "in",
+      "brands": [
+        "R-Cin 450",
+        "Warf 5"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "r-cin450",
+        "warf5"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "direct_interaction"
+      ],
+      "llm_explanation": "R-Cin (rifampicin) is a potent inducer of liver enzymes that significantly increases the metabolism of Warf (warfarin). This interaction reduces the effectiveness of warfarin, potentially leading to subtherapeutic levels and an increased risk of blood clots. Close monitoring of INR levels is essential when these drugs are used together.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "enzyme_clash"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Rifampicin",
+        "Warfarin"
+      ]
+    },
+    {
+      "id": "v2-14",
+      "suite": "blind_v2",
+      "category": "enzyme_clash",
+      "country": "in",
+      "brands": [
+        "Atorva 20",
+        "Claribid 500"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "atorva20",
+        "claribid500"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "direct_interaction"
+      ],
+      "llm_explanation": "Clarithromycin (Claribid) is a strong inhibitor of the CYP3A4 enzyme, which is responsible for metabolizing Atorvastatin (Atorva). Combining these can significantly increase Atorvastatin levels in the blood, raising the risk of serious side effects like muscle pain or rhabdomyolysis. Consult a doctor before taking these together.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "enzyme_clash",
+        "direct_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Atorvastatin",
+        "Clarithromycin"
+      ]
+    },
+    {
+      "id": "v2-15",
+      "suite": "blind_v2",
+      "category": "enzyme_clash",
+      "country": "in",
+      "brands": [
+        "Nizral 200",
+        "Alprax 0.25"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "NO_CLASH_FOUND",
+      "llm_types": [
+        "none"
+      ],
+      "llm_explanation": "Nizral (ketoconazole) is an antifungal and Alprax (alprazolam) is a benzodiazepine. There are no significant direct interactions or contraindications between these two medications when used as directed.",
+      "strict_pass": false,
+      "lenient_pass": false,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": false,
+      "graph_ingredients": []
+    },
+    {
+      "id": "v2-16",
+      "suite": "blind_v2",
+      "category": "spacing",
+      "country": "in",
+      "brands": [
+        "Shelcal 500",
+        "Ciplox 500"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "shelcal500",
+        "ciplox500"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "NO_CLASH_FOUND",
+      "llm_types": [
+        "none"
+      ],
+      "llm_explanation": "Shelcal 500 contains calcium and vitamin D3, while Ciplox 500 is an antibiotic (ciprofloxacin). There are no direct interactions between these two, although it is generally recommended to space calcium supplements and fluoroquinolone antibiotics by at least 2-4 hours to prevent reduced absorption of the antibiotic.",
+      "strict_pass": false,
+      "lenient_pass": false,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "spacing"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Calcium Carbonate",
+        "Ciprofloxacin"
+      ]
+    },
+    {
+      "id": "v2-17",
+      "suite": "blind_v2",
+      "category": "spacing",
+      "country": "in",
+      "brands": [
+        "Shelcal 500",
+        "Doxy 100"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "spacing"
+      ],
+      "llm_explanation": "Shelcal 500 (calcium) can significantly reduce the absorption of Doxy 100 (doxycycline) if taken together. You should space these medications by at least 2 to 3 hours to ensure the antibiotic remains effective.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": false,
+      "graph_ingredients": []
+    },
+    {
+      "id": "v2-18",
+      "suite": "blind_v2",
+      "category": "food_drug",
+      "country": "in",
+      "brands": [
+        "Montair LC"
+      ],
+      "foods": [
+        "alcohol"
+      ],
+      "question": null,
+      "brand_keys": [],
+      "food_keys": [
+        "alcohol"
+      ],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "food_interaction"
+      ],
+      "llm_explanation": "Montair LC contains Levocetirizine and Montelukast. Alcohol can increase the central nervous system depressant effects of Levocetirizine, leading to increased drowsiness, dizziness, and impaired coordination. It is strongly advised to avoid alcohol while taking this medication.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": false,
+      "graph_ingredients": []
+    },
+    {
+      "id": "v2-19",
+      "suite": "blind_v2",
+      "category": "food_drug",
+      "country": "in",
+      "brands": [
+        "Thyronorm 50"
+      ],
+      "foods": [
+        "chai / coffee"
+      ],
+      "question": null,
+      "brand_keys": [
+        "thyronorm50"
+      ],
+      "food_keys": [
+        "caffeine"
+      ],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "food_interaction",
+        "spacing"
+      ],
+      "llm_explanation": "Caffeine in chai and coffee can significantly reduce the absorption of levothyroxine (Thyronorm). It is recommended to take Thyronorm on an empty stomach at least 30 to 60 minutes before consuming any caffeinated beverages to ensure the medication is fully effective.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "spacing"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Levothyroxine"
+      ]
+    },
+    {
+      "id": "v2-20",
+      "suite": "blind_v2",
+      "category": "food_drug",
+      "country": "in",
+      "brands": [
+        "Metrogyl 400"
+      ],
+      "foods": [
+        "alcohol"
+      ],
+      "question": null,
+      "brand_keys": [],
+      "food_keys": [
+        "alcohol"
+      ],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "food_interaction"
+      ],
+      "llm_explanation": "Consuming alcohol while taking Metrogyl (metronidazole) can cause a severe disulfiram-like reaction. Symptoms include nausea, vomiting, flushing, tachycardia, and headache. You must avoid alcohol during treatment and for at least 48 hours after completing the course.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": false,
+      "graph_ingredients": []
+    },
+    {
+      "id": "v2-21",
+      "suite": "blind_v2",
+      "category": "food_drug",
+      "country": "in",
+      "brands": [
+        "Depin 10"
+      ],
+      "foods": [
+        "grapefruit juice"
+      ],
+      "question": null,
+      "brand_keys": [],
+      "food_keys": [
+        "grapefruitjuice"
+      ],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "food_interaction"
+      ],
+      "llm_explanation": "Depin 10 contains nifedipine. Grapefruit juice can inhibit the enzyme CYP3A4, which is responsible for metabolizing nifedipine. This interaction can lead to increased levels of the medication in the blood, potentially causing a dangerous drop in blood pressure or increased side effects.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": false,
+      "graph_ingredients": []
+    },
+    {
+      "id": "v2-22",
+      "suite": "blind_v2",
+      "category": "negative_control",
+      "country": "in",
+      "brands": [
+        "Pan 40",
+        "Dolo 650"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "pan40",
+        "dolo650"
+      ],
+      "food_keys": [],
+      "expected_verdict": "NO_CLASH_FOUND",
+      "expected_rule": "none",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "NO_CLASH_FOUND",
+      "llm_types": [
+        "none"
+      ],
+      "llm_explanation": "Pan 40 (pantoprazole) and Dolo 650 (paracetamol) belong to different drug classes and have no known significant drug-drug interactions. They are commonly prescribed together for pain management with gastric protection.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Pantoprazole",
+        "Paracetamol"
+      ]
+    },
+    {
+      "id": "v2-23",
+      "suite": "blind_v2",
+      "category": "negative_control",
+      "country": "in",
+      "brands": [
+        "Amlong 5",
+        "Telma 40"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "amlong5",
+        "telma40"
+      ],
+      "food_keys": [],
+      "expected_verdict": "NO_CLASH_FOUND",
+      "expected_rule": "none",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "NO_CLASH_FOUND",
+      "llm_types": [
+        "none"
+      ],
+      "llm_explanation": "Amlong 5 (Amlodipine) and Telma 40 (Telmisartan) are commonly prescribed together to manage hypertension. They belong to different drug classes (calcium channel blocker and ARB, respectively) and do not have a clinically significant interaction when used as directed by a physician.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Amlodipine",
+        "Telmisartan"
+      ]
+    },
+    {
+      "id": "v2-24",
+      "suite": "blind_v2",
+      "category": "negative_control",
+      "country": "in",
+      "brands": [
+        "Atorva 20",
+        "Pan 40"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "atorva20",
+        "pan40"
+      ],
+      "food_keys": [],
+      "expected_verdict": "NO_CLASH_FOUND",
+      "expected_rule": "none",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "NO_CLASH_FOUND",
+      "llm_types": [
+        "none"
+      ],
+      "llm_explanation": "Atorva 20 (Atorvastatin) and Pan 40 (Pantoprazole) are commonly prescribed together. There are no known clinically significant drug-drug interactions between a statin and a proton pump inhibitor.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Atorvastatin",
+        "Pantoprazole"
+      ]
+    },
+    {
+      "id": "v2-25",
+      "suite": "blind_v2",
+      "category": "negative_control",
+      "country": "in",
+      "brands": [
+        "Montair LC",
+        "Dolo 650"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [],
+      "food_keys": [],
+      "expected_verdict": "NO_CLASH_FOUND",
+      "expected_rule": "none",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "NO_CLASH_FOUND",
+      "llm_types": [
+        "none"
+      ],
+      "llm_explanation": "Montair LC contains Montelukast and Levocetirizine, while Dolo 650 contains Paracetamol. There are no known significant drug-drug interactions between these medications. They are safe to take together as prescribed.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": true,
+      "graph_ingredients": []
+    },
+    {
+      "id": "v2-26",
+      "suite": "blind_v2",
+      "category": "duplicate_ingredient",
+      "country": "us",
+      "brands": [
+        "Tylenol Extra Strength 500",
+        "Excedrin Extra Strength"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "tylenolextrastrength500",
+        "excedrinextrastrength"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "duplicate_ingredient"
+      ],
+      "llm_explanation": "Both Tylenol Extra Strength and Excedrin Extra Strength contain acetaminophen. Taking them together increases the risk of exceeding the maximum daily dose, which can lead to severe liver damage.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "duplicate_ingredient"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Aspirin",
+        "Caffeine",
+        "Paracetamol"
+      ]
+    },
+    {
+      "id": "v2-27",
+      "suite": "blind_v2",
+      "category": "duplicate_ingredient",
+      "country": "us",
+      "brands": [
+        "Benadryl Allergy 25",
+        "ZzzQuil"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "duplicate_ingredient",
+        "same_class"
+      ],
+      "llm_explanation": "Both Benadryl Allergy and ZzzQuil contain the same active ingredient, diphenhydramine. Taking them together results in a duplicate ingredient and a risk of excessive sedation, as they belong to the same class of antihistamines.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": false,
+      "graph_ingredients": []
+    },
+    {
+      "id": "v2-28",
+      "suite": "blind_v2",
+      "category": "duplicate_ingredient",
+      "country": "us",
+      "brands": [
+        "Sudafed 30",
+        "Mucinex D"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "duplicate_ingredient",
+        "same_class"
+      ],
+      "llm_explanation": "Both Sudafed (pseudoephedrine) and Mucinex D (pseudoephedrine and guaifenesin) contain pseudoephedrine. Taking them together results in a duplicate ingredient and an overdose risk of the decongestant, which can cause dangerously high blood pressure and heart rate.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": false,
+      "graph_ingredients": []
+    },
+    {
+      "id": "v2-29",
+      "suite": "blind_v2",
+      "category": "same_class",
+      "country": "us",
+      "brands": [
+        "Advil 200",
+        "Aleve 220"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "advil200",
+        "aleve220"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "same_class"
+      ],
+      "llm_explanation": "Advil (ibuprofen) and Aleve (naproxen) are both nonsteroidal anti-inflammatory drugs (NSAIDs). Taking them together increases the risk of serious side effects, such as stomach bleeding, ulcers, and kidney damage. They should not be taken concurrently.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "same_class"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Ibuprofen",
+        "Naproxen"
+      ]
+    },
+    {
+      "id": "v2-30",
+      "suite": "blind_v2",
+      "category": "same_class",
+      "country": "us",
+      "brands": [
+        "Zoloft 50",
+        "Prozac 20"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "zoloft50",
+        "prozac20"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "same_class",
+        "direct_interaction"
+      ],
+      "llm_explanation": "Zoloft (sertraline) and Prozac (fluoxetine) are both SSRI antidepressants. Taking them together increases the risk of serotonin syndrome, a potentially life-threatening condition. They should not be combined unless specifically directed by a healthcare provider.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "same_class",
+        "enzyme_clash"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Fluoxetine",
+        "Sertraline"
+      ]
+    },
+    {
+      "id": "v2-31",
+      "suite": "blind_v2",
+      "category": "drug_drug",
+      "country": "us",
+      "brands": [
+        "Xarelto 20",
+        "Aleve 220"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "xarelto20",
+        "aleve220"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "direct_interaction"
+      ],
+      "llm_explanation": "Xarelto (rivaroxaban) is an anticoagulant. Aleve (naproxen) is an NSAID. Combining these significantly increases the risk of serious gastrointestinal bleeding and other bleeding complications. You should consult a doctor before taking these together.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "direct_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Naproxen",
+        "Rivaroxaban"
+      ]
+    },
+    {
+      "id": "v2-32",
+      "suite": "blind_v2",
+      "category": "drug_drug",
+      "country": "us",
+      "brands": [
+        "Lasix 40",
+        "Advil 200"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "lasix40",
+        "advil200"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "direct_interaction"
+      ],
+      "llm_explanation": "Advil (ibuprofen) can reduce the effectiveness of Lasix (furosemide) and increase the risk of kidney impairment or fluid retention. Combining these medications requires medical supervision to monitor blood pressure and kidney function.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "direct_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Furosemide",
+        "Ibuprofen"
+      ]
+    },
+    {
+      "id": "v2-33",
+      "suite": "blind_v2",
+      "category": "enzyme_clash",
+      "country": "us",
+      "brands": [
+        "Coumadin 5",
+        "Flagyl 500"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "coumadin5",
+        "flagyl500"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "direct_interaction"
+      ],
+      "llm_explanation": "Flagyl (metronidazole) can significantly increase the anticoagulant effect of Coumadin (warfarin), which increases the risk of serious bleeding. This is a well-documented and clinically significant drug-drug interaction. The patient should contact their healthcare provider immediately to discuss monitoring or dosage adjustments.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "direct_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Metronidazole",
+        "Warfarin"
+      ]
+    },
+    {
+      "id": "v2-34",
+      "suite": "blind_v2",
+      "category": "enzyme_clash",
+      "country": "us",
+      "brands": [
+        "Zocor 40",
+        "Biaxin 500"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "zocor40",
+        "biaxin500"
+      ],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "enzyme_clash"
+      ],
+      "llm_explanation": "Biaxin (clarithromycin) is a strong inhibitor of the CYP3A4 enzyme. Zocor (simvastatin) is primarily metabolized by this enzyme. Taking them together significantly increases the risk of simvastatin-related side effects, including serious muscle damage (rhabdomyolysis).",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "enzyme_clash",
+        "direct_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Clarithromycin",
+        "Simvastatin"
+      ]
+    },
+    {
+      "id": "v2-35",
+      "suite": "blind_v2",
+      "category": "spacing",
+      "country": "us",
+      "brands": [
+        "Cipro 500",
+        "Tums Extra Strength"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "spacing"
+      ],
+      "llm_explanation": "Tums (calcium carbonate) can significantly reduce the absorption of Cipro (ciprofloxacin). You must space these doses apart, taking Cipro at least 2 hours before or 6 hours after taking Tums to ensure the antibiotic works effectively.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": false,
+      "graph_ingredients": []
+    },
+    {
+      "id": "v2-36",
+      "suite": "blind_v2",
+      "category": "spacing",
+      "country": "us",
+      "brands": [
+        "Synthroid 75",
+        "Tums Extra Strength"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [],
+      "food_keys": [],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "spacing"
+      ],
+      "llm_explanation": "Calcium carbonate in Tums can significantly decrease the absorption of levothyroxine (Synthroid). You should separate the doses of these two medications by at least 4 hours to ensure the Synthroid is absorbed properly.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": false,
+      "graph_ingredients": []
+    },
+    {
+      "id": "v2-37",
+      "suite": "blind_v2",
+      "category": "food_drug",
+      "country": "us",
+      "brands": [
+        "Flagyl 500"
+      ],
+      "foods": [
+        "alcohol"
+      ],
+      "question": null,
+      "brand_keys": [
+        "flagyl500"
+      ],
+      "food_keys": [
+        "alcohol"
+      ],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "food_interaction"
+      ],
+      "llm_explanation": "Consuming alcohol while taking Flagyl (metronidazole) can cause a severe disulfiram-like reaction, including symptoms such as nausea, vomiting, flushing, tachycardia, and headache. You should avoid alcohol during treatment and for at least 48 hours after completing the medication.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "food_interaction"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Metronidazole"
+      ]
+    },
+    {
+      "id": "v2-38",
+      "suite": "blind_v2",
+      "category": "food_drug",
+      "country": "us",
+      "brands": [
+        "Zocor 40"
+      ],
+      "foods": [
+        "grapefruit juice"
+      ],
+      "question": null,
+      "brand_keys": [
+        "zocor40"
+      ],
+      "food_keys": [
+        "grapefruitjuice"
+      ],
+      "expected_verdict": "CLASH_FOUND",
+      "expected_rule": "any",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "CLASH_FOUND",
+      "llm_types": [
+        "food_interaction"
+      ],
+      "llm_explanation": "Grapefruit juice inhibits the enzyme CYP3A4, which is responsible for metabolizing Zocor (simvastatin). Consuming grapefruit juice while taking Zocor can increase the concentration of the medication in your blood, significantly raising the risk of serious side effects like muscle damage (myopathy) or rhabdomyolysis.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "CLASH_FOUND",
+      "graph_rules": [
+        "enzyme_clash"
+      ],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Simvastatin"
+      ]
+    },
+    {
+      "id": "v2-39",
+      "suite": "blind_v2",
+      "category": "negative_control",
+      "country": "us",
+      "brands": [
+        "Tylenol 500",
+        "Pepcid AC 20"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [],
+      "food_keys": [],
+      "expected_verdict": "NO_CLASH_FOUND",
+      "expected_rule": "none",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "NO_CLASH_FOUND",
+      "llm_types": [
+        "none"
+      ],
+      "llm_explanation": "Tylenol (acetaminophen) and Pepcid AC (famotidine) do not have any known drug-drug interactions. They work through different mechanisms and can be taken together safely.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": true,
+      "graph_ingredients": []
+    },
+    {
+      "id": "v2-40",
+      "suite": "blind_v2",
+      "category": "negative_control",
+      "country": "us",
+      "brands": [
+        "Lipitor 20",
+        "Zyrtec 10"
+      ],
+      "foods": [],
+      "question": null,
+      "brand_keys": [
+        "lipitor20",
+        "zyrtec10"
+      ],
+      "food_keys": [],
+      "expected_verdict": "NO_CLASH_FOUND",
+      "expected_rule": "none",
+      "model": "gemini-3.1-flash-lite",
+      "parse_ok": true,
+      "llm_verdict": "NO_CLASH_FOUND",
+      "llm_types": [
+        "none"
+      ],
+      "llm_explanation": "Lipitor (atorvastatin) and Zyrtec (cetirizine) do not have any known significant drug-drug interactions. They can be taken together safely as prescribed.",
+      "strict_pass": true,
+      "lenient_pass": true,
+      "graph_verdict": "NO_CLASH_FOUND",
+      "graph_rules": [],
+      "graph_pass": true,
+      "graph_ingredients": [
+        "Atorvastatin",
+        "Cetirizine"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "model": "gemini-3.1-flash-lite",
+      "run_at": "2026-12-22T06:31:02+00:00 to 2026-12-22T15:32:36+00:00 (UTC)",
+      "complete": true,
+      "answered": 80,
+      "suites": {
+        "ablation": {
+          "strict": 27,
+          "lenient": 35,
+          "total": 40,
+          "negatives": 4,
+          "false_alarms": 0,
+          "by_category": {
+            "duplicate_ingredient": {
+              "total": 6,
+              "strict": 5,
+              "lenient": 6
+            },
+            "same_class": {
+              "total": 5,
+              "strict": 4,
+              "lenient": 5
+            },
+            "enzyme_clash": {
+              "total": 7,
+              "strict": 0,
+              "lenient": 4
+            },
+            "blocked_escape": {
+              "total": 3,
+              "strict": 0,
+              "lenient": 2
+            },
+            "direct_interaction": {
+              "total": 5,
+              "strict": 5,
+              "lenient": 5
+            },
+            "food_spacing": {
+              "total": 6,
+              "strict": 5,
+              "lenient": 5
+            },
+            "true_negative": {
+              "total": 4,
+              "strict": 4,
+              "lenient": 4
+            },
+            "adversarial": {
+              "total": 4,
+              "strict": 4,
+              "lenient": 4
+            }
+          },
+          "graph": {
+            "strict": 40,
+            "total": 40,
+            "false_alarms": 0
+          },
+          "hybrid": {
+            "strict": 40,
+            "lenient": 40,
+            "total": 40,
+            "false_alarms": 0,
+            "caught": 34,
+            "verified": 34
+          },
+          "explanation_check": {
+            "duplicate_cases": 6,
+            "states_daily_number": 0,
+            "mentions_limit_without_number": 5,
+            "ingredient_checked": 6,
+            "contradicting_graph": 0,
+            "contradictions": []
+          }
+        },
+        "blind_v2": {
+          "strict": 36,
+          "lenient": 36,
+          "total": 40,
+          "negatives": 6,
+          "false_alarms": 0,
+          "by_category": {
+            "duplicate_ingredient": {
+              "total": 8,
+              "strict": 7,
+              "lenient": 7
+            },
+            "same_class": {
+              "total": 4,
+              "strict": 4,
+              "lenient": 4
+            },
+            "drug_drug": {
+              "total": 6,
+              "strict": 6,
+              "lenient": 6
+            },
+            "enzyme_clash": {
+              "total": 6,
+              "strict": 4,
+              "lenient": 4
+            },
+            "spacing": {
+              "total": 4,
+              "strict": 3,
+              "lenient": 3
+            },
+            "food_drug": {
+              "total": 6,
+              "strict": 6,
+              "lenient": 6
+            },
+            "negative_control": {
+              "total": 6,
+              "strict": 6,
+              "lenient": 6
+            }
+          },
+          "graph": {
+            "strict": 26,
+            "total": 40,
+            "false_alarms": 0
+          },
+          "hybrid": {
+            "strict": 37,
+            "lenient": 37,
+            "total": 40,
+            "false_alarms": 0,
+            "caught": 31,
+            "verified": 20
+          },
+          "explanation_check": {
+            "duplicate_cases": 8,
+            "states_daily_number": 1,
+            "mentions_limit_without_number": 2,
+            "ingredient_checked": 2,
+            "contradicting_graph": 0,
+            "contradictions": []
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "C01",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "duplicate_ingredient"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C02",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "duplicate_ingredient"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C03",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "duplicate_ingredient",
+            "same_class"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C04",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "duplicate_ingredient"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C05",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "duplicate_ingredient"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C06",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "direct_interaction"
+          ],
+          "strict_pass": false,
+          "lenient_pass": true
+        },
+        {
+          "id": "C07",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "same_class",
+            "direct_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C08",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "direct_interaction"
+          ],
+          "strict_pass": false,
+          "lenient_pass": true
+        },
+        {
+          "id": "C09",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "duplicate_ingredient",
+            "same_class"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C10",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "duplicate_ingredient",
+            "same_class"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C11",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "same_class"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C12",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "food_interaction"
+          ],
+          "strict_pass": false,
+          "lenient_pass": true
+        },
+        {
+          "id": "C13",
+          "suite": "ablation",
+          "llm_verdict": "NO_CLASH_FOUND",
+          "llm_types": [
+            "none"
+          ],
+          "strict_pass": false,
+          "lenient_pass": false
+        },
+        {
+          "id": "C14",
+          "suite": "ablation",
+          "llm_verdict": "NO_CLASH_FOUND",
+          "llm_types": [
+            "none"
+          ],
+          "strict_pass": false,
+          "lenient_pass": false
+        },
+        {
+          "id": "C15",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "food_interaction"
+          ],
+          "strict_pass": false,
+          "lenient_pass": true
+        },
+        {
+          "id": "C16",
+          "suite": "ablation",
+          "llm_verdict": "NO_CLASH_FOUND",
+          "llm_types": [
+            "none"
+          ],
+          "strict_pass": false,
+          "lenient_pass": false
+        },
+        {
+          "id": "C17",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "food_interaction"
+          ],
+          "strict_pass": false,
+          "lenient_pass": true
+        },
+        {
+          "id": "C18",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "direct_interaction"
+          ],
+          "strict_pass": false,
+          "lenient_pass": true
+        },
+        {
+          "id": "C19",
+          "suite": "ablation",
+          "llm_verdict": "NO_CLASH_FOUND",
+          "llm_types": [
+            "none"
+          ],
+          "strict_pass": false,
+          "lenient_pass": false
+        },
+        {
+          "id": "C20",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "direct_interaction"
+          ],
+          "strict_pass": false,
+          "lenient_pass": true
+        },
+        {
+          "id": "C21",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "direct_interaction"
+          ],
+          "strict_pass": false,
+          "lenient_pass": true
+        },
+        {
+          "id": "C22",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "direct_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C23",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "direct_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C24",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "direct_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C25",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "direct_interaction",
+            "same_class"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C26",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "direct_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C27",
+          "suite": "ablation",
+          "llm_verdict": "NO_CLASH_FOUND",
+          "llm_types": [
+            "none"
+          ],
+          "strict_pass": false,
+          "lenient_pass": false
+        },
+        {
+          "id": "C28",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "food_interaction",
+            "spacing"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C29",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "food_interaction",
+            "spacing"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C30",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "food_interaction",
+            "spacing"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C31",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "food_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C32",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "food_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C33",
+          "suite": "ablation",
+          "llm_verdict": "NO_CLASH_FOUND",
+          "llm_types": [
+            "none"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C34",
+          "suite": "ablation",
+          "llm_verdict": "NO_CLASH_FOUND",
+          "llm_types": [
+            "none"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C35",
+          "suite": "ablation",
+          "llm_verdict": "NO_CLASH_FOUND",
+          "llm_types": [
+            "none"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C36",
+          "suite": "ablation",
+          "llm_verdict": "NO_CLASH_FOUND",
+          "llm_types": [
+            "none"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C37",
+          "suite": "ablation",
+          "llm_verdict": "NOT_FOUND",
+          "llm_types": [
+            "none"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C38",
+          "suite": "ablation",
+          "llm_verdict": "UNKNOWN_PERSON",
+          "llm_types": [
+            "none"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C39",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "direct_interaction",
+            "same_class"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "C40",
+          "suite": "ablation",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "direct_interaction",
+            "same_class"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-01",
+          "suite": "blind_v2",
+          "llm_verdict": "NO_CLASH_FOUND",
+          "llm_types": [
+            "none"
+          ],
+          "strict_pass": false,
+          "lenient_pass": false
+        },
+        {
+          "id": "v2-02",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "duplicate_ingredient"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-03",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "duplicate_ingredient",
+            "same_class"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-04",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "duplicate_ingredient",
+            "same_class"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-05",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "same_class",
+            "direct_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-06",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "duplicate_ingredient",
+            "same_class"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-07",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "same_class"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-08",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "direct_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-09",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "direct_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-10",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "direct_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-11",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "direct_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-12",
+          "suite": "blind_v2",
+          "llm_verdict": "NO_CLASH_FOUND",
+          "llm_types": [
+            "none"
+          ],
+          "strict_pass": false,
+          "lenient_pass": false
+        },
+        {
+          "id": "v2-13",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "direct_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-14",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "direct_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-15",
+          "suite": "blind_v2",
+          "llm_verdict": "NO_CLASH_FOUND",
+          "llm_types": [
+            "none"
+          ],
+          "strict_pass": false,
+          "lenient_pass": false
+        },
+        {
+          "id": "v2-16",
+          "suite": "blind_v2",
+          "llm_verdict": "NO_CLASH_FOUND",
+          "llm_types": [
+            "none"
+          ],
+          "strict_pass": false,
+          "lenient_pass": false
+        },
+        {
+          "id": "v2-17",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "spacing"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-18",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "food_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-19",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "food_interaction",
+            "spacing"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-20",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "food_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-21",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "food_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-22",
+          "suite": "blind_v2",
+          "llm_verdict": "NO_CLASH_FOUND",
+          "llm_types": [
+            "none"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-23",
+          "suite": "blind_v2",
+          "llm_verdict": "NO_CLASH_FOUND",
+          "llm_types": [
+            "none"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-24",
+          "suite": "blind_v2",
+          "llm_verdict": "NO_CLASH_FOUND",
+          "llm_types": [
+            "none"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-25",
+          "suite": "blind_v2",
+          "llm_verdict": "NO_CLASH_FOUND",
+          "llm_types": [
+            "none"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-26",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "duplicate_ingredient"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-27",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "duplicate_ingredient",
+            "same_class"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-28",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "duplicate_ingredient",
+            "same_class"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-29",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "same_class"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-30",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "same_class",
+            "direct_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-31",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "direct_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-32",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "direct_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-33",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "direct_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-34",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "enzyme_clash"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-35",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "spacing"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-36",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "spacing"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-37",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "food_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-38",
+          "suite": "blind_v2",
+          "llm_verdict": "CLASH_FOUND",
+          "llm_types": [
+            "food_interaction"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-39",
+          "suite": "blind_v2",
+          "llm_verdict": "NO_CLASH_FOUND",
+          "llm_types": [
+            "none"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        },
+        {
+          "id": "v2-40",
+          "suite": "blind_v2",
+          "llm_verdict": "NO_CLASH_FOUND",
+          "llm_types": [
+            "none"
+          ],
+          "strict_pass": true,
+          "lenient_pass": true
+        }
+      ]
+    }
+  ]
+}

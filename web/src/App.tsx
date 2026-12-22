@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import type { ResultsTab } from './appTypes';
 import { AppFooter } from './components/AppFooter';
+import { AiVsGraphPanel } from './components/AiVsGraphPanel';
 import { AppHeader } from './components/AppHeader';
 import { BootError } from './components/BootError';
 import { CabinetPanel } from './components/CabinetPanel';
@@ -12,6 +13,7 @@ import { preloadHeavyUi } from './components/lazy';
 import { MobileClashJump } from './components/MobileClashJump';
 import { ResultsPanel } from './components/ResultsPanel';
 import { TourSection } from './components/TourSection';
+import { useAiCompare } from './hooks/useAiCompare';
 import { useCabinetChecks } from './hooks/useCabinetChecks';
 import { useCabinetState } from './hooks/useCabinetState';
 import { useCountryPack } from './hooks/useCountryPack';
@@ -20,6 +22,7 @@ import { useEngineBoot } from './hooks/useEngineBoot';
 import { useGuidedTour } from './hooks/useGuidedTour';
 import { useHouseholdActions } from './hooks/useHouseholdActions';
 import { useJudgeMode } from './hooks/useJudgeMode';
+import { useLlmBaseline } from './hooks/useLlmBaseline';
 import { useElderMode, useLanguage } from './hooks/useLanguage';
 import { useSwap } from './hooks/useSwap';
 
@@ -46,6 +49,8 @@ export function App() {
   const tour = useGuidedTour(switchCountry, setActiveTab);
   const { applySwap, runSwapDemo } = useSwap(db, cabinet, setActiveTab, tour.onSwapApplied);
   const household = useHouseholdActions(db, opfsBridge, cabinet);
+  const baseline = useLlmBaseline();
+  const aiCompare = useAiCompare(cabinet, switchCountry, setActiveTab);
 
   const { selectPerson, setSelectedFoodKeys } = cabinet;
   const judgeActions = {
@@ -68,7 +73,7 @@ export function App() {
 
   const clashCount = cabinet.checkResult.clashes.length;
   return (
-    <div className="app-shell">
+    <div className={`app-shell${judge.judgeMode ? '' : ' plain-view'}`}>
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
@@ -86,7 +91,22 @@ export function App() {
         onElderModeChange={setElderMode}
         onToggleJudgeMode={() => judge.setJudgeMode((v) => !v)}
       />
-      <HeroStrip t={t} showDemoButton={!tour.tourOpen} onStartTour={tour.start} />
+      <HeroStrip
+        t={t}
+        showDemoButton={!tour.tourOpen}
+        onStartTour={tour.start}
+        hasBenchmark={baseline !== null}
+        compareOpen={aiCompare.open}
+        onToggleCompare={() => aiCompare.setOpen((v) => !v)}
+      />
+      {baseline && aiCompare.open && (
+        <AiVsGraphPanel
+          data={baseline}
+          lang={lang}
+          onTryCase={(c) => void aiCompare.tryCase(c)}
+          onClose={() => aiCompare.setOpen(false)}
+        />
+      )}
       {judge.judgeMode && <JudgeModeSection db={db} storageMode={storageMode} actions={judgeActions} />}
       <TourSection
         tour={tour}

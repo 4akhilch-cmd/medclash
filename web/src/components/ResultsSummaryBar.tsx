@@ -1,5 +1,5 @@
 // Metric badges (major / moderate / swaps), the "Why a graph?" toggle and the query timing.
-import { Activity, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import type { UiStrings } from '../i18n';
 
 interface ResultsSummaryBarProps {
@@ -13,8 +13,13 @@ interface ResultsSummaryBarProps {
   onToggleWhyGraph: (open: boolean) => void;
 }
 
-function metricClass(count: number, activeClass: string): string {
-  return `metric-badge ${count > 0 ? activeClass : 'metric-neutral'}`;
+function Metric({ count, label, tone }: { count: number; label: (n: number) => string; tone: string }) {
+  if (count === 0) return null;
+  return (
+    <span className={`metric-badge ${tone}`}>
+      <strong>{count}</strong> {label(count)}
+    </span>
+  );
 }
 
 export function ResultsSummaryBar(p: ResultsSummaryBarProps) {
@@ -22,15 +27,9 @@ export function ResultsSummaryBar(p: ResultsSummaryBarProps) {
   return (
     <div className="results-summary-bar">
       <div className="summary-metrics">
-        <div className={metricClass(p.majorCount, 'metric-major')}>
-          <strong>{p.majorCount}</strong> {t.metricMajor}
-        </div>
-        <div className={metricClass(p.moderateCount, 'metric-moderate')}>
-          <strong>{p.moderateCount}</strong> {t.metricModerate}
-        </div>
-        <div className={metricClass(p.swapCount, 'metric-swap')}>
-          <strong>{p.swapCount}</strong> {t.metricSwaps}
-        </div>
+        <Metric count={p.majorCount} label={t.metricMajor} tone="metric-major" />
+        <Metric count={p.moderateCount} label={t.metricModerate} tone="metric-moderate" />
+        <Metric count={p.swapCount} label={t.metricSwaps} tone="metric-swap" />
       </div>
       <div className="summary-right-controls">
         {p.hasCabinet && (
@@ -48,10 +47,7 @@ export function ResultsSummaryBar(p: ResultsSummaryBarProps) {
             </summary>
           </details>
         )}
-        <span className="query-timing">
-          <Activity size={13} aria-hidden="true" />
-          {t.checkedIn(p.elapsedMs)}
-        </span>
+        {p.hasCabinet && <span className="query-timing">{t.checkedIn(p.elapsedMs)}</span>}
       </div>
     </div>
   );

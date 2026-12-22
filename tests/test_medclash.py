@@ -168,7 +168,7 @@ def test_cli_check_and_household_guardrails() -> None:
 def test_clash_rows_have_explain_severity_and_daily_totals(client: MedClashClient) -> None:
     """Every clash row returns caregiver-friendly explain + severity; Mom crosses 4000 mg/day."""
     # Mom: Dolo 650 (4x/day = 2600 mg) + Sinarest (3x/day = 1500 mg) = 4100 mg/day > 4000 mg/day
-    mom = client.check_cabinet(["dolo650", "sinarest", "pan40"], ["alcohol"])
+    mom = client.check_cabinet(["dolo650", "sinarest", "pan40"], ["alcohol"], person="Mom")
     dup_rows = [c for c in mom["clashes"] if c["clash_type"] == "duplicate_ingredient"]
     assert len(dup_rows) == 1
     dup = dup_rows[0]
@@ -657,3 +657,51 @@ def test_safer_swap_never_suggests_same_class_as_culprit(client: MedClashClient)
     assert swaps, "expected at least one non-NSAID alternative"
     classes = {str(r["drug_class"]) for r in swaps}
     assert "NSAID" not in classes, f"same-class swap leaked: {[(r['swap_brand'], r['drug_class']) for r in swaps]}"
+
+
+def test_no_dead_fda_urls_and_valid_enzymes_csv() -> None:
+    """None of the 5 dead FDA URLs from CLAIMS-AUDIT remain, and every enzymes.csv row is well-formed."""
+    import csv
+
+    from build import ENZYMES
+
+    dead_frags = (
+        "fda-drug-safety-communication-reduced-effectiveness-plavix-clopidogrel-patients-who-are-poor",
+        "information-healthcare-professionals-concomitant-use-ibuprofen-and-aspirin",
+        "fda-drug-safety-communication-nsaid",
+        "fda-drug-safety-communication-fda-warns-about-serious-risks-and-death-when-combining-opioid-pain-or",
+        "fda-warns-about-serious-breathing-problems-seizure-and-nerve-pain-medicines-gabapentin-neurontin",
+    )
+    for db_name in ("medclash.rl", "medclash-us.rl"):
+        db = relate.connect(str(DATA_DIR / db_name), read_only=True)
+        try:
+            sources = [str(r["s"]) for r in db.execute("MATCH ()-[r]->() WHERE r.source IS NOT NULL RETURN DISTINCT r.source AS s")]
+            for src in sources:
+                for frag in dead_frags:
+                    assert frag not in src, f"Dead FDA URL fragment {frag} found in {db_name}: {src}"
+        finally:
+            db.close()
+
+    with open(DATA_DIR / "curated" / "enzymes.csv", encoding="utf-8", newline="") as fh:
+        for idx, row in enumerate(csv.DictReader(fh), start=2):
+            assert row["rel_type"] in {"METABOLIZED_BY", "INHIBITS", "INDUCES"}, f"Bad rel_type at line {idx}: {row}"
+            assert row["enzyme"] in ENZYMES, f"Unknown enzyme at line {idx}: {row}"
+            assert str(row["source"]).startswith("http"), f"Bad source at line {idx}: {row}"
+
+
+def test_us_nyquil_contains_doxylamine_and_catches_unisom_duplicate() -> None:
+    """US NyQuil Cold & Flu and NyQuil Severe include doxylamine (6.25 mg) and flag duplicate with Unisom SleepTabs."""
+    us_client = MedClashClient(db_path=DATA_DIR / "medclash-us.rl")
+    rows = us_client.execute_read_only(
+        "MATCH (b:Brand)-[c:CONTAINS]->(i:Ingredient {key: 'doxylamine'}) "
+        "WHERE b.key IN ['nyquilcoldflu', 'nyquilseverecoldflu'] "
+        "RETURN b.key AS bk, c.mg AS mg ORDER BY b.key"
+    )
+    assert [(r["bk"], float(r["mg"])) for r in rows] == [
+        ("nyquilcoldflu", 6.25),
+        ("nyquilseverecoldflu", 6.25),
+    ]
+
+    res = us_client.check_cabinet(["nyquilseverecoldflu", "unisomsleeptabs25"], [])
+    keys = {c["clash_key"] for c in res["clashes"]}
+    assert "duplicate_ingredient:nyquilseverecoldflu+unisomsleeptabs25:doxylamine" in keys

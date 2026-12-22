@@ -1,16 +1,13 @@
 // Cabinet state: household, selected brands/foods, check result, timetable, and the simple edit handlers.
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { SwapDiff } from '../appTypes';
+import { brandSig, checkStatus } from '../checkStatus';
 import { detectDefaultCountry } from '../country';
 import type { BrandSummary, CountryCode, FoodItem, PersonItem, TimetableResult } from '../types';
 import type { CheckCabinetResult } from '../workerClient';
 import type { BootEvent } from './useEngineBoot';
 
 export const EMPTY_CHECK: CheckCabinetResult = { clashes: [], swaps: [], elapsedMs: 0 };
-
-export function brandSig(brandKeys: string[], foodKeys: string[]): string {
-  return `${brandKeys.join(',')}|${foodKeys.join(',')}`;
-}
 
 function severityMap(clashes: CheckCabinetResult['clashes']): Map<string, 'major' | 'moderate'> {
   const out = new Map<string, 'major' | 'moderate'>();
@@ -28,8 +25,10 @@ export function useCabinetState() {
   const [people, setPeople] = useState<PersonItem[]>([]);
   const [country, setCountry] = useState<CountryCode>(() => detectDefaultCountry());
   const [checkResult, setCheckResult] = useState<CheckCabinetResult>(EMPTY_CHECK);
+  const [checkedFor, setCheckedFor] = useState('');
+  const [failedFor, setFailedFor] = useState('');
   const [timetable, setTimetable] = useState<TimetableResult | null>(null);
-  const [activePerson, setActivePerson] = useState<string>('Grandpa');
+  const [activePerson, setActivePerson] = useState<string>('Mom');
   const [selectedBrandKeys, setSelectedBrandKeys] = useState<string[]>([]);
   const [selectedFoodKeys, setSelectedFoodKeys] = useState<string[]>([]);
   const [lastSwapDiff, setLastSwapDiff] = useState<SwapDiff | null>(null);
@@ -49,6 +48,13 @@ export function useCabinetState() {
     [foods, selectedFoodKeys]
   );
 
+  /** Stores a result together with the cabinet it was computed for. */
+  const recordCheck = useCallback((result: CheckCabinetResult, sig: string) => {
+    setCheckResult(result);
+    setCheckedFor(sig);
+    setFailedFor('');
+  }, []);
+
   /** Applies the first boot payload (default household, or a cabinet restored from the URL hash). */
   const applyBoot = useCallback((e: BootEvent) => {
     const { boot, hash } = e;
@@ -57,21 +63,21 @@ export function useCabinetState() {
     if (hash) {
       setAllBrands(hash.brandsList);
       if (!hash.parsed) return;
-      lastCheckedSigRef.current = brandSig(hash.parsed.brandKeys, hash.parsed.foodKeys);
+      lastCheckedSigRef.current = brandSig('Custom', hash.parsed.brandKeys, hash.parsed.foodKeys);
       setActivePerson('Custom');
       setSelectedBrandKeys(hash.parsed.brandKeys);
       setSelectedFoodKeys(hash.parsed.foodKeys);
-      setCheckResult(hash.check);
+      recordCheck(hash.check, lastCheckedSigRef.current);
       return;
     }
-    lastCheckedSigRef.current = `${boot.initialBrandKeys.join(',')}|`;
+    lastCheckedSigRef.current = brandSig(boot.initialPerson, boot.initialBrandKeys, []);
     lastTimetableSigRef.current = `${boot.initialPerson}|${boot.initialBrandKeys.join(',')}`;
     setAllBrands(boot.initialBrands);
     setActivePerson(boot.initialPerson);
     setSelectedBrandKeys(boot.initialBrandKeys);
-    setCheckResult(boot.initialCheck);
+    recordCheck(boot.initialCheck, lastCheckedSigRef.current);
     setTimetable(boot.initialTimetable);
-  }, []);
+  }, [recordCheck]);
 
   const loadPerson = useCallback((person: PersonItem) => {
     setActivePerson(person.name);
@@ -153,7 +159,14 @@ export function useCabinetState() {
 
   return {
     allBrands, setAllBrands, foods, setFoods, people, setPeople, country, setCountry,
-    checkResult, setCheckResult, timetable, setTimetable, activePerson, setActivePerson,
+    checkResult, recordCheck, setFailedFor,
+    status: checkStatus(
+      selectedBrandKeys.length,
+      brandSig(activePerson, selectedBrandKeys, selectedFoodKeys),
+      checkedFor,
+      failedFor
+    ),
+    timetable, setTimetable, activePerson, setActivePerson,
     selectedBrandKeys, setSelectedBrandKeys, selectedFoodKeys, setSelectedFoodKeys,
     lastSwapDiff, setLastSwapDiff, lastCheckedSigRef, lastTimetableSigRef,
     brandByKey, clashingBrandKeys, majorCount, moderateCount, selectedBrandsList, selectedFoodsList,

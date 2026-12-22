@@ -1,12 +1,14 @@
 # MedClash
 
-**One graph for any family's medicine cabinet. Built on Relate.**
+**Catch the double dose hiding in your family's medicine cabinet.** A local-first medicine knowledge graph (built on Relate, runs fully in your browser) that finds same-ingredient overdoses, drug-drug and food-drug clashes across every brand a household takes.
 
-**[▶ Try it live: medclash.vercel.app](https://medclash.vercel.app)** (no install, runs fully in your browser) · **Demo video:** VIDEO_URL · **[3-minute judge path](JUDGES.md)**
+> **AI proposes, the graph proves.** Ask for an AI second opinion and MedClash checks every AI finding against its own graph: *confirmed by both*, *AI only, not verified*, or *graph only*. On a blind 40-case set, Gemini alone got **36**, our graph alone **26**, and the two together **37**, with 0 false alarms on 6 clean controls. We publish the result even though the AI beat our graph: [`eval/LLM-BASELINE.md`](eval/LLM-BASELINE.md).
+
+**[▶ Try it live: medclash.vercel.app](https://medclash.vercel.app)** (no install, no account) · **Demo video:** coming soon · **[3-minute judge path](JUDGES.md)**
 
 ![MedClash: US Tylenol + NyQuil, then India Dolo 650 + Sinarest, as Relate graph paths](docs/img/hero.gif)
 
-**Hook.** In the US, Tylenol Extra Strength and NyQuil Severe Cold & Flu both contain acetaminophen, so a caregiver who treats a fever and a cold at once can double up without any strip warning them: CDC researchers estimate [78,414 US emergency-department visits a year](https://pubmed.ncbi.nlm.nih.gov/21565648/) for non-abuse-related acetaminophen overdoses (Budnitz et al., *Am J Prev Med* 2011; NEISS 2006-07, about 17% of them therapeutic misadventures), and the [FDA says](https://www.fda.gov/drugs/safe-use-over-counter-pain-relievers-and-fever-reducers/acetaminophen) not to use more than one acetaminophen-containing product at a time. India is the hardest case: one ingredient, hundreds of brands (**77 of 1,026** Indian brands in our data contain paracetamol), so **Dolo 650** + **Sinarest** reach **4,100 mg/day** against the [4,000 mg/day FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information), in a country where [49% of adults 60+ live with polypharmacy](https://pmc.ncbi.nlm.nih.gov/articles/PMC8173298/).
+**Why it matters.** Tylenol Extra Strength and NyQuil Severe Cold & Flu both contain acetaminophen. The warning is in the small print, and it only helps if you know both products contain it. The [FDA says](https://www.fda.gov/drugs/safe-use-over-counter-pain-relievers-and-fever-reducers/acetaminophen) not to use more than one acetaminophen product at a time. CDC researchers estimated [78,414 US emergency visits a year](https://pubmed.ncbi.nlm.nih.gov/21565648/) (2006-07) for acetaminophen overdoses not related to drug abuse; most were self-harm, and about 17%, roughly 13,000 a year, were medicine-taking mistakes. In India one ingredient hides behind many brands (**77 of the 1,026** Indian brands in our data contain paracetamol): at our sample family's doses, **Dolo 650** + **Sinarest** add up to **4,100 mg/day** against the [4,000 mg/day FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information).
 
 <sub>On the 4,000 mg ceiling: it is the FDA maximum on OTC labels for healthy adults. Some manufacturers label 3,000-3,250 mg/day, and lower limits apply with liver disease or regular alcohol use. MedClash flags the 4,000 mg ceiling and still shows the daily total, so a stricter limit can be checked by eye.</sub>
 
@@ -14,9 +16,18 @@
 
 ## Proof
 
-| Ablation, 40 cases | Blind held-out v2, 40 cases | Tests |
+| | Our own 40 cases | Blind set v2, 40 cases |
 |---|---|---|
-| **40/40** vs **9/40** for a flat pairwise table ([`eval/RESULTS.md`](eval/RESULTS.md)) | **24/40**, **0/6 false alarms**; written blind, reported as-is ([`eval/HELDOUT-V2.md`](eval/HELDOUT-V2.md)); separate typo/spoken/Devanagari/Telugu name set: **14/15** ([`eval/RESULTS.md`](eval/RESULTS.md)), not part of the blind score |  **106 + 24** Python, **54** web (Vitest), all offline |
+| MedClash graph | **40** | 26 |
+| Gemini alone (`gemini-3.1-flash-lite`, one run) | 27 strict, 35 lenient | **36** |
+| AI + graph | 40 | **37** |
+| Simple drug-pair table | 9 | 13 (11 Dec) |
+
+- Our own cases were also used while building the rules, so 40/40 is not an independent score.
+- The blind set was written without looking at our data. The graph first scored 20/40, then 23, 24 and 26 as general coverage grew. All 14 misses include a brand we do not have yet.
+- Details: [`eval/RESULTS.md`](eval/RESULTS.md), [`eval/HELDOUT-V2.md`](eval/HELDOUT-V2.md), [`eval/LLM-BASELINE.md`](eval/LLM-BASELINE.md). Typo, spoken, Hindi and Telugu names: **14/15**.
+
+**What it cannot check, it says.** Every pair of medicines is marked *clash*, *no clash in our data*, or *not enough data: ask a pharmacist*.
 
 ## Try it in 10 seconds
 
@@ -35,7 +46,7 @@ cd web && npm install && npm run dev                                            
 | Relate feature | Where in this repo |
 |---|---|
 | Embedded single-file `.rl` store (knowledge + household memory) | [`data/medclash.rl`](data/medclash.rl) (India), [`data/medclash-us.rl`](data/medclash-us.rl) (US), built by [`data/build.py`](data/build.py) |
-| `@relate/relate-wasm` + OPFS in the browser, no backend | [`web/src/db.ts`](web/src/db.ts), [`web/src/opfsSync.ts`](web/src/opfsSync.ts), [`web/src/relateOpfs.worker.ts`](web/src/relateOpfs.worker.ts) |
+| `@relate/relate-wasm` + OPFS in the browser, the graph runs with no backend | [`web/src/db.ts`](web/src/db.ts), [`web/src/opfsSync.ts`](web/src/opfsSync.ts), [`web/src/relateOpfs.worker.ts`](web/src/relateOpfs.worker.ts) |
 | Cypher 25 / GQL, 12 shared named queries | [`queries/*.cypher`](queries/) (GQL `INSERT` blocking tested in [`web/tests/playground.test.ts`](web/tests/playground.test.ts)) |
 | `CREATE GRAPH TYPE` schema (65 schema + 4 unique = 69 constraints) | [`data/build.py`](data/build.py) (`medclash_schema`) |
 | `db.classify` read-only guard for the Cypher Playground | [`web/src/db.ts`](web/src/db.ts) |
@@ -51,6 +62,8 @@ Every row, with the command to see it live: [`docs/RELATE.md`](docs/RELATE.md).
 
 ## How it works
 
+![Your list and photos are checked by a graph on your device; on click, only medicine and food names go to Gemini, and its findings are matched to the graph](docs/img/architecture.png)
+
 ```mermaid
 flowchart LR
     B["Brand<br/>Dolo 650, Tylenol"] -->|CONTAINS mg| I[Ingredient]
@@ -62,7 +75,7 @@ flowchart LR
     P["Person<br/>Mom, Grandpa"] -->|TAKES| B
 ```
 
-Every warning is a multi-hop path through this graph, with an FDA or DailyMed source on the edge. Two country packs (India: 1,233 nodes, 1,861 relationships; US: 848 nodes, 1,203 relationships) share one ingredient/enzyme/interaction layer, and the browser app, CLI and caregiver agent all run the same 12 queries. The agent never writes free-form Cypher and never calls any medicine "safe": with no path, it says "no clash found in our data".
+Every warning is a path through this graph. Interaction warnings link to their FDA or NIH source where we have one. Two country packs (India: 1,233 nodes, 1,861 relationships; US: 848 nodes, 1,203 relationships) share one ingredient/enzyme/interaction layer, and the browser app, CLI and caregiver agent all run the same 12 queries. The agent never writes free-form Cypher and never calls any medicine "safe": with no path, it says "no clash found in our data".
 
 ## Docs
 
@@ -77,7 +90,7 @@ Every warning is a multi-hop path through this graph, with an FDA or DailyMed so
 
 ## Disclosure
 
-MedClash uses only open, cited data. No patient data is collected, stored remotely or sent anywhere: the default mode makes zero network calls and needs no API keys. The optional `--gemini` phrasing mode sends only the already-computed evidence payload (never free-form Cypher) to the Gemini API when you supply your own key. The `relate-db==1.6.0` package is pinned in `requirements.txt` and `pyproject.toml`.
+MedClash uses open data. Checking medicines and reading photos happen on your device; no account or key is needed. Two things can leave it, and only when you use them: the **AI second opinion** sends the medicine and food names (no names, ages, doses or photos) to Google Gemini through our server function, and **voice search** uses your browser's speech service. In the command-line tool, the optional `--gemini` phrasing mode sends only the already-computed evidence payload (never free-form Cypher) to the Gemini API when you supply your own key. The `relate-db==1.6.0` package is pinned in `requirements.txt` and `pyproject.toml`.
 
 ## Clinical scope and limitations
 
@@ -85,7 +98,7 @@ MedClash uses only open, cited data. No patient data is collected, stored remote
 - **Coverage:** 1,026 Indian and 641 US brands mapped to 113 ingredients, with 139 interaction edges. A name that matches no brand, or matches several products, is reported as **not checked**, never as "no clash".
 - **Adult label doses only:** no children's dosing, no kidney or liver dose adjustment, no pregnancy or breastfeeding guidance, no allergies.
 - **High-risk cabinets get no swap suggestions:** with a blood thinner, an ACE inhibitor or ARB plus a diuretic, lithium or methotrexate, MedClash says "Ask a pharmacist before changing anything in this cabinet" ([`queries/high_risk_cabinet.cypher`](queries/high_risk_cabinet.cypher)).
-- **Sources:** FDA drug labels (DailyMed) and FDA safety communications, cited on every edge. The data has not yet been reviewed by a licensed pharmacist.
+- **Sources:** FDA drug labels (DailyMed), FDA safety communications and NIH pages. Not every edge has a link yet; see [`data/AUDIT.md`](data/AUDIT.md). The data has not yet been reviewed by a licensed pharmacist.
 - **Demo households** (Mom, Dad, Grandpa) are synthetic, not real patients.
 - **Found an error?** Please [open an issue](https://github.com/4akhilch-cmd/medclash/issues) with the medicine names and the source you checked.
 

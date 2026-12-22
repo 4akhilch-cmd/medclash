@@ -1,0 +1,578 @@
+[
+ {
+  "file": "dolo-650--clean.jpg",
+  "condition": "clean",
+  "pack": "in",
+  "truth": "dolo650"
+ },
+ {
+  "file": "dolo-650--blur.jpg",
+  "condition": "blur",
+  "pack": "in",
+  "truth": "dolo650"
+ },
+ {
+  "file": "dolo-650--rotated.jpg",
+  "condition": "rotated",
+  "pack": "in",
+  "truth": "dolo650"
+ },
+ {
+  "file": "dolo-650--glare.jpg",
+  "condition": "glare",
+  "pack": "in",
+  "truth": "dolo650"
+ },
+ {
+  "file": "dolo-650--low-contrast.jpg",
+  "condition": "low-contrast",
+  "pack": "in",
+  "truth": "dolo650"
+ },
+ {
+  "file": "dolo-650--dim-noisy.jpg",
+  "condition": "dim-noisy",
+  "pack": "in",
+  "truth": "dolo650"
+ },
+ {
+  "file": "ecosprin-75--clean.jpg",
+  "condition": "clean",
+  "pack": "in",
+  "truth": "ecosprin75"
+ },
+ {
+  "file": "ecosprin-75--blur.jpg",
+  "condition": "blur",
+  "pack": "in",
+  "truth": "ecosprin75"
+ },
+ {
+  "file": "ecosprin-75--rotated.jpg",
+  "condition": "rotated",
+  "pack": "in",
+  "truth": "ecosprin75"
+ },
+ {
+  "file": "ecosprin-75--glare.jpg",
+  "condition": "glare",
+  "pack": "in",
+  "truth": "ecosprin75"
+ },
+ {
+  "file": "ecosprin-75--low-contrast.jpg",
+  "condition": "low-contrast",
+  "pack": "in",
+  "truth": "ecosprin75"
+ },
+ {
+  "file": "ecosprin-75--dim-noisy.jpg",
+  "condition": "dim-noisy",
+  "pack": "in",
+  "truth": "ecosprin75"
+ },
+ {
+  "file": "ecosprin-150--clean.jpg",
+  "condition": "clean",
+  "pack": "in",
+  "truth": "ecosprin150"
+ },
+ {
+  "file": "ecosprin-150--blur.jpg",
+  "condition": "blur",
+  "pack": "in",
+  "truth": "ecosprin150"
+ },
+ {
+  "file": "ecosprin-150--rotated.jpg",
+  "condition": "rotated",
+  "pack": "in",
+  "truth": "ecosprin150"
+ },
+ {
+  "file": "ecosprin-150--glare.jpg",
+  "condition": "glare",
+  "pack": "in",
+  "truth": "ecosprin150"
+ },
+ {
+  "file": "ecosprin-150--low-contrast.jpg",
+  "condition": "low-contrast",
+  "pack": "in",
+  "truth": "ecosprin150"
+ },
+ {
+  "file": "ecosprin-150--dim-noisy.jpg",
+  "condition": "dim-noisy",
+  "pack": "in",
+  "truth": "ecosprin150"
+ },
+ {
+  "file": "ecosprin-av-75--clean.jpg",
+  "condition": "clean",
+  "pack": "in",
+  "truth": "ecosprin-av75"
+ },
+ {
+  "file": "ecosprin-av-75--blur.jpg",
+  "condition": "blur",
+  "pack": "in",
+  "truth": "ecosprin-av75"
+ },
+ {
+  "file": "ecosprin-av-75--rotated.jpg",
+  "condition": "rotated",
+  "pack": "in",
+  "truth": "ecosprin-av75"
+ },
+ {
+  "file": "ecosprin-av-75--glare.jpg",
+  "condition": "glare",
+  "pack": "in",
+  "truth": "ecosprin-av75"
+ },
+ {
+  "file": "ecosprin-av-75--low-contrast.jpg",
+  "condition": "low-contrast",
+  "pack": "in",
+  "truth": "ecosprin-av75"
+ },
+ {
+  "file": "ecosprin-av-75--dim-noisy.jpg",
+  "condition": "dim-noisy",
+  "pack": "in",
+  "truth": "ecosprin-av75"
+ },
+ {
+  "file": "telma-40--clean.jpg",
+  "condition": "clean",
+  "pack": "in",
+  "truth": "telma40"
+ },
+ {
+  "file": "telma-40--blur.jpg",
+  "condition": "blur",
+  "pack": "in",
+  "truth": "telma40"
+ },
+ {
+  "file": "telma-40--rotated.jpg",
+  "condition": "rotated",
+  "pack": "in",
+  "truth": "telma40"
+ },
+ {
+  "file": "telma-40--glare.jpg",
+  "condition": "glare",
+  "pack": "in",
+  "truth": "telma40"
+ },
+ {
+  "file": "telma-40--low-contrast.jpg",
+  "condition": "low-contrast",
+  "pack": "in",
+  "truth": "telma40"
+ },
+ {
+  "file": "telma-40--dim-noisy.jpg",
+  "condition": "dim-noisy",
+  "pack": "in",
+  "truth": "telma40"
+ },
+ {
+  "file": "telma-h--clean.jpg",
+  "condition": "clean",
+  "pack": "in",
+  "truth": "telma-h"
+ },
+ {
+  "file": "telma-h--blur.jpg",
+  "condition": "blur",
+  "pack": "in",
+  "truth": "telma-h"
+ },
+ {
+  "file": "telma-h--rotated.jpg",
+  "condition": "rotated",
+  "pack": "in",
+  "truth": "telma-h"
+ },
+ {
+  "file": "telma-h--glare.jpg",
+  "condition": "glare",
+  "pack": "in",
+  "truth": "telma-h"
+ },
+ {
+  "file": "telma-h--low-contrast.jpg",
+  "condition": "low-contrast",
+  "pack": "in",
+  "truth": "telma-h"
+ },
+ {
+  "file": "telma-h--dim-noisy.jpg",
+  "condition": "dim-noisy",
+  "pack": "in",
+  "truth": "telma-h"
+ },
+ {
+  "file": "brufen-400--clean.jpg",
+  "condition": "clean",
+  "pack": "in",
+  "truth": "brufen400"
+ },
+ {
+  "file": "brufen-400--blur.jpg",
+  "condition": "blur",
+  "pack": "in",
+  "truth": "brufen400"
+ },
+ {
+  "file": "brufen-400--rotated.jpg",
+  "condition": "rotated",
+  "pack": "in",
+  "truth": "brufen400"
+ },
+ {
+  "file": "brufen-400--glare.jpg",
+  "condition": "glare",
+  "pack": "in",
+  "truth": "brufen400"
+ },
+ {
+  "file": "brufen-400--low-contrast.jpg",
+  "condition": "low-contrast",
+  "pack": "in",
+  "truth": "brufen400"
+ },
+ {
+  "file": "brufen-400--dim-noisy.jpg",
+  "condition": "dim-noisy",
+  "pack": "in",
+  "truth": "brufen400"
+ },
+ {
+  "file": "glycomet-500--clean.jpg",
+  "condition": "clean",
+  "pack": "in",
+  "truth": "glycomet500"
+ },
+ {
+  "file": "glycomet-500--blur.jpg",
+  "condition": "blur",
+  "pack": "in",
+  "truth": "glycomet500"
+ },
+ {
+  "file": "glycomet-500--rotated.jpg",
+  "condition": "rotated",
+  "pack": "in",
+  "truth": "glycomet500"
+ },
+ {
+  "file": "glycomet-500--glare.jpg",
+  "condition": "glare",
+  "pack": "in",
+  "truth": "glycomet500"
+ },
+ {
+  "file": "glycomet-500--low-contrast.jpg",
+  "condition": "low-contrast",
+  "pack": "in",
+  "truth": "glycomet500"
+ },
+ {
+  "file": "glycomet-500--dim-noisy.jpg",
+  "condition": "dim-noisy",
+  "pack": "in",
+  "truth": "glycomet500"
+ },
+ {
+  "file": "sinarest--clean.jpg",
+  "condition": "clean",
+  "pack": "in",
+  "truth": "sinarest"
+ },
+ {
+  "file": "sinarest--blur.jpg",
+  "condition": "blur",
+  "pack": "in",
+  "truth": "sinarest"
+ },
+ {
+  "file": "sinarest--rotated.jpg",
+  "condition": "rotated",
+  "pack": "in",
+  "truth": "sinarest"
+ },
+ {
+  "file": "sinarest--glare.jpg",
+  "condition": "glare",
+  "pack": "in",
+  "truth": "sinarest"
+ },
+ {
+  "file": "sinarest--low-contrast.jpg",
+  "condition": "low-contrast",
+  "pack": "in",
+  "truth": "sinarest"
+ },
+ {
+  "file": "sinarest--dim-noisy.jpg",
+  "condition": "dim-noisy",
+  "pack": "in",
+  "truth": "sinarest"
+ },
+ {
+  "file": "amlong-5--clean.jpg",
+  "condition": "clean",
+  "pack": "in",
+  "truth": "amlong5"
+ },
+ {
+  "file": "amlong-5--blur.jpg",
+  "condition": "blur",
+  "pack": "in",
+  "truth": "amlong5"
+ },
+ {
+  "file": "amlong-5--rotated.jpg",
+  "condition": "rotated",
+  "pack": "in",
+  "truth": "amlong5"
+ },
+ {
+  "file": "amlong-5--glare.jpg",
+  "condition": "glare",
+  "pack": "in",
+  "truth": "amlong5"
+ },
+ {
+  "file": "amlong-5--low-contrast.jpg",
+  "condition": "low-contrast",
+  "pack": "in",
+  "truth": "amlong5"
+ },
+ {
+  "file": "amlong-5--dim-noisy.jpg",
+  "condition": "dim-noisy",
+  "pack": "in",
+  "truth": "amlong5"
+ },
+ {
+  "file": "plavix-75--clean.jpg",
+  "condition": "clean",
+  "pack": "us",
+  "truth": "plavix75"
+ },
+ {
+  "file": "plavix-75--blur.jpg",
+  "condition": "blur",
+  "pack": "us",
+  "truth": "plavix75"
+ },
+ {
+  "file": "plavix-75--rotated.jpg",
+  "condition": "rotated",
+  "pack": "us",
+  "truth": "plavix75"
+ },
+ {
+  "file": "plavix-75--glare.jpg",
+  "condition": "glare",
+  "pack": "us",
+  "truth": "plavix75"
+ },
+ {
+  "file": "plavix-75--low-contrast.jpg",
+  "condition": "low-contrast",
+  "pack": "us",
+  "truth": "plavix75"
+ },
+ {
+  "file": "plavix-75--dim-noisy.jpg",
+  "condition": "dim-noisy",
+  "pack": "us",
+  "truth": "plavix75"
+ },
+ {
+  "file": "eliquis-2.5--clean.jpg",
+  "condition": "clean",
+  "pack": "us",
+  "truth": "eliquis25"
+ },
+ {
+  "file": "eliquis-2.5--blur.jpg",
+  "condition": "blur",
+  "pack": "us",
+  "truth": "eliquis25"
+ },
+ {
+  "file": "eliquis-2.5--rotated.jpg",
+  "condition": "rotated",
+  "pack": "us",
+  "truth": "eliquis25"
+ },
+ {
+  "file": "eliquis-2.5--glare.jpg",
+  "condition": "glare",
+  "pack": "us",
+  "truth": "eliquis25"
+ },
+ {
+  "file": "eliquis-2.5--low-contrast.jpg",
+  "condition": "low-contrast",
+  "pack": "us",
+  "truth": "eliquis25"
+ },
+ {
+  "file": "eliquis-2.5--dim-noisy.jpg",
+  "condition": "dim-noisy",
+  "pack": "us",
+  "truth": "eliquis25"
+ },
+ {
+  "file": "unlisted-dolo-500--clean.jpg",
+  "condition": "clean",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-dolo-500--blur.jpg",
+  "condition": "blur",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-dolo-500--rotated.jpg",
+  "condition": "rotated",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-dolo-500--glare.jpg",
+  "condition": "glare",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-dolo-500--low-contrast.jpg",
+  "condition": "low-contrast",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-dolo-500--dim-noisy.jpg",
+  "condition": "dim-noisy",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-telma-80--clean.jpg",
+  "condition": "clean",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-telma-80--blur.jpg",
+  "condition": "blur",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-telma-80--rotated.jpg",
+  "condition": "rotated",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-telma-80--glare.jpg",
+  "condition": "glare",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-telma-80--low-contrast.jpg",
+  "condition": "low-contrast",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-telma-80--dim-noisy.jpg",
+  "condition": "dim-noisy",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-combiflam-plus--clean.jpg",
+  "condition": "clean",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-combiflam-plus--blur.jpg",
+  "condition": "blur",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-combiflam-plus--rotated.jpg",
+  "condition": "rotated",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-combiflam-plus--glare.jpg",
+  "condition": "glare",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-combiflam-plus--low-contrast.jpg",
+  "condition": "low-contrast",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-combiflam-plus--dim-noisy.jpg",
+  "condition": "dim-noisy",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-ecosprin-gold--clean.jpg",
+  "condition": "clean",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-ecosprin-gold--blur.jpg",
+  "condition": "blur",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-ecosprin-gold--rotated.jpg",
+  "condition": "rotated",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-ecosprin-gold--glare.jpg",
+  "condition": "glare",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-ecosprin-gold--low-contrast.jpg",
+  "condition": "low-contrast",
+  "pack": "in",
+  "truth": null
+ },
+ {
+  "file": "unlisted-ecosprin-gold--dim-noisy.jpg",
+  "condition": "dim-noisy",
+  "pack": "in",
+  "truth": null
+ }
+]

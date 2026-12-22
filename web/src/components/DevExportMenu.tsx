@@ -1,5 +1,5 @@
-// "Developer / export" menu: share link, Cypher download, Cypher playground, clear cabinet, reset demo.
-import { Check, ChevronDown, Download, Link2, RotateCcw, Trash2, Wrench } from 'lucide-react';
+// "More options" menu: share link, Cypher download, Cypher playground, clear cabinet, reset demo.
+import { Check, ChevronDown, Download, Link2, RotateCcw, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { Suspense } from 'react';
 import type { StorageMode } from '../appTypes';
 import type { Lang, UiStrings } from '../i18n';
@@ -27,7 +27,7 @@ export function DevExportMenu(p: DevExportMenuProps) {
   return (
     <details className="dev-export-menu" data-testid="dev-export-menu">
       <summary className="dev-export-summary" data-testid="dev-export-summary">
-        <Wrench size={13} aria-hidden="true" />
+        <SlidersHorizontal size={13} aria-hidden="true" />
         <span>{t.devExportMenu}</span>
         <ChevronDown size={14} className="disclosure-chevron" aria-hidden="true" />
       </summary>
@@ -42,6 +42,19 @@ export function DevExportMenu(p: DevExportMenuProps) {
           {p.linkCopied ? <Check size={13} aria-hidden="true" /> : <Link2 size={13} aria-hidden="true" />}
           {p.linkCopied ? t.linkCopied : t.shareCabinetLink}
         </button>
+        {p.selectedBrandKeys.length > 0 && (
+          <button type="button" className="utility-chip-btn" data-testid="clear-cabinet-btn" onClick={p.onClear}>
+            <Trash2 size={13} aria-hidden="true" />
+            {t.clearAll}
+          </button>
+        )}
+        {p.storageMode === 'opfs' && (
+          <button type="button" className="utility-chip-btn" data-testid="reset-demo-btn" onClick={p.onResetDemo}>
+            <RotateCcw size={13} aria-hidden="true" />
+            {t.resetDemo}
+          </button>
+        )}
+        <h3 className="utility-heading">{t.forDevelopers}</h3>
         <button
           type="button"
           className="utility-chip-btn"
@@ -62,18 +75,6 @@ export function DevExportMenu(p: DevExportMenuProps) {
               lang={p.lang}
             />
           </Suspense>
-        )}
-        {p.selectedBrandKeys.length > 0 && (
-          <button type="button" className="utility-chip-btn" data-testid="clear-cabinet-btn" onClick={p.onClear}>
-            <Trash2 size={13} aria-hidden="true" />
-            {t.clearAll}
-          </button>
-        )}
-        {p.storageMode === 'opfs' && (
-          <button type="button" className="utility-chip-btn" data-testid="reset-demo-btn" onClick={p.onResetDemo}>
-            <RotateCcw size={13} aria-hidden="true" />
-            {t.resetDemo}
-          </button>
         )}
       </div>
     </details>

@@ -1,10 +1,12 @@
-// Purpose: Find two cabinet brands containing the same active Ingredient (accidental doubling), compute combined mg per dose and mg/day when doses are known, compare with max_daily_mg, and return severity + plain-English explanation.
-// Params: $brands (list of brand keys)
-// Example: { "brands": ["dolo650", "sinarest", "pan40"] }
+// Purpose: Find two cabinet brands containing the same active Ingredient (accidental doubling), compute combined mg per dose and mg/day when that person's doses are known, compare with max_daily_mg, and return severity + plain-English explanation.
+// Params: $brands (list of brand keys), $person (person name, or '' when Custom / no person)
+// Example: { "brands": ["dolo650", "sinarest", "pan40"], "person": "Mom" }
 MATCH (b1:Brand)-[c1:CONTAINS]->(ing:Ingredient)<-[c2:CONTAINS]-(b2:Brand)
 WHERE b1.key IN $brands AND b2.key IN $brands AND b1.key < b2.key
-OPTIONAL MATCH (:Person)-[t1:TAKES]->(b1)
-OPTIONAL MATCH (:Person)-[t2:TAKES]->(b2)
+OPTIONAL MATCH (p1:Person)-[t1:TAKES]->(b1)
+WHERE $person IS NOT NULL AND $person <> '' AND toLower(p1.name) = toLower($person)
+OPTIONAL MATCH (p2:Person)-[t2:TAKES]->(b2)
+WHERE $person IS NOT NULL AND $person <> '' AND toLower(p2.name) = toLower($person)
 WITH b1, c1, b2, c2, ing,
      max(t1.doses_per_day) AS dpd1,
      max(t2.doses_per_day) AS dpd2
@@ -50,8 +52,8 @@ RETURN
     WHEN dpd1 IS NOT NULL AND dpd2 IS NOT NULL
       THEN 'Both ' + b1.name + ' and ' + b2.name + ' contain ' + ing.name + ', adding up to ' + toString(coalesce(c1.mg, 0) * dpd1 + coalesce(c2.mg, 0) * dpd2) + ' mg/day.'
     WHEN ing.max_daily_mg IS NOT NULL
-      THEN 'Both ' + b1.name + ' and ' + b2.name + ' contain ' + ing.name + ' (' + toString(coalesce(c1.mg, 0) + coalesce(c2.mg, 0)) + ' mg combined per dose; adult limit: ' + toString(ing.max_daily_mg) + ' mg/day).'
-    ELSE 'Both ' + b1.name + ' and ' + b2.name + ' contain the same active ingredient (' + ing.name + '), risking accidental double dosing.'
+      THEN 'Both ' + b1.name + ' and ' + b2.name + ' contain ' + ing.name + ' (' + toString(coalesce(c1.mg, 0) + coalesce(c2.mg, 0)) + ' mg combined per dose). Daily total is unknown because no dose was entered; adult limit: ' + toString(ing.max_daily_mg) + ' mg/day.'
+    ELSE 'Both ' + b1.name + ' and ' + b2.name + ' contain ' + ing.name + '. Daily total is unknown because no dose was entered.'
   END AS explain,
   coalesce(ing.source, b1.source, 'FDA OTC Label') AS source,
   'FDA Drug Label (DailyMed)' AS evidence_level,

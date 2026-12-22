@@ -7,7 +7,7 @@ export function DisclaimerBanner({ t }: { t: UiStrings }) {
     <aside className="disclaimer-banner" aria-label="Medical disclaimer">
       <ShieldAlert size={16} aria-hidden="true" />
       <span>
-        <strong>{t.disclaimerStrong}</strong> {t.disclaimerRest}
+        <strong>{t.disclaimerStrong}</strong> <span className="disclaimer-rest">{t.disclaimerRest}</span>
       </span>
     </aside>
   );

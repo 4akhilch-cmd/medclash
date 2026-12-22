@@ -1,4 +1,6 @@
 import { STRINGS, localizeClash, type Lang } from './i18n';
+import { COVERAGE_STRINGS } from './i18n/coverage';
+import { uncheckedPairs } from './pairMatrix';
 import { TIMETABLE_SLOTS } from './timetable';
 import type {
   BrandSummary,
@@ -70,6 +72,14 @@ export function buildDoctorQuestions(data: DoctorSheetData): string[] {
   return questions.slice(0, 5);
 }
 
+function gapLines(data: DoctorSheetData): string[] {
+  const gaps = uncheckedPairs(data.brands, data.clashes);
+  if (gaps.length === 0) return [];
+  const s = COVERAGE_STRINGS[data.lang];
+  const pairs = gaps.map((g) => `• ${g.a.name} + ${g.b.name} (${s.noDataFor(g.unknown.join(', '))})`);
+  return ['', `*${s.sheetHeading} (${gaps.length}):*`, s.sheetIntro, ...pairs];
+}
+
 /**
  * Format the entire Doctor Visit Sheet as clean plain text ready to paste into WhatsApp.
  */
@@ -111,6 +121,8 @@ export function buildWhatsAppSummary(data: DoctorSheetData): string {
       lines.push(`   ${t.sourceLabel} ${c.source}`);
     });
   }
+
+  lines.push(...gapLines(data));
 
   const timingNotes = data.clashes.filter(
     (c) => c.type === 'spacing' || c.type === 'food_interaction' || Boolean(c.spacingAdvice)

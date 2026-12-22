@@ -232,7 +232,7 @@ def main(argv: list[str] | None = None) -> int:
         for r in rows:
             by_person.setdefault(str(r["person"]), []).append(str(r["brand_key"]))
         for pname, bkeys in by_person.items():
-            res = client.check_cabinet(bkeys, args.food)
+            res = client.check_cabinet(bkeys, args.food, person=pname)
             _print_result(f"Household Cabinet: {pname}", res, args.country)
         return 0
 

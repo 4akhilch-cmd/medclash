@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -103,8 +104,63 @@ function medclashAssetsPlugin(): Plugin {
   };
 }
 
+function collectPrecacheFiles(dir: string, root: string, out: string[] = []): string[] {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    const rel = path.relative(root, full).split(path.sep).join('/');
+    if (entry.isDirectory()) {
+      if (rel === 'tessdata' || rel === 'api') continue;
+      collectPrecacheFiles(full, root, out);
+      continue;
+    }
+    if (rel === 'sw.js' || rel === 'precache-manifest.json' || rel.endsWith('.map')) continue;
+    out.push(`/${rel}`);
+  }
+  return out;
+}
+
+function precacheManifestPlugin(): Plugin {
+  const distDir = path.join(__dirname, 'dist');
+  const cacheNameMarker = "const CACHE_NAME = 'medclash-pwa-dev';";
+  const assetsMarker =
+    "const PRECACHE_ASSETS = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest'];";
+
+  return {
+    name: 'medclash-precache-manifest',
+    apply: 'build',
+    closeBundle() {
+      const swPath = path.join(distDir, 'sw.js');
+      if (!fs.existsSync(swPath)) return;
+
+      const files = collectPrecacheFiles(distDir, distDir).sort();
+      const hash = crypto.createHash('sha256');
+      for (const urlPath of files) {
+        hash.update(urlPath);
+        hash.update(fs.readFileSync(path.join(distDir, urlPath.slice(1))));
+      }
+      const version = hash.digest('hex').slice(0, 12);
+      const cacheName = `medclash-pwa-${version}`;
+      const assets = ['/', ...files];
+
+      fs.writeFileSync(
+        path.join(distDir, 'precache-manifest.json'),
+        `${JSON.stringify({ version, cacheName, assets }, null, 2)}\n`
+      );
+
+      const swSource = fs.readFileSync(swPath, 'utf-8');
+      if (!swSource.includes(cacheNameMarker) || !swSource.includes(assetsMarker)) {
+        throw new Error('sw.js is missing precache injection markers');
+      }
+      const stamped = swSource
+        .replace(cacheNameMarker, `const CACHE_NAME = ${JSON.stringify(cacheName)};`)
+        .replace(assetsMarker, `const PRECACHE_ASSETS = ${JSON.stringify(assets, null, 2)};`);
+      fs.writeFileSync(swPath, stamped);
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), medclashAssetsPlugin()],
+  plugins: [react(), medclashAssetsPlugin(), precacheManifestPlugin()],
   worker: {
     format: 'es',
     plugins: () => [medclashAssetsPlugin()],

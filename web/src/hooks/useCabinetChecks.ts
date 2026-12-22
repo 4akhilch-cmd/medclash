@@ -1,14 +1,15 @@
 // Effects that keep the check result, timetable and brand cache in sync with the selected cabinet.
 import { startTransition, useEffect } from 'react';
+import { brandSig } from '../checkStatus';
 import { parseCabinetHash } from '../shareHash';
 import type { MedClashWorkerClient } from '../workerClient';
-import { brandSig, EMPTY_CHECK, type CabinetState } from './useCabinetState';
+import { EMPTY_CHECK, type CabinetState } from './useCabinetState';
 
 export function useCabinetChecks(db: MedClashWorkerClient | null, cabinet: CabinetState): void {
   const {
     foods, brandByKey, activePerson, selectedBrandKeys, selectedFoodKeys,
     setAllBrands, setLastSwapDiff, setActivePerson, setSelectedBrandKeys, setSelectedFoodKeys,
-    setCheckResult, setTimetable, lastCheckedSigRef, lastTimetableSigRef,
+    recordCheck, setFailedFor, setTimetable, lastCheckedSigRef, lastTimetableSigRef,
   } = cabinet;
 
   // A pasted/edited `#cabinet=` link replaces the current cabinet.
@@ -51,25 +52,33 @@ export function useCabinetChecks(db: MedClashWorkerClient | null, cabinet: Cabin
     };
   }, [db, selectedBrandKeys, brandByKey, setAllBrands]);
 
-  // Re-run the clash check when the cabinet changes.
+  // Re-run the clash check when the cabinet or active person changes.
   useEffect(() => {
     if (!db) return;
     if (selectedBrandKeys.length === 0) {
       lastCheckedSigRef.current = '';
-      setCheckResult(EMPTY_CHECK);
+      recordCheck(EMPTY_CHECK, '');
       return;
     }
-    const sig = brandSig(selectedBrandKeys, selectedFoodKeys);
+    const sig = `${activePerson}|${brandSig(activePerson, selectedBrandKeys, selectedFoodKeys)}`;
     if (sig === lastCheckedSigRef.current) return;
     lastCheckedSigRef.current = sig;
     let cancelled = false;
-    void db.checkCabinet(selectedBrandKeys, selectedFoodKeys).then((res) => {
-      if (!cancelled) startTransition(() => setCheckResult(res));
-    });
+    let settled = false;
+    const finish = (apply: () => void) => {
+      settled = true;
+      if (!cancelled) startTransition(apply);
+    };
+    db.checkCabinet(selectedBrandKeys, selectedFoodKeys, activePerson).then(
+      (res) => finish(() => recordCheck(res, sig)),
+      () => finish(() => setFailedFor(sig))
+    );
     return () => {
       cancelled = true;
+      // An abandoned check must be allowed to run again for the same cabinet.
+      if (!settled && lastCheckedSigRef.current === sig) lastCheckedSigRef.current = '';
     };
-  }, [db, selectedBrandKeys, selectedFoodKeys, lastCheckedSigRef, setCheckResult]);
+  }, [db, activePerson, selectedBrandKeys, selectedFoodKeys, lastCheckedSigRef, recordCheck, setFailedFor]);
 
   // Rebuild the daily timetable when the person or cabinet changes.
   useEffect(() => {

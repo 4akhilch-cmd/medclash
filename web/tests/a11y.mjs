@@ -75,11 +75,11 @@ try {
   await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('[data-testid="hero-tagline"]', { timeout: 10000 });
   const tagline = await page.locator('[data-testid="hero-tagline"]').textContent();
-  if (!tagline?.includes('Runs 100% in your browser on Relate (WebAssembly). No account, no server.')) {
+  if (!tagline?.includes('Get an AI second opinion, then see what the medicine graph can prove.')) {
     throw new Error(`Hero tagline mismatch: ${tagline}`);
   }
   const heroLine = await page.locator('[data-testid="hero-headline"]').textContent();
-  if (heroLine?.trim() !== "One graph for any family's medicine cabinet. Built on Relate.") {
+  if (heroLine?.trim() !== "Catch the double dose hiding in your family's medicine cabinet.") {
     throw new Error(`Hero line mismatch: ${heroLine}`);
   }
   await page.waitForSelector('#first-clash-card', { timeout: 25000 });

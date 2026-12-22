@@ -90,9 +90,9 @@ describe('WhatsApp PNG Share Card model & Round 5 hero copy', () => {
     expect(model.filename).toBe('medclash-grandpa-summary.png');
   });
 
-  it('includes the exact Relate WebAssembly hero tagline in English', () => {
+  it('includes the exact hero tagline in English', () => {
     expect(STRINGS.en.heroTagline).toBe(
-      'Runs 100% in your browser on Relate (WebAssembly). No account, no server.'
+      'Get an AI second opinion, then see what the medicine graph can prove.'
     );
   });
 });

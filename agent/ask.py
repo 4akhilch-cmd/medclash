@@ -414,12 +414,22 @@ def _render_clash_lines(clashes: list[dict[str, Any]]) -> list[str]:
         if ctype == "duplicate_ingredient":
             total_mg = c.get("total_mg")
             max_mg = c.get("max_daily_mg")
-            dose_note = (
-                f" ({c.get('mg1')} mg + {c.get('mg2')} mg = {total_mg} mg combined; "
-                f"max daily {max_mg} mg)"
-                if max_mg
-                else f" ({total_mg} mg combined)"
-            )
+            daily_mg = c.get("total_daily_mg")
+            if daily_mg is not None:
+                limit_part = f"; adult limit {max_mg} mg/day" if max_mg else ""
+                dose_note = (
+                    f" ({daily_mg} mg/day at stored doses; "
+                    f"{c.get('mg1')} mg + {c.get('mg2')} mg = {total_mg} mg combined{limit_part})"
+                )
+            elif max_mg:
+                dose_note = (
+                    f" ({c.get('mg1')} mg + {c.get('mg2')} mg = {total_mg} mg combined; "
+                    f"daily total unknown because no dose was entered; adult limit {max_mg} mg/day)"
+                )
+            else:
+                dose_note = (
+                    f" ({total_mg} mg combined; daily total unknown because no dose was entered)"
+                )
             lines.append(
                 f"{idx}. [DUPLICATE INGREDIENT] {c['brand1']} and {c['brand2']} both contain "
                 f"{c['ingredient']}{dose_note}."
@@ -527,7 +537,9 @@ def answer_offline(question: str, tools: MedClashTools) -> dict[str, Any]:
         cabinet = tools.household_cabinet(person)
         brand_keys = [r["brand_key"] for r in cabinet]
         brand_names = [r["brand"] for r in cabinet]
-        check = tools.check_cabinet(brand_keys, foods=[], candidate_brand=matched["key"])
+        check = tools.check_cabinet(
+            brand_keys, foods=[], candidate_brand=matched["key"], person=person
+        )
 
         lines = [
             f"Recorded: ({recorded['person']})-[:TAKES]->({recorded['brand']}) persisted in {tools.db_path.name}.",
@@ -630,7 +642,9 @@ def answer_offline(question: str, tools: MedClashTools) -> dict[str, Any]:
         }
 
     candidate_key = resolved_brands[0]["key"] if resolved_brands else None
-    check = tools.check_cabinet(all_brand_keys, foods=foods, candidate_brand=candidate_key)
+    check = tools.check_cabinet(
+        all_brand_keys, foods=foods, candidate_brand=candidate_key, person=person or ""
+    )
 
     header_lines: list[str] = []
     if person:
