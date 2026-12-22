@@ -42,7 +42,7 @@ function buildCandidatePhrases(rawText: string): string[] {
 /** Rejects short words that only look like a brand ("chez" is not Chexid, "25" is not Aten-H 25). */
 function passesShortWordGuard(phraseAlpha: string, brandAlpha: string): boolean {
   if (phraseAlpha.length < 4) return false;
-  const short = phraseAlpha.length === 4;
+  const short = Math.min(phraseAlpha.length, brandAlpha.length) === 4;
   const overlap = brandAlpha.length >= 4 ? trigramOverlap(phraseAlpha, brandAlpha) : 0;
   if (overlap < (short ? 0.65 : 0.48)) return false;
   return !short || phraseAlpha[0] === brandAlpha[0];
@@ -57,11 +57,11 @@ function isStrongPrefix(phrase: string, brandName: string): boolean {
 
 /** Score of a phrase against one search result, or 0 when it is not a believable match. */
 function scorePhrase(phrase: string, brand: BrandSummary): number {
-  const raw = brand.score ?? 0;
+  const raw = Math.min(1, Math.max(0, brand.score ?? 0));
   const phraseAlpha = alphaOnly(phrase);
   const brandAlpha = alphaOnly(brand.name);
   if (normalizeKey(phrase) === normalizeKey(brand.name)) {
-    return /\d/.test(brand.name) && phraseAlpha.length < 4 ? 0 : Math.max(raw, 0.99);
+    return /\d/.test(brand.name) && phraseAlpha.length < 4 ? 0 : Math.min(1, Math.max(raw, 0.99));
   }
   if (!passesShortWordGuard(phraseAlpha, brandAlpha)) return 0;
   const overlap = trigramOverlap(phrase, brand.name);

@@ -64,8 +64,8 @@ jobs:
       - name: Install Playwright browser for accessibility tests
         run: npx playwright install --with-deps chromium
 
-      - name: Run Vitest + Relate WASM parity & OCR tests
-        run: npm test
-
       - name: Type-check and build static bundle
         run: npm run build
+
+      - name: Run Vitest + Relate WASM parity & OCR tests
+        run: npm test

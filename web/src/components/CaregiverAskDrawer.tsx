@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import type { CaregiverAnswer } from '../caregiverAsk';
 import { STRINGS, type Lang } from '../i18n';
+import { CLASH_CARD_STRINGS } from '../i18n/clashCard';
+import { SourceItem } from './ClashSources';
 
 interface CaregiverAskDrawerProps {
   onAsk: (question: string) => Promise<CaregiverAnswer>;
@@ -24,12 +26,70 @@ const EXAMPLE_PROMPTS = [
   'Can Mom take Vitamin C?',
 ];
 
+const ASK_COPY: Record<
+  Lang,
+  {
+    title: string;
+    subtitle: string;
+    closeLabel: string;
+    inputLabel: string;
+    placeholder: string;
+    askBtn: string;
+    emptyHintPrefix: string;
+    emptyHintExample: string;
+    emptyHintSuffix: string;
+    alternatives: string;
+  }
+> = {
+  en: {
+    title: 'Ask the Caregiver Assistant',
+    subtitle:
+      "Checks your family's medicines on this device and remembers updates you tell it. Never guesses.",
+    closeLabel: 'Close assistant',
+    inputLabel: 'Ask the caregiver assistant',
+    placeholder: 'Ask e.g. "Can Grandpa take Brufen?" or "Mom started Crocin Cold & Flu"',
+    askBtn: 'Ask',
+    emptyHintPrefix: 'Try one of the caregiver questions above. Say ',
+    emptyHintExample: '“Mom started Crocin Cold & Flu”',
+    emptyHintSuffix: " to add it to Mom's list and check for clashes right away.",
+    alternatives: 'Alternatives to ask about:',
+  },
+  hi: {
+    title: 'केयरगिवर सहायक से पूछें',
+    subtitle:
+      'यह आपके डिवाइस पर परिवार की दवाइयों की जाँच करता है और आपके बताए बदलाव याद रखता है। कभी अंदाज़ा नहीं लगाता।',
+    closeLabel: 'सहायक बंद करें',
+    inputLabel: 'केयरगिवर सहायक से पूछें',
+    placeholder: 'पूछें जैसे "Can Grandpa take Brufen?" या "Mom started Crocin Cold & Flu"',
+    askBtn: 'पूछें',
+    emptyHintPrefix: 'ऊपर दिए गए किसी सवाल को आज़माएँ। ',
+    emptyHintExample: '“Mom started Crocin Cold & Flu”',
+    emptyHintSuffix: ' लिखकर माँ की सूची में दवा जोड़ें और तुरंत टकराव जाँचें।',
+    alternatives: 'पूछने लायक विकल्प:',
+  },
+  te: {
+    title: 'కేర్‌గివర్ సహాయకుడిని అడగండి',
+    subtitle:
+      'ఈ పరికరంలోనే మీ కుటుంబ మందులను తనిఖీ చేస్తుంది మరియు మీరు చెప్పే మార్పులను గుర్తుంచుకుంటుంది. ఎప్పుడూ ఊహించదు.',
+    closeLabel: 'సహాయకుడిని మూసివేయి',
+    inputLabel: 'కేర్‌గివర్ సహాయకుడిని అడగండి',
+    placeholder: 'ఉదా: "Can Grandpa take Brufen?" లేదా "Mom started Crocin Cold & Flu"',
+    askBtn: 'అడగండి',
+    emptyHintPrefix: 'పైన ఉన్న ప్రశ్నలలో ఒకదాన్ని ప్రయత్నించండి. ',
+    emptyHintExample: '“Mom started Crocin Cold & Flu”',
+    emptyHintSuffix: ' అని రాసి అమ్మ జాబితాలో చేర్చి వెంటనే ఘర్షణలు తనిఖీ చేయండి.',
+    alternatives: 'అడగాల్సిన ప్రత్యామ్నాయాలు:',
+  },
+};
+
 export function CaregiverAskDrawer({
   onAsk,
   onHouseholdMutated,
   lang = 'en',
 }: CaregiverAskDrawerProps) {
   const t = STRINGS[lang];
+  const cardStrings = CLASH_CARD_STRINGS[lang];
+  const copy = ASK_COPY[lang];
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<{ question: string; answer: CaregiverAnswer }[]>([]);
@@ -81,18 +141,15 @@ export function CaregiverAskDrawer({
               <div>
                 <h2 id="caregiver-ask-title" className="scanner-title">
                   <Sparkles size={18} />
-                  Ask the Caregiver Assistant (Relate WASM)
+                  {copy.title}
                 </h2>
-                <p className="scanner-subtitle">
-                  Runs only the named Cypher queries locally in your browser — quotes exact graph paths,
-                  persists <code>(:Person)-[:TAKES]-&gt;(:Brand)</code> memory, and never guesses.
-                </p>
+                <p className="scanner-subtitle">{copy.subtitle}</p>
               </div>
               <button
                 type="button"
                 className="modal-close-btn"
                 onClick={() => setOpen(false)}
-                aria-label="Close assistant"
+                aria-label={copy.closeLabel}
               >
                 <X size={18} />
               </button>
@@ -108,11 +165,11 @@ export function CaregiverAskDrawer({
               <input
                 type="text"
                 className="ask-input"
-                aria-label="Ask the caregiver assistant"
+                aria-label={copy.inputLabel}
                 data-testid="ask-assistant-input"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder='Ask e.g. "Can Grandpa take Brufen?" or "Mom started Crocin Cold & Flu"'
+                placeholder={copy.placeholder}
               />
               <button
                 type="submit"
@@ -121,7 +178,7 @@ export function CaregiverAskDrawer({
                 disabled={!input.trim()}
               >
                 <Send size={15} />
-                Ask
+                {copy.askBtn}
               </button>
             </form>
 
@@ -142,7 +199,9 @@ export function CaregiverAskDrawer({
             <div className="ask-results-list">
               {history.length === 0 ? (
                 <p className="ask-empty-hint">
-                  Try one of the caregiver questions above. Say <strong>&ldquo;Mom started Crocin Cold &amp; Flu&rdquo;</strong> to write a live <code>TAKES</code> edge into Relate WASM and immediately re-check her cabinet.
+                  {copy.emptyHintPrefix}
+                  <strong>{copy.emptyHintExample}</strong>
+                  {copy.emptyHintSuffix}
                 </p>
               ) : (
                 history.map((item, idx) => (
@@ -168,10 +227,12 @@ export function CaregiverAskDrawer({
                             <div>
                               <strong>{c.title}</strong> — {c.detail}
                             </div>
-                            <div className="ask-path-line">
+                            <div className="ask-path-line hood-only">
                               <code>{c.pathText}</code>
                             </div>
-                            <div className="ask-source-line">Source: {c.source}</div>
+                            <div className="ask-source-line">
+                              {t.sourceLabel} <SourceItem source={c.source} s={cardStrings} />
+                            </div>
                           </div>
                         ))}
                       </div>
@@ -179,13 +240,13 @@ export function CaregiverAskDrawer({
 
                     {item.answer.swapRefusal && (
                       <div className="ask-swaps" data-testid="ask-swap-refusal">
-                        <strong>Alternatives:</strong> {item.answer.swapRefusal}
+                        <strong>{copy.alternatives}</strong> {item.answer.swapRefusal}
                       </div>
                     )}
 
                     {item.answer.swaps.length > 0 && (
                       <div className="ask-swaps">
-                        <strong>Zero-clash alternatives (NOT EXISTS):</strong>{' '}
+                        <strong>{copy.alternatives}</strong>{' '}
                         {item.answer.swaps
                           .map((s) => `${s.swapBrand} (${s.ingredient}, for ${s.condition}) instead of ${s.forBrand}`)
                           .join(' · ')}

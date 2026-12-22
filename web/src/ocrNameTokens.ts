@@ -7,6 +7,7 @@ export interface ReadToken {
   /** Index into the reading's word list. */
   word: number;
   line: number;
+  confidence: number;
 }
 
 export interface NameParts {
@@ -47,7 +48,7 @@ export function brandNameParts(name: string): NameParts {
 
 export function readingTokens(reading: OcrReading): ReadToken[] {
   return reading.words.flatMap((w, word) =>
-    splitTokens(w.text).map((text) => ({ text, word, line: w.line }))
+    splitTokens(w.text).map((text) => ({ text, word, line: w.line, confidence: w.confidence }))
   );
 }
 

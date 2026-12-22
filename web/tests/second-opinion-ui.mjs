@@ -37,8 +37,8 @@ async function open(browser, view, { reply, hash = '', lang, country = 'in' }) {
   await page.goto(`${BASE_URL}/?country=${country}${hash}`);
   await page.getByTestId('so-ask').waitFor({ timeout: 30_000 });
   // The household in the link is applied just after the first result.
-  if (hash.includes('Grandpa')) await page.locator('.chip-name', { hasText: 'Ecosprin' }).first().waitFor();
-  if (lang) await page.locator('select').filter({ has: page.locator(`option[value="${lang}"]`) }).first().selectOption(lang);
+  if (hash.includes('Grandpa')) await page.locator('.chip-name', { hasText: 'Ecosprin' }).first().waitFor({ state: 'attached' });
+  if (lang) await page.locator('select').filter({ has: page.locator(`option[value="${lang}"]`) }).first().selectOption(lang, { force: true });
   return { page, sent, done: () => context.close() };
 }
 
@@ -93,7 +93,7 @@ const OUTCOMES = [
   { name: 'nothing', reply: answer([]), hash: '#country=in&cabinet=dolo650,telma40', testId: 'so-nothing', text: /not proof of safety/ },
   { name: 'recorded-us', reply: error('busy', 503), country: 'us', testId: 'so-source', text: /Recorded answer/ },
   { name: 'hindi', reply: mixed, hash: GRANDPA, lang: 'hi', testId: 'so-source', text: /लाइव/ },
-  { name: 'telugu', reply: mixed, hash: GRANDPA, lang: 'te', testId: 'so-source', text: /ప్రత్యక్ష/ },
+  { name: 'telugu', reply: mixed, hash: GRANDPA, lang: 'te', testId: 'so-source', text: /లైవ్/ },
 ];
 
 const browser = await chromium.launch();

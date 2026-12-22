@@ -16,11 +16,13 @@ export interface StripReader<Source> {
   close: () => Promise<void>;
 }
 
-/** Tesseract page segmentation modes: automatic layout, and "find as much text as possible". */
+/** Tesseract page segmentation modes: automatic layout, single block fallback, and sparse text. */
 const PSM_AUTO = '3';
+const PSM_BLOCK = '6';
 const PSM_SPARSE = '11';
-/** Fewer characters than this at 0 degrees suggests a strip photographed sideways. */
+/** Fewer confident characters than this at 0 degrees suggests angled layout or a sideways strip. */
 const MIN_CHARS_UPRIGHT = 16;
+const MIN_ORIENT_CONFIDENCE = 60;
 
 function toWords(page: Page): OcrWord[] {
   const lines = (page.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines));
@@ -36,6 +38,12 @@ function toWords(page: Page): OcrWord[] {
 
 function countAlnum(text: string): number {
   return (text.match(/[A-Za-z0-9]/g) ?? []).length;
+}
+
+function confidentAlnum(reading: OcrReading): number {
+  return reading.words
+    .filter((w) => w.confidence >= MIN_ORIENT_CONFIDENCE)
+    .reduce((sum, w) => sum + countAlnum(w.text), 0);
 }
 
 /** Characters read, weighted by how sure the engine was; picks the right way up. */
@@ -60,17 +68,31 @@ async function firstReading<Source>(
   io: StripImageIo<Source>,
   source: Source
 ): Promise<FirstReading> {
-  const attempt = async (rotation: Rotation): Promise<FirstReading> => {
+  const prepare = async (rotation: Rotation) => {
     const image = await io.load(source, rotation);
     const { width, height } = image;
     const pixels = await io.encode({ data: preprocessRgbaPixels(image.data, width, height), width, height });
-    return { rotation, image, reading: await recognize(worker, pixels, PSM_AUTO) };
+    return { rotation, image, pixels };
   };
-  let best = await attempt(0);
+  const upright = await prepare(0);
+  let best: FirstReading = {
+    rotation: 0,
+    image: upright.image,
+    reading: await recognize(worker, upright.pixels, PSM_AUTO),
+  };
+  if (confidentAlnum(best.reading) < MIN_CHARS_UPRIGHT) {
+    const blockReading = await recognize(worker, upright.pixels, PSM_BLOCK);
+    if (legibility(blockReading) > legibility(best.reading)) {
+      best = { rotation: 0, image: upright.image, reading: blockReading };
+    }
+  }
   for (const rotation of [90, 270] as const) {
-    if (countAlnum(best.reading.text) >= MIN_CHARS_UPRIGHT) break;
-    const next = await attempt(rotation);
-    if (legibility(next.reading) > legibility(best.reading)) best = next;
+    if (confidentAlnum(best.reading) >= MIN_CHARS_UPRIGHT) break;
+    const rotated = await prepare(rotation);
+    const reading = await recognize(worker, rotated.pixels, PSM_AUTO);
+    if (legibility(reading) > legibility(best.reading)) {
+      best = { rotation, image: rotated.image, reading };
+    }
   }
   return best;
 }

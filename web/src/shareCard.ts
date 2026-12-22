@@ -37,6 +37,12 @@ export interface ShareCardModel {
   filename: string;
 }
 
+const FOOTER_BRAND: Record<Lang, string> = {
+  en: 'MedClash · Graph checks run on your device; optional AI opinion runs online',
+  hi: 'MedClash · ग्राफ़ जाँच आपके डिवाइस पर चलती है; वैकल्पिक AI राय ऑनलाइन चलती है',
+  te: 'MedClash · గ్రాఫ్ తనిఖీలు మీ పరికరంలో నడుస్తాయి; ఐచ్ఛిక AI అభిప్రాయం ఆన్‌లైన్‌లో నడుస్తుంది',
+};
+
 const MAX_CLASHES_ON_CARD = 4;
 
 /**
@@ -92,7 +98,7 @@ export function buildShareCardModel(input: ShareCardInput): ShareCardModel {
     swapHint,
     noClashHeadline: t.noClashTitle,
     disclaimer: `${t.disclaimerStrong} ${t.disclaimerRest}`,
-    footerBrand: 'MedClash · Runs 100% in your browser on Relate (WebAssembly)',
+    footerBrand: FOOTER_BRAND[input.lang],
     filename: `medclash-${safeSlug}-summary.png`,
   };
 }

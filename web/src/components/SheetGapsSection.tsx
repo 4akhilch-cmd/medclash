@@ -1,4 +1,5 @@
-// Doctor sheet section: the pairs we have too little data to check, so a pharmacist sees the gaps.
+// Doctor sheet section: the pairs we could not fully check, so a pharmacist sees the gaps.
+import { pairDetail } from '../coverageDetail';
 import { COVERAGE_STRINGS } from '../i18n/coverage';
 import type { Lang } from '../i18n';
 import type { PairCell } from '../pairMatrix';
@@ -17,7 +18,7 @@ export function SheetGapsSection({ gaps, lang }: { gaps: PairCell[]; lang: Lang 
           <li key={`${g.a.key}+${g.b.key}`}>
             <span className="sheet-checkbox" aria-hidden="true">☐</span>
             <span>
-              {g.a.name} + {g.b.name} ({s.noDataFor(g.unknown.join(', '))})
+              {g.a.name} + {g.b.name} ({pairDetail(g, s)})
             </span>
           </li>
         ))}

@@ -1,8 +1,10 @@
 // Body of the clash tab: booting / empty / no-clash states, or the clash cards with refusal and swaps.
-import { CheckCircle2, Pill } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Pill } from 'lucide-react';
 import { groupClashes } from '../clashGroups';
 import type { Lang, UiStrings } from '../i18n';
 import { CLASH_CARD_STRINGS } from '../i18n/clashCard';
+import { COVERAGE_STRINGS } from '../i18n/coverage';
+import { buildPairMatrix } from '../pairMatrix';
 import type { ClashItem } from '../types';
 import type { CabinetState } from '../hooks/useCabinetState';
 import { CheckStatusCard } from './CheckStatusCard';
@@ -16,6 +18,7 @@ interface ClashResultsProps {
   lang: Lang;
   engineReady: boolean;
   cabinet: CabinetState;
+  showRule?: boolean;
   onApplySwap: (oldKey: string, newKey: string) => void;
 }
 
@@ -65,15 +68,43 @@ function EmptyCabinetCard({ t, cabinet }: Pick<ClashResultsProps, 't' | 'cabinet
   );
 }
 
-function NoClashCard({ t, cabinet }: Pick<ClashResultsProps, 't' | 'cabinet'>) {
+function NoClashCard({
+  t,
+  lang,
+  cabinet,
+  showRule,
+}: Pick<ClashResultsProps, 't' | 'lang' | 'cabinet' | 'showRule'>) {
+  const swapRefusal = cabinet.checkResult.swapRefusal ?? null;
+  const matrix = buildPairMatrix(cabinet.selectedBrandsList, [], swapRefusal);
+  const cov = COVERAGE_STRINGS[lang];
+  const unchecked = matrix.counts.limited;
   return (
-    <div className="empty-state-card no-clash-card">
-      <CheckCircle2 size={32} className="no-clash-icon" aria-hidden="true" />
-      <h2>{t.noClashTitle}</h2>
-      <p>{t.noClashBody(cabinet.selectedBrandKeys.length, cabinet.selectedFoodKeys.length)}</p>
-      <p className="no-clash-note">{t.noClashNote}</p>
-      <PairMatrix brands={cabinet.selectedBrandsList} clashes={[]} />
-    </div>
+    <>
+      <div className={`empty-state-card no-clash-card${unchecked > 0 ? ' has-unchecked' : ''}`}>
+        {unchecked > 0 ? (
+          <AlertTriangle size={32} className="no-clash-warn-icon" aria-hidden="true" />
+        ) : (
+          <CheckCircle2 size={32} className="no-clash-icon" aria-hidden="true" />
+        )}
+        <h2>{t.noClashTitle}</h2>
+        <p>{t.noClashBody(cabinet.selectedBrandKeys.length, cabinet.selectedFoodKeys.length)}</p>
+        {unchecked > 0 && (
+          <p className="no-clash-unchecked" data-testid="no-clash-unchecked">
+            {cov.uncheckedNotice(unchecked, matrix.counts.total)}
+          </p>
+        )}
+        <p className="no-clash-note">{t.noClashNote}</p>
+        <PairMatrix brands={cabinet.selectedBrandsList} clashes={[]} swapRefusal={swapRefusal} />
+      </div>
+      {swapRefusal && (
+        <SwapRefusalCard
+          refusal={swapRefusal}
+          heading={t.swapRefusalHeading}
+          lang={lang}
+          showRule={showRule}
+        />
+      )}
+    </>
   );
 }
 
@@ -99,18 +130,32 @@ function ClashList({ clashes, lang }: { clashes: ClashItem[]; lang: Lang }) {
   );
 }
 
-export function ClashResults({ t, lang, engineReady, cabinet, onApplySwap }: ClashResultsProps) {
+export function ClashResults({
+  t,
+  lang,
+  engineReady,
+  cabinet,
+  showRule = false,
+  onApplySwap,
+}: ClashResultsProps) {
   const { clashes, swaps, swapRefusal } = cabinet.checkResult;
   if (!engineReady) return <BootingCard t={t} />;
   if (cabinet.selectedBrandKeys.length === 0) return <EmptyCabinetCard t={t} cabinet={cabinet} />;
   if (cabinet.status === 'failed') return <CheckStatusCard lang={lang} failed />;
   if (cabinet.status === 'checking' && clashes.length === 0) return <CheckStatusCard lang={lang} failed={false} />;
-  if (clashes.length === 0) return <NoClashCard t={t} cabinet={cabinet} />;
+  if (clashes.length === 0) return <NoClashCard t={t} lang={lang} cabinet={cabinet} showRule={showRule} />;
   return (
     <>
       <ClashList clashes={clashes} lang={lang} />
-      <PairMatrix brands={cabinet.selectedBrandsList} clashes={clashes} />
-      {swapRefusal && <SwapRefusalCard refusal={swapRefusal} heading={t.swapRefusalHeading} />}
+      <PairMatrix brands={cabinet.selectedBrandsList} clashes={clashes} swapRefusal={swapRefusal ?? null} />
+      {swapRefusal && (
+        <SwapRefusalCard
+          refusal={swapRefusal}
+          heading={t.swapRefusalHeading}
+          lang={lang}
+          showRule={showRule}
+        />
+      )}
       <SwapsSection t={t} lang={lang} swaps={swaps} onApplySwap={onApplySwap} />
     </>
   );

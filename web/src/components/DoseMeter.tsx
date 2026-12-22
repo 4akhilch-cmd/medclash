@@ -34,6 +34,11 @@ export function DoseMeter({ s, fact }: { s: ClashCardStrings; fact: DoseFact }) 
         <strong className="dose-total">{daily ? s.perDay(total) : s.perCombinedDose(total)}</strong>{' '}
         <span>{daily ? s.fromBoth(fact.ingredient) : s.oneOfEach(fact.ingredient)}</span>
       </p>
+      {daily && fact.breakdown && (
+        <p className="dose-breakdown" data-testid="dose-breakdown">
+          {s.doseBreakdown(fact.breakdown)}
+        </p>
+      )}
       {daily && <DoseBar s={s} fact={fact} />}
       {!daily && (
         <p className="dose-legend">

@@ -1,3 +1,5 @@
+import type { SwapRefusal } from './clinicalSafety';
+import { pairDetail } from './coverageDetail';
 import { STRINGS, localizeClash, type Lang } from './i18n';
 import { COVERAGE_STRINGS } from './i18n/coverage';
 import { uncheckedPairs } from './pairMatrix';
@@ -37,6 +39,7 @@ export interface DoctorSheetData {
   foods: FoodItem[];
   clashes: ClashItem[];
   swaps: SaferSwapItem[];
+  swapRefusal?: SwapRefusal | null;
   timetable?: TimetableResult | null;
   lang: Lang;
 }
@@ -73,10 +76,10 @@ export function buildDoctorQuestions(data: DoctorSheetData): string[] {
 }
 
 function gapLines(data: DoctorSheetData): string[] {
-  const gaps = uncheckedPairs(data.brands, data.clashes);
+  const gaps = uncheckedPairs(data.brands, data.clashes, data.swapRefusal ?? null);
   if (gaps.length === 0) return [];
   const s = COVERAGE_STRINGS[data.lang];
-  const pairs = gaps.map((g) => `• ${g.a.name} + ${g.b.name} (${s.noDataFor(g.unknown.join(', '))})`);
+  const pairs = gaps.map((g) => `• ${g.a.name} + ${g.b.name} (${pairDetail(g, s)})`);
   return ['', `*${s.sheetHeading} (${gaps.length}):*`, s.sheetIntro, ...pairs];
 }
 

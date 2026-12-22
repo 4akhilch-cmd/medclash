@@ -90,7 +90,7 @@ describe('i18n translations (English / Hindi / Telugu)', () => {
         { label: 'Enzyme', name: 'CYP3A4 + CYP2C19' },
       ],
     };
-    expect(localizeClash(blockedClash, 'hi').title).toContain('अवरुद्ध');
-    expect(localizeClash(blockedClash, 'te').title).toContain('నిరోధించబడ్డాయి');
+    expect(localizeClash(blockedClash, 'hi').title).toContain('बंद');
+    expect(localizeClash(blockedClash, 'te').title).toContain('మూసుకుపోయాయి');
   });
 });

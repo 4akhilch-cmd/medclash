@@ -95,4 +95,32 @@ describe('WhatsApp PNG Share Card model & Round 5 hero copy', () => {
       'Get an AI second opinion, then see what the medicine graph can prove.'
     );
   });
+
+  it.each(['en', 'hi', 'te'] as const)(
+    'rewords share card footer in %s so it reflects on-device checks + online AI opinion',
+    (lang) => {
+      const model = buildShareCardModel({
+        personName: 'Mom',
+        dateStr: '22 Dec 2026',
+        brands: SAMPLE_BRANDS,
+        foods: [],
+        clashes: [],
+        swaps: [],
+        lang,
+      });
+      expect(model.footerBrand).not.toMatch(/100% in your browser|100% offline/i);
+      expect(model.footerBrand).toContain('MedClash');
+      expect(model.footerBrand).toMatch(/AI/i);
+      if (lang === 'en') {
+        expect(model.footerBrand.toLowerCase()).toContain('device');
+        expect(model.footerBrand.toLowerCase()).toContain('online');
+      } else if (lang === 'hi') {
+        expect(model.footerBrand).toContain('डिवाइस');
+        expect(model.footerBrand).toContain('ऑनलाइन');
+      } else {
+        expect(model.footerBrand).toContain('పరికరంలో');
+        expect(model.footerBrand).toContain('ఆన్‌లైన్');
+      }
+    }
+  );
 });

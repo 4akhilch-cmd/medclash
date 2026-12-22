@@ -44,6 +44,28 @@ function expectedIngredientFromFilename(filename: string): string | null {
   return raw === 'amoxicillin' ? 'amoxycillin' : raw;
 }
 
+async function recognizePhotoWithRetries(
+  worker: Awaited<ReturnType<typeof createWorker>>,
+  fullPath: string,
+  medDb: ReturnType<typeof bootNodeDb>
+) {
+  const buf0 = await preprocessWithSharp(fullPath, 0);
+  const r0 = await worker.recognize(buf0);
+  let combinedText = r0.data.text ?? '';
+  let matches = extractBrandCandidatesFromText(combinedText, medDb, 5);
+  if (matches.length > 0) return { combinedText, matches };
+  for (const rot of [90, 270] as const) {
+    const bufRot = await preprocessWithSharp(fullPath, rot);
+    const rRot = await worker.recognize(bufRot);
+    const rotText = rRot.data.text ?? '';
+    if (!rotText.trim()) continue;
+    combinedText = `${combinedText}\n${rotText}`;
+    matches = extractBrandCandidatesFromText(combinedText, medDb, 5);
+    if (matches.length > 0) break;
+  }
+  return { combinedText, matches };
+}
+
 describe('Real-world OCR benchmark over data/strips/open/ (38 labeled photos)', () => {
   it(
     'achieves >= 60% accuracy across the 38 openly licensed real strip/box photos',
@@ -65,7 +87,7 @@ describe('Real-world OCR benchmark over data/strips/open/ (38 labeled photos)', 
       const wasmBytes = fs.readFileSync(wasmPath);
       const medDb = bootNodeDb(wasmBytes);
 
-      const WORKER_COUNT = 2;
+      const WORKER_COUNT = 4;
       const workers = await Promise.all(
         Array.from({ length: WORKER_COUNT }, () =>
           createWorker('eng', 1, { langPath: tessdataDir, cacheMethod: 'none' })
@@ -86,30 +108,13 @@ describe('Real-world OCR benchmark over data/strips/open/ (38 labeled photos)', 
               const item = labeled[idx]!;
               const fullPath = path.join(openDir, item.file);
 
-              const buf0 = await preprocessWithSharp(fullPath, 0);
-              const r0 = await worker.recognize(buf0);
-              let combinedText = r0.data.text ?? '';
-              let matches = extractBrandCandidatesFromText(combinedText, medDb, 5);
+              const { combinedText, matches } = await recognizePhotoWithRetries(worker, fullPath, medDb);
 
               const isCorrect = (ms: typeof matches) =>
                 ms.some((m) => {
                   if (m.matchedIngredient?.toLowerCase() === item.expected) return true;
                   return m.brand.ingredients.some((i) => i.name.toLowerCase() === item.expected);
                 });
-
-              // Retry 90° and 270° if 0° yielded no match (vertical blister strips)
-              if (matches.length === 0) {
-                for (const rot of [90, 270] as const) {
-                  const bufRot = await preprocessWithSharp(fullPath, rot);
-                  const rRot = await worker.recognize(bufRot);
-                  const rotText = rRot.data.text ?? '';
-                  if (rotText.trim()) {
-                    combinedText = `${combinedText}\n${rotText}`;
-                    matches = extractBrandCandidatesFromText(combinedText, medDb, 5);
-                    if (matches.length > 0) break;
-                  }
-                }
-              }
 
               if (isCorrect(matches)) {
                 hits++;

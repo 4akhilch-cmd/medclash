@@ -7,8 +7,8 @@ import { createStripReader, type StripImageIo, type StripReader } from './ocrRea
 import type { Rotation } from './ocrTypes';
 
 /** Longest side sent to the reader. Bigger photos get slower without reading better. */
-const MAX_SIDE = 1600;
-const SMALL_SIDE = 1000;
+const MAX_SIDE = 1200;
+const SMALL_SIDE = 720;
 
 /** Smallest valid module that uses a SIMD instruction. */
 const SIMD_PROBE = new Uint8Array([

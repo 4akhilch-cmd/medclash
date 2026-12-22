@@ -11,11 +11,14 @@ interface CoverageGroupProps {
 }
 
 export function CoverageGroup({ state, pairs, s }: CoverageGroupProps) {
+  const allRefused =
+    state === 'limited' && pairs.every((p) => p.unknown.length === 0 && p.refused.length > 0);
+  const heading = allRefused ? s.refusedState : s.state[state];
   return (
     <section className={`pm-group pm-${state}`}>
       <h3>
         <CoverageMark state={state} />
-        {s.state[state]} ({pairs.length})
+        {heading} ({pairs.length})
       </h3>
       <ul>
         {pairs.map((cell) => (

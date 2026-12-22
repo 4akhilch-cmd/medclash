@@ -365,6 +365,8 @@ export class MedClashDb {
         const ing = String(r.ingredient ?? '');
         const mg1 = typeof r.mg1 === 'number' ? r.mg1 : null;
         const mg2 = typeof r.mg2 === 'number' ? r.mg2 : null;
+        const dpd1 = typeof r.doses_per_day1 === 'number' && r.doses_per_day1 > 0 ? r.doses_per_day1 : null;
+        const dpd2 = typeof r.doses_per_day2 === 'number' && r.doses_per_day2 > 0 ? r.doses_per_day2 : null;
         const maxMg = typeof r.max_daily_mg === 'number' ? r.max_daily_mg : null;
         const totalMg = (mg1 ?? 0) + (mg2 ?? 0);
         const clashKey = `duplicate_ingredient:${[b1k, b2k].sort().join('+')}:${normalizeBrandKey(ing)}`;
@@ -373,7 +375,7 @@ export class MedClashDb {
 
         const dailyMg = typeof r.total_daily_mg === 'number' && r.total_daily_mg > 0 ? r.total_daily_mg : null;
         const exceeds = r.exceeds_max_daily === true || (dailyMg !== null && maxMg !== null && dailyMg > maxMg);
-        const doseNote = formatDuplicateDoseNote({ ing, mg1, mg2, totalMg, dailyMg, maxMg, exceeds });
+        const doseNote = formatDuplicateDoseNote({ ing, mg1, mg2, dpd1, dpd2, totalMg, dailyMg, maxMg, exceeds });
 
         clashes.push({
           id: clashKey,
@@ -1195,6 +1197,8 @@ interface DuplicateDoseArgs {
   ing: string;
   mg1: number | null;
   mg2: number | null;
+  dpd1: number | null;
+  dpd2: number | null;
   totalMg: number;
   dailyMg: number | null;
   maxMg: number | null;
@@ -1203,11 +1207,15 @@ interface DuplicateDoseArgs {
 
 function formatDuplicateDoseNote(a: DuplicateDoseArgs): string {
   const maxText = a.maxMg ? `${a.maxMg.toLocaleString('en-US')} mg/day` : '';
+  const dailyMath =
+    a.mg1 && a.dpd1 && a.mg2 && a.dpd2
+      ? ` (${a.mg1} mg × ${a.dpd1} + ${a.mg2} mg × ${a.dpd2})`
+      : '';
   if (a.dailyMg !== null && a.maxMg) {
-    return `${a.dailyMg.toLocaleString('en-US')} mg/day of ${a.ing} at the current doses — ${a.exceeds ? 'OVER' : 'within'} the adult max of ${maxText} (${a.mg1} mg + ${a.mg2} mg per combined dose).`;
+    return `${a.dailyMg.toLocaleString('en-US')} mg/day of ${a.ing} at the current doses — ${a.exceeds ? 'OVER' : 'within'} the adult max of ${maxText}${dailyMath}.`;
   }
   if (a.dailyMg !== null) {
-    return `${a.dailyMg.toLocaleString('en-US')} mg/day of ${a.ing} at the current doses (${a.mg1} mg + ${a.mg2} mg per combined dose).`;
+    return `${a.dailyMg.toLocaleString('en-US')} mg/day of ${a.ing} at the current doses${dailyMath}.`;
   }
   if (a.mg1 && a.mg2) {
     return `Daily total is unknown because no dose was entered (${a.mg1} mg + ${a.mg2} mg = ${a.totalMg} mg per combined dose${maxText ? `; adult limit: ${maxText}` : ''}).`;

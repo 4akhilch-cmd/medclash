@@ -123,3 +123,20 @@
   .pm-scroll { display: none; }
   .pm-list { display: block; }
 }
+
+.no-clash-warn-icon {
+  color: #b45309;
+  margin-bottom: 0.45rem;
+}
+
+.no-clash-unchecked {
+  margin: 0.55rem auto;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #fcd34d;
+  border-radius: 0.5rem;
+  background: #fffbeb;
+  color: #78350f;
+  font-weight: 600;
+  font-size: 0.9rem;
+  max-width: 56ch;
+}

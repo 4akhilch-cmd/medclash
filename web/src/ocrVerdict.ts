@@ -102,7 +102,11 @@ export interface ScanInput {
 
 /** Only an ingredient was readable: offer brands that contain it, never pick one. */
 function ingredientFallback({ matches }: ScanInput): ScannedMedicine[] {
-  const hit = matches.flat().find((m) => m.matchKind === 'ingredient' && m.matchedIngredient);
+  const ingHits = matches
+    .flat()
+    .filter((m) => m.matchKind === 'ingredient' && m.matchedIngredient)
+    .sort((a, b) => b.score - a.score);
+  const hit = ingHits[0];
   if (!hit) return [];
   return [
     {
@@ -116,6 +120,19 @@ function ingredientFallback({ matches }: ScanInput): ScannedMedicine[] {
   ];
 }
 
+function hasStrongIngredientOverride(pairs: ClusterPair[], matches: ScanInput['matches']): boolean {
+  const allWeakSingle = pairs.every(
+    ([a, b]) => (!a || !b) && Math.max(a?.hits[0]?.score ?? 0, b?.hits[0]?.score ?? 0) < 0.9
+  );
+  if (!allWeakSingle) return false;
+  const ing0 = new Set(
+    matches[0].filter((m) => m.matchKind === 'ingredient' && m.score >= 0.92).map((m) => m.matchedIngredient)
+  );
+  return matches[1].some(
+    (m) => m.matchKind === 'ingredient' && m.score >= 0.92 && ing0.has(m.matchedIngredient)
+  );
+}
+
 /** One entry per medicine in the photo; an empty list means the photo could not be read. */
 export function judgeScan(scan: ScanInput): ScannedMedicine[] {
   const { strip, matches, catalogue } = scan;
@@ -124,7 +141,7 @@ export function judgeScan(scan: ScanInput): ScannedMedicine[] {
     return clusterHits(findNames(strip.readings[pass], catalogue, searched), strip.readings[pass]);
   };
   const pairs = pairClusters(clustersOf(0), clustersOf(1));
-  if (pairs.length === 0) return ingredientFallback(scan);
+  if (pairs.length === 0 || hasStrongIngredientOverride(pairs, matches)) return ingredientFallback(scan);
   return pairs.map((pair) => {
     const a = toEvidence(pair[0], strip.readings[0], catalogue);
     const b = toEvidence(pair[1], strip.readings[1], catalogue);

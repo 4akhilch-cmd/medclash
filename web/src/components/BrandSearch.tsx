@@ -129,11 +129,6 @@ function SearchDropdown(p: SearchDropdownProps) {
               <span className="option-ings">{ingSummary || brand.form}</span>
             </div>
             <div className="option-right">
-              {typeof brand.score === 'number' && p.query.trim().length > 0 && (
-                <span className="option-score hood-only" title="Cosine similarity score from Relate vector index">
-                  {(brand.score * 100).toFixed(0)}%
-                </span>
-              )}
               <span className="option-action">
                 {alreadyAdded ? p.inCabinetTag : <Plus size={14} aria-hidden="true" />}
               </span>

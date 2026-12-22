@@ -32,6 +32,10 @@ const PACK_WORDS = new Set([
 /** The name is complete but the next printed word belongs to another product in the range. */
 const VARIANT_FOLLOWS_SCORE = 0.9;
 export const MIN_NAME_SCORE = 0.72;
+/** Words below this Tesseract confidence are background noise rather than legible print. */
+const MIN_TOKEN_CONFIDENCE = 40;
+/** Very short brand names (< 4 letters, no strength) need clear exact print to avoid matching stray letters. */
+const SHORT_BRAND_MIN_CONF = 65;
 
 export function buildCatalogue(brands: BrandSummary[]): Catalogue {
   const names = brands.map((brand) => ({ brand, parts: brandNameParts(brand.name) }));
@@ -81,9 +85,21 @@ interface Span {
   end: number;
 }
 
+function spanConfidence(tokens: ReadToken[], start: number, end: number): number {
+  let min = 100;
+  for (let i = start; i < end; i++) min = Math.min(min, tokens[i]!.confidence);
+  return min;
+}
+
 function scoreSpan(index: ReadingIndex, start: number, end: number, entry: CatalogueName): Span {
+  const conf = spanConfidence(index.tokens, start, end);
+  if (conf < MIN_TOKEN_CONFIDENCE) return { score: 0, start, end };
   const read = toNameParts(index.tokens.slice(start, end).map((t) => t.text));
   const similarity = nameSimilarity(read, entry.parts);
+  const shortBrand = entry.parts.letters.length < 4 && entry.parts.numbers.length === 0;
+  if (shortBrand && (similarity < 1 || conf < SHORT_BRAND_MIN_CONF)) {
+    return { score: 0, start, end };
+  }
   if (similarity < 1 && read.tokens.length === 1 && (read.letters.length < 4 || PACKAGING_STOPWORDS.has(read.tokens[0]!))) {
     return { score: 0, start, end };
   }

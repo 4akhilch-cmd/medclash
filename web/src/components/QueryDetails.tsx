@@ -32,7 +32,7 @@ function CopyQueryButton({ t, text }: { t: UiStrings; text: string }) {
 export function QueryDetails({ t, cypher, querySource, params }: QueryDetailsProps) {
   const paramsJson = JSON.stringify(params);
   return (
-    <details className="cypher-details">
+    <details className="cypher-details hood-only">
       <summary className="cypher-toggle-btn">
         <Code2 size={14} aria-hidden="true" />
         <span>{t.showCypher}</span>

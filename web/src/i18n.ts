@@ -1,4 +1,5 @@
 import type { StripScannerStrings } from './components/StripScanner';
+import { parseDoseFact } from './doseFacts';
 import type { ClashItem, ClashType, PathNodeStep, SaferSwapItem, TimetableSlotKey } from './types';
 
 export type Lang = 'en' | 'hi' | 'te';
@@ -367,7 +368,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
   hi: {
     worksOffline: 'ऑफ़लाइन चलता है',
     settingsBtn: 'सेटिंग',
-    underTheHood: 'तकनीकी विवरण',
+    underTheHood: 'तकनीकी जानकारी',
     forDevelopers: 'डेवलपर के लिए',
     loadingTitle: 'दवाओं का डेटा खुल रहा है…',
     loadingBody: 'यह एक बार लोड होता है, फिर आपके डिवाइस पर ऑफ़लाइन भी चलता है।',
@@ -377,38 +378,38 @@ export const STRINGS: Record<Lang, UiStrings> = {
     subtitle: 'परिवार की दवाइयाँ एक साथ जाँचें',
     localEnginePill: 'Relate WASM · 100% लोकल',
     householdTitle: 'किसकी दवाइयाँ?',
-    sampleHouseholdNote: 'नमूना परिवार — Grandpa, Mom और Dad उदाहरण डेटा हैं, वास्तविक लोग नहीं।',
+    sampleHouseholdNote: 'नमूना परिवार — दादाजी, माँ और पापा उदाहरण डेटा हैं, असली लोग नहीं।',
     editCabinetToggle: (n) => `दवाइयाँ (${n}) — जोड़ें, स्कैन करें या पूछें`,
     engineReadyPill: (n) => `ऑफ़लाइन चलता है · ${n.toLocaleString('en-IN')} नोड ग्राफ़`,
-    smartSearchLabel: 'गलत वर्तनी या हिंदी/तेलुगु नाम भी चलेंगे',
+    smartSearchLabel: 'स्पेलिंग की गलती या हिंदी/तेलुगु नाम भी चलेंगे',
     customTab: 'कस्टम',
     searchLabel: 'ब्रांड नाम से दवा जोड़ें',
     searchPlaceholder: 'जैसे Dolo 650 या Sinarest',
     inCabinet: (n) => `इस अलमारी में (${n})`,
     clearAll: 'सब हटाएँ',
     emptyCabinetHint:
-      'ऊपर भारतीय दवा का नाम खोजें, दवा का पत्ता स्कैन करें, या Grandpa, Mom, या Dad चुनें।',
+      'ऊपर दवा का ब्रांड नाम खोजें, दवा का पत्ता स्कैन करें, या दादाजी, माँ या पापा चुनें।',
     alsoHas: 'साथ में',
     tabClashPaths: 'टकराव',
     tabGraphExplorer: 'दवा नक्शा',
-    metricMajor: () => 'गंभीर चेतावनी',
-    metricModerate: () => 'मध्यम चेतावनी',
+    metricMajor: (n) => (n === 1 ? 'गंभीर चेतावनी' : 'गंभीर चेतावनियाँ'),
+    metricModerate: (n) => (n === 1 ? 'मध्यम चेतावनी' : 'मध्यम चेतावनियाँ'),
     metricSwaps: () => 'बदलाव सुझाव',
     checkedIn: (ms) => `आपके डिवाइस पर ${seconds(ms)} सेकंड में जाँचा गया`,
     emptyStateTitle: 'साथ में जाँचने के लिए दवाइयाँ जोड़ें',
     emptyStateDesc: 'ब्रांड नाम लिखें, पत्ता स्कैन करें, या एक उदाहरण से शुरू करें:',
-    demoGrandpa: 'Grandpa की रोज़ की दवाइयाँ',
-    demoMom: 'Mom की बुखार और सर्दी की दवाइयाँ',
-    demoAtorva: 'Atorva 10 + Grapefruit juice',
+    demoGrandpa: 'दादाजी की रोज़ की दवाइयाँ',
+    demoMom: 'माँ की बुखार और सर्दी की दवाइयाँ',
+    demoAtorva: 'Atorva 10 + चकोतरा जूस (Grapefruit)',
     noClashTitle: 'हमारे डेटा में कोई टकराव नहीं मिला',
     noClashBody: (meds, foods) =>
-      `${meds} दवाइयों${foods > 0 ? ` और ${foods} खाने-पीने की चीज़ों` : ''} को सभी 5 टकराव नियमों से जाँचा गया। कोई नियम लागू नहीं हुआ।`,
+      `${meds} ${meds === 1 ? 'दवा' : 'दवाइयों'}${foods > 0 ? ` और ${foods} खाने-पीने की ${foods === 1 ? 'चीज़' : 'चीज़ों'}` : ''} को सभी 5 टकराव नियमों से जाँचा गया। इनमें से किसी नियम से टकराव नहीं मिला।`,
     noClashNote:
-      'केवल जानकारी के लिए, चिकित्सकीय सलाह नहीं। हमारे डेटा में टकराव न मिलने का अर्थ जोखिम न होना नहीं है — हमेशा डॉक्टर या फार्मासिस्ट से पुष्टि करें।',
+      'केवल जानकारी के लिए, डॉक्टरी सलाह नहीं। हमारे डेटा में टकराव न मिलने का यह मतलब नहीं कि कोई ख़तरा नहीं है — हमेशा अपने डॉक्टर या फार्मासिस्ट से पक्का करें।',
     swapsHeading: 'पूछने लायक विकल्प',
     swapRefusalHeading: 'इस दवा-सूची के लिए कोई बदलाव सुझाव नहीं',
     footerText:
-      'MedClash · Relate by Neo4j (WASM) द्वारा संचालित · Google Antigravity से निर्मित · केवल जानकारी के लिए, चिकित्सकीय सलाह नहीं।',
+      'MedClash · Relate by Neo4j (WASM) पर आधारित · Google Antigravity से बना · केवल जानकारी के लिए, डॉक्टरी सलाह नहीं।',
     majorClashBadge: 'गंभीर टकराव',
     moderateClashBadge: 'मध्यम टकराव',
     hopPath: (h) => `${h}-हॉप Relate पथ`,
@@ -423,11 +424,11 @@ export const STRINGS: Record<Lang, UiStrings> = {
     didYouMean: (name) => `क्या आपका मतलब ${name} है?`,
     clashTypes: {
       duplicate_ingredient: 'एक ही घटक दो बार',
-      direct_interaction: 'दवाओं का आपसी असर',
-      enzyme_clash: 'दवा टूटने पर असर',
-      same_class: 'एक ही प्रकार की दवा',
+      direct_interaction: 'दवाओं का आपसी टकराव',
+      enzyme_clash: 'दवा प्रोसेस होने पर असर',
+      same_class: 'एक ही तरह की दवा',
       blocked_escape: 'शरीर में जमा हो सकती है',
-      food_interaction: 'खाना या पेय',
+      food_interaction: 'खान-पान',
       spacing: 'समय का अंतर ज़रूरी',
     },
     scanner: {
@@ -436,14 +437,14 @@ export const STRINGS: Record<Lang, UiStrings> = {
       modalSubtitle:
         '100% लोकल ब्राउज़र OCR (Tesseract.js) + Relate ट्राइग्राम वेक्टर सर्च। कोई फ़ोटो बाहर नहीं जाती।',
       uploadPhoto: 'फ़ोटो लें / इमेज अपलोड करें',
-      useWebcam: 'लैपटॉप वेबकैम उपयोग करें',
+      useWebcam: 'लैपटॉप वेबकैम इस्तेमाल करें',
       capturePhoto: 'कैप्चर व स्कैन करें',
       stopWebcam: 'कैमरा बंद करें',
       trySample: 'या सैंपल पत्ता आज़माएँ',
       scanningStatus: 'दवा का पत्ता लोकल पढ़ा जा रहा है…',
       foundHeading: 'मिले ब्रांड — पुष्टि के लिए टैप करें',
       noBrandsFound:
-        'हमारे डेटा में कोई मिलता भारतीय ब्रांड नहीं मिला। साफ़ फ़ोटो लें या नाम से खोजें।',
+        'हमारे डेटा में इससे मिलता-जुलता कोई भारतीय ब्रांड नहीं मिला। साफ़ फ़ोटो लें या नाम से खोजें।',
       addSelected: 'अलमारी में जोड़ें',
       alreadyInCabinet: 'अलमारी में है',
       rawTextToggle: 'पढ़ा गया OCR टेक्स्ट देखें',
@@ -454,28 +455,28 @@ export const STRINGS: Record<Lang, UiStrings> = {
     doctorSheetBtn: 'डॉक्टर विज़िट शीट',
     doctorSheetTitle: 'डॉक्टर विज़िट दवा सूची',
     doctorSheetSubtitle: 'डॉक्टर या फार्मासिस्ट को दिखाने के लिए एक पेज का प्रिंट या व्हाट्सऐप सारांश',
-    printSheetBtn: 'प्रिंट / PDF सहेजें',
+    printSheetBtn: 'प्रिंट / PDF सेव करें',
     copyWhatsAppBtn: 'टेक्स्ट कॉपी करें (WhatsApp)',
     copiedWhatsAppBtn: 'WhatsApp के लिए कॉपी हुआ!',
     closeBtn: 'बंद करें',
-    sheetDateLabel: 'दिनांक',
+    sheetDateLabel: 'तारीख़',
     sheetPatientLabel: 'परिवार के सदस्य',
     sheetMedsHeading: 'अलमारी में मौजूदा दवाइयाँ',
-    sheetFoodsHeading: 'दर्ज भोजन / जीवनशैली',
+    sheetFoodsHeading: 'दर्ज खान-पान / आदतें',
     sheetClashesHeading: 'पाए गए ग्राफ़ टकराव व स्रोत',
     sheetQuestionsHeading: 'डॉक्टर / फार्मासिस्ट से पूछने के सवाल',
     sheetNoClashes: 'इस सूची के लिए हमारे डेटा में कोई टकराव नहीं मिला।',
     sheetPathLabel: 'ग्राफ़ पथ',
     sheetDefaultQuestions: [
-      'क्या इनमें से कोई दवा एक ही सक्रिय घटक या दवा वर्ग को दोहरा रही है?',
-      'क्या किसी चिह्नित दवा का समय, खुराक या ब्रांड बदलना चाहिए?',
-      'इस सूची के साथ किन खाद्य पदार्थों या बुखार/सर्दी की ओवर-द-काउंटर दवाओं से बचना चाहिए?',
+      'क्या इनमें से कोई दो दवाएँ एक ही मुख्य घटक या दवा वर्ग की हैं?',
+      'क्या किसी बताई गई दवा का समय, खुराक या ब्रांड बदलना चाहिए?',
+      'इस सूची के साथ किन खाने-पीने की चीज़ों या दर्द/सर्दी की ओवर-द-काउंटर दवाओं से बचना चाहिए?',
     ],
     heroHeadline: 'अपने परिवार की दवा अलमारी में छिपी दोहरी खुराक पकड़ें।',
     heroTagline: 'AI की दूसरी राय लें, फिर देखें कि दवा-ग्राफ़ क्या साबित कर सकता है।',
     heroProofScore: '37/40',
     heroProofDetail: 'हमारे ब्लाइंड टेस्ट में AI और ग्राफ़ साथ में · सिर्फ़ AI 36 · सिर्फ़ ग्राफ़ 26',
-    demoUsLipitor: 'Lipitor 20 + Grapefruit juice',
+    demoUsLipitor: 'Lipitor 20 + चकोतरा जूस (Grapefruit)',
     demoUsGrandpa: 'दादाजी की दवाइयाँ (Plavix + Prilosec)',
     demoUsMom: 'माँ की सर्दी + दर्द की दवा (दोहरा acetaminophen)',
     countryUs: 'अमेरिका',
@@ -483,8 +484,8 @@ export const STRINGS: Record<Lang, UiStrings> = {
     countryLabel: 'देश',
     searchPlaceholderUs: 'जैसे Tylenol या NyQuil',
     searchLabelUs: 'ब्रांड नाम से US दवा जोड़ें',
-    tryDemoBtn: 'असली उदाहरण देखें (30 सेकंड)',
-    tourAriaLabel: '3-चरणीय डेमो गाइड',
+    tryDemoBtn: 'नमूना केस देखें (30 सेकंड)',
+    tourAriaLabel: '3-कदम डेमो गाइड',
     tourBadge: 'डेमो आज़माएँ · 10 सेकंड गाइड',
     tourSkip: 'छोड़ें',
     tourLoadingEngine: 'Relate WASM लोड हो रहा है…',
@@ -495,28 +496,28 @@ export const STRINGS: Record<Lang, UiStrings> = {
     tourStep1Desc: 'दो आम US ब्रांड, लोकल Relate ग्राफ़ (Person ─TAKES→ Brand) से लोड। शेल्फ़ पर कुछ गलत नहीं दिखता।',
     tourStep1Cta: 'माँ की US अलमारी लोड करें',
     tourStep2Title: (n) => `चरण 2: छिपा दोहरा acetaminophen देखें (${n} टकराव पथ)`,
-    tourStep2Desc: 'दोनों ब्रांड में acetaminophen है। सटीक मल्टी-हॉप Relate पथ, स्रोत और लाइव Cypher क्वेरी कार्ड पर दिखती है।',
+    tourStep2Desc: 'दोनों ब्रांड में acetaminophen है। सटीक मल्टी-हॉप Relate पथ, स्रोत और लाइव Cypher क्वेरी कार्ड पर दिए गए हैं।',
     tourStep2Cta: 'पहले टकराव पथ पर जाएँ',
     tourStep3Title: 'अब सबसे कठिन मामला: एक ही घटक, सैकड़ों ब्रांड',
     tourStep3Desc: 'भारत पर जाएँ, जहाँ paracetamol सैकड़ों ब्रांड नामों में छिपा है। Dolo 650 + Sinarest: वही ग्राफ़, वही क्वेरी।',
     tourStep3Cta: 'भारत पर जाएँ: Dolo 650 + Sinarest',
     tourDoneTitle: 'डेमो पूरा हुआ — टकराव संख्या लाइव अपडेट हुई!',
     tourDoneDesc:
-      'अब दवा का पत्ता स्कैन करें, केयरगिवर असिस्टेंट से पूछें, या WhatsApp PNG कार्ड साझा करें।',
+      'अब दवा का पत्ता स्कैन करें, केयरगिवर असिस्टेंट से पूछें, हिंदी/तेलुगु बदलकर देखें, या WhatsApp PNG कार्ड शेयर करें।',
     tourDoneCta: 'आगे देखें',
-    shareResultBtn: 'परिणाम साझा करें',
-    shareCardTitle: 'परिणाम कार्ड साझा करें (WhatsApp PNG)',
+    shareResultBtn: 'नतीजा शेयर करें',
+    shareCardTitle: 'नतीजा कार्ड शेयर करें (WhatsApp PNG)',
     shareCardSubtitle:
-      'आपके ब्राउज़र में 100% लोकल निर्मित — दवाइयाँ, टकराव पथ और चिकित्सकीय अस्वीकरण शामिल।',
+      'आपके ब्राउज़र में 100% लोकल बनता है — दवाइयाँ, टकराव पथ और डॉक्टरी सलाह न होने की चेतावनी शामिल।',
     shareCardDownloadBtn: 'PNG डाउनलोड करें',
     shareCardCopyBtn: 'PNG कॉपी करें',
     shareCardCopiedBtn: 'PNG कॉपी हुआ!',
-    shareCardWhatsAppBtn: 'WhatsApp पर साझा करें',
-    shareCardDownloaded: 'PNG कार्ड सहेजा गया — WhatsApp पर भेजने के लिए तैयार।',
+    shareCardWhatsAppBtn: 'WhatsApp पर शेयर करें',
+    shareCardDownloaded: 'PNG कार्ड सेव हो गया — WhatsApp पर भेजने के लिए तैयार।',
     shareCardCopied: 'PNG क्लिपबोर्ड में कॉपी हुआ — सीधे WhatsApp में पेस्ट करें।',
-    tabDailySchedule: 'दैनिक समय',
+    tabDailySchedule: 'रोज़ का शेड्यूल',
     scheduleDisclaimer:
-      'अपने डॉक्टर या फार्मासिस्ट के साथ चर्चा के लिए एक संभावित दैनिक समय-सारणी — केवल जानकारी के लिए, चिकित्सकीय सलाह नहीं।',
+      'अपने डॉक्टर या फार्मासिस्ट से बात करने के लिए सुझाया गया रोज़ का शेड्यूल — केवल जानकारी के लिए, डॉक्टरी सलाह नहीं।',
     scheduleWhyBtn: 'यह समय क्यों?',
     scheduleHideWhyBtn: 'ग्राफ़ पथ छुपाएँ',
     scheduleEmpty: 'रोज़ का शेड्यूल देखने के लिए दवाइयाँ जोड़ें या दादाजी, माँ या पापा चुनें।',
@@ -524,45 +525,45 @@ export const STRINGS: Record<Lang, UiStrings> = {
     scheduleSlotLabels: {
       empty_stomach: 'सुबह (खाली पेट, 06:30)',
       breakfast: 'नाश्ता / चाय (08:30)',
-      lunch: 'दोपहर का भोजन (13:00)',
+      lunch: 'दोपहर का खाना (13:00)',
       evening: 'शाम (18:00)',
       bedtime: 'सोने से पहले (22:00)',
     },
     spacingBadge: (h) => `खुराक में ≥ ${h} घंटे का अंतर रखें`,
     foodLabels: {
       dairy: 'दूध / दही / पनीर',
-      leafygreens: 'पालक / हरी सब्ज़ी',
+      leafygreens: 'पालक / हरी पत्तेदार सब्ज़ियाँ',
       caffeine: 'चाय / कॉफ़ी',
       alcohol: 'शराब (Alcohol)',
       grapefruitjuice: 'चकोतरा जूस (Grapefruit)',
       stjohnswort: "St John's wort",
-      smoking: 'धूम्रपान (Smoking)',
+      smoking: 'सिगरेट / तंबाकू',
     },
     sheetScheduleHeading: 'सुझाया गया रोज़ का शेड्यूल (डॉक्टर से बात करने के लिए)',
-    sheetTimingNotesHeading: 'समय अंतराल व भारतीय आहार नोट्स',
-    shareCabinetLink: 'अलमारी लिंक साझा करें',
+    sheetTimingNotesHeading: 'समय का अंतर व भारतीय खान-पान नोट्स',
+    shareCabinetLink: 'अलमारी लिंक शेयर करें',
     linkCopied: 'लिंक कॉपी हुआ!',
     downloadCypher: 'Cypher डाउनलोड करें',
     cypherPlayground: 'Cypher प्लेग्राउंड',
     resetDemo: 'डेमो रीसेट करें',
     whyAGraph: 'ग्राफ़ क्यों?',
     askCaregiverBtn: 'सवाल पूछें',
-    storageOpfs: 'इस डिवाइस पर सहेजा गया',
+    storageOpfs: 'इस डिवाइस पर सेव है',
     storageInMemory: 'इन-मेमोरी',
     devExportMenu: 'और विकल्प',
     shareDoctorSheetBtn: 'डॉक्टर को दिखाएँ',
     sheetTabDoctor: 'डॉक्टर विज़िट शीट',
-    sheetTabPng: 'PNG कार्ड साझा करें',
-    addFoodToggle: () => 'खाना या पेय जोड़ें',
-    mobileClashesJump: (n) => `${n} टकराव चेतावनी देखें`,
+    sheetTabPng: 'PNG कार्ड शेयर करें',
+    addFoodToggle: () => 'खान-पान जोड़ें',
+    mobileClashesJump: (n) => `${n} टकराव ${n === 1 ? 'चेतावनी' : 'चेतावनियाँ'} देखें`,
     moreSwapsToggle: (n) => `${n} और विकल्प देखें`,
     voiceUnsupported: (loc) =>
-      `इस ब्राउज़र में वॉइस इनपुट (${loc}) समर्थित नहीं है — कृपया दवा का नाम टाइप करें या पत्ता स्कैन करें।`,
+      `इस ब्राउज़र में बोलकर खोजने की सुविधा (${loc}) नहीं है — कृपया दवा का नाम टाइप करें या पत्ता स्कैन करें।`,
     voiceListening: (loc) => `${loc} में सुन रहे हैं… "Dolo 650" जैसा नाम बोलें`,
     voiceHeard: (loc, text) => `सुना (${loc}): "${text}"`,
-    voiceError: 'आवाज़ नहीं सुनी जा सकी — कृपया दवा का नाम टाइप करें या फिर प्रयास करें।',
+    voiceError: 'आवाज़ नहीं सुनी जा सकी — कृपया दवा का नाम टाइप करें या फिर कोशिश करें।',
     largeTextLabel: 'बड़े अक्षर',
-    playPathBtn: 'पथ चलाएँ',
+    playPathBtn: 'पथ प्ले करें',
     stopPlaybackBtn: 'रोकें',
   },
 
@@ -572,45 +573,45 @@ export const STRINGS: Record<Lang, UiStrings> = {
     underTheHood: 'సాంకేతిక వివరాలు',
     forDevelopers: 'డెవలపర్ల కోసం',
     loadingTitle: 'మందుల డేటా తెరుచుకుంటోంది…',
-    loadingBody: 'ఒకసారి లోడ్ అయ్యాక మీ పరికరంలో ఆఫ్‌లైన్‌లో కూడా పనిచేస్తుంది.',
+    loadingBody: 'ఒకసారి లోడ్ అయ్యాక మీ డివైస్‌లో ఆఫ్‌లైన్‌లో కూడా పనిచేస్తుంది.',
     disclaimerStrong: 'ఇది కేవలం సమాచారం మాత్రమే, వైద్య సలహా కాదు.',
     disclaimerRest:
       'ఏదైనా మందు ప్రారంభించే, ఆపే లేదా మార్చే ముందు మీ డాక్టర్ లేదా ఫార్మసిస్ట్‌ను సంప్రదించండి.',
     subtitle: 'కుటుంబ మందులను కలిపి తనిఖీ చేయండి',
     localEnginePill: 'Relate WASM · 100% లోకల్',
     householdTitle: 'ఎవరి మందులు?',
-    sampleHouseholdNote: 'నమూనా కుటుంబాలు — Grandpa, Mom, Dad ఉదాహరణ డేటా మాత్రమే, నిజమైన వ్యక్తులు కారు.',
-    editCabinetToggle: (n) => `మందులు (${n}) — మార్చండి / స్కాన్`,
+    sampleHouseholdNote: 'నమూనా కుటుంబాలు — తాతయ్య, అమ్మ, నాన్న ఉదాహరణ డేటా మాత్రమే, నిజమైన వ్యక్తులు కారు.',
+    editCabinetToggle: (n) => `మందులు (${n}) — జోడించండి, స్కాన్, అడగండి`,
     engineReadyPill: (n) => `ఆఫ్‌లైన్‌లో పనిచేస్తుంది · ${n.toLocaleString('en-IN')} నోడ్ గ్రాఫ్`,
-    smartSearchLabel: 'అక్షర దోషాలు, హిందీ/తెలుగు పేర్లు కూడా పనిచేస్తాయి',
+    smartSearchLabel: 'స్పెల్లింగ్ తప్పులు, హిందీ/తెలుగు పేర్లు కూడా పనిచేస్తాయి',
     customTab: 'కస్టమ్',
     searchLabel: 'బ్రాండ్ పేరుతో మందు జోడించండి',
     searchPlaceholder: 'ఉదా: Dolo 650 లేదా Sinarest',
     inCabinet: (n) => `ఈ పెట్టెలో (${n})`,
     clearAll: 'అన్నీ తొలగించండి',
     emptyCabinetHint:
-      'పైన భారతీయ బ్రాండ్ పేరు వెతకండి, మందు స్ట్రిప్ స్కాన్ చేయండి, లేదా Grandpa, Mom, Dad ఎంచుకోండి.',
+      'పైన బ్రాండ్ పేరు వెతకండి, మందు స్ట్రిప్ స్కాన్ చేయండి, లేదా తాతయ్య, అమ్మ లేదా నాన్న ఎంచుకోండి.',
     alsoHas: 'అదనంగా',
     tabClashPaths: 'ఘర్షణలు',
     tabGraphExplorer: 'మందుల మ్యాప్',
-    metricMajor: () => 'ప్రధాన హెచ్చరికలు',
-    metricModerate: () => 'మధ్యస్థ హెచ్చరికలు',
-    metricSwaps: () => 'ప్రత్యామ్నాయాలు',
-    checkedIn: (ms) => `మీ పరికరంలో ${seconds(ms)} సెకన్లలో తనిఖీ చేయబడింది`,
+    metricMajor: (n) => (n === 1 ? 'తీవ్రమైన హెచ్చరిక' : 'తీవ్రమైన హెచ్చరికలు'),
+    metricModerate: (n) => (n === 1 ? 'మధ్యస్థ హెచ్చరిక' : 'మధ్యస్థ హెచ్చరికలు'),
+    metricSwaps: (n) => (n === 1 ? 'ప్రత్యామ్నాయం' : 'ప్రత్యామ్నాయాలు'),
+    checkedIn: (ms) => `మీ డివైస్‌లో ${seconds(ms)} సెకన్లలో తనిఖీ చేశాం`,
     emptyStateTitle: 'కలిపి తనిఖీ చేయడానికి మందులు జోడించండి',
-    emptyStateDesc: 'బ్రాండ్ పేరు టైప్ చేయండి, స్ట్రిప్ స్కాన్ చేయండి, లేదా ఒక ఉదాహరణతో ప్రారంభించండి:',
-    demoGrandpa: 'Grandpa రోజువారీ మందులు',
-    demoMom: 'Mom జ్వరం, జలుబు మందులు',
-    demoAtorva: 'Atorva 10 + Grapefruit juice',
-    noClashTitle: 'మా డేటాలో ఎటువంటి ఔషధ ఘర్షణ కనబడలేదు',
+    emptyStateDesc: 'బ్రాండ్ పేరు టైప్ చేయండి, స్ట్రిప్ స్కాన్ చేయండి, లేదా ఒక ఉదాహరణతో మొదలుపెట్టండి:',
+    demoGrandpa: 'తాతయ్య రోజువారీ మందులు',
+    demoMom: 'అమ్మ జ్వరం, జలుబు మందులు',
+    demoAtorva: 'Atorva 10 + గ్రేప్‌ఫ్రూట్ జ్యూస్',
+    noClashTitle: 'మా డేటాలో ఎటువంటి ఘర్షణ కనబడలేదు',
     noClashBody: (meds, foods) =>
-      `${meds} మందులను${foods > 0 ? `, ${foods} ఆహార అంశాలను` : ''} మొత్తం 5 ఘర్షణ నియమాలతో తనిఖీ చేశాం. ఏ నియమం వర్తించలేదు.`,
+      `${meds} ${meds === 1 ? 'మందును' : 'మందులను'}${foods > 0 ? `, ${foods} ${foods === 1 ? 'ఆహారం లేదా పానీయాన్ని' : 'ఆహారాలు లేదా పానీయాలను'}` : ''} మొత్తం 5 ఘర్షణ నియమాలతో తనిఖీ చేశాం. వాటిలో ఏ నియమమూ సరిపోలలేదు.`,
     noClashNote:
-      'ఇది కేవలం సమాచారం మాత్రమే, వైద్య సలహా కాదు. మా డేటాలో ఘర్షణ లేకపోవడం ప్రమాదం లేదని హామీ కాదు — ఎల్లప్పుడూ డాక్టర్ లేదా ఫార్మసిస్ట్‌ను నిర్ధారించుకోండి.',
-    swapsHeading: 'అడగదగిన ప్రత్యామ్నాయాలు',
+      'ఇది కేవలం సమాచారం మాత్రమే, వైద్య సలహా కాదు. మా డేటాలో ఘర్షణ లేకపోయినా ప్రమాదం లేదని హామీ కాదు — ఎప్పుడూ మీ డాక్టర్ లేదా ఫార్మసిస్ట్‌తో అడిగి నిర్ధారించుకోండి.',
+    swapsHeading: 'అడగాల్సిన ప్రత్యామ్నాయాలు',
     swapRefusalHeading: 'ఈ మందుల జాబితాకు మార్పు సూచనలు లేవు',
     footerText:
-      'MedClash · Relate by Neo4j (WASM) ఆధారితం · Google Antigravity తో నిర్మించబడింది · కేవలం సమాచారం మాత్రమే, వైద్య సలహా కాదు.',
+      'MedClash · Relate by Neo4j (WASM) ఆధారితం · Google Antigravity తో రూపొందించింది · కేవలం సమాచారం మాత్రమే, వైద్య సలహా కాదు.',
     majorClashBadge: 'తీవ్రమైన ఘర్షణ',
     moderateClashBadge: 'మధ్యస్థ ఘర్షణ',
     hopPath: (h) => `${h}-హాప్ Relate మార్గం`,
@@ -626,7 +627,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     clashTypes: {
       duplicate_ingredient: 'ఒకే పదార్థం రెండుసార్లు',
       direct_interaction: 'ఒకదానిపై ఒకటి ప్రభావం',
-      enzyme_clash: 'మందు విచ్ఛిన్నంపై ప్రభావం',
+      enzyme_clash: 'మందు ప్రాసెస్‌పై ప్రభావం',
       same_class: 'ఒకే రకం మందు',
       blocked_escape: 'శరీరంలో పేరుకుపోవచ్చు',
       food_interaction: 'ఆహారం లేదా పానీయం',
@@ -642,42 +643,42 @@ export const STRINGS: Record<Lang, UiStrings> = {
       capturePhoto: 'క్యాప్చర్ & స్కాన్',
       stopWebcam: 'కెమెరా ఆపండి',
       trySample: 'లేదా నమూనా స్ట్రిప్ ప్రయత్నించండి',
-      scanningStatus: 'మందు స్ట్రిప్ లోకల్‌గా చదువుతోంది…',
+      scanningStatus: 'మందు స్ట్రిప్‌ను లోకల్‌గా చదువుతోంది…',
       foundHeading: 'గుర్తించిన బ్రాండ్లు — నిర్ధారించడానికి ట్యాప్ చేయండి',
       noBrandsFound:
         'మా డేటాలో సరిపోలే భారతీయ బ్రాండ్ కనబడలేదు. స్పష్టమైన ఫోటో తీయండి లేదా పేరుతో వెతకండి.',
       addSelected: 'పెట్టెలో జోడించండి',
       alreadyInCabinet: 'పెట్టెలో ఉంది',
-      rawTextToggle: 'గుర్తించిన OCR టెక్స్ట్ చూపించు',
+      rawTextToggle: 'గుర్తించిన OCR టెక్స్ట్ చూపించండి',
       webcamError:
         'వెబ్‌క్యామ్ అందుబాటులో లేదు. "ఫోటో తీయండి / అప్‌లోడ్ చేయండి" లేదా క్రింది నమూనాను ఎంచుకోండి.',
-      closeLabel: 'స్కానర్ మూసివేయి',
+      closeLabel: 'స్కానర్ మూసివేయండి',
     },
     doctorSheetBtn: 'డాక్టర్ విజిట్ షీట్',
-    doctorSheetTitle: 'డాక్టర్ సందర్శన మందుల జాబితా',
+    doctorSheetTitle: 'డాక్టర్ విజిట్ మందుల జాబితా',
     doctorSheetSubtitle: 'మీ డాక్టర్ లేదా ఫార్మసిస్ట్‌కు చూపించడానికి ప్రింట్ లేదా WhatsApp సారాంశం',
     printSheetBtn: 'ప్రింట్ / PDF సేవ్ చేయండి',
     copyWhatsAppBtn: 'టెక్స్ట్ కాపీ (WhatsApp)',
     copiedWhatsAppBtn: 'WhatsApp కోసం కాపీ అయింది!',
     closeBtn: 'మూసివేయండి',
     sheetDateLabel: 'తేదీ',
-    sheetPatientLabel: 'కుటుంబ సభ్యుడు',
+    sheetPatientLabel: 'కుటుంబ సభ్యులు',
     sheetMedsHeading: 'ప్రస్తుతం తీసుకుంటున్న మందులు',
-    sheetFoodsHeading: 'నమోదు చేసిన ఆహారం / జీవనశైలి',
+    sheetFoodsHeading: 'నమోదు చేసిన ఆహారం / అలవాట్లు',
     sheetClashesHeading: 'గుర్తించిన గ్రాఫ్ ఘర్షణలు & ఆధారాలు',
-    sheetQuestionsHeading: 'డాక్టర్ / ఫార్మసిస్ట్‌ను అడగవలసిన ప్రశ్నలు',
+    sheetQuestionsHeading: 'డాక్టర్ / ఫార్మసిస్ట్‌ను అడగాల్సిన ప్రశ్నలు',
     sheetNoClashes: 'ఈ జాబితాకు మా డేటాలో ఎటువంటి ఘర్షణ కనబడలేదు.',
     sheetPathLabel: 'గ్రాఫ్ మార్గం',
     sheetDefaultQuestions: [
-      'ఈ మందుల్లో ఏవైనా ఒకే క్రియాశీల పదార్థం లేదా ఒకే ఔషధ వర్గాన్ని పునరావృతం చేస్తున్నాయా?',
+      'ఈ మందుల్లో ఏవైనా ఒకే ప్రధాన పదార్థం లేదా ఒకే రకం మందులు రెండుసార్లు ఉన్నాయా?',
       'గుర్తించిన ఏదైనా మందు సమయం, మోతాదు లేదా బ్రాండ్ మార్చాలా?',
-      'ఈ జాబితాతో పాటు ఏ ఆహారాలు లేదా జ్వరం/జలుబు మందులను నివారించాలి?',
+      'ఈ జాబితాతో పాటు ఏ ఆహారాలు లేదా ప్రిస్క్రిప్షన్ లేకుండా కొనే నొప్పి/జలుబు మందులను మానుకోవాలి?',
     ],
     heroHeadline: 'మీ కుటుంబ మందుల పెట్టెలో దాగిన డబుల్ డోస్‌ను పట్టుకోండి.',
     heroTagline: 'AI రెండో అభిప్రాయం తీసుకోండి, తర్వాత మందుల గ్రాఫ్ ఏది నిరూపించగలదో చూడండి.',
     heroProofScore: '37/40',
     heroProofDetail: 'మా బ్లైండ్ టెస్ట్‌లో AI, గ్రాఫ్ కలిపి · AI మాత్రమే 36 · గ్రాఫ్ మాత్రమే 26',
-    demoUsLipitor: 'Lipitor 20 + Grapefruit juice',
+    demoUsLipitor: 'Lipitor 20 + గ్రేప్‌ఫ్రూట్ జ్యూస్',
     demoUsGrandpa: 'తాతయ్య మందులు (Plavix + Prilosec)',
     demoUsMom: 'అమ్మ జలుబు + నొప్పి మందులు (రెండుసార్లు acetaminophen)',
     countryUs: 'అమెరికా',
@@ -685,31 +686,31 @@ export const STRINGS: Record<Lang, UiStrings> = {
     countryLabel: 'దేశం',
     searchPlaceholderUs: 'ఉదా: Tylenol లేదా NyQuil',
     searchLabelUs: 'బ్రాండ్ పేరుతో US మందు జోడించండి',
-    tryDemoBtn: 'నిజమైన ఉదాహరణ చూడండి (30 సెకన్లు)',
+    tryDemoBtn: 'నమూనా కేసు చూడండి (30 సెకన్లు)',
     tourAriaLabel: '3-దశల డెమో గైడ్',
     tourBadge: 'డెమో ప్రయత్నించండి · 10 సెకన్ల గైడ్',
     tourSkip: 'వదిలేయండి',
     tourLoadingEngine: 'Relate WASM లోడ్ అవుతోంది…',
     tourStep1Short: 'US ఉదాహరణ',
-    tourStep2Short: 'దాగిన డూప్లికేట్',
+    tourStep2Short: 'దాగిన రెట్టింపు',
     tourStep3Short: 'భారత్: కష్టమైన కేసు',
     tourStep1Title: 'దశ 1: అమ్మ US మందుల పెట్టె, Tylenol Extra Strength + NyQuil',
     tourStep1Desc: 'లోకల్ Relate గ్రాఫ్ (Person ─TAKES→ Brand) నుండి లోడ్ అయ్యే రెండు సాధారణ US బ్రాండ్లు. షెల్ఫ్‌లో ఏమీ తప్పుగా కనిపించదు.',
     tourStep1Cta: 'అమ్మ US మందుల పెట్టె లోడ్ చేయండి',
     tourStep2Title: (n) => `దశ 2: దాగిన రెట్టింపు acetaminophen చూడండి (${n} ఘర్షణ మార్గాలు)`,
     tourStep2Desc: 'రెండు బ్రాండ్లలో acetaminophen ఉంది. ఖచ్చితమైన మల్టీ-హాప్ Relate మార్గం, ఆధారం, లైవ్ Cypher క్వెరీ కార్డ్‌లో ఉన్నాయి.',
-    tourStep2Cta: 'మొదటి ఘర్షణ మార్గానికి వెళ్ళండి',
+    tourStep2Cta: 'మొదటి ఘర్షణ మార్గానికి వెళ్లండి',
     tourStep3Title: 'ఇప్పుడు కష్టమైన కేసు: ఒకే పదార్థం, వందల బ్రాండ్లు',
     tourStep3Desc: 'భారత్‌కు మారండి, ఇక్కడ paracetamol వందల బ్రాండ్ పేర్లలో దాగి ఉంటుంది. Dolo 650 + Sinarest: అదే గ్రాఫ్, అదే క్వెరీలు.',
     tourStep3Cta: 'భారత్‌కు మారండి: Dolo 650 + Sinarest',
     tourDoneTitle: 'డెమో పూర్తయింది — ఘర్షణల సంఖ్య లైవ్‌లో అప్‌డేట్ అయింది!',
     tourDoneDesc:
-      'మందు స్ట్రిప్ స్కాన్ చేయండి, కేర్‌గివర్ అసిస్టెంట్‌ను అడగండి, లేదా WhatsApp PNG కార్డ్ షేర్ చేయండి.',
+      'మందు స్ట్రిప్ స్కాన్ చేయండి, కేర్‌గివర్ అసిస్టెంట్‌ను అడగండి, హిందీ/తెలుగు మార్చి చూడండి, లేదా WhatsApp PNG కార్డ్ షేర్ చేయండి.',
     tourDoneCta: 'స్వేచ్ఛగా చూడండి',
     shareResultBtn: 'ఫలితం షేర్ చేయండి',
     shareCardTitle: 'ఫలితం కార్డ్ షేర్ చేయండి (WhatsApp PNG)',
     shareCardSubtitle:
-      'మీ బ్రౌజర్‌లో 100% లోకల్‌గా రూపొందించబడింది — మందులు, ఘర్షణ మార్గాలు మరియు వైద్య నిరాకరణతో.',
+      'మీ బ్రౌజర్‌లో 100% లోకల్‌గా తయారవుతుంది — మందులు, ఘర్షణ మార్గాలు, వైద్య సలహా కాదు అనే గమనిక ఉంటాయి.',
     shareCardDownloadBtn: 'PNG డౌన్‌లోడ్ చేయండి',
     shareCardCopyBtn: 'PNG కాపీ చేయండి',
     shareCardCopiedBtn: 'PNG కాపీ అయింది!',
@@ -730,7 +731,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
       evening: 'సాయంత్రం (18:00)',
       bedtime: 'పడుకునే ముందు (22:00)',
     },
-    spacingBadge: (h) => `మందుల మధ్య ≥ ${h} గంటల వ్యవధి ఉంచండి`,
+    spacingBadge: (h) => `మందుల మధ్య ≥ ${h} ${h === 1 ? 'గంట' : 'గంటల'} వ్యవధి ఉంచండి`,
     foodLabels: {
       dairy: 'పాలు / పెరుగు / పనీర్',
       leafygreens: 'పాలకూర / ఆకుకూరలు',
@@ -738,7 +739,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
       alcohol: 'మద్యం (Alcohol)',
       grapefruitjuice: 'గ్రేప్‌ఫ్రూట్ జ్యూస్',
       stjohnswort: "St John's wort",
-      smoking: 'ధూమపానం (Smoking)',
+      smoking: 'సిగరెట్ / పొగాకు',
     },
     sheetScheduleHeading: 'సూచించిన రోజువారీ షెడ్యూల్ (డాక్టర్‌తో చర్చించడానికి)',
     sheetTimingNotesHeading: 'సమయ వ్యవధి & భారతీయ ఆహార గమనికలు',
@@ -756,8 +757,8 @@ export const STRINGS: Record<Lang, UiStrings> = {
     sheetTabDoctor: 'డాక్టర్ విజిట్ షీట్',
     sheetTabPng: 'PNG కార్డ్ షేర్ చేయండి',
     addFoodToggle: () => 'ఆహారం, పానీయం జోడించండి',
-    mobileClashesJump: (n) => `${n} ఘర్షణ హెచ్చరికలు చూడండి`,
-    moreSwapsToggle: (n) => `మరో ${n} ప్రత్యామ్నాయాలు చూపించు`,
+    mobileClashesJump: (n) => `${n} ఘర్షణ ${n === 1 ? 'హెచ్చరిక' : 'హెచ్చరికలు'} చూడండి`,
+    moreSwapsToggle: (n) => `మరో ${n} ${n === 1 ? 'ప్రత్యామ్నాయం' : 'ప్రత్యామ్నాయాలు'} చూపించండి`,
     voiceUnsupported: (loc) =>
       `ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ (${loc}) అందుబాటులో లేదు — దయచేసి బ్రాండ్ పేరు టైప్ చేయండి లేదా స్ట్రిప్ స్కాన్ చేయండి.`,
     voiceListening: (loc) => `${loc} లో వింటోంది… "Dolo 650" వంటి పేరు చెప్పండి`,
@@ -782,6 +783,8 @@ interface ClashParts {
   drugClass: string;
   food: string | undefined;
   hrs: number;
+  dailyMg: number | null;
+  doseBreakdown: string | undefined;
 }
 
 type LocalizedClash = { title: string; summary: string; detail: string };
@@ -792,121 +795,139 @@ function extractClashParts(clash: ClashItem): ClashParts {
   const ingredients = nodes.filter((n) => n.label === 'Ingredient').map((n) => n.name);
   const b1 = clash.brands[0] ?? nodes[0]?.name ?? '';
   const b2 = clash.brands[1] ?? nodes[nodes.length - 1]?.name ?? '';
+  const dose = parseDoseFact(clash);
   return {
     b1,
     b2,
     ing1: ingredients[0] ?? '',
     ing2: ingredients[1] ?? '',
     enzyme: nodes.find((n) => n.label === 'Enzyme')?.name ?? 'CYP',
-    drugClass: nodes.find((n) => n.label === 'DrugClass')?.name ?? 'DrugClass',
+    drugClass: nodes.find((n) => n.label === 'DrugClass')?.name ?? '',
     food: nodes.find((n) => n.label === 'Food')?.name,
     hrs: clash.spacingHours ?? 2,
+    dailyMg: dose?.kind === 'daily' ? dose.totalMg : null,
+    doseBreakdown: dose?.kind === 'daily' ? dose.breakdown : undefined,
   };
 }
 
 const HI_CLASH_FORMATTERS: Record<ClashType, ClashFormatter> = {
-  duplicate_ingredient: ({ b1, b2, ing1 }) => {
-    const ing = ing1 || 'active ingredient';
+  duplicate_ingredient: ({ b1, b2, ing1, dailyMg, doseBreakdown }) => {
+    const ing = ing1 || 'मुख्य घटक';
+    const math =
+      dailyMg !== null && doseBreakdown
+        ? ` कुल ${dailyMg.toLocaleString('en-US')} mg/दिन (${doseBreakdown})।`
+        : '';
     return {
       title: `${b1} और ${b2} दोनों में ${ing} है`,
-      summary: `दो अलग ब्रांडों से एक ही सक्रिय घटक (${ing}) दो बार लिया जा रहा है।`,
-      detail: `${b1} और ${b2} दोनों में ${ing} मौजूद है। कुल दैनिक खुराक की पुष्टि अपने डॉक्टर या फार्मासिस्ट से करें।`,
+      summary: `दो अलग ब्रांडों से एक ही मुख्य घटक (${ing}) दो बार लिया जा रहा है।`,
+      detail: `${b1} और ${b2} दोनों में ${ing} है।${math} पूरे दिन की कुल खुराक अपने डॉक्टर या फार्मासिस्ट से पक्का करें।`,
     };
   },
-  same_class: ({ b1, b2, ing1, ing2, drugClass }) => ({
-    title: `${b1} और ${b2} दोनों ${drugClass} वर्ग की दवाएँ हैं`,
-    summary: `${ing1 || b1} और ${ing2 || b2} एक ही ${drugClass} वर्ग में आते हैं, जिससे दुष्प्रभाव का जोखिम बढ़ सकता है।`,
-    detail: `एक ही ${drugClass} वर्ग की दो दवाएँ (${ing1 || b1} और ${ing2 || b2}) साथ लेने से अवांछित प्रभाव बढ़ सकते हैं।`,
-  }),
+  same_class: ({ b1, b2, ing1, ing2, drugClass }) => {
+    const cls = drugClass || 'दवा';
+    return {
+      title: `${b1} और ${b2} दोनों ${cls} वर्ग की दवाएँ हैं`,
+      summary: `${ing1 || b1} और ${ing2 || b2} एक ही ${cls} वर्ग में आते हैं, जिससे साइड इफ़ेक्ट का ख़तरा बढ़ सकता है।`,
+      detail: `एक ही ${cls} वर्ग की दो दवाएँ (${ing1 || b1} और ${ing2 || b2}) साथ लेने से साइड इफ़ेक्ट बढ़ सकते हैं।`,
+    };
+  },
   enzyme_clash: ({ b1, b2, ing1, enzyme, food }) => {
     const perp = food ?? b2;
     return {
       title: `${b1} और ${perp} के बीच ${enzyme} एंजाइम टकराव`,
-      summary: `${b1} (${ing1}) ${enzyme} एंजाइम से पचती है, जिसे ${perp} प्रभावित करता है।`,
-      detail: `${perp} शरीर में ${enzyme} एंजाइम को बदल सकता है, जिससे ${b1} का स्तर बढ़ या घट सकता है।`,
+      summary: `${b1} (${ing1}) को शरीर में ${enzyme} एंजाइम प्रोसेस करता है, जिस पर ${perp} असर डालता है।`,
+      detail: `${perp} शरीर में ${enzyme} एंजाइम के काम पर असर डाल सकता है, जिससे ${b1} का स्तर बढ़ या घट सकता है।`,
     };
   },
   blocked_escape: ({ b1, ing1, enzyme }) => {
     const sub = ing1 || b1;
     return {
-      title: `${b1} (${sub}) के सभी CYP निकासी मार्ग अवरुद्ध हैं`,
-      summary: `${sub} को शरीर से निकालने वाले सभी CYP एंजाइम मार्ग (${enzyme}) इस अलमारी की अन्य दवाइयों या भोजन से अवरुद्ध हैं।`,
-      detail: `${sub} के लिए कोई वैकल्पिक CYP एंजाइम मार्ग खाली नहीं है — चिकित्सकीय समीक्षा आवश्यक है।`,
+      title: `${b1} (${sub}) के निकासी के सभी CYP रास्ते बंद हैं`,
+      summary: `${sub} को शरीर से निकालने वाले सभी CYP एंजाइम रास्ते (${enzyme}) इस अलमारी की दूसरी दवाइयों या खान-पान से बंद हो गए हैं।`,
+      detail: `${sub} के लिए कोई दूसरा CYP एंजाइम रास्ता खाली नहीं है — डॉक्टर या फार्मासिस्ट से जाँच ज़रूरी है।`,
     };
   },
   food_interaction: ({ b1, b2, ing1, food }) => {
     const fd = food ?? b2;
     return {
-      title: `${fd} और ${b1} के बीच भोजन-दवा टकराव`,
-      summary: `${fd}, ${b1} (${ing1}) के अवशोषण या प्रभाव को प्रभावित कर सकता है।`,
-      detail: `${fd} और ${b1} को साथ लेने से पहले अपने डॉक्टर या फार्मासिस्ट से समय व खुराक की पुष्टि करें।`,
+      title: `${fd} और ${b1} के बीच खान-पान का टकराव`,
+      summary: `${fd} के कारण शरीर में ${b1} (${ing1}) के सोखने या इसके असर पर फ़र्क़ पड़ सकता है।`,
+      detail: `${fd} और ${b1} को साथ लेने से पहले अपने डॉक्टर या फार्मासिस्ट से समय और खुराक के बारे में पूछ लें।`,
     };
   },
   spacing: ({ b1, b2, ing1, food, hrs }) => {
     const target = food ?? b2;
     return {
       title: `${b1} और ${target} के बीच ≥ ${hrs} घंटे का अंतर रखें`,
-      summary: `${b1} (${ing1}) और ${target} को कम से कम ${hrs} घंटे के अंतर से लेना बेहतर अवशोषण के लिए आवश्यक है।`,
-      detail: `एक साथ लेने पर ${b1} का अवशोषण कम हो सकता है — कम से कम ${hrs} घंटे का अंतर रखें।`,
+      summary: `${b1} (${ing1}) और ${target} के बीच कम से कम ${hrs} घंटे का अंतर रखना ज़रूरी है, ताकि शरीर दवा को ठीक से सोख सके।`,
+      detail: `एक साथ लेने पर शरीर ${b1} को ठीक से सोख नहीं पाएगा — कम से कम ${hrs} घंटे का अंतर रखें।`,
     };
   },
   direct_interaction: ({ b1, b2, ing1, ing2 }) => ({
     title: `${b1} और ${b2} के बीच सीधा दवा टकराव`,
-    summary: `${ing1 || b1} और ${ing2 || b2} के बीच दर्ज चिकित्सकीय टकराव है।`,
-    detail: `${b1} (${ing1}) और ${b2} (${ing2}) को साथ लेने पर दर्ज दवा-दवा टकराव का जोखिम है।`,
+    summary: `${ing1 || b1} और ${ing2 || b2} के बीच दर्ज दवा-दवा टकराव है।`,
+    detail: `${b1} (${ing1}) और ${b2} (${ing2}) को साथ लेने पर दर्ज दवा-दवा टकराव का ख़तरा है।`,
   }),
 };
 
 const TE_CLASH_FORMATTERS: Record<ClashType, ClashFormatter> = {
-  duplicate_ingredient: ({ b1, b2, ing1 }) => {
-    const ing = ing1 || 'active ingredient';
+  duplicate_ingredient: ({ b1, b2, ing1, dailyMg, doseBreakdown }) => {
+    const ing = ing1 || 'ప్రధాన పదార్థం';
+    const math =
+      dailyMg !== null && doseBreakdown
+        ? ` రోజుకు మొత్తం ${dailyMg.toLocaleString('en-US')} mg (${doseBreakdown}).`
+        : '';
     return {
       title: `${b1} మరియు ${b2} రెండింటిలోనూ ${ing} ఉంది`,
-      summary: `రెండు వేర్వేరు బ్రాండ్ల ద్వారా ఒకే మూలపదార్థం (${ing}) రెండుసార్లు తీసుకుంటున్నారు.`,
-      detail: `${b1} మరియు ${b2} రెండింటిలోనూ ${ing} ఉంది. రోజువారీ మొత్తం మోతాదును మీ డాక్టర్ లేదా ఫార్మసిస్ట్‌తో నిర్ధారించుకోండి.`,
+      summary: `రెండు వేర్వేరు బ్రాండ్ల ద్వారా ఒకే ప్రధాన పదార్థం (${ing}) రెండుసార్లు తీసుకుంటున్నారు.`,
+      detail: `${b1} మరియు ${b2} రెండింటిలోనూ ${ing} ఉంది.${math} రోజువారీ మొత్తం మోతాదును మీ డాక్టర్ లేదా ఫార్మసిస్ట్‌తో నిర్ధారించుకోండి.`,
     };
   },
-  same_class: ({ b1, b2, ing1, ing2, drugClass }) => ({
-    title: `${b1} మరియు ${b2} రెండూ ${drugClass} వర్గానికి చెందినవి`,
-    summary: `${ing1 || b1} మరియు ${ing2 || b2} ఒకే ${drugClass} వర్గంలో ఉన్నాయి; దుష్ప్రభావాల ప్రమాదం పెరగవచ్చు.`,
-    detail: `ఒకే ${drugClass} వర్గంలోని రెండు మందులు (${ing1 || b1} మరియు ${ing2 || b2}) కలిపి తీసుకోవడం వల్ల దుష్ప్రభావాలు పెరగవచ్చు.`,
-  }),
+  same_class: ({ b1, b2, ing1, ing2, drugClass }) => {
+    const cls = drugClass || 'మందుల';
+    return {
+      title: `${b1}, ${b2} రెండూ ${cls} రకం మందులు`,
+      summary: `${ing1 || b1}, ${ing2 || b2} ఒకే ${cls} రకం మందులు; సైడ్ ఎఫెక్ట్స్ ప్రమాదం పెరగవచ్చు.`,
+      detail: `ఒకే ${cls} రకానికి చెందిన రెండు మందులు (${ing1 || b1}, ${ing2 || b2}) కలిపి తీసుకోవడం వల్ల సైడ్ ఎఫెక్ట్స్ పెరగవచ్చు.`,
+    };
+  },
   enzyme_clash: ({ b1, b2, ing1, enzyme, food }) => {
     const perp = food ?? b2;
     return {
       title: `${b1} మరియు ${perp} మధ్య ${enzyme} ఎంజైమ్ ఘర్షణ`,
-      summary: `${b1} (${ing1}) ${enzyme} ఎంజైమ్ ద్వారా జీర్ణమవుతుంది, దీనిని ${perp} ప్రభావితం చేస్తుంది.`,
+      summary: `${b1} (${ing1}) ను శరీరంలో ${enzyme} ఎంజైమ్ ప్రాసెస్ చేస్తుంది; దీనిపై ${perp} ప్రభావం చూపుతుంది.`,
       detail: `${perp} శరీరంలో ${enzyme} ఎంజైమ్‌ను ప్రభావితం చేస్తుంది, దీనివల్ల ${b1} స్థాయిలు మారవచ్చు.`,
     };
   },
   blocked_escape: ({ b1, ing1, enzyme }) => {
     const sub = ing1 || b1;
     return {
-      title: `${b1} (${sub}) యొక్క అన్ని CYP ఎంజైమ్ మార్గాలు నిరోధించబడ్డాయి`,
-      summary: `${sub} ను విచ్ఛిన్నం చేసే అన్ని CYP ఎంజైమ్ మార్గాలు (${enzyme}) ఈ పెట్టెలోని ఇతర మందులు లేదా ఆహారంతో అడ్డుకోబడ్డాయి.`,
-      detail: `${sub} కు ప్రత్యామ్నాయ CYP ఎంజైమ్ మార్గం అందుబాటులో లేదు — డాక్టర్ లేదా ఫార్మసిస్ట్ సమీక్ష అవసరం.`,
+      title: `${b1} (${sub}) బయటకు పోయే అన్ని CYP ఎంజైమ్ మార్గాలు మూసుకుపోయాయి`,
+      summary: `${sub} ను శరీరం నుంచి బయటకు పంపే అన్ని CYP ఎంజైమ్ మార్గాలు (${enzyme}) ఈ పెట్టెలోని ఇతర మందులు లేదా ఆహారం వల్ల మూసుకుపోయాయి.`,
+      detail: `${sub} కు వేరే CYP ఎంజైమ్ మార్గం ఖాళీగా లేదు — డాక్టర్ లేదా ఫార్మసిస్ట్‌తో తప్పకుండా తనిఖీ చేయించుకోండి.`,
     };
   },
   food_interaction: ({ b1, b2, ing1, food }) => {
     const fd = food ?? b2;
     return {
-      title: `${fd} మరియు ${b1} మధ్య ఆహార-ఔషధ ఘర్షణ`,
-      summary: `${fd}, ${b1} (${ing1}) శోషణ లేదా ప్రభావాన్ని మార్చవచ్చు.`,
+      title: `${fd} మరియు ${b1} మధ్య ఆహారం-మందు ఘర్షణ`,
+      summary: `${fd} వల్ల శరీరం ${b1} (${ing1}) ను గ్రహించే తీరు లేదా దాని ప్రభావం మారవచ్చు.`,
       detail: `${fd} మరియు ${b1} కలిపి తీసుకునే ముందు సమయం మరియు మోతాదు గురించి మీ డాక్టర్ లేదా ఫార్మసిస్ట్‌ను అడగండి.`,
     };
   },
   spacing: ({ b1, b2, food, hrs }) => {
     const target = food ?? b2;
+    const unit = hrs === 1 ? 'గంట' : 'గంటల';
     return {
-      title: `${b1} మరియు ${target} మధ్య ≥ ${hrs} గంటల వ్యవధి ఉంచండి`,
-      summary: `${b1} మరియు ${target} మధ్య కనీసం ${hrs} గంటల వ్యవధి అవసరం.`,
-      detail: `ఒకేసారి తీసుకుంటే ${b1} శోషణ తగ్గవచ్చు — కనీసం ${hrs} గంటల వ్యవధి పాటించండి.`,
+      title: `${b1} మరియు ${target} మధ్య ≥ ${hrs} ${unit} వ్యవధి ఉంచండి`,
+      summary: `${b1} మరియు ${target} మధ్య కనీసం ${hrs} ${unit} వ్యవధి అవసరం.`,
+      detail: `ఒకేసారి తీసుకుంటే శరీరం ${b1} ను సరిగ్గా గ్రహించలేకపోవచ్చు — కనీసం ${hrs} ${unit} వ్యవధి పాటించండి.`,
     };
   },
   direct_interaction: ({ b1, b2, ing1, ing2 }) => ({
-    title: `${b1} మరియు ${b2} మధ్య నేరుగా ఔషధ ఘర్షణ`,
-    summary: `${ing1 || b1} మరియు ${ing2 || b2} మధ్య నమోదైన ఔషధ ఘర్షణ ఉంది.`,
-    detail: `${b1} (${ing1}) మరియు ${b2} (${ing2}) కలిపి తీసుకోవడం వల్ల నమోదైన ఔషధ ఘర్షణ ప్రమాదం ఉంది.`,
+    title: `${b1} మరియు ${b2} మధ్య నేరుగా మందుల ఘర్షణ`,
+    summary: `${ing1 || b1} మరియు ${ing2 || b2} మధ్య నమోదైన మందుల ఘర్షణ ఉంది.`,
+    detail: `${b1} (${ing1}) మరియు ${b2} (${ing2}) కలిపి తీసుకోవడం వల్ల నమోదైన మందుల ఘర్షణ ప్రమాదం ఉంది.`,
   }),
 };
 
@@ -925,7 +946,7 @@ export function localizeClash(clash: ClashItem, lang: Lang): LocalizedClash {
 export function localizeSwapReason(swap: SaferSwapItem, lang: Lang): string {
   if (lang === 'en') return swap.reason;
   if (lang === 'hi') {
-    return `${swap.swapBrand} (${swap.ingredient}) ${swap.condition} के लिए उपयोग होता है और Relate NOT EXISTS जाँच में शेष अलमारी से कोई टकराव नहीं मिला।`;
+    return `${swap.swapBrand} (${swap.ingredient}) ${swap.condition} के लिए इस्तेमाल होती है और हमारे डेटा में अलमारी की बाकी दवाइयों से कोई टकराव नहीं मिला।`;
   }
-  return `${swap.swapBrand} (${swap.ingredient}) ${swap.condition} కోసం ఉపయోగించబడుతుంది మరియు Relate NOT EXISTS తనిఖీలో మిగిలిన మందులతో ఎటువంటి ఘర్షణ కనబడలేదు.`;
+  return `${swap.swapBrand} (${swap.ingredient}) ను ${swap.condition} కోసం వాడతారు; మా డేటాలో మిగిలిన మందులతో ఏ ఘర్షణా కనబడలేదు.`;
 }

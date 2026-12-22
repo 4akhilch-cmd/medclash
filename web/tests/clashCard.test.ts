@@ -16,10 +16,19 @@ function duplicate(detail: string): ClashItem {
 }
 
 describe('dose facts', () => {
-  it('reads the daily total and the adult limit from the live check', () => {
-    const fact = parseDoseFact(db.checkCabinet(['dolo650', 'sinarest'], [], 'Mom').clashes[0]!);
+  it('reads the daily total, real dose breakdown, and adult limit from the live check', () => {
+    const clash = db.checkCabinet(['dolo650', 'sinarest'], [], 'Mom').clashes[0]!;
+    expect(clash.detail).toContain('650 mg × 4 + 500 mg × 3');
+    expect(clash.detail).not.toContain('per combined dose');
+    const fact = parseDoseFact(clash);
     expect(fact).toEqual({
-      kind: 'daily', ingredient: 'Paracetamol', totalMg: 4100, limitMg: 4000, overMg: 100, isOver: true,
+      kind: 'daily',
+      ingredient: 'Paracetamol',
+      totalMg: 4100,
+      limitMg: 4000,
+      overMg: 100,
+      isOver: true,
+      breakdown: '650 mg × 4 + 500 mg × 3',
     });
     if (fact?.kind !== 'daily') throw new Error('expected a daily fact');
     expect(doseBar(fact)).toEqual({ fillPct: 100, limitPct: 97.6 });

@@ -1,12 +1,13 @@
 // Fast unit tests for the read-twice verdict rules, look-alike scoring, and scan i18n copy.
 import { describe, expect, it } from 'vitest';
 import { resolveScanLang, SCAN_STRINGS } from '../src/i18n/scan';
+import { matchIngredientsFromOcr } from '../src/ocrIngredients';
 import { lookAlikeScore, ONE_SLIP_AWAY } from '../src/ocrLookAlikes';
 import { buildCatalogue } from '../src/ocrNameMatch';
 import { brandNameParts } from '../src/ocrNameTokens';
-import type { OcrReading, StripReadings } from '../src/ocrTypes';
+import type { OcrBrandMatch, OcrReading, StripReadings } from '../src/ocrTypes';
 import { judgeScan } from '../src/ocrVerdict';
-import type { BrandSummary } from '../src/types';
+import type { BrandSummary, IngredientBrandGroup } from '../src/types';
 
 function brand(key: string, name: string, ingredient: string, mg?: number): BrandSummary {
   return {
@@ -99,6 +100,44 @@ describe('lookAlikeScore and read-twice judgeScan rules', () => {
     const r = readingFrom([{ text: 'Aspirin' }, { text: 'and' }, { text: 'Atorvastatin' }]);
     const res = judgeScan({ strip: stripFrom(r, r), matches: [[], []], catalogue: CATALOGUE });
     expect(res).toHaveLength(0);
+  });
+
+  it('ignores very low-confidence noise words and low-confidence 2-letter matches like LR', () => {
+    const noise = readingFrom([
+      { text: 'Pan-D', conf: 20 },
+      { text: 'Lr', conf: 45 },
+    ]);
+    const res = judgeScan({ strip: stripFrom(noise, noise), matches: [[], []], catalogue: CATALOGUE });
+    expect(res).toHaveLength(0);
+  });
+
+  it('prefers a corroborated active-ingredient reading over a single weak fuzzy brand guess', () => {
+    const r0 = readingFrom([{ text: 'Rosuvastatin', conf: 95 }, { text: '20mg', conf: 90 }]);
+    const r1 = readingFrom([{ text: 'Rosuvastatin', conf: 92 }, { text: 'sand', conf: 50 }]);
+    const rosuBrand = brand('rosuvas10', 'Rosuvas 10', 'Rosuvastatin', 10);
+    const ingMatch: OcrBrandMatch = {
+      brand: rosuBrand,
+      score: 0.98,
+      matchedText: 'Rosuvastatin',
+      matchKind: 'ingredient',
+      matchedIngredient: 'Rosuvastatin',
+      alternatives: [rosuBrand],
+    };
+    const res = judgeScan({ strip: stripFrom(r0, r1), matches: [[ingMatch], [ingMatch]], catalogue: CATALOGUE });
+    expect(res).toHaveLength(1);
+    expect(res[0]!.state).toBe('confirm');
+    expect(res[0]!.reason).toBe('ingredientOnly');
+    expect(res[0]!.ingredient).toBe('Rosuvastatin');
+  });
+
+  it('drops shorter shadowed ingredient substrings (ofloxacin inside ciprofloxacin)', () => {
+    const groups: IngredientBrandGroup[] = [
+      { key: 'ofloxacin', name: 'Ofloxacin', brands: [brand('oflox', 'Oflox 200', 'Ofloxacin', 200)] },
+      { key: 'ciprofloxacin', name: 'Ciprofloxacin', brands: [brand('cifran', 'Cifran 250', 'Ciprofloxacin', 250)] },
+    ];
+    const hits = matchIngredientsFromOcr('Tabulettae Ciprofloxacini 250 mg', groups, 5);
+    expect(hits).toHaveLength(1);
+    expect(hits[0]!.matchedIngredient).toBe('Ciprofloxacin');
   });
 });
 

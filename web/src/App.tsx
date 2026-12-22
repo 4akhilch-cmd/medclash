@@ -132,6 +132,7 @@ export function App() {
           cabinet={cabinet}
           activeTab={activeTab}
           showWhyGraph={showWhyGraph}
+          judgeMode={judge.judgeMode}
           onSelectTab={setActiveTab}
           onToggleWhyGraph={setShowWhyGraph}
           onApplySwap={applySwap}

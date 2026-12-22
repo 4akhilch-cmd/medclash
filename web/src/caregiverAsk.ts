@@ -239,8 +239,10 @@ export function askCaregiverInBrowser(question: string, db: CaregiverDbLike): Ca
       verdict: check.clashes.length > 0 ? 'CLASH_FOUND' : 'NO_CLASH_FOUND',
       headline:
         check.clashes.length > 0
-          ? `Recorded (${recorded.person})-[:TAKES]->(${recorded.brand}) in Relate WASM — ${check.clashes.length} clash path(s) found.`
-          : `Recorded (${recorded.person})-[:TAKES]->(${recorded.brand}) in Relate WASM — no clash found in our data.`,
+          ? `Added ${recorded.brand} to ${recorded.person}'s medicines — ${check.clashes.length} ${check.clashes.length === 1 ? 'clash' : 'clashes'} found.`
+          : check.swapRefusal
+            ? `Added ${recorded.brand} to ${recorded.person}'s medicines — no clash found in our data, but this cabinet has high-risk medicines.`
+            : `Added ${recorded.brand} to ${recorded.person}'s medicines — no clash found in our data.`,
       person: recorded.person,
       recorded,
       brandsChecked: personObj?.brands.map((b) => b.name) ?? [recorded.brand],
@@ -325,8 +327,10 @@ export function askCaregiverInBrowser(question: string, db: CaregiverDbLike): Ca
 
   const baseHeadline =
     check.clashes.length > 0
-      ? `CLASH FOUND — ${check.clashes.length} verified Relate graph path(s) detected in ${check.elapsedMs} ms.`
-      : `No clash found in our data across ${allBrandKeys.length} medicine(s) (${check.elapsedMs} ms).`;
+      ? `Clash found — ${check.clashes.length} ${check.clashes.length === 1 ? 'warning' : 'warnings'} in our data.`
+      : check.swapRefusal
+        ? `No clash found in our data, but this cabinet has high-risk medicines — ask a pharmacist.`
+        : `No clash found in our data across ${allBrandKeys.length} ${allBrandKeys.length === 1 ? 'medicine' : 'medicines'}.`;
 
   return {
     intent: 'check',

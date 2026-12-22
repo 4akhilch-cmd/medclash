@@ -101,7 +101,51 @@ describe('coverage wording', () => {
   it.each(['en', 'hi', 'te'] as const)('%s never promises safety in a state or summary', (lang) => {
     const s = COVERAGE_STRINGS[lang];
     const line = s.summary({ total: 10, clash: 3, none: 6, limited: 1 });
+    const notice = s.uncheckedNotice(1, 3);
     expect(line).toMatch(/10.*3.*6.*1/);
-    expect([line, ...Object.values(s.state)].join(' ')).not.toMatch(/\bsafe\b|\bclear\b|सुरक्षित|సురక్షితం/i);
+    expect(notice).toMatch(/1.*3|3.*1/);
+    expect([line, notice, s.refusedState, s.refusedFor('Apixaban'), ...Object.values(s.state)].join(' ')).not.toMatch(
+      /\bsafe\b|\bclear\b|सुरक्षित|సురక్షితం/i
+    );
+  });
+});
+
+describe('swap-refused pairs never read "no clash in our data"', () => {
+  const db = bootNodeDb(wasm, undefined, 'in');
+
+  it('marks ARB + diuretic pair (Telma 40 + Lasix 40) as limited when swaps are refused', () => {
+    const keys = ['telma40', 'lasix40'];
+    const brands = db.getBrandsByKeys(keys);
+    const { clashes, swapRefusal } = db.checkCabinet(keys, []);
+    expect(swapRefusal).not.toBeNull();
+    const matrix = buildPairMatrix(brands, clashes, swapRefusal);
+    expect(matrix.counts.none).toBe(0);
+    expect(matrix.counts.limited).toBe(1);
+    expect(matrix.pairs[0]!.state).toBe('limited');
+    expect(matrix.pairs[0]!.refused.length).toBeGreaterThan(0);
+    expect(uncheckedPairs(brands, clashes, swapRefusal)).toHaveLength(1);
+  });
+
+  it('marks anticoagulant pair (Eliquis 5mg + Dolo 650) as limited and includes it on doctor sheet', () => {
+    const keys = ['eliquis5mg', 'dolo650'];
+    const brands = db.getBrandsByKeys(keys);
+    const { clashes, swaps, swapRefusal } = db.checkCabinet(keys, []);
+    expect(swapRefusal).not.toBeNull();
+    const matrix = buildPairMatrix(brands, clashes, swapRefusal);
+    expect(matrix.counts.none).toBe(0);
+    expect(matrix.pairs[0]!.state).toBe('limited');
+    expect(matrix.pairs[0]!.refused).toContain('Apixaban');
+    const summary = buildWhatsAppSummary({
+      personName: 'Test',
+      dateStr: 'today',
+      brands,
+      foods: [],
+      clashes,
+      swaps,
+      swapRefusal,
+      lang: 'en',
+    });
+    expect(summary).toContain(COVERAGE_STRINGS.en.sheetHeading);
+    expect(summary).toContain('Apixaban');
   });
 });

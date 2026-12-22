@@ -9,7 +9,7 @@ interface ClashSourcesProps {
   sources: string[];
 }
 
-function sourceTitle(url: string, titles: ClashCardStrings['sourceTitles']): string {
+export function formatSourceTitle(url: string, titles: ClashCardStrings['sourceTitles']): string {
   const { hostname, searchParams } = new URL(url);
   const host = hostname.replace(/^www\./, '');
   if (host.includes('dailymed')) {
@@ -19,11 +19,11 @@ function sourceTitle(url: string, titles: ClashCardStrings['sourceTitles']): str
   return host.endsWith('fda.gov') ? titles.fda : host;
 }
 
-function SourceItem({ source, s }: { source: string; s: ClashCardStrings }) {
+export function SourceItem({ source, s }: { source: string; s: ClashCardStrings }) {
   if (!/^https?:\/\//i.test(source) || !URL.canParse(source)) return <span className="source-text">{source}</span>;
   return (
     <a href={source} target="_blank" rel="noopener noreferrer" className="source-link">
-      {sourceTitle(source, s.sourceTitles)}
+      {formatSourceTitle(source, s.sourceTitles)}
       <ExternalLink size={13} aria-hidden="true" />
     </a>
   );

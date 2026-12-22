@@ -26,6 +26,7 @@ interface ResultsPanelProps {
   cabinet: CabinetState;
   activeTab: ResultsTab;
   showWhyGraph: boolean;
+  judgeMode?: boolean;
   onSelectTab: (tab: ResultsTab) => void;
   onToggleWhyGraph: (open: boolean) => void;
   onApplySwap: (oldKey: string, newKey: string) => void;
@@ -66,8 +67,17 @@ function CheckerPanel(p: ResultsPanelProps) {
           />
         </Suspense>
       )}
-      {cabinet.lastSwapDiff && <SwapDiffBanner diff={cabinet.lastSwapDiff} onUndo={cabinet.undoSwap} />}
-      <ClashResults t={t} lang={lang} engineReady={Boolean(p.db)} cabinet={cabinet} onApplySwap={p.onApplySwap} />
+      {cabinet.lastSwapDiff && (
+        <SwapDiffBanner diff={cabinet.lastSwapDiff} onUndo={cabinet.undoSwap} lang={lang} />
+      )}
+      <ClashResults
+        t={t}
+        lang={lang}
+        engineReady={Boolean(p.db)}
+        cabinet={cabinet}
+        showRule={Boolean(p.judgeMode)}
+        onApplySwap={p.onApplySwap}
+      />
     </div>
   );
 }
@@ -116,6 +126,7 @@ export function ResultsPanel(p: ResultsPanelProps) {
             foods={cabinet.selectedFoodsList}
             clashes={cabinet.checkResult.clashes}
             swaps={cabinet.checkResult.swaps}
+            swapRefusal={cabinet.checkResult.swapRefusal ?? null}
             timetable={cabinet.timetable}
             lang={lang}
           />

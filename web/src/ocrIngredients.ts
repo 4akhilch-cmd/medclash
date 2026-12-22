@@ -48,14 +48,16 @@ function recordExactSubstrings({ groups, candidates, collapsed, record }: MatchC
   for (const group of groups) {
     const name = alphaOnly(group.name);
     if (name.length < 6 || !collapsed.includes(name)) continue;
-    const shown = candidates.find((c) => c.alpha.includes(name) || name.includes(c.alpha));
-    record(group, 0.96, shown?.raw ?? group.name);
+    const exact = candidates.find((c) => c.alpha === name);
+    const shown = exact ?? candidates.find((c) => c.alpha.includes(name) || name.includes(c.alpha));
+    record(group, exact ? 0.98 : 0.96, shown?.raw ?? group.name);
   }
 }
 
 function aliasScore(alpha: string, alias: string): number {
   const long = alias.length >= 6;
   if (alpha === alias || (long && alpha.includes(alias))) return 0.94;
+  if (isStem(alpha, alias)) return 0.86;
   return long && alpha.length >= 6 && levenshtein(alpha, alias) <= 1 ? 0.86 : 0;
 }
 
@@ -123,6 +125,18 @@ function toMatch(hit: IngredientHit): OcrBrandMatch {
   };
 }
 
+/** Drop shorter ingredients that only appeared as a substring inside a longer matched ingredient (e.g. ofloxacin inside ciprofloxacin). */
+function dropShadowedSubstrings(hits: IngredientHit[], collapsed: string): IngredientHit[] {
+  const names = hits.map((h) => alphaOnly(h.group.name));
+  return hits.filter((_, idx) => {
+    const shortName = names[idx]!;
+    const parents = names.filter((n, j) => j !== idx && n.length > shortName.length && n.includes(shortName));
+    if (parents.length === 0) return true;
+    const stripped = parents.reduce((text, parent) => text.replaceAll(parent, ' '), collapsed);
+    return stripped.includes(shortName);
+  });
+}
+
 /** Match OCR text against every ingredient in the graph; each hit lists the top brands that contain it. */
 export function matchIngredientsFromOcr(
   ocrText: string,
@@ -142,5 +156,8 @@ export function matchIngredientsFromOcr(
   recordExactSubstrings(context);
   recordAliases(context);
   recordFuzzy(context);
-  return [...best.values()].sort((a, b) => b.score - a.score).slice(0, maxMatches).map(toMatch);
+  const ranked = dropShadowedSubstrings([...best.values()], context.collapsed).sort(
+    (a, b) => b.score - a.score || alphaOnly(b.group.name).length - alphaOnly(a.group.name).length
+  );
+  return ranked.slice(0, maxMatches).map(toMatch);
 }

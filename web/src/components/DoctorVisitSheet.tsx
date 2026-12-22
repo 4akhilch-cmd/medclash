@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, ClipboardList, Copy, Printer, Share2, ShieldAlert, X } from 'lucide-react';
+import type { SwapRefusal } from '../clinicalSafety';
 import { buildDoctorQuestions, buildWhatsAppSummary, formatPathText } from '../doctorSheet';
 import { STRINGS, localizeClash, type Lang } from '../i18n';
+import { CLASH_CARD_STRINGS } from '../i18n/clashCard';
 import { uncheckedPairs } from '../pairMatrix';
 import { TIMETABLE_SLOTS } from '../timetable';
 import type {
@@ -11,6 +13,7 @@ import type {
   SaferSwapItem,
   TimetableResult,
 } from '../types';
+import { SourceItem } from './ClashSources';
 import { ShareCardPanel } from './ShareCardModal';
 import { SheetGapsSection } from './SheetGapsSection';
 
@@ -20,6 +23,7 @@ interface DoctorVisitSheetProps {
   foods: FoodItem[];
   clashes: ClashItem[];
   swaps: SaferSwapItem[];
+  swapRefusal?: SwapRefusal | null;
   timetable?: TimetableResult | null;
   lang: Lang;
 }
@@ -30,6 +34,7 @@ export function DoctorVisitSheet({
   foods,
   clashes,
   swaps,
+  swapRefusal = null,
   timetable = null,
   lang,
 }: DoctorVisitSheetProps) {
@@ -37,6 +42,7 @@ export function DoctorVisitSheet({
   const [modalTab, setModalTab] = useState<'sheet' | 'png'>('sheet');
   const [copied, setCopied] = useState(false);
   const t = STRINGS[lang];
+  const cardStrings = CLASH_CARD_STRINGS[lang];
 
   const dateStr = useMemo(() => {
     const now = new Date();
@@ -57,8 +63,8 @@ export function DoctorVisitSheet({
   }, [open]);
 
   const sheetData = useMemo(
-    () => ({ personName, dateStr, brands, foods, clashes, swaps, timetable, lang }),
-    [personName, dateStr, brands, foods, clashes, swaps, timetable, lang]
+    () => ({ personName, dateStr, brands, foods, clashes, swaps, swapRefusal, timetable, lang }),
+    [personName, dateStr, brands, foods, clashes, swaps, swapRefusal, timetable, lang]
   );
 
   const timingNotes = useMemo(
@@ -266,7 +272,8 @@ export function DoctorVisitSheet({
                             <code>{formatPathText(c.path)}</code>
                           </div>
                           <div className="sheet-clash-source">
-                            <strong>{t.sourceLabel}</strong> {c.source}
+                            <strong>{t.sourceLabel}</strong>{' '}
+                            <SourceItem source={c.source} s={cardStrings} />
                           </div>
                         </div>
                       );
@@ -275,7 +282,7 @@ export function DoctorVisitSheet({
                 )}
               </section>
 
-              <SheetGapsSection gaps={uncheckedPairs(brands, clashes)} lang={lang} />
+              <SheetGapsSection gaps={uncheckedPairs(brands, clashes, swapRefusal)} lang={lang} />
 
               {timingNotes.length > 0 && (
                 <section className="sheet-section" data-testid="sheet-timing-notes">

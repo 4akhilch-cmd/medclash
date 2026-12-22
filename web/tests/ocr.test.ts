@@ -20,8 +20,9 @@ describe('in-app sample strips, read twice', () => {
   }, 60000);
   afterAll(() => reader.close());
 
+  const graphs = { in: bootGraph('in'), us: bootGraph('us') };
   const scan = async (country: 'in' | 'us', sample: SampleStrip) =>
-    judge(await reader.read(path.join(webDir, 'public', sample.imageUrl)), bootGraph(country));
+    judge(await reader.read(path.join(webDir, 'public', sample.imageUrl)), graphs[country]);
 
   for (const country of ['in', 'us'] as const) {
     for (const sample of SAMPLE_STRIPS_BY_COUNTRY[country]) {

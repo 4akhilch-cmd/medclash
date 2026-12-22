@@ -11,8 +11,8 @@ import type { StripReadings } from '../src/ocrTypes';
 import { judgeScan, type ScannedMedicine } from '../src/ocrVerdict';
 
 export const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const MAX_SIDE = 1600;
-const SMALL_SIDE = 1000;
+const MAX_SIDE = 1200;
+const SMALL_SIDE = 720;
 
 const sharpIo: StripImageIo<string> = {
   load: async (file, rotation) => {

@@ -21,26 +21,40 @@ export function useSwap(
 ) {
   const {
     checkResult, selectedBrandKeys, selectedFoodKeys, brandByKey, selectPerson,
-    setActivePerson, setSelectedBrandKeys, recordCheck, setLastSwapDiff,
+    setAllBrands, setActivePerson, setSelectedBrandKeys, recordCheck, setLastSwapDiff,
   } = cabinet;
 
   const applySwap = useCallback(
     (oldKey: string, newKey: string) => {
       if (!db) return;
       const beforeClashes = checkResult.clashes.length;
+      const swapInfo = checkResult.swaps.find(
+        (s) => s.forBrandKey === oldKey && s.swapBrandKey === newKey
+      );
       const nextKeys = selectedBrandKeys.filter((k) => k !== oldKey);
       if (!nextKeys.includes(newKey)) nextKeys.push(newKey);
 
       setActivePerson('Custom');
       setSelectedBrandKeys(nextKeys);
 
-      void db.checkCabinet(nextKeys, selectedFoodKeys).then((afterCheck) => {
+      void Promise.all([
+        db.checkCabinet(nextKeys, selectedFoodKeys),
+        db.getBrandsByKeys([oldKey, newKey]),
+      ]).then(([afterCheck, fetchedBrands]) => {
+        if (fetchedBrands.length > 0) {
+          setAllBrands((prev) => {
+            const existing = new Set(prev.map((b) => b.key));
+            const additions = fetchedBrands.filter((b) => !existing.has(b.key));
+            return additions.length > 0 ? [...prev, ...additions] : prev;
+          });
+        }
+        const fetchedByKey = new Map(fetchedBrands.map((b) => [b.key, b]));
         recordCheck(afterCheck, brandSig('Custom', nextKeys, selectedFoodKeys));
         setLastSwapDiff({
           oldKey,
           newKey,
-          fromBrand: brandByKey.get(oldKey)?.name ?? oldKey,
-          toBrand: brandByKey.get(newKey)?.name ?? newKey,
+          fromBrand: swapInfo?.forBrand ?? fetchedByKey.get(oldKey)?.name ?? brandByKey.get(oldKey)?.name ?? oldKey,
+          toBrand: swapInfo?.swapBrand ?? fetchedByKey.get(newKey)?.name ?? brandByKey.get(newKey)?.name ?? newKey,
           beforeClashes,
           afterClashes: afterCheck.clashes.length,
           elapsedMs: afterCheck.elapsedMs,
@@ -49,8 +63,8 @@ export function useSwap(
         revealSwapResult();
       });
     },
-    [db, checkResult.clashes.length, selectedBrandKeys, selectedFoodKeys, brandByKey, onSwapApplied,
-      setActivePerson, setSelectedBrandKeys, recordCheck, setLastSwapDiff]
+    [db, checkResult.clashes.length, checkResult.swaps, selectedBrandKeys, selectedFoodKeys, brandByKey, onSwapApplied,
+      setAllBrands, setActivePerson, setSelectedBrandKeys, recordCheck, setLastSwapDiff]
   );
 
   // Judge Mode "Apply swap": a refused cabinet (e.g. Grandpa: ARB + diuretic) has no swaps, so the

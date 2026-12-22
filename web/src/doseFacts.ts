@@ -8,6 +8,8 @@ export interface DailyDoseFact {
   limitMg: number;
   overMg: number;
   isOver: boolean;
+  /** Real daily addition shown to the user, e.g. "650 mg × 4 + 500 mg × 3". */
+  breakdown?: string;
 }
 
 export interface CombinedDoseFact {
@@ -21,6 +23,7 @@ export type DoseFact = DailyDoseFact | CombinedDoseFact;
 
 const NUM = String.raw`([\d,]+(?:\.\d+)?)`;
 const DAILY = new RegExp(`^${NUM} mg/day of (.+?) at the current doses .*?adult max of ${NUM} mg/day`);
+const BREAKDOWN = new RegExp(`\\((${NUM} mg [×x] ${NUM} \\+ ${NUM} mg [×x] ${NUM})\\)`);
 const COMBINED = new RegExp(`= ${NUM} mg per combined dose(?:; adult limit: ${NUM} mg/day| \\(adult max ${NUM} mg/day\\))?`);
 
 function toMg(text: string): number {
@@ -34,19 +37,22 @@ function ingredientName(clash: ClashItem): string {
   return '';
 }
 
-function dailyFact(match: RegExpMatchArray): DailyDoseFact | null {
+function dailyFact(match: RegExpMatchArray, detail: string): DailyDoseFact | null {
   const totalMg = toMg(match[1] ?? '');
   const limitMg = toMg(match[3] ?? '');
   if (!(totalMg > 0) || !(limitMg > 0)) return null;
   const overMg = Math.max(0, totalMg - limitMg);
-  return { kind: 'daily', ingredient: match[2] ?? '', totalMg, limitMg, overMg, isOver: overMg > 0 };
+  const breakdown = detail.match(BREAKDOWN)?.[1];
+  const fact: DailyDoseFact = { kind: 'daily', ingredient: match[2] ?? '', totalMg, limitMg, overMg, isOver: overMg > 0 };
+  if (breakdown) fact.breakdown = breakdown;
+  return fact;
 }
 
 /** The dose numbers stated in the clash detail, or null when the clash carries none. */
 export function parseDoseFact(clash: ClashItem): DoseFact | null {
   if (clash.type !== 'duplicate_ingredient') return null;
   const daily = clash.detail.match(DAILY);
-  if (daily) return dailyFact(daily);
+  if (daily) return dailyFact(daily, clash.detail);
   const combined = clash.detail.match(COMBINED);
   const totalMg = toMg(combined?.[1] ?? '');
   if (!combined || !(totalMg > 0)) return null;

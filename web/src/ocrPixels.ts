@@ -26,14 +26,20 @@ function percentile(hist: Uint32Array, target: number): number {
   return 255;
 }
 
+interface Stretched {
+  pixels: Uint8ClampedArray;
+  span: number;
+}
+
 /** Stretch the 2nd to 96th percentile to full range, which ignores bright foil highlights. */
-function stretchContrast(gray: Uint8Array): Uint8ClampedArray {
+function stretchContrast(gray: Uint8Array): Stretched {
   const hist = new Uint32Array(256);
   for (const v of gray) hist[v]!++;
   const lo = percentile(hist, Math.floor(gray.length * 0.02));
   const hi = percentile(hist, Math.floor(gray.length * 0.96));
-  const gain = 255 / Math.max(16, hi - lo);
-  return Uint8ClampedArray.from(gray, (v) => (v - lo) * gain);
+  const span = hi - lo;
+  const gain = 255 / Math.max(16, span);
+  return { pixels: Uint8ClampedArray.from(gray, (v) => (v - lo) * gain), span };
 }
 
 /** Mean of a square window around every pixel, computed with a summed-area table. */
@@ -71,15 +77,20 @@ function grayToRgba(gray: ArrayLike<number>): Uint8ClampedArray {
   return out;
 }
 
-/** Reading 1: grayscale, whole-image contrast stretch, mild 3x3 unsharp mask. */
+/** Only sharpen photos that do not already span full dynamic range; sharpening full-contrast photos amplifies grain. */
+const LOW_CONTRAST_SPAN = 210;
+const UNSHARP_AMOUNT = 0.65;
+
+/** Reading 1: grayscale, whole-image contrast stretch, and mild 3x3 unsharp mask on low-contrast photos. */
 export function preprocessRgbaPixels(
   rgba: Uint8ClampedArray | Uint8Array,
   width: number,
   height: number
 ): Uint8ClampedArray {
-  const stretched = stretchContrast(toGray(rgba, width * height));
+  const { pixels: stretched, span } = stretchContrast(toGray(rgba, width * height));
+  if (span >= LOW_CONTRAST_SPAN) return grayToRgba(stretched);
   const mean = localMean(stretched, width, height, 1);
-  return grayToRgba(stretched.map((v, i) => Math.round(v + 0.65 * (v - mean[i]!))));
+  return grayToRgba(stretched.map((v, i) => Math.round(v + UNSHARP_AMOUNT * (v - mean[i]!))));
 }
 
 const LOCAL_CONTRAST_GAIN = 2.2;
