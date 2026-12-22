@@ -207,7 +207,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     swapsHeading: 'Alternatives to ask about',
     swapRefusalHeading: 'No swap suggestions for this cabinet',
     footerText:
-      'MedClash · Powered by Relate by Neo4j (WASM) · Built with Google Antigravity · Information only, not medical advice.',
+      'MedClash · Powered by Relate by Neo4j (WASM) · Information only, not medical advice.',
     majorClashBadge: 'Major clash',
     moderateClashBadge: 'Moderate clash',
     hopPath: (h) => `${h}-hop Relate path`,
@@ -409,7 +409,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     swapsHeading: 'पूछने लायक विकल्प',
     swapRefusalHeading: 'इस दवा-सूची के लिए कोई बदलाव सुझाव नहीं',
     footerText:
-      'MedClash · Relate by Neo4j (WASM) पर आधारित · Google Antigravity से बना · केवल जानकारी के लिए, डॉक्टरी सलाह नहीं।',
+      'MedClash · Relate by Neo4j (WASM) पर आधारित · केवल जानकारी के लिए, डॉक्टरी सलाह नहीं।',
     majorClashBadge: 'गंभीर टकराव',
     moderateClashBadge: 'मध्यम टकराव',
     hopPath: (h) => `${h}-हॉप Relate पथ`,
@@ -611,7 +611,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     swapsHeading: 'అడగాల్సిన ప్రత్యామ్నాయాలు',
     swapRefusalHeading: 'ఈ మందుల జాబితాకు మార్పు సూచనలు లేవు',
     footerText:
-      'MedClash · Relate by Neo4j (WASM) ఆధారితం · Google Antigravity తో రూపొందించింది · కేవలం సమాచారం మాత్రమే, వైద్య సలహా కాదు.',
+      'MedClash · Relate by Neo4j (WASM) ఆధారితం · కేవలం సమాచారం మాత్రమే, వైద్య సలహా కాదు.',
     majorClashBadge: 'తీవ్రమైన ఘర్షణ',
     moderateClashBadge: 'మధ్యస్థ ఘర్షణ',
     hopPath: (h) => `${h}-హాప్ Relate మార్గం`,

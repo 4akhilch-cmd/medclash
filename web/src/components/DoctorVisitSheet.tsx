@@ -5,6 +5,7 @@ import { buildDoctorQuestions, buildWhatsAppSummary, formatPathText } from '../d
 import { STRINGS, localizeClash, type Lang } from '../i18n';
 import { CLASH_CARD_STRINGS } from '../i18n/clashCard';
 import { uncheckedPairs } from '../pairMatrix';
+import { dayScheduleWarnings } from '../dayTotals';
 import { TIMETABLE_SLOTS } from '../timetable';
 import type {
   BrandSummary,
@@ -301,6 +302,9 @@ export function DoctorVisitSheet({
               {timetable && !timetable.empty && (
                 <section className="sheet-section" data-testid="sheet-daily-schedule">
                   <h3>{t.sheetScheduleHeading}</h3>
+                  {dayScheduleWarnings(timetable, lang).map((w) => (
+                    <p key={w}><strong>{w}</strong></p>
+                  ))}
                   {!timetable.feasible ? (
                     <p className="sheet-no-clash">{t.scheduleConflictTitle}</p>
                   ) : (

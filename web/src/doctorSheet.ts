@@ -3,6 +3,7 @@ import { pairDetail } from './coverageDetail';
 import { STRINGS, localizeClash, type Lang } from './i18n';
 import { COVERAGE_STRINGS } from './i18n/coverage';
 import { uncheckedPairs } from './pairMatrix';
+import { dayScheduleWarnings } from './dayTotals';
 import { TIMETABLE_SLOTS } from './timetable';
 import type {
   BrandSummary,
@@ -147,6 +148,7 @@ export function buildWhatsAppSummary(data: DoctorSheetData): string {
         lines.push(`  - ${c.brand} ↔ ${c.other} (≥ ${c.hours}h): ${c.reason}`);
       }
     } else {
+      for (const warning of dayScheduleWarnings(data.timetable, data.lang)) lines.push(`• ⚠ ${warning}`);
       for (const slot of TIMETABLE_SLOTS) {
         const items = data.timetable.slots[slot.key] ?? [];
         if (items.length === 0) continue;

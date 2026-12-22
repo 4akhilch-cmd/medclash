@@ -74,6 +74,19 @@ export interface TimetablePlacement {
   dose: string;
   ingredients: string[];
   rules: TimetableRuleAttribution[];
+  /** Doses a day entered for this person; null when nobody entered one. */
+  dosesPerDay?: number | null;
+  /** Strength per dose and adult daily limit of each ingredient, from the graph. */
+  ingredientDoses?: IngredientDose[];
+  /** True for the second and later doses of the same medicine on the day. */
+  repeat?: boolean;
+}
+
+export interface IngredientDose {
+  key: string;
+  name: string;
+  mg: number | null;
+  maxDailyMg: number | null;
 }
 
 export interface TimetableConflict {
@@ -91,6 +104,8 @@ export interface TimetableResult {
   empty: boolean;
   slots: Record<TimetableSlotKey, TimetablePlacement[]>;
   conflicts: TimetableConflict[];
+  /** Doses a day that do not fit the five daily slots at least 4 hours apart. */
+  unplacedDoses?: { brandName: string; count: number }[];
   message?: string;
   cypher: string;
   querySource: string;

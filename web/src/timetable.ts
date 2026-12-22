@@ -1,4 +1,6 @@
+import { spreadDoses } from './doseSpread';
 import type {
+  IngredientDose,
   TimetableConflict,
   TimetablePlacement,
   TimetableResult,
@@ -25,6 +27,13 @@ const SLOT_BY_KEY = new Map<TimetableSlotKey, TimeSlotDef>(
   TIMETABLE_SLOTS.map((s) => [s.key, s])
 );
 
+interface RawIngredientDose {
+  key?: string;
+  name?: string;
+  mg?: number | null;
+  max_daily_mg?: number | null;
+}
+
 interface RawSpacingConstraint {
   other_type?: string;
   other_key?: string;
@@ -43,9 +52,21 @@ export interface TimetableQueryRow {
   doses_per_day?: number;
   ingredients?: string[];
   ingredient_keys?: string[];
+  ingredient_doses?: RawIngredientDose[];
   drug_classes?: string[];
   drug_spacing?: RawSpacingConstraint[];
   food_spacing?: RawSpacingConstraint[];
+}
+
+const numberOrNull = (v: unknown): number | null => (typeof v === 'number' ? v : null);
+
+function ingredientDosesOf(row: TimetableQueryRow): IngredientDose[] {
+  return (row.ingredient_doses ?? []).map((d) => ({
+    key: String(d.key ?? ''),
+    name: String(d.name ?? ''),
+    mg: numberOrNull(d.mg),
+    maxDailyMg: numberOrNull(d.max_daily_mg),
+  }));
 }
 
 function emptySlots(): Record<TimetableSlotKey, TimetablePlacement[]> {
@@ -89,7 +110,7 @@ function preferredSlots(row: TimetableQueryRow): { order: TimetableSlotKey[]; re
   if (doseLow.includes('twice daily') || doseLow.includes('2x') || doseLow.split(/\s+/).includes('bd')) {
     return {
       order: ['breakfast', 'lunch', 'evening', 'bedtime', 'empty_stomach'],
-      reason: `Twice-daily dosing ('${doseRaw}'): first dose at Breakfast (08:30) and second dose at Evening/Dinner (18:00), subject to doctor confirmation.`,
+      reason: `Twice-daily dosing ('${doseRaw}'): the first dose is at Breakfast (08:30) and the second is spread later in the day, subject to doctor confirmation.`,
     };
   }
   if (doseLow.includes('morning') || doseLow.includes('breakfast')) {
@@ -365,8 +386,17 @@ export function solveTimetableFromRows(
       dose: String(r.dose ?? ''),
       ingredients: Array.isArray(r.ingredients) ? r.ingredients.map(String) : [],
       rules: rulesApplied,
+      dosesPerDay: person ? Number(r.doses_per_day ?? 1) : null,
+      ingredientDoses: ingredientDosesOf(r),
     });
   }
+
+  const unplacedDoses = spreadDoses({
+    slots: slotsOut,
+    slotDefs: TIMETABLE_SLOTS,
+    allowedSlots: domains,
+    minGapHours: (a, b) => pairRules.get(a < b ? `${a}|${b}` : `${b}|${a}`)?.hours ?? 0,
+  });
 
   return {
     person,
@@ -374,6 +404,7 @@ export function solveTimetableFromRows(
     empty: false,
     slots: slotsOut,
     conflicts: [],
+    unplacedDoses,
     cypher,
     querySource,
     elapsedMs,

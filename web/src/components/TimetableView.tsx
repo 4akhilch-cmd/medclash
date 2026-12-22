@@ -9,9 +9,12 @@ import {
   Pill,
   ShieldAlert,
 } from 'lucide-react';
+import { computeDayTotals } from '../dayTotals';
 import { STRINGS, type Lang } from '../i18n';
+import { DAY_SCHEDULE_STRINGS } from '../i18n/daySchedule';
 import { TIMETABLE_SLOTS } from '../timetable';
 import type { TimetableResult } from '../types';
+import { DayTotalNotice, SlotRunningTotal } from './DayTotalNotice';
 
 interface TimetableViewProps {
   timetable: TimetableResult | null;
@@ -42,6 +45,8 @@ export function TimetableView({ timetable, lang }: TimetableViewProps) {
     );
   }
 
+  const totals = computeDayTotals(timetable);
+
   return (
     <div className="timetable-card" data-testid="timetable-view">
       <div className="timetable-disclaimer" role="note">
@@ -50,20 +55,15 @@ export function TimetableView({ timetable, lang }: TimetableViewProps) {
       </div>
 
       <div className="timetable-header">
-        <div>
-          <h2 className="section-title">
-            <CalendarClock size={17} aria-hidden="true" />
-            {t.tabDailySchedule}
-            {timetable.person ? ` — ${timetable.person}` : ''}
-          </h2>
-          <span className="section-hint">
-            Backed by Relate <code>{timetable.querySource}</code> ({timetable.elapsedMs} ms)
-          </span>
-        </div>
+        <h2 className="section-title">
+          <CalendarClock size={17} aria-hidden="true" />
+          {t.tabDailySchedule}
+          {timetable.person ? `: ${timetable.person}` : ''}
+        </h2>
 
         <button
           type="button"
-          className="cypher-toggle-btn"
+          className="cypher-toggle-btn hood-only"
           onClick={() => setShowCypher((s) => !s)}
           aria-expanded={showCypher}
         >
@@ -73,13 +73,15 @@ export function TimetableView({ timetable, lang }: TimetableViewProps) {
       </div>
 
       {showCypher && (
-        <div className="cypher-drawer timetable-cypher">
+        <div className="cypher-drawer timetable-cypher hood-only">
           <div className="cypher-drawer-bar">
-            <span className="cypher-file">{timetable.querySource}</span>
+            <span className="cypher-file">{timetable.querySource} ({timetable.elapsedMs} ms)</span>
           </div>
           <pre className="cypher-code">{timetable.cypher}</pre>
         </div>
       )}
+
+      {timetable.feasible && <DayTotalNotice timetable={timetable} totals={totals} lang={lang} />}
 
       {!timetable.feasible ? (
         <div className="timetable-conflict-box" role="alert" data-testid="timetable-conflict">
@@ -112,9 +114,12 @@ export function TimetableView({ timetable, lang }: TimetableViewProps) {
                 className={`timetable-slot-row ${items.length === 0 ? 'is-empty-slot' : ''}`}
                 data-testid={`timetable-slot-${slot.key}`}
               >
-                <div className="timetable-slot-time">
-                  <Clock size={14} aria-hidden="true" />
-                  <span>{t.scheduleSlotLabels[slot.key]}</span>
+                <div className="timetable-slot-head">
+                  <div className="timetable-slot-time">
+                    <Clock size={14} aria-hidden="true" />
+                    <span>{t.scheduleSlotLabels[slot.key]}</span>
+                  </div>
+                  <SlotRunningTotal slot={slot.key} totals={totals} lang={lang} />
                 </div>
 
                 <div className="timetable-slot-items">
@@ -122,7 +127,7 @@ export function TimetableView({ timetable, lang }: TimetableViewProps) {
                     <span className="timetable-slot-none">—</span>
                   ) : (
                     items.map((item) => {
-                      const pathOpen = Boolean(openPaths[item.brandKey]);
+                      const pathOpen = !item.repeat && Boolean(openPaths[item.brandKey]);
                       return (
                         <div key={item.brandKey} className="timetable-pill-card">
                           <div className="timetable-pill-top">
@@ -134,12 +139,14 @@ export function TimetableView({ timetable, lang }: TimetableViewProps) {
                                   ({item.ingredients.join(' + ')})
                                 </span>
                               )}
-                              {item.dose && (
-                                <span className="timetable-pill-dose">{item.dose}</span>
+                              {(item.repeat || item.dose) && (
+                                <span className="timetable-pill-dose">
+                                  {item.repeat ? DAY_SCHEDULE_STRINGS[lang].nextDose : item.dose}
+                                </span>
                               )}
                             </div>
 
-                            <button
+                            {!item.repeat && <button
                               type="button"
                               className="timetable-why-btn"
                               aria-expanded={pathOpen}
@@ -148,7 +155,7 @@ export function TimetableView({ timetable, lang }: TimetableViewProps) {
                             >
                               <GitBranch size={12} aria-hidden="true" />
                               {pathOpen ? t.scheduleHideWhyBtn : t.scheduleWhyBtn}
-                            </button>
+                            </button>}
                           </div>
 
                           {pathOpen && (
