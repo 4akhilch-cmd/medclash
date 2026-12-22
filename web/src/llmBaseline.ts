@@ -1,16 +1,28 @@
-// Recorded Gemini benchmark (alone, and together with the graph): parsing, validation and featured-case selection.
+// Recorded Gemini benchmark (alone, graph alone, and both together): parsing, validation and blind-case selection.
 import type { CountryCode } from './types';
+
+export interface SuiteSubScore {
+  strict: number;
+  total: number;
+  false_alarms?: number;
+  caught?: number;
+  verified?: number;
+}
 
 export interface LlmSuiteSummary {
   strict: number;
   lenient: number;
   total: number;
+  negatives?: number;
   false_alarms?: number;
+  graph?: SuiteSubScore;
+  hybrid?: SuiteSubScore;
 }
 
 export interface LlmCase {
   id: string;
   suite: string;
+  category: string;
   country: CountryCode;
   brands: string[];
   foods: string[];
@@ -23,6 +35,16 @@ export interface LlmCase {
   llm_explanation: string;
   strict_pass: boolean;
   lenient_pass: boolean;
+  graph_verdict: string;
+  graph_rules: string[];
+  graph_pass: boolean;
+}
+
+export type BlindCaseKind = 'ai_only' | 'both' | 'ai_wrong';
+
+export interface BlindShowcaseCase {
+  kind: BlindCaseKind;
+  item: LlmCase;
 }
 
 export interface LlmBaseline {
@@ -30,17 +52,10 @@ export interface LlmBaseline {
   models: string[];
   run_at: string;
   suites: { ablation: LlmSuiteSummary; blind_v2?: LlmSuiteSummary };
-  /** AI and graph used together, when the run measured it. */
-  hybrid?: Pick<LlmSuiteSummary, 'strict' | 'total' | 'false_alarms'>;
+  /** Top-level fallback hybrid score when older fixtures omit suites.*.hybrid. */
+  hybrid?: SuiteSubScore;
   cases: LlmCase[];
 }
-
-/** Published in eval/RESULTS.md (main suite, 0 false alarms each) and eval/HELDOUT-V2.md (blind set). */
-export const PUBLISHED = {
-  flat: { strict: 9, total: 40, false_alarms: 0 },
-  graph: { strict: 40, total: 40, false_alarms: 0 },
-  graphBlind: { strict: 26, total: 40, false_alarms: 0 },
-} as const;
 
 export const BASELINE_URL = '/llm-baseline.json';
 export const RESULTS_URL = 'https://github.com/4akhilch-cmd/medclash/blob/main/eval/LLM-BASELINE.md';
@@ -50,9 +65,30 @@ function toModels(v: unknown): string[] {
   return list.filter((m): m is string => typeof m === 'string' && m.trim() !== '');
 }
 
-function isSuite(v: unknown): v is LlmSuiteSummary {
-  const s = v as LlmSuiteSummary | null;
-  return Boolean(s) && typeof s?.strict === 'number' && typeof s?.total === 'number';
+function toSubScore(v: unknown): SuiteSubScore | undefined {
+  const s = v as Partial<SuiteSubScore> | null;
+  if (!s || typeof s.strict !== 'number' || typeof s.total !== 'number') return undefined;
+  return {
+    strict: s.strict,
+    total: s.total,
+    false_alarms: typeof s.false_alarms === 'number' ? s.false_alarms : undefined,
+    caught: typeof s.caught === 'number' ? s.caught : undefined,
+    verified: typeof s.verified === 'number' ? s.verified : undefined,
+  };
+}
+
+function toSuite(v: unknown): LlmSuiteSummary | undefined {
+  const s = v as Record<string, unknown> | null;
+  if (!s || typeof s.strict !== 'number' || typeof s.total !== 'number') return undefined;
+  return {
+    strict: s.strict,
+    lenient: typeof s.lenient === 'number' ? s.lenient : s.strict,
+    total: s.total,
+    negatives: typeof s.negatives === 'number' ? s.negatives : undefined,
+    false_alarms: typeof s.false_alarms === 'number' ? s.false_alarms : undefined,
+    graph: toSubScore(s.graph),
+    hybrid: toSubScore(s.hybrid),
+  };
 }
 
 function toStrings(v: unknown): string[] {
@@ -64,6 +100,7 @@ function toCase(raw: Partial<LlmCase>): LlmCase | null {
   return {
     id: raw.id,
     suite: String(raw.suite ?? ''),
+    category: String(raw.category ?? ''),
     country: raw.country === 'us' ? 'us' : 'in',
     brands: raw.brands.map(String),
     foods: toStrings(raw.foods),
@@ -76,6 +113,9 @@ function toCase(raw: Partial<LlmCase>): LlmCase | null {
     llm_explanation: String(raw.llm_explanation ?? ''),
     strict_pass: raw.strict_pass === true,
     lenient_pass: raw.lenient_pass === true,
+    graph_verdict: String(raw.graph_verdict ?? ''),
+    graph_rules: toStrings(raw.graph_rules),
+    graph_pass: raw.graph_pass === true,
   };
 }
 
@@ -90,15 +130,16 @@ interface RawBaseline {
 /** Validates the JSON shape; returns null when the file is missing fields, so the UI hides itself. */
 export function parseBaseline(json: unknown): LlmBaseline | null {
   const d = (json ?? {}) as RawBaseline;
-  const { ablation, blind_v2: blind, hybrid: nested } = d.suites ?? {};
+  const ablation = toSuite(d.suites?.ablation);
   const models = toModels(d.model);
-  if (models.length === 0 || !isSuite(ablation) || !Array.isArray(d.cases)) return null;
-  const hybrid = d.hybrid ?? nested;
+  if (models.length === 0 || !ablation || !Array.isArray(d.cases)) return null;
+  const blind = toSuite(d.suites?.blind_v2);
+  const hybrid = toSubScore(d.hybrid ?? d.suites?.hybrid);
   return {
     models,
     run_at: String(d.run_at ?? ''),
-    suites: { ablation, blind_v2: isSuite(blind) ? blind : undefined },
-    hybrid: isSuite(hybrid) ? hybrid : undefined,
+    suites: { ablation, blind_v2: blind },
+    hybrid,
     cases: d.cases.map((c) => toCase(c as Partial<LlmCase>)).filter((c): c is LlmCase => c !== null),
   };
 }
@@ -112,7 +153,25 @@ export async function loadBaseline(fetcher: typeof fetch = fetch): Promise<LlmBa
   }
 }
 
-/** One re-runnable case per rule, in file order and whatever the model's result, so the sample is not hand-picked. */
+/** Three blind-set cases: graph missed & AI caught, both caught, and plain AI wrong (preferring runnable ones). */
+export function blindShowcaseCases(data: LlmBaseline): BlindShowcaseCase[] {
+  const blind = data.cases.filter((c) => c.suite === 'blind_v2');
+  const aiOnly = blind.find((c) => !c.graph_pass && c.strict_pass && c.expected_verdict === 'CLASH_FOUND');
+  const both =
+    blind.find((c) => c.graph_pass && c.strict_pass && c.expected_verdict === 'CLASH_FOUND' && c.brand_keys.length > 0) ??
+    blind.find((c) => c.graph_pass && c.strict_pass && c.expected_verdict === 'CLASH_FOUND');
+  const aiWrong =
+    blind.find((c) => !c.strict_pass && c.graph_pass && c.brand_keys.length > 0) ??
+    blind.find((c) => !c.strict_pass);
+
+  const out: BlindShowcaseCase[] = [];
+  if (aiOnly) out.push({ kind: 'ai_only', item: aiOnly });
+  if (both) out.push({ kind: 'both', item: both });
+  if (aiWrong) out.push({ kind: 'ai_wrong', item: aiWrong });
+  return out;
+}
+
+/** One re-runnable case per rule from the build set, in file order. */
 export function sampleCases(data: LlmBaseline, limit = 4): LlmCase[] {
   const rules = new Set<string>();
   const sample = data.cases.filter((c) => {
@@ -123,6 +182,6 @@ export function sampleCases(data: LlmBaseline, limit = 4): LlmCase[] {
   return sample.slice(0, limit);
 }
 
-export function scoreText(s: Pick<LlmSuiteSummary, 'strict' | 'total'>): string {
+export function scoreText(s: Pick<SuiteSubScore, 'strict' | 'total'>): string {
   return `${s.strict}/${s.total}`;
 }

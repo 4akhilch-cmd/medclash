@@ -15,6 +15,7 @@ import { FoodToggles } from './FoodToggles';
 import { HouseholdTabs } from './HouseholdTabs';
 import { LazyCaregiverAskDrawer, LazyStripScanner } from './lazy';
 import { LoadingHint } from './LoadingHint';
+import { PasteListDrawer } from './PasteListDrawer';
 
 export interface CabinetPanelActions {
   linkCopied: boolean;
@@ -67,15 +68,24 @@ function SearchOrBooting({
     );
   }
   return (
-    <BrandSearch
-      key={cabinet.country}
-      db={db}
-      selectedKeys={cabinet.selectedBrandKeys}
-      onAddBrand={cabinet.addBrand}
-      lang={lang}
-      country={cabinet.country}
-      externalQuery={searchSeed}
-    />
+    <>
+      <BrandSearch
+        key={cabinet.country}
+        db={db}
+        selectedKeys={cabinet.selectedBrandKeys}
+        onAddBrand={cabinet.addBrand}
+        lang={lang}
+        country={cabinet.country}
+        externalQuery={searchSeed}
+      />
+      <PasteListDrawer
+        db={db}
+        selectedKeys={cabinet.selectedBrandKeys}
+        lang={lang}
+        country={cabinet.country}
+        onAddBrands={cabinet.addBrands}
+      />
+    </>
   );
 }
 
@@ -103,6 +113,7 @@ function ScannerRow({
           onAsk={actions.askCaregiver}
           onHouseholdMutated={actions.householdMutated}
           lang={lang}
+          country={cabinet.country}
         />
       </Suspense>
     </div>
@@ -129,6 +140,7 @@ export function CabinetPanel(props: CabinetPanelProps) {
 
         <HouseholdTabs
           t={t}
+          lang={lang}
           people={shownPeople}
           activePerson={shownPerson}
           onSelect={cabinet.selectPerson}
@@ -161,9 +173,12 @@ export function CabinetPanel(props: CabinetPanelProps) {
             <ScannerRow t={t} lang={lang} db={db} cabinet={cabinet} actions={actions} />
             <CabinetChips
               t={t}
+              lang={lang}
               selectedKeys={cabinet.selectedBrandKeys}
               brandByKey={cabinet.brandByKey}
               severityByKey={cabinet.clashingBrandKeys}
+              dosesByKey={cabinet.dosesByKey}
+              onChangeDose={cabinet.setBrandDose}
               onRemove={cabinet.removeBrand}
               previewNames={preview?.brandNames}
             />

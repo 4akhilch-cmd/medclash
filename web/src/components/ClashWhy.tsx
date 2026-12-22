@@ -1,11 +1,17 @@
-// The expandable "Why this clash?" part of a card: one diagram and query per reason.
+// The expandable "Why this clash?" part of a card: read-aloud control, diagram and query per reason.
 import { ChevronDown } from 'lucide-react';
+import { useState } from 'react';
+import { combinationTitle } from '../clashCopy';
+import type { ClashGroup } from '../clashGroups';
 import { STRINGS, localizeClash, type Lang } from '../i18n';
 import { CLASH_CARD_STRINGS } from '../i18n/clashCard';
-import type { ClashItem } from '../types';
+import { READ_ALOUD_STRINGS } from '../i18n/readAloud';
+import { buildClashSpeechText } from '../readAloud';
+import type { ClashItem, CountryCode } from '../types';
 import { ClashTelemetry } from './ClashTelemetry';
 import { PathDiagram } from './PathDiagram';
 import { QueryDetails } from './QueryDetails';
+import { ReadAloudButton } from './ReadAloudButton';
 
 function ClashReason({ clash, lang }: { clash: ClashItem; lang: Lang }) {
   const t = STRINGS[lang];
@@ -24,13 +30,37 @@ function ClashReason({ clash, lang }: { clash: ClashItem; lang: Lang }) {
   );
 }
 
-export function ClashWhy({ clashes, lang, defaultOpen }: { clashes: ClashItem[]; lang: Lang; defaultOpen: boolean }) {
+interface ClashWhyProps {
+  group: ClashGroup;
+  clashes: ClashItem[];
+  lang: Lang;
+  country: CountryCode;
+  defaultOpen: boolean;
+}
+
+export function ClashWhy({ group, clashes, lang, country, defaultOpen }: ClashWhyProps) {
+  const [open, setOpen] = useState(defaultOpen);
+  const title = combinationTitle(group.lead);
   return (
-    <details className="clash-why" open={defaultOpen}>
+    <details
+      className="clash-why"
+      open={open}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+    >
       <summary className="clash-why-summary">
         {CLASH_CARD_STRINGS[lang].why}
         <ChevronDown size={16} className="disclosure-chevron" aria-hidden="true" />
       </summary>
+      {open && (
+        <ReadAloudButton
+          text={buildClashSpeechText(group, lang)}
+          lang={lang}
+          country={country}
+          ariaLabel={READ_ALOUD_STRINGS[lang].readClashLabel(title)}
+          testId="clash-read-aloud-btn"
+          className="clash-why-audio"
+        />
+      )}
       {clashes.map((clash) => (
         <ClashReason key={clash.id} clash={clash} lang={lang} />
       ))}

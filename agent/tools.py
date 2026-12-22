@@ -454,7 +454,7 @@ class MedClashTools:
         return self._run_named_query("blocked_escape", {"brands": brands, "foods": foods or []})
 
     def swap_refusal(self, brands: list[str]) -> dict[str, Any] | None:
-        """High-risk cabinet (anticoagulant, ACEi/ARB + diuretic, lithium, methotrexate): refuse swaps."""
+        """High-risk cabinet (anticoagulant, ACEi/ARB + diuretic, lithium, methotrexate, digoxin): refuse swaps."""
         if "high_risk_cabinet" not in self._queries or not brands:
             return None
         rows = self._run_named_query("high_risk_cabinet", {"brands": brands})

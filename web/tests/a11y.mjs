@@ -145,7 +145,7 @@ try {
   await page.locator('.chip-name', { hasText: 'Tylenol Extra Strength' }).first().waitFor({ timeout: 10000 });
   await page.locator('[data-testid="tour-step-2-cta"]').click();
   const step3Title = await page.locator('.tour-heading').textContent();
-  if (!step3Title?.includes('Now the hardest case: one ingredient, hundreds of brands')) {
+  if (!step3Title?.includes('one ingredient behind many brand names')) {
     throw new Error(`Unexpected tour step 3 title: ${step3Title}`);
   }
   await page.locator('[data-testid="tour-step-3-cta"]').click();
@@ -371,5 +371,7 @@ try {
   console.log('ALL Playwright + axe + PWA offline + A4 PDF + Judge Mode checks PASSED (0 serious/critical).');
 } finally {
   if (browser) await browser.close();
-  serverProc.kill();
+  // On Windows kill() only ends the shell, which leaves the server holding the port.
+  if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(serverProc.pid), '/T', '/F']);
+  else serverProc.kill();
 }

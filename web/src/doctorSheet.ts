@@ -1,6 +1,10 @@
+import { ingredientsText } from './strength';
+import { TRIPLE_RISK_STRINGS } from './i18n/tripleRisk';
+import { TRIPLE_SOURCES, type TripleRisk } from './tripleRisk';
 import type { SwapRefusal } from './clinicalSafety';
 import { pairDetail } from './coverageDetail';
-import { STRINGS, localizeClash, type Lang } from './i18n';
+import { localizeClash, localizePersonName, scheduleSlotLabel, STRINGS, type Lang } from './i18n';
+import { CLASH_CARD_STRINGS } from './i18n/clashCard';
 import { COVERAGE_STRINGS } from './i18n/coverage';
 import { uncheckedPairs } from './pairMatrix';
 import { dayScheduleWarnings } from './dayTotals';
@@ -8,6 +12,7 @@ import { TIMETABLE_SLOTS } from './timetable';
 import type {
   BrandSummary,
   ClashItem,
+  CountryCode,
   FoodItem,
   PathStep,
   SaferSwapItem,
@@ -33,6 +38,23 @@ export function formatPathText(path: PathStep[]): string {
   return parts.join(' ');
 }
 
+/** Plain-word directed arrows for the patient/doctor sheet (e.g. "Dolo 650 → contains → Paracetamol ← contains ← Sinarest"). */
+export function formatPlainPathText(path: PathStep[], lang: Lang = 'en'): string {
+  const verbs = CLASH_CARD_STRINGS[lang].verbs;
+  const parts: string[] = [];
+  for (const step of path) {
+    if ('label' in step && 'name' in step) {
+      parts.push(step.name);
+    } else if ('rel' in step) {
+      const incoming = step.dir === 'in' || step.rel.endsWith('_REV');
+      const clean = step.rel.endsWith('_REV') ? step.rel.slice(0, -4) : step.rel;
+      const verb = verbs[clean] ?? clean.toLowerCase().replace(/_/g, ' ');
+      parts.push(incoming ? `← ${verb} ←` : `→ ${verb} →`);
+    }
+  }
+  return parts.join(' ');
+}
+
 export interface DoctorSheetData {
   personName: string;
   dateStr: string;
@@ -41,8 +63,10 @@ export interface DoctorSheetData {
   clashes: ClashItem[];
   swaps: SaferSwapItem[];
   swapRefusal?: SwapRefusal | null;
+  triple?: TripleRisk | null;
   timetable?: TimetableResult | null;
   lang: Lang;
+  country?: CountryCode;
 }
 
 export function buildDoctorQuestions(data: DoctorSheetData): string[] {
@@ -76,6 +100,13 @@ export function buildDoctorQuestions(data: DoctorSheetData): string[] {
   return questions.slice(0, 5);
 }
 
+function tripleLines(data: DoctorSheetData): string[] {
+  if (!data.triple) return [];
+  const s = TRIPLE_RISK_STRINGS[data.lang];
+  const members = data.triple.members.map((m) => `• ${s.roles[m.role]}: ${m.brand} (${m.ingredient})`);
+  return ['', `*${s.sheetHeading}*`, ...members, s.body, `${s.todoLabel} ${s.todo}`, ...TRIPLE_SOURCES.map((x) => x.url)];
+}
+
 function gapLines(data: DoctorSheetData): string[] {
   const gaps = uncheckedPairs(data.brands, data.clashes, data.swapRefusal ?? null);
   if (gaps.length === 0) return [];
@@ -91,8 +122,9 @@ export function buildWhatsAppSummary(data: DoctorSheetData): string {
   const t = STRINGS[data.lang];
   const lines: string[] = [];
 
+  const country = data.country ?? 'in';
   lines.push(`*MedClash — ${t.doctorSheetTitle}*`);
-  lines.push(`${t.sheetPatientLabel}: ${data.personName} | ${t.sheetDateLabel}: ${data.dateStr}`);
+  lines.push(`${t.sheetPatientLabel}: ${localizePersonName(data.personName, data.lang)} | ${t.sheetDateLabel}: ${data.dateStr}`);
   lines.push('');
 
   lines.push(`*${t.sheetMedsHeading} (${data.brands.length}):*`);
@@ -100,9 +132,7 @@ export function buildWhatsAppSummary(data: DoctorSheetData): string {
     lines.push('• (none)');
   } else {
     for (const b of data.brands) {
-      const ings = b.ingredients
-        .map((i) => (i.mg ? `${i.name} ${i.mg} mg` : i.name))
-        .join(' + ');
+      const ings = ingredientsText(b.ingredients);
       lines.push(`• ${b.name}${ings ? ` (${ings})` : ''}`);
     }
   }
@@ -111,6 +141,8 @@ export function buildWhatsAppSummary(data: DoctorSheetData): string {
     lines.push('');
     lines.push(`*${t.sheetFoodsHeading}:* ${data.foods.map((f) => f.name).join(', ')}`);
   }
+
+  lines.push(...tripleLines(data));
 
   lines.push('');
   lines.push(`*${t.sheetClashesHeading} (${data.clashes.length}):*`);
@@ -148,12 +180,12 @@ export function buildWhatsAppSummary(data: DoctorSheetData): string {
         lines.push(`  - ${c.brand} ↔ ${c.other} (≥ ${c.hours}h): ${c.reason}`);
       }
     } else {
-      for (const warning of dayScheduleWarnings(data.timetable, data.lang)) lines.push(`• ⚠ ${warning}`);
+      for (const warning of dayScheduleWarnings(data.timetable, data.lang, country)) lines.push(`• ⚠ ${warning}`);
       for (const slot of TIMETABLE_SLOTS) {
         const items = data.timetable.slots[slot.key] ?? [];
         if (items.length === 0) continue;
         const names = items.map((x) => x.brandName).join(', ');
-        lines.push(`• ${t.scheduleSlotLabels[slot.key]}: ${names}`);
+        lines.push(`• ${scheduleSlotLabel(slot.key, data.lang, country)}: ${names}`);
       }
     }
   }

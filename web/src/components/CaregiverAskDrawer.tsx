@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   AlertOctagon,
+  HelpCircle,
   CheckCircle2,
   MessageSquare,
   Send,
@@ -11,20 +12,31 @@ import {
 import type { CaregiverAnswer } from '../caregiverAsk';
 import { STRINGS, type Lang } from '../i18n';
 import { CLASH_CARD_STRINGS } from '../i18n/clashCard';
+import type { CountryCode } from '../types';
+import { TripleRiskCard } from './TripleRiskCard';
 import { SourceItem } from './ClashSources';
 
 interface CaregiverAskDrawerProps {
   onAsk: (question: string) => Promise<CaregiverAnswer>;
   onHouseholdMutated: (personName?: string) => void;
   lang?: Lang;
+  country?: CountryCode;
 }
 
-const EXAMPLE_PROMPTS = [
-  'Can Grandpa take Brufen for knee pain?',
-  'Can Dad have grapefruit juice with Atorva 10?',
-  'Mom started Crocin Cold & Flu',
-  'Can Mom take Vitamin C?',
-];
+const EXAMPLE_PROMPTS: Record<CountryCode, readonly string[]> = {
+  in: [
+    'Can Grandpa take Brufen for knee pain?',
+    'Can Dad have grapefruit juice with Atorva 10?',
+    'Mom started Crocin Cold & Flu',
+    'Can Mom take Vitamin C?',
+  ],
+  us: [
+    'Can Grandpa take Advil for knee pain?',
+    'Can Dad have grapefruit juice with Lipitor 10?',
+    'Mom started DayQuil Severe',
+    'Can Mom take Vitamin C?',
+  ],
+};
 
 const ASK_COPY: Record<
   Lang,
@@ -39,6 +51,10 @@ const ASK_COPY: Record<
     emptyHintExample: string;
     emptyHintSuffix: string;
     alternatives: string;
+    alreadyThere: string;
+    notChecked: string;
+    pairGaps: string;
+    outsideScope: string;
   }
 > = {
   en: {
@@ -53,6 +69,10 @@ const ASK_COPY: Record<
     emptyHintExample: '“Mom started Crocin Cold & Flu”',
     emptyHintSuffix: " to add it to Mom's list and check for clashes right away.",
     alternatives: 'Alternatives to ask about:',
+    alreadyThere: 'Already in this cabinet:',
+    notChecked: 'Not in our data, so not checked. Ask a pharmacist about:',
+    pairGaps: 'Not enough data on these pairs, so ask a pharmacist:',
+    outsideScope: 'This only checks medicines against each other. It does not check pregnancy, age, allergies, illness or dose size. Ask a doctor or pharmacist before taking anything.',
   },
   hi: {
     title: 'केयरगिवर सहायक से पूछें',
@@ -66,6 +86,10 @@ const ASK_COPY: Record<
     emptyHintExample: '“Mom started Crocin Cold & Flu”',
     emptyHintSuffix: ' लिखकर माँ की सूची में दवा जोड़ें और तुरंत टकराव जाँचें।',
     alternatives: 'पूछने लायक विकल्प:',
+    alreadyThere: 'इस सूची में पहले से मौजूद:',
+    notChecked: 'हमारे डेटा में नहीं है, इसलिए जाँच नहीं हुई। फार्मासिस्ट से पूछें:',
+    pairGaps: 'इन जोड़ियों के लिए डेटा कम है, फार्मासिस्ट से पूछें:',
+    outsideScope: 'यह सिर्फ़ दवाइयों की आपस में जाँच करता है। गर्भावस्था, उम्र, एलर्जी, बीमारी या खुराक की मात्रा की जाँच नहीं करता। कुछ भी लेने से पहले डॉक्टर या फार्मासिस्ट से पूछें।',
   },
   te: {
     title: 'కేర్‌గివర్ సహాయకుడిని అడగండి',
@@ -79,17 +103,32 @@ const ASK_COPY: Record<
     emptyHintExample: '“Mom started Crocin Cold & Flu”',
     emptyHintSuffix: ' అని రాసి అమ్మ జాబితాలో చేర్చి వెంటనే ఘర్షణలు తనిఖీ చేయండి.',
     alternatives: 'అడగాల్సిన ప్రత్యామ్నాయాలు:',
+    alreadyThere: 'ఈ జాబితాలో ముందే ఉన్నవి:',
+    notChecked: 'మా డేటాలో లేదు, కాబట్టి తనిఖీ కాలేదు. ఫార్మసిస్ట్‌ను అడగండి:',
+    pairGaps: 'ఈ జంటలకు తగినంత డేటా లేదు, ఫార్మసిస్ట్‌ను అడగండి:',
+    outsideScope: 'ఇది మందులను ఒకదానితో ఒకటి మాత్రమే తనిఖీ చేస్తుంది. గర్భం, వయస్సు, అలెర్జీలు, అనారోగ్యం లేదా మోతాదును తనిఖీ చేయదు. ఏదైనా తీసుకునే ముందు డాక్టర్ లేదా ఫార్మసిస్ట్‌ను అడగండి.',
   },
 };
+
+/** A green tick would be falsely calm when part of the question was not checked. */
+function isIncomplete(a: CaregiverAnswer): boolean {
+  const missing = (a.notChecked?.length ?? 0) + (a.pairGaps?.length ?? 0);
+  return a.verdict === 'NOT_FOUND' || Boolean(a.outsideScope) || missing > 0;
+}
 
 export function CaregiverAskDrawer({
   onAsk,
   onHouseholdMutated,
   lang = 'en',
+  country = 'in',
 }: CaregiverAskDrawerProps) {
   const t = STRINGS[lang];
   const cardStrings = CLASH_CARD_STRINGS[lang];
   const copy = ASK_COPY[lang];
+  const examples = EXAMPLE_PROMPTS[country];
+  /** The two sample sentences inside the copy, in the brands this country knows. */
+  const localBrands = (text: string) =>
+    country === 'us' ? text.replace('Brufen', 'Advil').replace('Crocin Cold & Flu', 'DayQuil Severe') : text;
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<{ question: string; answer: CaregiverAnswer }[]>([]);
@@ -169,7 +208,7 @@ export function CaregiverAskDrawer({
                 data-testid="ask-assistant-input"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder={copy.placeholder}
+                placeholder={localBrands(copy.placeholder)}
               />
               <button
                 type="submit"
@@ -183,7 +222,7 @@ export function CaregiverAskDrawer({
             </form>
 
             <div className="ask-examples">
-              {EXAMPLE_PROMPTS.map((ex, idx) => (
+              {examples.map((ex, idx) => (
                 <button
                   key={ex}
                   type="button"
@@ -200,7 +239,7 @@ export function CaregiverAskDrawer({
               {history.length === 0 ? (
                 <p className="ask-empty-hint">
                   {copy.emptyHintPrefix}
-                  <strong>{copy.emptyHintExample}</strong>
+                  <strong>{localBrands(copy.emptyHintExample)}</strong>
                   {copy.emptyHintSuffix}
                 </p>
               ) : (
@@ -214,16 +253,45 @@ export function CaregiverAskDrawer({
                     <div className="ask-verdict-row">
                       {item.answer.verdict === 'CLASH_FOUND' ? (
                         <AlertOctagon size={16} className="verdict-icon-clash" />
+                      ) : isIncomplete(item.answer) ? (
+                        <HelpCircle size={16} aria-hidden="true" />
                       ) : (
                         <CheckCircle2 size={16} className="verdict-icon-ok" />
                       )}
                       <strong>{item.answer.headline}</strong>
                     </div>
 
+                    {(item.answer.notChecked?.length ?? 0) > 0 && (
+                      <p className="ask-not-checked" data-testid="ask-not-checked">
+                        {copy.notChecked} <strong>{item.answer.notChecked?.join(', ')}</strong>
+                      </p>
+                    )}
+
+                    {item.answer.triple && (
+                      <TripleRiskCard risk={item.answer.triple} sourceLabel={t.sourceLabel} lang={lang} />
+                    )}
+
+                    {item.answer.outsideScope && (
+                      <p className="ask-not-checked" data-testid="ask-outside-scope">
+                        {copy.outsideScope}
+                      </p>
+                    )}
+
+                    {(item.answer.pairGaps?.length ?? 0) > 0 && (
+                      <p className="ask-not-checked" data-testid="ask-pair-gaps">
+                        {copy.pairGaps} <strong>{item.answer.pairGaps?.join('; ')}</strong>
+                      </p>
+                    )}
+
                     {item.answer.clashes.length > 0 && (
                       <div className="ask-clashes">
                         {item.answer.clashes.map((c, ci) => (
                           <div key={ci} className="ask-clash-item">
+                            {c.aboutQuestion === false && (
+                              <div className="ask-already" data-testid="ask-already">
+                                {copy.alreadyThere}
+                              </div>
+                            )}
                             <div>
                               <strong>{c.title}</strong> — {c.detail}
                             </div>

@@ -6,13 +6,14 @@ import type { Lang, UiStrings } from '../i18n';
 import { CLASH_CARD_STRINGS } from '../i18n/clashCard';
 import { COVERAGE_STRINGS } from '../i18n/coverage';
 import { buildPairMatrix } from '../pairMatrix';
-import type { ClashItem } from '../types';
+import type { ClashItem, CountryCode } from '../types';
 import type { CabinetState } from '../hooks/useCabinetState';
 import { BootProgressCard } from './BootProgressCard';
 import { CheckStatusCard } from './CheckStatusCard';
 import { ClashCard } from './ClashCard';
 import { PairMatrix } from './PairMatrix';
 import { SwapRefusalCard } from './SwapRefusalCard';
+import { TripleRiskCard } from './TripleRiskCard';
 import { SwapsSection } from './SwapsSection';
 
 interface ClashResultsProps {
@@ -20,6 +21,7 @@ interface ClashResultsProps {
   lang: Lang;
   engineReady: boolean;
   bootStage: BootStage;
+  switchingCountry?: boolean;
   cabinet: CabinetState;
   showRule?: boolean;
   onApplySwap: (oldKey: string, newKey: string) => void;
@@ -103,7 +105,7 @@ function NoClashCard({
 
 const hasRoomForDiagram = () => window.matchMedia('(min-width: 768px)').matches;
 
-function ClashList({ clashes, lang }: { clashes: ClashItem[]; lang: Lang }) {
+function ClashList({ clashes, lang, country }: { clashes: ClashItem[]; lang: Lang; country: CountryCode }) {
   const groups = groupClashes(clashes);
   return (
     <>
@@ -115,6 +117,7 @@ function ClashList({ clashes, lang }: { clashes: ClashItem[]; lang: Lang }) {
             id={idx === 0 ? 'first-clash-card' : undefined}
             group={group}
             lang={lang}
+            country={country}
             whyOpen={idx === 0 && hasRoomForDiagram()}
           />
         ))}
@@ -128,19 +131,22 @@ export function ClashResults({
   lang,
   engineReady,
   bootStage,
+  switchingCountry = false,
   cabinet,
   showRule = false,
   onApplySwap,
 }: ClashResultsProps) {
-  const { clashes, swaps, swapRefusal } = cabinet.checkResult;
+  const { clashes, swaps, swapRefusal, triple } = cabinet.checkResult;
   if (!engineReady) return <BootProgressCard country={cabinet.country} lang={lang} stage={bootStage} />;
+  if (switchingCountry) return <CheckStatusCard lang={lang} failed={false} />;
   if (cabinet.selectedBrandKeys.length === 0) return <EmptyCabinetCard t={t} cabinet={cabinet} />;
   if (cabinet.status === 'failed') return <CheckStatusCard lang={lang} failed />;
   if (cabinet.status === 'checking' && clashes.length === 0) return <CheckStatusCard lang={lang} failed={false} />;
   if (clashes.length === 0) return <NoClashCard t={t} lang={lang} cabinet={cabinet} showRule={showRule} />;
   return (
     <>
-      <ClashList clashes={clashes} lang={lang} />
+      {triple && <TripleRiskCard risk={triple} sourceLabel={t.sourceLabel} lang={lang} />}
+      <ClashList clashes={clashes} lang={lang} country={cabinet.country} />
       <PairMatrix brands={cabinet.selectedBrandsList} clashes={clashes} swapRefusal={swapRefusal ?? null} />
       {swapRefusal && (
         <SwapRefusalCard

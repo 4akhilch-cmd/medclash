@@ -6,14 +6,15 @@ import {
   canvasToPngBlob,
   renderShareCardToCanvas,
 } from '../shareCard';
-import type { BrandSummary, ClashItem, FoodItem, SaferSwapItem } from '../types';
+import type { TripleRisk } from '../tripleRisk';
+import type { BrandSummary, ClashItem, FoodItem } from '../types';
 
 export interface ShareCardModalProps {
   personName: string;
   brands: BrandSummary[];
   foods: FoodItem[];
   clashes: ClashItem[];
-  swaps: SaferSwapItem[];
+  triple: TripleRisk | null;
   lang: Lang;
 }
 
@@ -25,7 +26,7 @@ export function ShareCardPanel({
   brands,
   foods,
   clashes,
-  swaps,
+  triple,
   lang,
 }: ShareCardModalProps) {
   const [copiedPng, setCopiedPng] = useState(false);
@@ -50,10 +51,10 @@ export function ShareCardPanel({
         brands,
         foods,
         clashes,
-        swaps,
+        triple,
         lang,
       }),
-    [personName, dateStr, brands, foods, clashes, swaps, lang]
+    [personName, dateStr, brands, foods, clashes, triple, lang]
   );
 
   useEffect(() => {
@@ -194,7 +195,7 @@ export function ShareCardModal({
   brands,
   foods,
   clashes,
-  swaps,
+  triple,
   lang,
 }: ShareCardModalProps) {
   const [open, setOpen] = useState(false);
@@ -222,10 +223,10 @@ export function ShareCardModal({
         brands,
         foods,
         clashes,
-        swaps,
+        triple,
         lang,
       }),
-    [personName, dateStr, brands, foods, clashes, swaps, lang]
+    [personName, dateStr, brands, foods, clashes, triple, lang]
   );
 
   useEffect(() => {

@@ -1,9 +1,18 @@
-// Benchmark comparison: a flat table, Gemini alone, the graph, and both together, on the same cabinets.
-import { Bot, ExternalLink, GitBranch, ShieldCheck, Table2, X, type LucideIcon } from 'lucide-react';
+// Benchmark comparison: blind test first (from eval/llm_baseline.json), 3 blind cases, then our own build set.
+import { Bot, ExternalLink, GitBranch, ShieldCheck, X, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { Lang } from '../i18n';
 import { AI_COMPARE_STRINGS, type AiCompareStrings } from '../i18n/aiCompare';
-import { PUBLISHED, RESULTS_URL, sampleCases, scoreText, type LlmBaseline, type LlmCase } from '../llmBaseline';
+import {
+  blindShowcaseCases,
+  RESULTS_URL,
+  scoreText,
+  type BlindShowcaseCase,
+  type LlmBaseline,
+  type LlmCase,
+  type LlmSuiteSummary,
+  type SuiteSubScore,
+} from '../llmBaseline';
 import '../styles/ai-compare.css';
 import { AiCompareCase } from './AiCompareCase';
 
@@ -15,31 +24,39 @@ interface AiVsGraphPanelProps {
 }
 
 interface Row {
-  tone: 'flat' | 'llm' | 'graph' | 'both';
+  tone: 'llm' | 'graph' | 'both';
   icon: LucideIcon;
   label: string;
-  score: { strict: number; total: number; false_alarms?: number };
+  score: SuiteSubScore;
+  controls?: number;
 }
 
-function rowsFor(data: LlmBaseline, s: AiCompareStrings): Row[] {
+function rowsForSuite(suite: LlmSuiteSummary, s: AiCompareStrings, fallbackHybrid?: SuiteSubScore): Row[] {
   const rows: Row[] = [
-    { tone: 'flat', icon: Table2, label: s.flat, score: PUBLISHED.flat },
-    { tone: 'llm', icon: Bot, label: s.ai, score: data.suites.ablation },
-    { tone: 'graph', icon: GitBranch, label: s.graph, score: PUBLISHED.graph },
+    { tone: 'llm', icon: Bot, label: s.ai, score: suite, controls: suite.negatives },
   ];
-  return data.hybrid ? [...rows, { tone: 'both', icon: ShieldCheck, label: s.both, score: data.hybrid }] : rows;
+  if (suite.graph) {
+    rows.push({ tone: 'graph', icon: GitBranch, label: s.graph, score: suite.graph, controls: suite.negatives });
+  }
+  const hybrid = suite.hybrid ?? fallbackHybrid;
+  if (hybrid) {
+    rows.push({ tone: 'both', icon: ShieldCheck, label: s.both, score: hybrid, controls: suite.negatives });
+  }
+  return rows;
 }
 
-function ScoreRow({ row, s }: { row: Row; s: AiCompareStrings }) {
-  const { icon: Icon, label, score, tone } = row;
+function ScoreRow({ row, s, testPrefix }: { row: Row; s: AiCompareStrings; testPrefix: string }) {
+  const { icon: Icon, label, score, tone, controls } = row;
   const pct = score.total > 0 ? Math.round((score.strict / score.total) * 100) : 0;
   return (
-    <li className={`avg-row avg-${tone}`} data-testid={`avg-row-${tone}`}>
+    <li className={`avg-row avg-${tone}`} data-testid={`${testPrefix}-${tone}`}>
       <span className="avg-label">
         <Icon size={14} aria-hidden="true" />
         <span>
           {label}
-          {score.false_alarms !== undefined && <small className="avg-alarms">{s.falseAlarms(score.false_alarms)}</small>}
+          {score.false_alarms !== undefined && (
+            <small className="avg-alarms">{s.falseAlarms(score.false_alarms, controls)}</small>
+          )}
         </span>
       </span>
       <span className="avg-bar" aria-hidden="true">
@@ -50,29 +67,47 @@ function ScoreRow({ row, s }: { row: Row; s: AiCompareStrings }) {
   );
 }
 
-function CaseBrowser({ cases, s, onTryCase }: { cases: LlmCase[]; s: AiCompareStrings; onTryCase: (c: LlmCase) => void }) {
+function BlindCaseBrowser({
+  cases,
+  s,
+  onTryCase,
+}: {
+  cases: BlindShowcaseCase[];
+  s: AiCompareStrings;
+  onTryCase: (c: LlmCase) => void;
+}) {
   const [index, setIndex] = useState(0);
   const current = cases[index];
   if (!current) return null;
   return (
-    <>
-      <AiCompareCase c={current} s={s} onTry={() => onTryCase(current)} />
-      {cases.length > 1 && (
-        <div className="avg-nav" role="group" aria-label={s.casesLabel}>
-          {cases.map((c, i) => (
-            <button key={c.id} type="button" aria-pressed={i === index} className="avg-dot" onClick={() => setIndex(i)}>
-              {c.id}
-            </button>
-          ))}
-        </div>
-      )}
-    </>
+    <div className="avg-cases-block" data-testid="avg-blind-cases">
+      <h3 className="avg-section-heading">{s.casesHeading}</h3>
+      <div className="avg-nav" role="group" aria-label={s.casesLabel}>
+        {cases.map((entry, i) => (
+          <button
+            key={entry.item.id}
+            type="button"
+            aria-pressed={i === index}
+            className="avg-dot"
+            data-testid={`avg-case-tab-${entry.kind}`}
+            onClick={() => setIndex(i)}
+          >
+            {s.caseKindLabels[entry.kind]}
+          </button>
+        ))}
+      </div>
+      <AiCompareCase c={current.item} kind={current.kind} s={s} onTry={() => onTryCase(current.item)} />
+    </div>
   );
 }
 
 export function AiVsGraphPanel({ data, lang, onTryCase, onClose }: AiVsGraphPanelProps) {
   const s = AI_COMPARE_STRINGS[lang];
   const { ablation, blind_v2: blind } = data.suites;
+  const blindRows = blind ? rowsForSuite(blind, s) : [];
+  const ownRows = rowsForSuite(ablation, s, data.hybrid);
+  const showcase = blindShowcaseCases(data);
+
   return (
     <section className="avg-container" aria-labelledby="avg-title" data-testid="ai-vs-graph-panel">
       <div className="avg-panel">
@@ -82,14 +117,39 @@ export function AiVsGraphPanel({ data, lang, onTryCase, onClose }: AiVsGraphPane
             <X size={16} aria-hidden="true" />
           </button>
         </div>
-        <p className="avg-sub">{s.intro(ablation.total, data.models.join(', '))}</p>
-        <ul className="avg-scores">
-          {rowsFor(data, s).map((row) => (
-            <ScoreRow key={row.tone} row={row} s={s} />
-          ))}
-        </ul>
-        {blind && <p className="avg-blind">{s.blind(scoreText(blind), scoreText(PUBLISHED.graphBlind))}</p>}
-        <CaseBrowser cases={sampleCases(data)} s={s} onTryCase={onTryCase} />
+
+        {blind && (
+          <div className="avg-suite-block" data-testid="avg-blind-section">
+            <h3 className="avg-section-heading">{s.blindHeading(blind.total)}</h3>
+            <p className="avg-sub">{s.blindIntro(blind.total, data.models.join(', '))}</p>
+            <ul className="avg-scores">
+              {blindRows.map((row) => (
+                <ScoreRow key={row.tone} row={row} s={s} testPrefix="avg-blind-row" />
+              ))}
+            </ul>
+            {blind.negatives !== undefined && blind.false_alarms !== undefined && (
+              <p className="avg-controls-note" data-testid="avg-blind-controls">
+                {s.blindControlsNote(blind.false_alarms, blind.negatives)}
+              </p>
+            )}
+            <div className="avg-honest-note" data-testid="avg-why-pair">
+              <strong>{s.whyPairTitle}:</strong> {s.whyPairBody}
+            </div>
+          </div>
+        )}
+
+        <BlindCaseBrowser cases={showcase} s={s} onTryCase={onTryCase} />
+
+        <div className="avg-own-block" data-testid="avg-own-section">
+          <h3 className="avg-section-heading">{s.ownHeading(ablation.total)}</h3>
+          <p className="avg-sub">{s.ownNote}</p>
+          <ul className="avg-scores">
+            {ownRows.map((row) => (
+              <ScoreRow key={row.tone} row={row} s={s} testPrefix="avg-own-row" />
+            ))}
+          </ul>
+        </div>
+
         <a className="avg-link" href={RESULTS_URL} target="_blank" rel="noopener noreferrer">
           {s.method} <ExternalLink size={12} aria-hidden="true" />
         </a>

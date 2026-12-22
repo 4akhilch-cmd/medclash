@@ -6,9 +6,12 @@ import type { CabinetState } from '../hooks/useCabinetState';
 import type { Lang, UiStrings } from '../i18n';
 import { MAP_STRINGS } from '../i18n/medicineMap';
 import { BOOT_PROGRESS_STRINGS } from '../i18n/bootProgress';
+import { READ_ALOUD_STRINGS } from '../i18n/readAloud';
+import { buildScheduleSpeechText } from '../readAloud';
 import type { MedClashWorkerClient } from '../workerClient';
 import { ClashResults } from './ClashResults';
 import { DoctorVisitSheet } from './DoctorVisitSheet';
+import { ReadAloudButton } from './ReadAloudButton';
 import { ResultsSummaryBar } from './ResultsSummaryBar';
 import { ResultsTabs } from './ResultsTabs';
 import { SecondOpinionPanel } from './SecondOpinionPanel';
@@ -27,6 +30,7 @@ interface ResultsPanelProps {
   lang: Lang;
   db: MedClashWorkerClient | null;
   bootStage: BootStage;
+  switchingCountry?: boolean;
   cabinet: CabinetState;
   activeTab: ResultsTab;
   showWhyGraph: boolean;
@@ -49,12 +53,14 @@ function LoadingCard({ label }: { label: string }) {
 function CheckerPanel(p: ResultsPanelProps) {
   const { t, lang, cabinet } = p;
   const { checkResult, selectedBrandKeys } = cabinet;
+  const isChecking = Boolean(p.switchingCountry) || cabinet.status === 'checking';
   return (
     <div id="panel-checker" role="tabpanel" aria-labelledby="tab-checker">
       <ResultsSummaryBar
         t={t}
         lang={lang}
         booting={!p.db}
+        checking={isChecking}
         majorCount={cabinet.majorCount}
         moderateCount={cabinet.moderateCount}
         swapCount={checkResult.swaps.length}
@@ -88,6 +94,7 @@ function CheckerPanel(p: ResultsPanelProps) {
         lang={lang}
         engineReady={Boolean(p.db)}
         bootStage={p.bootStage}
+        switchingCountry={Boolean(p.switchingCountry)}
         cabinet={cabinet}
         showRule={Boolean(p.judgeMode)}
         onApplySwap={p.onApplySwap}
@@ -116,10 +123,22 @@ function ExplorerPanel({ db, cabinet, lang }: Pick<ResultsPanelProps, 'db' | 'ca
 }
 
 function SchedulePanel({ lang, cabinet }: Pick<ResultsPanelProps, 'lang' | 'cabinet'>) {
+  const tt = cabinet.timetable;
   return (
     <div id="panel-schedule" role="tabpanel" aria-labelledby="tab-schedule">
+      {tt && !tt.empty && (
+        <div className="schedule-audio-bar">
+          <ReadAloudButton
+            text={buildScheduleSpeechText(tt, lang, cabinet.country)}
+            lang={lang}
+            country={cabinet.country}
+            ariaLabel={READ_ALOUD_STRINGS[lang].readScheduleLabel}
+            testId="schedule-read-aloud-btn"
+          />
+        </div>
+      )}
       <Suspense fallback={<LoadingCard label="Loading Daily Schedule…" />}>
-        <TimetableView timetable={cabinet.timetable} lang={lang} />
+        <TimetableView timetable={tt} lang={lang} country={cabinet.country} />
       </Suspense>
     </div>
   );
@@ -127,10 +146,8 @@ function SchedulePanel({ lang, cabinet }: Pick<ResultsPanelProps, 'lang' | 'cabi
 
 export function ResultsPanel(p: ResultsPanelProps) {
   const { t, lang, cabinet } = p;
-  const shownClashCount =
-    !p.db || (cabinet.status === 'checking' && cabinet.checkResult.clashes.length === 0)
-      ? null
-      : cabinet.checkResult.clashes.length;
+  const isChecking = Boolean(p.switchingCountry) || cabinet.status === 'checking';
+  const shownClashCount = !p.db || isChecking ? null : cabinet.checkResult.clashes.length;
   return (
     <section className="results-panel" aria-label="Clash analysis results">
       <ResultsTabs
@@ -140,14 +157,16 @@ export function ResultsPanel(p: ResultsPanelProps) {
         onSelect={p.onSelectTab}
         actions={
           <DoctorVisitSheet
-            personName={cabinet.activePerson === 'Custom' ? t.customTab : cabinet.activePerson}
+            personName={cabinet.activePerson}
             brands={cabinet.selectedBrandsList}
             foods={cabinet.selectedFoodsList}
             clashes={cabinet.checkResult.clashes}
             swaps={cabinet.checkResult.swaps}
             swapRefusal={cabinet.checkResult.swapRefusal ?? null}
+            triple={cabinet.checkResult.triple ?? null}
             timetable={cabinet.timetable}
             lang={lang}
+            country={cabinet.country}
           />
         }
       />

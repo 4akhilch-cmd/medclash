@@ -4,7 +4,7 @@ Two rules live here so every surface (CLI, agent, web mirror in `web/src/clinica
 says exactly the same thing:
 
 * Swap refusal: when `queries/high_risk_cabinet.cypher` flags a cabinet (anticoagulant,
-  ACE inhibitor/ARB plus a diuretic, lithium, or methotrexate), the swap list is replaced by
+  ACE inhibitor/ARB plus a diuretic, lithium, methotrexate, or digoxin), the swap list is replaced by
   `SWAP_REFUSAL_MESSAGE`. MedClash never suggests changing medicines in such a cabinet.
 * Unknown medicine: a typed or scanned name that resolves to no Brand is reported as
   "not checked", never as "no clash found".
@@ -27,6 +27,7 @@ HIGH_RISK_RULES: dict[str, str] = {
     "raas_diuretic": "an ACE inhibitor or ARB together with a diuretic",
     "lithium": "lithium",
     "methotrexate": "methotrexate",
+    "digoxin": "digoxin",
 }
 
 

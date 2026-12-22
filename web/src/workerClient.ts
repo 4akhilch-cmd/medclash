@@ -1,4 +1,5 @@
 import wasmUrl from '@relate/relate-wasm/relate_bg.wasm?url';
+import type { TripleRisk } from './tripleRisk';
 import type { BootStage } from './bootPreview';
 import type { SwapRefusal } from './clinicalSafety';
 import type { GuardrailProof } from './db';
@@ -23,6 +24,7 @@ export interface CheckCabinetResult {
   clashes: ClashItem[];
   swaps: SaferSwapItem[];
   swapRefusal?: SwapRefusal | null;
+  triple?: TripleRisk | null;
   elapsedMs: number;
 }
 
@@ -52,6 +54,7 @@ export interface MedClashWorkerClient {
   getAllBrands(): Promise<BrandSummary[]>;
   getBrandsByKeys(keys: string[]): Promise<BrandSummary[]>;
   searchBrands(query: string, limit?: number): Promise<SearchBrandsResult>;
+  findCloseBrands(query: string, limit?: number): Promise<BrandSummary[]>;
   listPeople(): Promise<PersonItem[]>;
   proveGuardrails(): Promise<GuardrailProof>;
   checkCabinet(brandKeys: string[], foodKeys: string[], person?: string): Promise<CheckCabinetResult>;
@@ -183,6 +186,7 @@ export function bootWorkerClient(
       },
       getAllBrands: () => call<BrandSummary[]>('getAllBrands'),
       getBrandsByKeys: (keys) => call<BrandSummary[]>('getBrandsByKeys', keys),
+      findCloseBrands: (query, limit = 8) => call<BrandSummary[]>('findCloseBrands', query, limit),
       searchBrands: (query, limit = 8) => call<SearchBrandsResult>('searchBrands', query, limit),
       listPeople: () => call<PersonItem[]>('listPeople'),
       proveGuardrails: () => call<GuardrailProof>('proveGuardrails'),

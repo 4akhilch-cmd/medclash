@@ -5,7 +5,7 @@ import { clashAction, clashConsequence, combinationTitle } from '../clashCopy';
 import { parseDoseFact } from '../doseFacts';
 import { STRINGS, type Lang, type UiStrings } from '../i18n';
 import { CLASH_CARD_STRINGS } from '../i18n/clashCard';
-import type { ClashItem } from '../types';
+import type { ClashItem, CountryCode } from '../types';
 import { ClashSources } from './ClashSources';
 import { ClashWhy } from './ClashWhy';
 import { DoseMeter } from './DoseMeter';
@@ -14,6 +14,7 @@ import '../styles/clash-card.css';
 interface ClashCardProps {
   group: ClashGroup;
   lang?: Lang;
+  country?: CountryCode;
   id?: string;
   /** Opens the "why" diagram straight away. */
   whyOpen?: boolean;
@@ -55,7 +56,7 @@ function SpacingAdvice({ clashes }: { clashes: ClashItem[] }) {
   );
 }
 
-export function ClashCard({ group, lang = 'en', id, whyOpen = false }: ClashCardProps) {
+export function ClashCard({ group, lang = 'en', country = 'in', id, whyOpen = false }: ClashCardProps) {
   const t = STRINGS[lang];
   const s = CLASH_CARD_STRINGS[lang];
   const clashes = [group.lead, ...group.others];
@@ -82,7 +83,7 @@ export function ClashCard({ group, lang = 'en', id, whyOpen = false }: ClashCard
         </span>
       </p>
       <ClashSources t={t} s={s} sources={clashes.map((c) => c.source)} />
-      <ClashWhy clashes={clashes} lang={lang} defaultOpen={whyOpen} />
+      <ClashWhy group={group} clashes={clashes} lang={lang} country={country} defaultOpen={whyOpen} />
     </article>
   );
 }

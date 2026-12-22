@@ -9,7 +9,7 @@ export function useCabinetChecks(db: MedClashWorkerClient | null, cabinet: Cabin
   const {
     foods, brandByKey, activePerson, selectedBrandKeys, selectedFoodKeys,
     setAllBrands, setLastSwapDiff, setActivePerson, setSelectedBrandKeys, setSelectedFoodKeys,
-    recordCheck, setFailedFor, setTimetable, lastCheckedSigRef, lastTimetableSigRef,
+    setDosesByKey, recordCheck, setFailedFor, setTimetable, lastCheckedSigRef, lastTimetableSigRef,
   } = cabinet;
 
   // A pasted/edited `#cabinet=` link replaces the current cabinet.
@@ -28,11 +28,12 @@ export function useCabinetChecks(db: MedClashWorkerClient | null, cabinet: Cabin
         setActivePerson('Custom');
         setSelectedBrandKeys(parsed.brandKeys);
         setSelectedFoodKeys(parsed.foodKeys);
+        setDosesByKey({});
       });
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, [db, foods, setAllBrands, setLastSwapDiff, setActivePerson, setSelectedBrandKeys, setSelectedFoodKeys]);
+  }, [db, foods, setAllBrands, setLastSwapDiff, setActivePerson, setSelectedBrandKeys, setSelectedFoodKeys, setDosesByKey]);
 
   // Fetch brand details for selected keys that are not in the cached list yet.
   useEffect(() => {

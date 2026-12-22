@@ -6,7 +6,7 @@
   "disclaimer": "Information only, not medical advice. Check with your doctor or pharmacist.",
   "graph_counts": {
     "nodes": 1233,
-    "relationships": 1911,
+    "relationships": 1945,
     "labels": {
       "Brand": 1026,
       "Ingredient": 113,
@@ -18,12 +18,12 @@
     },
     "relationship_types": {
       "CONTAINS": 1453,
-      "METABOLIZED_BY": 63,
+      "METABOLIZED_BY": 58,
       "INHIBITS": 18,
       "INDUCES": 8,
       "IN_CLASS": 110,
       "USED_FOR": 47,
-      "INTERACTS_WITH": 187,
+      "INTERACTS_WITH": 226,
       "SPACE_APART": 14,
       "TAKES": 11
     },
@@ -31,12 +31,12 @@
   },
   "artifacts": {
     "medclash-india-graph.rl": {
-      "bytes": 1597440,
-      "sha256": "db4d43ff3663a1f76fbeee3a4e80f48f7719b129c32872a4d483b99a81ad101f"
+      "bytes": 1617920,
+      "sha256": "dd73599f9017dcd28ef01730d4e4245419297b5d596e41fe944aa85b9c132cac"
     },
     "medclash-india-graph.cypher": {
-      "bytes": 867822,
-      "sha256": "e8dec50fc2b0be3fc1dbfafe666d5949b65c2940382a403b6da20095d6895d12"
+      "bytes": 880622,
+      "sha256": "6809ca90f3716fe59e77dd2da80fe121ad7a5772655d05ce3896316eae4fa1d4"
     }
   },
   "csv_files": {
@@ -61,14 +61,14 @@
       "sha256": "9c0a75d3e34c36ab0dfed421949a9ed268cfa7715162cf1c86c2e8fd9ca897d7"
     },
     "enzymes.csv": {
-      "rows": 89,
-      "bytes": 15399,
-      "sha256": "97f67cc56bd7da8267b37b0a4f0e90ff67a737af5672f508afe054a1a6381f55"
+      "rows": 84,
+      "bytes": 14602,
+      "sha256": "01f4e7fccc1369b18ebb570172fcec46970b978980d8e7b016da3d186e79aa0a"
     },
     "food_interactions.csv": {
-      "rows": 13,
-      "bytes": 3204,
-      "sha256": "e4adee6e4616b270ef8a960003f62193e7bc48d45ba3ecfa587c0d43f40b7274"
+      "rows": 21,
+      "bytes": 5140,
+      "sha256": "a407e3519fd42be7a989e175bc0322e28cb326cbeb3601bd18cad6df6fb2fc0a"
     },
     "foods.csv": {
       "rows": 7,
@@ -86,9 +86,9 @@
       "sha256": "d8934380f3afe5a331825ebec99ccd99f652c9f68d6b1dcf294a626df9943c92"
     },
     "interactions.csv": {
-      "rows": 174,
-      "bytes": 45484,
-      "sha256": "65ae9913f098bf4c459d7bdbb88e870b54d128d1d6fdce5f33dc56439310076c"
+      "rows": 205,
+      "bytes": 52038,
+      "sha256": "cfec61172a56d5585509b2fc8095cf930caa6269af1c5eeb57867d298871ce1b"
     },
     "spacing.csv": {
       "rows": 14,

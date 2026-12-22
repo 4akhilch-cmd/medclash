@@ -10,15 +10,16 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { computeDayTotals } from '../dayTotals';
-import { STRINGS, type Lang } from '../i18n';
-import { DAY_SCHEDULE_STRINGS } from '../i18n/daySchedule';
+import { localizePersonName, scheduleSlotLabel, STRINGS, type Lang } from '../i18n';
+import { DAY_SCHEDULE_STRINGS, localizeSampleDose } from '../i18n/daySchedule';
 import { TIMETABLE_SLOTS } from '../timetable';
-import type { TimetableResult } from '../types';
+import type { CountryCode, TimetableResult } from '../types';
 import { DayTotalNotice, SlotRunningTotal } from './DayTotalNotice';
 
 interface TimetableViewProps {
   timetable: TimetableResult | null;
   lang: Lang;
+  country?: CountryCode;
 }
 
 /**
@@ -26,7 +27,7 @@ interface TimetableViewProps {
  * Shows every tablet placement with its verbatim Relate graph path ("Why this time?")
  * and DailyMed citation, or an explicit conflict card when no feasible schedule exists.
  */
-export function TimetableView({ timetable, lang }: TimetableViewProps) {
+export function TimetableView({ timetable, lang, country = 'in' }: TimetableViewProps) {
   const [openPaths, setOpenPaths] = useState<Record<string, boolean>>({});
   const [showCypher, setShowCypher] = useState(false);
   const t = STRINGS[lang];
@@ -58,7 +59,7 @@ export function TimetableView({ timetable, lang }: TimetableViewProps) {
         <h2 className="section-title">
           <CalendarClock size={17} aria-hidden="true" />
           {t.tabDailySchedule}
-          {timetable.person ? `: ${timetable.person}` : ''}
+          {timetable.person ? `: ${localizePersonName(timetable.person, lang)}` : ''}
         </h2>
 
         <button
@@ -81,7 +82,7 @@ export function TimetableView({ timetable, lang }: TimetableViewProps) {
         </div>
       )}
 
-      {timetable.feasible && <DayTotalNotice timetable={timetable} totals={totals} lang={lang} />}
+      {timetable.feasible && <DayTotalNotice timetable={timetable} totals={totals} lang={lang} country={country} />}
 
       {!timetable.feasible ? (
         <div className="timetable-conflict-box" role="alert" data-testid="timetable-conflict">
@@ -117,7 +118,7 @@ export function TimetableView({ timetable, lang }: TimetableViewProps) {
                 <div className="timetable-slot-head">
                   <div className="timetable-slot-time">
                     <Clock size={14} aria-hidden="true" />
-                    <span>{t.scheduleSlotLabels[slot.key]}</span>
+                    <span>{scheduleSlotLabel(slot.key, lang, country)}</span>
                   </div>
                   <SlotRunningTotal slot={slot.key} totals={totals} lang={lang} />
                 </div>
@@ -141,7 +142,7 @@ export function TimetableView({ timetable, lang }: TimetableViewProps) {
                               )}
                               {(item.repeat || item.dose) && (
                                 <span className="timetable-pill-dose">
-                                  {item.repeat ? DAY_SCHEDULE_STRINGS[lang].nextDose : item.dose}
+                                  {item.repeat ? `${DAY_SCHEDULE_STRINGS[lang].nextDose}${(item.unitsPerTime ?? 1) > 1 ? `: ${item.unitsPerTime}` : ''}` : localizeSampleDose(item.dose!, lang)}
                                 </span>
                               )}
                             </div>

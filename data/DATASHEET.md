@@ -15,18 +15,18 @@ Structured following Gebru et al., *"Datasheets for Datasets"* (Communications o
 
 ## 2. Composition
 
-- **Graph size (India pack, `data/medclash.rl` & `data/release/`):** `1,233` nodes and `1,911` relationships packaged as:
+- **Graph size (India pack, `data/medclash.rl` & `data/release/`):** `1,233` nodes and `1,945` relationships packaged as:
   - `data/release/medclash-india-graph.rl` (Relate 1.6.0 embedded DB)
   - `data/release/medclash-india-graph.cypher` (deterministic Cypher script)
   - `data/release/csv/*.csv` (11 normalized UTF-8 CSV tables)
-- **US pack (`data/medclash-us.rl` & `data/export/packs/us/`):** `848` nodes and `1,255` relationships (`641` `Brand` nodes, `796` `CONTAINS`, `12` `TAKES`, sharing the same `113` `Ingredient`, `6` `Enzyme`, `7` `Food`, `55` `DrugClass`, `23` `Condition`, and interaction/enzyme/spacing tables).
+- **US pack (`data/medclash-us.rl` & `data/export/packs/us/`):** `848` nodes and `1,289` relationships (`641` `Brand` nodes, `796` `CONTAINS`, `12` `TAKES`, sharing the same `113` `Ingredient`, `6` `Enzyme`, `7` `Food`, `55` `DrugClass`, `23` `Condition`, and interaction/enzyme/spacing tables).
 - **Entity breakdown (India pack):**
   - `1,026` `Brand` nodes (Indian OTC & prescription trade names, including multi-ingredient FDCs, with 64-dim trigram vectors for typo-tolerant search)
   - `113` `Ingredient` nodes (100% coverage of the 60 most-prescribed generics for Indian adults aged 60+ per published Indian geriatric prescription-pattern studies + NLEM 2022, plus common US/India OTC and chronic ingredients)
   - `6` `Enzyme` nodes (`CYP3A4`, `CYP2C19`, `CYP2C9`, `CYP2D6`, `CYP1A2`, `CYP2E1`)
   - `7` `Food` nodes (`grapefruitjuice`, `alcohol`, `stjohnswort`, `tobaccosmoke`, `dairy`, `leafygreens`, `caffeine`)
   - `55` `DrugClass` nodes, `23` `Condition` nodes, `3` synthetic demo `Person` nodes (`Grandpa`, `Mom`, `Dad`)
-- **Edge breakdown (India pack):** `1,453` `CONTAINS`, `187` `INTERACTS_WITH` (`174` drug–drug + `13` food–drug), `63` `METABOLIZED_BY`, `18` `INHIBITS`, `8` `INDUCES`, `110` `IN_CLASS`, `47` `USED_FOR`, `14` `SPACE_APART`, `11` `TAKES`.
+- **Edge breakdown (India pack):** `1,453` `CONTAINS`, `226` `INTERACTS_WITH` (`205` drug–drug + `21` food–drug), `58` `METABOLIZED_BY`, `18` `INHIBITS`, `8` `INDUCES`, `110` `IN_CLASS`, `47` `USED_FOR`, `14` `SPACE_APART`, `11` `TAKES`.
 - **Interaction coverage (honest gaps):** `96 / 113` ingredients have at least one drug–drug `INTERACTS_WITH`, CYP enzyme, or `SPACE_APART` edge. Brands with at least one ingredient lacking such edges ("not enough data"): **India `170 / 1,026`** (down from `371 / 1,026`); **US `61 / 641`** (down from `137 / 641`). The remaining `17` uncovered ingredients are either non-US-FDA drugs (`cilnidipine`, `vildagliptin`, `teneligliptin`, `ornidazole`, `levosulpiride`, `thiocolchicoside`, `itopride`, `ranitidine`, `propyphenazone`), drugs whose FDA labels state no clinically significant interaction with modeled ingredients (`cetirizine`, `levocetirizine`, `phenylephrine`, `pseudoephedrine`, `loratadine`, `guaifenesin`, plus `fexofenadine` which carries a grapefruit-juice food interaction without a numeric spacing interval), or `clavulanicacid` (co-formulated with amoxicillin; label warfarin interaction is attributed to amoxicillin).
 - **Evidence provenance:** Every `INTERACTS_WITH`, `METABOLIZED_BY`, `INHIBITS`, `INDUCES`, and `SPACE_APART` edge includes `severity`/`strength`, a controlled `evidence_level` (`FDA Boxed Warning / Contraindicated`, `FDA Safety Communication`, `FDA Drug Label (DailyMed)`, `EMA / MHRA / UK EMC SmPC`, `FDA CYP Table (Regulatory)`), and an HTTP `source` URL.
 - **Personal data:** **None.** The 3 `Person` nodes (`Grandpa`, `Mom`, `Dad`) are synthetic demo cabinets; no real patient records or PII exist anywhere in the dataset.

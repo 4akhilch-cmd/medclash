@@ -20,6 +20,7 @@ export interface ClashCardStrings {
   doseBreakdown: (math: string) => string;
   adultLimit: (mg: string) => string;
   overLimit: (mg: string) => string;
+  atLimit: string;
   withinLimit: string;
   dailyUnknown: string;
   why: string;
@@ -56,6 +57,7 @@ const en: ClashCardStrings = {
   doseBreakdown: (math) => `How it adds up: ${math}`,
   adultLimit: (mg) => `Adult limit: ${mg} mg a day`,
   overLimit: (mg) => `${mg} mg over the limit`,
+  atLimit: 'At the limit, and it is the same ingredient twice',
   withinLimit: 'Under the limit, but it is the same ingredient twice',
   dailyUnknown: 'Daily total unknown: no doses entered',
   why: 'Why this clash?',
@@ -73,7 +75,7 @@ const en: ClashCardStrings = {
   verbs: {
     CONTAINS: 'contains',
     INTERACTS_WITH: 'interacts with',
-    METABOLIZED_BY: 'is broken down by',
+    METABOLIZED_BY: 'is processed by',
     INHIBITS: 'blocks',
     INDUCES: 'speeds up',
     IN_CLASS: 'is a type of',
@@ -105,6 +107,7 @@ const hi: ClashCardStrings = {
   doseBreakdown: (math) => `कुल हिसाब: ${math}`,
   adultLimit: (mg) => `बड़ों की सीमा: ${mg} mg रोज़`,
   overLimit: (mg) => `सीमा से ${mg} mg ज़्यादा`,
+  atLimit: 'सीमा पर है, और एक ही घटक दो बार है',
   withinLimit: 'सीमा से कम, पर एक ही घटक दो बार',
   dailyUnknown: 'पूरे दिन की कुल मात्रा पता नहीं: खुराक दर्ज नहीं है',
   why: 'यह टकराव क्यों?',
@@ -155,6 +158,7 @@ const te: ClashCardStrings = {
   doseBreakdown: (math) => `మొత్తం లెక్క: ${math}`,
   adultLimit: (mg) => `పెద్దల పరిమితి: రోజుకు ${mg} mg`,
   overLimit: (mg) => `పరిమితి కంటే ${mg} mg ఎక్కువ`,
+  atLimit: 'పరిమితి వద్ద ఉంది, మరియు ఒకే పదార్థం రెండుసార్లు',
   withinLimit: 'పరిమితి లోపే, కానీ ఒకే పదార్థం రెండుసార్లు',
   dailyUnknown: 'రోజు మొత్తం తెలియదు: మోతాదులు నమోదు కాలేదు',
   why: 'ఈ ఘర్షణ ఎందుకు?',

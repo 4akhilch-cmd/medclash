@@ -112,6 +112,12 @@ export function ScanModal({ db, selectedKeys, country, copy, onAddBrands, onClos
   };
 
   const progress = stage ? stageProgress(stage, copy) : null;
+  const hasOutcome = Boolean(outcome && stage === null);
+  const modalRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (hasOutcome) modalRef.current?.scrollTo({ top: 0 });
+  }, [hasOutcome, outcome]);
 
   return (
     <div
@@ -123,7 +129,7 @@ export function ScanModal({ db, selectedKeys, country, copy, onAddBrands, onClos
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="scanner-modal">
+      <div ref={modalRef} className={`scanner-modal${hasOutcome ? ' has-outcome' : ''}`}>
         <div className="scanner-modal-header">
           <div>
             <div className="scan-privacy-pill" data-testid="scan-privacy-pill">
@@ -155,20 +161,6 @@ export function ScanModal({ db, selectedKeys, country, copy, onAddBrands, onClos
           />
         )}
 
-        <ScanCaptureBar
-          busy={stage !== null}
-          copy={copy}
-          onImageReady={(url) => void runScan(url)}
-          onError={setErrorMsg}
-        />
-
-        <ScanSampleGrid
-          country={country}
-          busy={stage !== null}
-          copy={copy}
-          onSelect={(sample: SampleStrip) => void runScan(sample.imageUrl)}
-        />
-
         {errorMsg && <div className="scanner-error">{errorMsg}</div>}
 
         {progress && (
@@ -183,7 +175,7 @@ export function ScanModal({ db, selectedKeys, country, copy, onAddBrands, onClos
           </div>
         )}
 
-        {outcome && stage === null && (
+        {hasOutcome && outcome && (
           <ScanResultsView
             outcome={outcome}
             pickedById={pickedById}
@@ -195,6 +187,20 @@ export function ScanModal({ db, selectedKeys, country, copy, onAddBrands, onClos
             onTypeInstead={handleTypeInstead}
           />
         )}
+
+        <ScanCaptureBar
+          busy={stage !== null}
+          copy={copy}
+          onImageReady={(url) => void runScan(url)}
+          onError={setErrorMsg}
+        />
+
+        <ScanSampleGrid
+          country={country}
+          busy={stage !== null}
+          copy={copy}
+          onSelect={(sample: SampleStrip) => void runScan(sample.imageUrl)}
+        />
       </div>
     </div>
   );

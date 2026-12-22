@@ -39,6 +39,7 @@ try {
   await page.getByTestId('swap-refusal').waitFor({ timeout: 20_000 });
   check(true, 'Grandpa: swaps refused');
   await page.locator('.household-btn:has-text("Dad")').first().click();
+  await page.locator('[data-testid="more-swaps-details"] > summary').click({ timeout: 20_000 });
   await page.waitForFunction(() => /Omez 20/.test(document.body.innerText) && /Facid 20/.test(document.body.innerText), null, { timeout: 20_000 });
   check(true, 'Dad: Omez 20 to Facid 20');
 

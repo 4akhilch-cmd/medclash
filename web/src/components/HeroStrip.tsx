@@ -10,6 +10,7 @@ interface HeroStripProps {
   onStartTour: () => void;
   /** True once the recorded benchmark has loaded; the pill then opens the comparison instead of linking out. */
   hasBenchmark?: boolean;
+  benchmarkScore?: string;
   compareOpen?: boolean;
   onToggleCompare?: () => void;
 }
@@ -23,7 +24,8 @@ function ProofContent({ score, detail }: { score: string; detail: string }) {
   );
 }
 
-function HeroProof({ t, hasBenchmark, compareOpen, onToggleCompare }: Omit<HeroStripProps, 'showDemoButton' | 'onStartTour'>) {
+function HeroProof({ t, hasBenchmark, benchmarkScore, compareOpen, onToggleCompare }: Omit<HeroStripProps, 'showDemoButton' | 'onStartTour'>) {
+  const score = benchmarkScore ?? t.heroProofScore;
   if (hasBenchmark && onToggleCompare) {
     return (
       <button
@@ -33,13 +35,13 @@ function HeroProof({ t, hasBenchmark, compareOpen, onToggleCompare }: Omit<HeroS
         aria-expanded={Boolean(compareOpen)}
         onClick={onToggleCompare}
       >
-        <ProofContent score={t.heroProofScore} detail={t.heroProofDetail} />
+        <ProofContent score={score} detail={t.heroProofDetail} />
       </button>
     );
   }
   return (
     <a className="hero-proof" data-testid="hero-proof" href={RESULTS_URL} target="_blank" rel="noopener noreferrer">
-      <ProofContent score={t.heroProofScore} detail={t.heroProofDetail} />
+      <ProofContent score={score} detail={t.heroProofDetail} />
     </a>
   );
 }

@@ -47,7 +47,9 @@ export function useGuidedTour(
     setActiveTab('checker');
     setTourStep(1);
     setTourOpen(true);
-  }, [setActiveTab]);
+    // Load the case now, so the first card and its story are on screen together.
+    void switchCountry('us', 'Mom');
+  }, [setActiveTab, switchCountry]);
 
   const skip = useCallback(() => {
     setTourOpen(false);
@@ -78,7 +80,8 @@ export function useGuidedTour(
         openDetails('#first-clash-card details.clash-why');
         openDetails('details[data-testid="pair-matrix"]');
         onTriggerSecondOpinion?.();
-        scrollToSelector('#first-clash-card', 'start');
+        // The AI answer grows the page above the card, so scroll once it has settled.
+        window.setTimeout(() => scrollToSelector('#first-clash-card', 'start'), 700);
       });
     });
   }, [setActiveTab, switchCountry, onTriggerSecondOpinion]);

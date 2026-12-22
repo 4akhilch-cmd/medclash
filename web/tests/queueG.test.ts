@@ -42,7 +42,7 @@ describe('Queue G: arrows, telemetry, caregiver ask, share hash, and Cypher expo
 
     const qUnknown = askCaregiverInBrowser('Can Mom take Vitamin C?', db);
     expect(qUnknown.verdict).toBe('NOT_FOUND');
-    expect(qUnknown.headline).toContain('I found no path');
+    expect(qUnknown.headline).toContain('is not in our data, so it was not checked');
 
     const qRem = askCaregiverInBrowser('Mom started Crocin Cold & Flu', db);
     expect(qRem.intent).toBe('remember');

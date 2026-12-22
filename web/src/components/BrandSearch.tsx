@@ -1,9 +1,11 @@
 // Brand search combobox with fuzzy trigram search, keyboard navigation, and optional voice input.
+import { ingredientsText } from '../strength';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Mic, MicOff, Plus, Search } from 'lucide-react';
 import { STRINGS, type Lang, type UiStrings } from '../i18n';
 import { normaliseQuery } from '../nameNormalise';
 import { normalizeBrandKey } from '../trigram';
+import { UnknownMedicine } from './UnknownMedicine';
 import type { BrandSummary, CountryCode } from '../types';
 import type { MedClashWorkerClient } from '../workerClient';
 
@@ -108,9 +110,7 @@ function SearchDropdown(p: SearchDropdownProps) {
     <ul id={p.listboxId} role="listbox" className="search-dropdown">
       {p.results.map((brand, idx) => {
         const alreadyAdded = p.selectedKeys.includes(brand.key);
-        const ingSummary = brand.ingredients
-          .map((i) => (i.mg ? `${i.name} ${i.mg}mg` : i.name))
-          .join(' + ');
+        const ingSummary = ingredientsText(brand.ingredients);
         return (
           <li
             key={brand.key}
@@ -148,14 +148,16 @@ function didYouMeanName(query: string, top: BrandSummary | undefined): string | 
 
 function useBrandQuery(db: MedClashWorkerClient, query: string, open: boolean) {
   const [results, setResults] = useState<BrandSummary[]>([]);
+  const [answered, setAnswered] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     if (!open && query.trim().length === 0) return;
     let cancelled = false;
-    void db.searchBrands(query, 8).then(({ results: found }) => {
+    void db.findCloseBrands(query, 8).then((found) => {
       if (cancelled) return;
       setResults(found);
+      setAnswered(query);
       setActiveIndex(0);
     });
     return () => {
@@ -163,7 +165,8 @@ function useBrandQuery(db: MedClashWorkerClient, query: string, open: boolean) {
     };
   }, [db, query, open]);
 
-  return { results, activeIndex, setActiveIndex };
+  const notFound = query.trim().length >= 3 && answered === query && results.length === 0;
+  return { results, notFound, activeIndex, setActiveIndex };
 }
 
 function useOutsideDismiss(ref: React.RefObject<HTMLDivElement | null>, onDismiss: () => void) {
@@ -328,7 +331,7 @@ export function BrandSearch({
     if (seeded) inputRef.current?.focus();
   }, [seeded]);
 
-  const { results, activeIndex, setActiveIndex } = useBrandQuery(db, query, open);
+  const { results, notFound, activeIndex, setActiveIndex } = useBrandQuery(db, query, open);
   useOutsideDismiss(containerRef, () => setOpen(false));
 
   const voice = useVoiceSearch(voiceLocale, t, (transcript) => {
@@ -377,13 +380,16 @@ export function BrandSearch({
         onVoiceToggle={voice.toggle}
       />
 
-      <p className="search-hint">{t.smartSearchLabel}</p>
+      <p className="search-hint">{isUs ? t.smartSearchLabelUs : t.smartSearchLabel}</p>
 
       <SearchStatusNotes
         voiceNote={voice.voiceNote}
         suggestion={didYouMeanName(query, results[0])}
         didYouMean={t.didYouMean}
       />
+      {notFound && (
+        <UnknownMedicine key={query.trim()} name={query.trim()} db={db} selectedKeys={selectedKeys} lang={lang} canLookUp={isUs} />
+      )}
       {open && results.length > 0 && (
         <SearchDropdown
           listboxId={listboxId}

@@ -128,7 +128,7 @@ describe('Medicine map words', () => {
     }
     expect(MAP_STRINGS.en.relLabel.CONTAINS).toBe('contains');
     expect(MAP_STRINGS.en.relLabel.IN_CLASS).toBe('is a type of');
-    expect(MAP_STRINGS.en.relLabel.METABOLIZED_BY).toBe('broken down by');
+    expect(MAP_STRINGS.en.relLabel.METABOLIZED_BY).toBe('processed by');
   });
 
   it('writes every edge of a real cabinet as a sentence in each language', () => {

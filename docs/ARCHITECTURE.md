@@ -49,14 +49,14 @@ Counts come from `data/export/packs/{in,us}/stats.json` (current build). Both pa
 
 | | India pack (`data/medclash.rl`) | US pack (`data/medclash-us.rl`) |
 |---|---:|---:|
-| Nodes / relationships | **1,233 / 1,911** | **848 / 1,255** |
+| Nodes / relationships | **1,233 / 1,945** | **848 / 1,289** |
 | `Brand` | 1,026 | 641 |
 | `Ingredient`, `Enzyme`, `Food`, `DrugClass`, `Condition`, `Person` | 113, 6, 7, 55, 23, 3 | 113, 6, 7, 55, 23, 3 |
 | `CONTAINS {mg}` | 1,453 | 796 |
 | `TAKES` | 11 | 12 |
 | Brands containing paracetamol / acetaminophen | 77 | 63 |
 
-Shared edges (identical in both): `METABOLIZED_BY` 63, `INHIBITS` 18, `INDUCES` 8, `IN_CLASS` 110, `USED_FOR` 47, `INTERACTS_WITH` 187 (174 drug-drug and 13 food-drug), `SPACE_APART` 14.
+Shared edges (identical in both): `METABOLIZED_BY` 58, `INHIBITS` 18, `INDUCES` 8, `IN_CLASS` 110, `USED_FOR` 47, `INTERACTS_WITH` 226 (205 drug-drug and 21 food-drug), `SPACE_APART` 14.
 
 Schema: `CREATE GRAPH TYPE medclash_schema` (65 constraints) plus 4 uniqueness constraints = 69 constraints and 6 named indexes (`relate info --database ./data/medclash.rl`): `brand_ft` (fulltext), `brand_vec` (64-dim cosine vector), and four uniqueness-backed indexes.
 
@@ -81,7 +81,7 @@ flowchart LR
 - **Deterministic & inspectable:** `python data/build.py` rebuilds `data/medclash.rl`, `data/medclash-us.rl`, and `data/export/` deterministically from the versioned CSVs in `data/`.
 
 ### 2. Shared Query Set (`queries/*.cypher`) & Parity
-All 14 named Cypher 25 queries live in `queries/` and return structured rows including the path steps (`[{label, name}, {rel}, ...]`) and regulatory `source` citations (FDA/DailyMed, NIH, or EMA/UK EMC/CDSCO for non-US drugs):
+All 15 named Cypher 25 queries live in `queries/` and return structured rows including the path steps (`[{label, name}, {rel}, ...]`) and regulatory `source` citations (FDA/DailyMed, NIH, or EMA/UK EMC/CDSCO for non-US drugs):
 
 | Query | Relate Feature Used | Purpose |
 |---|---|---|

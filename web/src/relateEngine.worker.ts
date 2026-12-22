@@ -114,6 +114,10 @@ self.onmessage = async (event: MessageEvent<{ id: number; method: string; args?:
         await ensureSearchReady(db);
         result = db.searchBrands(args[0] as string, args[1] as number | undefined);
         break;
+      case 'findCloseBrands':
+        await ensureSearchReady(db);
+        result = db.findCloseBrands(args[0] as string, args[1] as number | undefined);
+        break;
       case 'listFoods':
         result = db.listFoods();
         break;

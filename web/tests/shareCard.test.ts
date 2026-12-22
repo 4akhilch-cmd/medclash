@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildShareCardModel } from '../src/shareCard';
+import { buildShareCardModel, renderShareCardToCanvas } from '../src/shareCard';
 import { STRINGS } from '../src/i18n';
-import type { BrandSummary, ClashItem, SaferSwapItem } from '../src/types';
+import type { BrandSummary, ClashItem } from '../src/types';
 
 const SAMPLE_BRANDS: BrandSummary[] = [
   {
@@ -49,20 +49,6 @@ const SAMPLE_CLASH: ClashItem = {
   params: { brands: ['ecosprin75', 'brufen400'] },
 };
 
-const SAMPLE_SWAP: SaferSwapItem = {
-  forBrand: 'Brufen 400',
-  forBrandKey: 'brufen400',
-  swapBrand: 'Dolo 650',
-  swapBrandKey: 'dolo650',
-  ingredient: 'Paracetamol',
-  drugClass: 'Analgesic',
-  condition: 'Pain & Fever',
-  reason: 'Zero clash paths found in our data.',
-  cypher: 'MATCH ...',
-  querySource: 'queries/safer_swap.cypher',
-  params: {},
-};
-
 describe('WhatsApp PNG Share Card model & Round 5 hero copy', () => {
   it('builds a clean summary model with household, clashes, paths, and medical disclaimer', () => {
     const model = buildShareCardModel({
@@ -71,7 +57,6 @@ describe('WhatsApp PNG Share Card model & Round 5 hero copy', () => {
       brands: SAMPLE_BRANDS,
       foods: [{ key: 'grapefruitjuice', name: 'Grapefruit juice' }],
       clashes: [SAMPLE_CLASH],
-      swaps: [SAMPLE_SWAP],
       lang: 'en',
     });
 
@@ -81,10 +66,9 @@ describe('WhatsApp PNG Share Card model & Round 5 hero copy', () => {
     expect(model.foodsLine).toBe('Grapefruit juice');
     expect(model.majorCount).toBe(1);
     expect(model.moderateCount).toBe(0);
-    expect(model.swapCount).toBe(1);
     expect(model.clashes).toHaveLength(1);
-    expect(model.clashes[0]!.pathText).toContain('Ecosprin 75');
-    expect(model.clashes[0]!.pathText).toContain('NSAID');
+    expect(model.clashes[0]!.detail).toContain('NSAID');
+    expect(model.clashes[0]!.detail).not.toContain('->');
     expect(model.disclaimer.toLowerCase()).toContain('information only, not medical advice');
     expect(model.disclaimer.toLowerCase()).not.toContain('safe');
     expect(model.filename).toBe('medclash-grandpa-summary.png');
@@ -105,7 +89,6 @@ describe('WhatsApp PNG Share Card model & Round 5 hero copy', () => {
         brands: SAMPLE_BRANDS,
         foods: [],
         clashes: [],
-        swaps: [],
         lang,
       });
       expect(model.footerBrand).not.toMatch(/100% in your browser|100% offline/i);
@@ -123,4 +106,33 @@ describe('WhatsApp PNG Share Card model & Round 5 hero copy', () => {
       }
     }
   );
+});
+
+describe('picture card drawing', () => {
+  it('never draws a corner larger than half its box, which once painted curves over the whole card', () => {
+    let start = { x: 0, y: 0 };
+    const tooBig: number[] = [];
+    const ctx = new Proxy({} as Record<string, unknown>, {
+      get: (_t, name) => {
+        if (name === 'measureText') return (text: string) => ({ width: text.length * 11 });
+        if (name === 'createLinearGradient') return () => ({ addColorStop: () => undefined });
+        if (name === 'moveTo') return (x: number, y: number) => { start = { x, y }; };
+        if (name === 'arcTo') {
+          return (x1: number, y1: number, _x2: number, y2: number, r: number) => {
+            const side = Math.max(Math.abs(x1 - start.x) + r, Math.abs(y2 - y1));
+            if (r > side / 2 + 1 || r > 60) tooBig.push(r);
+          };
+        }
+        return () => undefined;
+      },
+      set: () => true,
+    });
+    const canvas = { width: 0, height: 0, getContext: () => ctx } as unknown as HTMLCanvasElement;
+    const model = buildShareCardModel({
+      personName: 'Mom', dateStr: '23 Dec 2026', brands: SAMPLE_BRANDS, foods: [], clashes: [SAMPLE_CLASH], lang: 'en',
+    });
+    renderShareCardToCanvas(canvas, model);
+    expect(tooBig).toEqual([]);
+    expect(canvas.height).toBeGreaterThan(700);
+  });
 });

@@ -49,7 +49,7 @@ const EN: MapStrings = {
   relLabel: {
     CONTAINS: 'contains',
     IN_CLASS: 'is a type of',
-    METABOLIZED_BY: 'broken down by',
+    METABOLIZED_BY: 'processed by',
     INHIBITS: 'slows',
     INDUCES: 'speeds up',
     INTERACTS_WITH: 'clashes with',
@@ -59,7 +59,7 @@ const EN: MapStrings = {
   sentence: {
     CONTAINS: (a, b) => `${a} contains ${b}.`,
     IN_CLASS: (a, b) => `${a} is a type of ${b}.`,
-    METABOLIZED_BY: (a, b) => `${a} is broken down by ${b}.`,
+    METABOLIZED_BY: (a, b) => `${a} is processed by ${b}.`,
     INHIBITS: (a, b) => `${a} slows down ${b}.`,
     INDUCES: (a, b) => `${a} speeds up ${b}.`,
     INTERACTS_WITH: (a, b) => `${a} clashes with ${b}.`,
@@ -100,7 +100,7 @@ const HI: MapStrings = {
   relLabel: {
     CONTAINS: 'इसमें है',
     IN_CLASS: 'इस प्रकार की है',
-    METABOLIZED_BY: 'इससे टूटती है',
+    METABOLIZED_BY: 'इससे प्रोसेस होती है',
     INHIBITS: 'धीमा करता है',
     INDUCES: 'तेज़ करता है',
     INTERACTS_WITH: 'से टकराती है',
@@ -110,7 +110,7 @@ const HI: MapStrings = {
   sentence: {
     CONTAINS: (a, b) => `${a} में ${b} है।`,
     IN_CLASS: (a, b) => `${a}, ${b} प्रकार की है।`,
-    METABOLIZED_BY: (a, b) => `${a} शरीर में ${b} से टूटती है।`,
+    METABOLIZED_BY: (a, b) => `${a} शरीर में ${b} से प्रोसेस होती है।`,
     INHIBITS: (a, b) => `${a} ${b} को धीमा करता है।`,
     INDUCES: (a, b) => `${a} ${b} को तेज़ करता है।`,
     INTERACTS_WITH: (a, b) => `${a} और ${b} आपस में टकराते हैं।`,
@@ -151,7 +151,7 @@ const TE: MapStrings = {
   relLabel: {
     CONTAINS: 'ఇందులో ఉంది',
     IN_CLASS: 'ఈ రకం',
-    METABOLIZED_BY: 'దీనితో విచ్ఛిన్నం',
+    METABOLIZED_BY: 'దీనితో ప్రాసెస్',
     INHIBITS: 'నెమ్మదింపు',
     INDUCES: 'వేగవంతం',
     INTERACTS_WITH: 'తో ఘర్షణ',
@@ -161,7 +161,7 @@ const TE: MapStrings = {
   sentence: {
     CONTAINS: (a, b) => `${a} లో ${b} ఉంది.`,
     IN_CLASS: (a, b) => `${a} ఒక ${b} రకం.`,
-    METABOLIZED_BY: (a, b) => `${a} శరీరంలో ${b} ద్వారా విచ్ఛిన్నమవుతుంది.`,
+    METABOLIZED_BY: (a, b) => `${a} శరీరంలో ${b} ద్వారా ప్రాసెస్ అవుతుంది.`,
     INHIBITS: (a, b) => `${a} ${b} ను నెమ్మదింపజేస్తుంది.`,
     INDUCES: (a, b) => `${a} ${b} ను వేగవంతం చేస్తుంది.`,
     INTERACTS_WITH: (a, b) => `${a} మరియు ${b} ఒకదానితో ఒకటి ఘర్షణ పడతాయి.`,

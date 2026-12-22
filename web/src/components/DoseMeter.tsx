@@ -6,7 +6,11 @@ const mg = (n: number) => n.toLocaleString('en-US');
 
 function DoseBar({ s, fact }: { s: ClashCardStrings; fact: DailyDoseFact }) {
   const { fillPct, limitPct } = doseBar(fact);
-  const verdict = fact.isOver ? s.overLimit(mg(fact.overMg)) : s.withinLimit;
+  const verdict = fact.isOver
+    ? s.overLimit(mg(fact.overMg))
+    : fact.totalMg === fact.limitMg
+      ? s.atLimit
+      : s.withinLimit;
   return (
     <>
       <div

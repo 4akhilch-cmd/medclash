@@ -9,6 +9,7 @@ const HIGH_RISK_RULES: ReadonlyArray<[flag: string, label: string]> = [
   ['raas_diuretic', 'an ACE inhibitor or ARB together with a diuretic'],
   ['lithium', 'lithium'],
   ['methotrexate', 'methotrexate'],
+  ['digoxin', 'digoxin'],
 ];
 
 export interface SwapRefusal {
@@ -43,6 +44,7 @@ const REASON_I18N: Record<string, Record<SafetyLang, string>> = {
   },
   lithium: { en: 'lithium', hi: 'लिथियम', te: 'లిథియం' },
   methotrexate: { en: 'methotrexate', hi: 'मेथोट्रेक्सेट', te: 'మెథోట్రెక్సేట్' },
+  digoxin: { en: 'digoxin', hi: 'डिगॉक्सिन', te: 'డిగాక్సిన్' },
 };
 
 /** One line for display: "Ask a pharmacist ... (this cabinet contains Apixaban: an anticoagulant ...)." */

@@ -15,7 +15,7 @@ Different medicine brands often hide the same active ingredient or interact thro
 
 **Limits:** 0 false alarms on 6 blind clean controls (0/10 overall). Gemini beat our graph on the blind set because all 14 graph misses include a brand not yet in our catalogue; 11 of 31 blind clashes caught by AI + graph are *AI only, not verified*. Our own 40 cases were used while building the rules (not an independent score). The benchmark ran `gemini-3.1-flash-lite` once; the live app tries `gemini-3.5-flash-lite` first. Data has not been reviewed by a licensed pharmacist ([`eval/LLM-BASELINE.md`](eval/LLM-BASELINE.md)).
 
-![MedClash: US Tylenol + NyQuil, then India Dolo 650 + Sinarest, as Relate graph paths](docs/img/hero.gif)
+![MedClash: the Tylenol + NyQuil double dose, the AI second opinion, a three-medicine kidney warning and the daily schedule](docs/img/hero.gif)
 
 > **Information only, not medical advice. Check with your doctor or pharmacist.**
 
@@ -70,7 +70,7 @@ flowchart LR
     P["Person<br/>Mom, Grandpa"] -->|TAKES| B
 ```
 
-Every graph warning is a path through this graph. Curated interaction, enzyme and spacing edges link to their regulatory source (FDA/DailyMed, NIH, or EMA/UK EMC/CDSCO for non-US drugs); AI-only findings are labelled *AI only, not verified in our data*. Two country packs (India: 1,233 nodes, 1,911 relationships; US: 848 nodes, 1,255 relationships) share one ingredient/enzyme/interaction layer, and the browser app, CLI and caregiver agent share the named queries in `queries/`. The agent never writes free-form Cypher and never calls any medicine "safe": with no path, it says "no clash found in our data".
+Every graph warning is a path through this graph. Curated interaction, enzyme and spacing edges link to their regulatory source (FDA/DailyMed, NIH, or EMA/UK EMC/CDSCO for non-US drugs); AI-only findings are labelled *AI only, not verified in our data*. Two country packs (India: 1,233 nodes, 1,945 relationships; US: 848 nodes, 1,289 relationships) share one ingredient/enzyme/interaction layer, and the browser app, CLI and caregiver agent share the named queries in `queries/`. The agent never writes free-form Cypher and never calls any medicine "safe": with no path, it says "no clash found in our data".
 
 ## The graph engine (Relate by Neo4j)
 
@@ -80,7 +80,7 @@ Every graph warning is a path through this graph. Curated interaction, enzyme an
 |---|---|
 | Embedded single-file `.rl` store (knowledge + household memory) | [`data/medclash.rl`](data/medclash.rl) (India), [`data/medclash-us.rl`](data/medclash-us.rl) (US), built by [`data/build.py`](data/build.py) |
 | `@relate/relate-wasm` + OPFS in the browser (the graph runs on your device with no graph backend) | [`web/src/db.ts`](web/src/db.ts), [`web/src/opfsSync.ts`](web/src/opfsSync.ts), [`web/src/relateOpfs.worker.ts`](web/src/relateOpfs.worker.ts) |
-| Cypher 25 / GQL, 14 shared named queries | [`queries/*.cypher`](queries/) (GQL `INSERT` blocking tested in [`web/tests/playground.test.ts`](web/tests/playground.test.ts)) |
+| Cypher 25 / GQL, 15 shared named queries | [`queries/*.cypher`](queries/) (GQL `INSERT` blocking tested in [`web/tests/playground.test.ts`](web/tests/playground.test.ts)) |
 | `CREATE GRAPH TYPE` schema (65 schema + 4 unique = 69 constraints) | [`data/build.py`](data/build.py) (`medclash_schema`) |
 | `db.classify` read-only guard for the Cypher Playground | [`web/src/db.ts`](web/src/db.ts) |
 | `NOT EXISTS` swap suggestions (never called "safe") | [`queries/safer_swap.cypher`](queries/safer_swap.cypher) |
@@ -112,10 +112,10 @@ MedClash uses open data. Checking medicines and reading photos happen on your de
 ## Clinical scope, limitations, and biggest remaining gaps
 
 - **What it checks:** duplicate ingredients (with daily totals at household doses), two medicines from the same drug class, enzyme (CYP) paths, direct interactions, food interactions and dose spacing. It is not a diagnosis tool and does not judge whether a medicine is right for a person.
-- **Coverage (biggest remaining gap):** 1,026 Indian and 641 US brands mapped to 113 ingredients, with 187 interaction edges (174 drug-drug and 13 food-drug) and 14 spacing edges. All 14 blind-set graph misses involve brands not yet in our graph, and 17 of 113 ingredients remain uncovered ("not enough data"). A name that matches no brand, or matches several products, is reported as **not checked**, never as "no clash".
+- **Coverage (biggest remaining gap):** 1,026 Indian and 641 US brands mapped to 113 ingredients, with 226 interaction edges (205 drug-drug and 21 food-drug) and 14 spacing edges. All 14 blind-set graph misses involve brands not yet in our graph, and 17 of 113 ingredients remain uncovered ("not enough data"). A name that matches no brand, or matches several products, is reported as **not checked**, never as "no clash".
 - **No pharmacist review yet:** sources are FDA drug labels (DailyMed), FDA safety communications, NIH pages, and EMA/UK EMC/CDSCO for non-US drugs (see [`data/AUDIT.md`](data/AUDIT.md)), but the dataset has not yet been reviewed by a licensed pharmacist.
 - **Adult label doses only:** no children's dosing, no kidney or liver dose adjustment, no pregnancy or breastfeeding guidance, no allergies.
-- **High-risk cabinets get no swap suggestions:** with a blood thinner, an ACE inhibitor or ARB plus a diuretic, lithium or methotrexate, MedClash says "Ask a pharmacist before changing anything in this cabinet" ([`queries/high_risk_cabinet.cypher`](queries/high_risk_cabinet.cypher)).
+- **High-risk cabinets get no swap suggestions:** with a blood thinner, an ACE inhibitor or ARB plus a diuretic, lithium, methotrexate or digoxin, MedClash says "Ask a pharmacist before changing anything in this cabinet" ([`queries/high_risk_cabinet.cypher`](queries/high_risk_cabinet.cypher)).
 - **Real-world strip OCR:** on 38 real Wikimedia photos, curved/angled boxes and non-Latin packaging still produce 15/38 *Can't read* and 2/38 wrong suggestions in *Please confirm* (0 wrong auto-verifications; [`docs/OCR.md`](docs/OCR.md)).
 - **Demo households** (Mom, Dad, Grandpa) are synthetic, not real patients.
 - **Found an error?** Please [open an issue](https://github.com/4akhilch-cmd/medclash/issues) with the medicine names and the source you checked.

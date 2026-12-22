@@ -1,4 +1,5 @@
 // Displays one found medicine: Verified (with cropped ink) or Please confirm (top 3 tappable choices).
+import { ingredientsText } from '../strength';
 import { useState } from 'react';
 import { AlertTriangle, Check, CheckCircle2, Plus, RefreshCw } from 'lucide-react';
 import type { ScanStrings } from '../i18n/scan';
@@ -18,9 +19,7 @@ interface ScanMedicineCardProps {
 }
 
 function ingredientSummary(brand: BrandSummary): string {
-  return brand.ingredients
-    .map((ing) => (ing.mg ? `${ing.name} ${ing.mg} mg` : ing.name))
-    .join(' + ');
+  return ingredientsText(brand.ingredients);
 }
 
 function CroppedInk({ cropUrl, label }: { cropUrl?: string; label: string }) {

@@ -306,3 +306,17 @@ All edges below were extracted directly from openFDA/DailyMed labels verified at
 - **Doubtful / nuanced entry — `clavulanicacid` (31 brands: 25 IN, 6 US):** Co-formulated exclusively with `amoxycillin` (e.g., Augmentin). While the combo label header mentions oral anticoagulants, Section 7.2 explicitly attributes INR prolongation to amoxicillin and Section 7.3 states there are no concurrent allopurinol data for the combination. Left `clavulanicacid` without duplicate edges to avoid double-firing on Augmentin + Warfarin and over-attributing interactions to clavulanic acid.
 - **Doubtful / nuanced entry — `cefuroxime <-> calciumcarbonate` (2h spacing):** Section 7.1 specifies "at least 1 hour before or 2 hours after administration of short-acting antacids"; calcium carbonate (Tums/Shelcal) is a short-acting antacid, so 2h is conservative and label-grounded.
 - **Doubtful / nuanced entry — `trimethoprim + lisinopril/ramipril`:** FDA label cites 3 literature cases of hyperkalemia in elderly patients with trimethoprim-sulfamethoxazole + ACE inhibitors; kept as `moderate` with explicit elderly/potassium-monitoring wording.
+
+## 7. Pairs added after an outside review (23 Dec 2026)
+
+A second reviewer tried pairs by hand and found dangerous ones that returned "no clash in our data". Each was checked against the label text itself before it was added. None was chosen from the blind set, and the blind score did not change (26/40).
+
+- **Alcohol** with alprazolam, tramadol, oxycodone, hydrocodone, codeine (boxed warnings on breathing and sedation), glimepiride, pregabalin and amitriptyline.
+- **Ciprofloxacin and levofloxacin** with glimepiride and gliclazide (severe low blood sugar).
+- **Sertraline, escitalopram and fluoxetine** with aspirin, other painkillers of that type, warfarin and clopidogrel (bleeding); sertraline with tramadol (serotonin syndrome).
+- **Digoxin** with spironolactone. Digoxin cabinets no longer get swap ideas.
+- **Domperidone** with azithromycin, ciprofloxacin, levofloxacin, escitalopram and amiodarone (heart rhythm, UK MHRA advice); azithromycin with escitalopram.
+- **Removed as false alarms:** clopidogrel broken down by CYP1A2, and four acid reducers by CYP3A4. The acid reducer rows raised a major warning for omeprazole with clarithromycin, which are prescribed together.
+- **Suggested but not added:** metformin with common painkillers, and low-dose aspirin with furosemide. The labels we read do not name those pairs.
+
+`INTERACTS_WITH`: 187 to **226** (205 drug-drug, 21 food-drug). Relationships: India 1,911 to **1,945**, US 1,255 to **1,289**.

@@ -11,17 +11,18 @@ export function useAiCompare(
   setActiveTab: (tab: ResultsTab) => void
 ) {
   const [open, setOpen] = useState(false);
-  const { country, setActivePerson, setSelectedBrandKeys, setSelectedFoodKeys } = cabinet;
+  const { country, setActivePerson, setSelectedBrandKeys, setSelectedFoodKeys, setDosesByKey } = cabinet;
   const tryCase = useCallback(
     async (c: LlmCase) => {
       if (c.country !== country) await switchCountry(c.country);
       setActivePerson('Custom');
       setSelectedBrandKeys(c.brand_keys);
       setSelectedFoodKeys(c.food_keys);
+      setDosesByKey({});
       setActiveTab('checker');
       document.getElementById('main-content')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
-    [country, switchCountry, setActivePerson, setSelectedBrandKeys, setSelectedFoodKeys, setActiveTab]
+    [country, switchCountry, setActivePerson, setSelectedBrandKeys, setSelectedFoodKeys, setDosesByKey, setActiveTab]
   );
   return { open, setOpen, tryCase };
 }

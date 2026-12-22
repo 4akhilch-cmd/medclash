@@ -1,0 +1,124 @@
+/* Per-medicine dose disclosure and stepper inside cabinet chips */
+.brand-chip.has-dose-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3rem;
+}
+
+.chip-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.chip-dose-details {
+  border-top: 1px dashed rgba(100, 116, 139, 0.25);
+  padding-top: 0.25rem;
+}
+
+.chip-dose-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--teal-800);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.chip-dose-summary::-webkit-details-marker {
+  display: none;
+}
+
+.chip-dose-summary:hover {
+  text-decoration: underline;
+}
+
+.chip-dose-details[open] .chip-dose-chevron {
+  transform: rotate(180deg);
+}
+
+.dose-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+}
+
+.dose-stepper-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.dose-stepper-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.dose-step-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dose-step-btn:hover:not(:disabled) {
+  border-color: var(--teal-700);
+  color: var(--teal-800);
+}
+
+.dose-step-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dose-step-value {
+  min-width: 3.4rem;
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.dose-stepper-note {
+  margin: 0.25rem 0 0;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 767px) {
+  .brand-chip.has-dose-row {
+    width: 100%;
+    padding: 0.35rem 0.5rem 0.45rem 0.65rem;
+  }
+
+  .chip-dose-summary {
+    min-height: 44px;
+    padding: 0.35rem 0;
+    font-size: 0.82rem;
+  }
+
+  .dose-step-btn {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 1.1rem;
+  }
+}

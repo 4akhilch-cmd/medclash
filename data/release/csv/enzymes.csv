@@ -9,10 +9,6 @@ Ingredient,clarithromycin,METABOLIZED_BY,CYP3A4,major,,https://dailymed.nlm.nih.
 Ingredient,etoricoxib,METABOLIZED_BY,CYP3A4,major,,https://www.medicines.org.uk/emc/search?q=etoricoxib,EMA / MHRA / UK EMC SmPC
 Ingredient,montelukast,METABOLIZED_BY,CYP3A4,major,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=montelukast,FDA Drug Label (DailyMed)
 Ingredient,escitalopram,METABOLIZED_BY,CYP3A4,major,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=escitalopram,FDA Drug Label (DailyMed)
-Ingredient,omeprazole,METABOLIZED_BY,CYP3A4,minor,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=omeprazole,FDA Drug Label (DailyMed)
-Ingredient,esomeprazole,METABOLIZED_BY,CYP3A4,minor,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=esomeprazole,FDA Drug Label (DailyMed)
-Ingredient,pantoprazole,METABOLIZED_BY,CYP3A4,minor,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pantoprazole,FDA Drug Label (DailyMed)
-Ingredient,rabeprazole,METABOLIZED_BY,CYP3A4,minor,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rabeprazole,FDA Drug Label (DailyMed)
 Ingredient,sertraline,METABOLIZED_BY,CYP3A4,minor,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sertraline,FDA Drug Label (DailyMed)
 Ingredient,losartan,METABOLIZED_BY,CYP3A4,minor,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=losartan,FDA Drug Label (DailyMed)
 Ingredient,warfarin,METABOLIZED_BY,CYP3A4,minor,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=warfarin,FDA Drug Label (DailyMed)
@@ -45,7 +41,6 @@ Ingredient,fluoxetine,METABOLIZED_BY,CYP2D6,major,,https://dailymed.nlm.nih.gov/
 Ingredient,diphenhydramine,METABOLIZED_BY,CYP2D6,major,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diphenhydramine,FDA Drug Label (DailyMed)
 Ingredient,caffeine,METABOLIZED_BY,CYP1A2,major,,https://www.fda.gov/drugs/drug-interactions-labeling/drug-development-and-drug-interactions-table-substrates-inhibitors-and-inducers,FDA CYP Table (Regulatory)
 Ingredient,warfarin,METABOLIZED_BY,CYP1A2,minor,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=warfarin,FDA Drug Label (DailyMed)
-Ingredient,clopidogrel,METABOLIZED_BY,CYP1A2,minor,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=clopidogrel,FDA Drug Label (DailyMed)
 Ingredient,paracetamol,METABOLIZED_BY,CYP2E1,minor,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=acetaminophen,FDA Drug Label (DailyMed)
 Food,grapefruitjuice,INHIBITS,CYP3A4,,strong,https://www.fda.gov/consumers/consumer-updates/grapefruit-juice-and-some-drugs-dont-mix,FDA Drug Label (DailyMed)
 Food,stjohnswort,INDUCES,CYP3A4,,strong,https://www.fda.gov/drugs/drug-interactions-labeling/drug-development-and-drug-interactions-table-substrates-inhibitors-and-inducers,FDA CYP Table (Regulatory)

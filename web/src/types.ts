@@ -76,10 +76,19 @@ export interface TimetablePlacement {
   rules: TimetableRuleAttribution[];
   /** Doses a day entered for this person; null when nobody entered one. */
   dosesPerDay?: number | null;
+  /** Units swallowed at one time (2 for "2 caplets 3x daily"). */
+  unitsPerTime?: number;
   /** Strength per dose and adult daily limit of each ingredient, from the graph. */
   ingredientDoses?: IngredientDose[];
   /** True for the second and later doses of the same medicine on the day. */
   repeat?: boolean;
+}
+
+export interface UnplacedDose {
+  brandName: string;
+  count: number;
+  /** Set when the time is known (during the night) but has no slot; the amounts still count for the day. */
+  overnight?: { units: number; ingredientDoses: IngredientDose[] };
 }
 
 export interface IngredientDose {
@@ -105,7 +114,7 @@ export interface TimetableResult {
   slots: Record<TimetableSlotKey, TimetablePlacement[]>;
   conflicts: TimetableConflict[];
   /** Doses a day that do not fit the five daily slots at least 4 hours apart. */
-  unplacedDoses?: { brandName: string; count: number }[];
+  unplacedDoses?: UnplacedDose[];
   message?: string;
   cypher: string;
   querySource: string;
@@ -182,7 +191,7 @@ export interface FoodItem {
 export interface PersonItem {
   name: string;
   age: number | null;
-  brands: { key: string; name: string; dose?: string; since?: string }[];
+  brands: { key: string; name: string; dose?: string; dosesPerDay?: number | null; since?: string }[];
 }
 
 export type CountryCode = 'in' | 'us';

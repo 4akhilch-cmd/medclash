@@ -1,6 +1,7 @@
 // Adds the second and later doses of each medicine to a solved daily timetable.
 import type { TimeSlotDef } from './timetable';
-import type { TimetablePlacement, TimetableResult, TimetableSlotKey } from './types';
+import { doseTimes } from './doseTimes';
+import type { TimetablePlacement, TimetableSlotKey, UnplacedDose } from './types';
 
 /** Doses of one medicine are never shown closer together than this. */
 const MIN_REPEAT_GAP_HOURS = 4;
@@ -51,9 +52,9 @@ function mostEvenSlots(first: TimeSlotDef, options: readonly TimeSlotDef[], coun
  * Spreads every medicine's remaining doses over the day as evenly as the graph's spacing rules allow.
  * Returns the doses that could not be placed, so the page can say so instead of hiding them.
  */
-export function spreadDoses(input: SpreadInput): NonNullable<TimetableResult['unplacedDoses']> {
+export function spreadDoses(input: SpreadInput): UnplacedDose[] {
   const { slots, slotDefs, allowedSlots, minGapHours } = input;
-  const unplaced: NonNullable<TimetableResult['unplacedDoses']> = [];
+  const unplaced: UnplacedDose[] = [];
   const firstDoses = slotDefs.flatMap((slot) => slots[slot.key].map((placement) => ({ slot, placement })));
 
   const isFree = (brandKey: string, slot: TimeSlotDef): boolean =>
@@ -64,7 +65,8 @@ export function spreadDoses(input: SpreadInput): NonNullable<TimetableResult['un
     );
 
   for (const { slot: first, placement } of firstDoses) {
-    const wanted = Math.max(1, Math.round(placement.dosesPerDay ?? 1));
+    const { units, times: wanted, overnight } = doseTimes(placement.dose, placement.dosesPerDay ?? 1);
+    placement.unitsPerTime = units;
     const allowed = new Set(allowedSlots.get(placement.brandKey));
     const options = slotDefs.filter((s) => allowed.has(s.key) && isFree(placement.brandKey, s));
     let chosen: TimeSlotDef[] = [first];
@@ -73,6 +75,10 @@ export function spreadDoses(input: SpreadInput): NonNullable<TimetableResult['un
     }
     for (const slot of chosen) {
       if (slot.key !== first.key) slots[slot.key].push({ ...placement, repeat: true });
+    }
+    if (overnight > 0) {
+      const night = { units, ingredientDoses: placement.ingredientDoses ?? [] };
+      unplaced.push({ brandName: placement.brandName, count: overnight, overnight: night });
     }
     if (chosen.length < wanted) {
       unplaced.push({ brandName: placement.brandName, count: wanted - chosen.length });

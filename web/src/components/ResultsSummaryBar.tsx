@@ -7,6 +7,7 @@ interface ResultsSummaryBarProps {
   t: UiStrings;
   lang: Lang;
   booting?: boolean;
+  checking?: boolean;
   majorCount: number;
   moderateCount: number;
   swapCount: number;
@@ -27,9 +28,9 @@ function Metric({ count, label, tone }: { count: number; label: (n: number) => s
 
 export function ResultsSummaryBar(p: ResultsSummaryBarProps) {
   const { t, lang } = p;
-  if (p.booting) {
+  if (p.booting || p.checking) {
     return (
-      <div className="results-summary-bar" data-testid="summary-booting">
+      <div className="results-summary-bar" data-testid={p.booting ? 'summary-booting' : 'summary-checking'}>
         <span className="summary-boot-pill" role="status">
           <span className="boot-spinner" aria-hidden="true" />
           {BOOT_PROGRESS_STRINGS[lang].summaryChecking}

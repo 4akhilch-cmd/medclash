@@ -16,6 +16,7 @@ import { TourSection } from './components/TourSection';
 const AiVsGraphPanel = lazy(() =>
   import('./components/AiVsGraphPanel').then((m) => ({ default: m.AiVsGraphPanel }))
 );
+import { scoreText } from './llmBaseline';
 import { useAiCompare } from './hooks/useAiCompare';
 import { useCabinetChecks } from './hooks/useCabinetChecks';
 import { useCabinetState } from './hooks/useCabinetState';
@@ -49,7 +50,7 @@ export function App() {
     if (db) preloadHeavyUi();
   }, [db]);
 
-  const { switchCountry } = useCountryPack(db, cabinet);
+  const { switchCountry, switchingCountry } = useCountryPack(db, cabinet);
   const triggerSecondOpinion = useCallback(() => setTourAskNonce((n) => n + 1), []);
   const tour = useGuidedTour(switchCountry, setActiveTab, triggerSecondOpinion);
   const { applySwap, runSwapDemo } = useSwap(db, cabinet, setActiveTab, tour.onSwapApplied);
@@ -80,7 +81,7 @@ export function App() {
   return (
     <div className={`app-shell${judge.judgeMode ? '' : ' plain-view'}`}>
       <a href="#main-content" className="skip-link">
-        Skip to main content
+        {t.skipToMain}
       </a>
       <DisclaimerBanner t={t} />
       <AppHeader
@@ -101,6 +102,7 @@ export function App() {
         showDemoButton={!tour.tourOpen}
         onStartTour={tour.start}
         hasBenchmark={baseline !== null}
+        benchmarkScore={baseline?.suites.blind_v2?.hybrid ? scoreText(baseline.suites.blind_v2.hybrid) : undefined}
         compareOpen={aiCompare.open}
         onToggleCompare={() => aiCompare.setOpen((v) => !v)}
       />
@@ -137,6 +139,7 @@ export function App() {
           lang={lang}
           db={db}
           bootStage={bootStage}
+          switchingCountry={switchingCountry}
           cabinet={cabinet}
           activeTab={activeTab}
           showWhyGraph={showWhyGraph}
@@ -147,8 +150,8 @@ export function App() {
           onApplySwap={applySwap}
         />
       </main>
-      {activeTab === 'checker' && clashCount > 0 && <MobileClashJump t={t} clashCount={clashCount} />}
-      <AppFooter t={t} />
+      {activeTab === 'checker' && !switchingCountry && clashCount > 0 && <MobileClashJump t={t} clashCount={clashCount} />}
+      <AppFooter t={t} lang={lang} />
     </div>
   );
 }

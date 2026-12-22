@@ -9,10 +9,12 @@ import {
   SHARED_QUERIES,
 } from 'virtual:medclash-assets';
 import { FALLBACK_QUERIES } from './fallbackQueries';
+import { closestByName, isCloseName } from './closeName';
 import { solveTimetableFromRows, type TimetableQueryRow } from './timetable';
 import { normalizeBrandKey, trigramVector } from './trigram';
 import { normaliseQuery } from './nameNormalise';
 import { batchSeedStatements, splitBrandVectors } from './seedBatch';
+import { buildTripleRisk, type TripleRisk } from './tripleRisk';
 import { buildSwapRefusal, type SwapRefusal } from './clinicalSafety';
 import { KNOWN_INGREDIENTS_CYPHER, tagCoverage } from './coverageQuery';
 import type {
@@ -296,6 +298,12 @@ export class MedClashDb {
     };
   }
 
+  /** Search results that really resemble the typed name; empty when we do not have the medicine. */
+  public findCloseBrands(query: string, limit = 8): BrandSummary[] {
+    const close = this.searchBrands(query, limit).results.filter((b) => isCloseName(query, b));
+    return close.length > 0 ? close : closestByName(query, this.getAllBrands(), limit);
+  }
+
   public listFoods(): FoodItem[] {
     const res = this.run(`MATCH (f:Food) RETURN f.key AS key, f.name AS name ORDER BY f.name ASC`);
     return res.rows.map((r) => ({
@@ -353,6 +361,8 @@ export class MedClashDb {
           key: String(r.brand_key ?? r.key ?? ''),
           name: String(r.brand_name ?? r.brand ?? r.name ?? ''),
           dose: r.dose ? String(r.dose) : undefined,
+          dosesPerDay:
+            typeof r.doses_per_day === 'number' && r.doses_per_day > 0 ? r.doses_per_day : null,
           since: r.since ? String(r.since) : undefined,
         }));
       return { name, age, brands };
@@ -363,14 +373,14 @@ export class MedClashDb {
     brandKeys: string[],
     foodKeys: string[],
     person?: string
-  ): { clashes: ClashItem[]; swaps: SaferSwapItem[]; swapRefusal: SwapRefusal | null; elapsedMs: number } {
+  ): { clashes: ClashItem[]; swaps: SaferSwapItem[]; swapRefusal: SwapRefusal | null; triple: TripleRisk | null; elapsedMs: number } {
     const t0 = performance.now();
     const uniqueBrands = Array.from(new Set(brandKeys.filter(Boolean)));
     const uniqueFoods = Array.from(new Set(foodKeys.filter(Boolean)));
     const personParam = person && person.trim().toLowerCase() !== 'custom' ? person.trim() : '';
 
     if (uniqueBrands.length === 0) {
-      return { clashes: [], swaps: [], swapRefusal: null, elapsedMs: 0 };
+      return { clashes: [], swaps: [], swapRefusal: null, triple: null, elapsedMs: 0 };
     }
 
     const clashes: ClashItem[] = [];
@@ -830,15 +840,23 @@ export class MedClashDb {
       clashes,
       swaps: swaps.slice(0, 6),
       swapRefusal,
+      triple: this.tripleRisk(uniqueBrands),
       elapsedMs: Math.round((performance.now() - t0) * 10) / 10,
     };
   }
 
-  /** queries/high_risk_cabinet.cypher: a cabinet with a blood thinner, ACEi/ARB + diuretic, lithium or methotrexate gets no swaps. */
+  /** queries/high_risk_cabinet.cypher: a cabinet with a blood thinner, ACEi/ARB + diuretic, lithium, methotrexate or digoxin gets no swaps. */
   public swapRefusal(brandKeys: string[]): SwapRefusal | null {
     const { cypher } = this.getQuery('high_risk_cabinet');
     if (!cypher || brandKeys.length === 0) return null;
     return buildSwapRefusal(this.run(cypher, { brands: brandKeys }).rows[0]);
+  }
+
+  /** queries/triple_risk.cypher: painkiller + ACE inhibitor or ARB + diuretic, wherever they sit in the cabinet. */
+  public tripleRisk(brandKeys: string[]): TripleRisk | null {
+    const { cypher } = this.getQuery('triple_risk');
+    if (!cypher || brandKeys.length === 0) return null;
+    return buildTripleRisk(this.run(cypher, { brands: brandKeys }).rows);
   }
 
   public getNamedQueryPresets(): NamedQueryPreset[] {

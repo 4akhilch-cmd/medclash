@@ -1,6 +1,8 @@
-import { formatPathText } from './doctorSheet';
-import { localizeClash, STRINGS, type Lang } from './i18n';
-import type { BrandSummary, ClashItem, FoodItem, SaferSwapItem } from './types';
+import { localizeClash, localizePersonName, STRINGS, type Lang } from './i18n';
+import { SHARE_CARD_STRINGS, type ShareCardStrings } from './i18n/shareCard';
+import { TRIPLE_RISK_STRINGS } from './i18n/tripleRisk';
+import { tripleBrands, type TripleRisk } from './tripleRisk';
+import type { BrandSummary, ClashItem, FoodItem } from './types';
 
 export interface ShareCardInput {
   personName: string;
@@ -8,7 +10,7 @@ export interface ShareCardInput {
   brands: BrandSummary[];
   foods: FoodItem[];
   clashes: ClashItem[];
-  swaps: SaferSwapItem[];
+  triple?: TripleRisk | null;
   lang: Lang;
 }
 
@@ -16,8 +18,7 @@ export interface ShareCardClashRow {
   severity: 'major' | 'moderate';
   badge: string;
   title: string;
-  pathText: string;
-  source: string;
+  detail: string;
 }
 
 export interface ShareCardModel {
@@ -27,10 +28,9 @@ export interface ShareCardModel {
   foodsLine: string;
   majorCount: number;
   moderateCount: number;
-  swapCount: number;
   clashes: ShareCardClashRow[];
   extraClashCount: number;
-  swapHint: string | null;
+  labels: ShareCardStrings;
   noClashHeadline: string;
   disclaimer: string;
   footerBrand: string;
@@ -45,39 +45,40 @@ const FOOTER_BRAND: Record<Lang, string> = {
 
 const MAX_CLASHES_ON_CARD = 4;
 
+function tripleRow(triple: TripleRisk, lang: Lang): ShareCardClashRow {
+  const t = TRIPLE_RISK_STRINGS[lang];
+  return { severity: 'major', badge: t.badge, title: tripleBrands(triple).join(' + '), detail: t.body };
+}
+
 /**
  * Pure data builder for the WhatsApp PNG share card (unit-testable in Node/Vitest).
  */
 export function buildShareCardModel(input: ShareCardInput): ShareCardModel {
   const t = STRINGS[input.lang];
+  const labels = SHARE_CARD_STRINGS[input.lang];
   const majorCount = input.clashes.filter((c) => c.severity === 'major').length;
   const moderateCount = input.clashes.filter((c) => c.severity === 'moderate').length;
 
   const medicinesLine =
     input.brands.length > 0
       ? input.brands.map((b) => b.name).join(' · ')
-      : 'No medicines selected';
+      : labels.noMedicines;
 
   const foodsLine =
     input.foods.length > 0 ? input.foods.map((f) => f.name).join(', ') : '';
 
-  const shown = input.clashes.slice(0, MAX_CLASHES_ON_CARD).map((c) => {
+  const rows: ShareCardClashRow[] = input.triple ? [tripleRow(input.triple, input.lang)] : [];
+  const shown = input.clashes.slice(0, MAX_CLASHES_ON_CARD - rows.length).map((c) => {
     const loc = localizeClash(c, input.lang);
     return {
       severity: c.severity,
       badge: c.severity === 'major' ? t.majorClashBadge : t.moderateClashBadge,
       title: loc.title,
-      pathText: formatPathText(c.path),
-      source: c.source,
+      detail: loc.detail,
     };
   });
 
-  const extraClashCount = Math.max(0, input.clashes.length - MAX_CLASHES_ON_CARD);
-
-  const firstSwap = input.swaps[0];
-  const swapHint = firstSwap
-    ? `Verified swap candidate: ${firstSwap.forBrand} → ${firstSwap.swapBrand} (${firstSwap.ingredient})`
-    : null;
+  const extraClashCount = Math.max(0, input.clashes.length - shown.length);
 
   const safeSlug =
     input.personName
@@ -86,16 +87,15 @@ export function buildShareCardModel(input: ShareCardInput): ShareCardModel {
       .replace(/^-|-$/g, '') || 'cabinet';
 
   return {
-    personName: input.personName,
+    personName: localizePersonName(input.personName, input.lang),
     dateStr: input.dateStr,
     medicinesLine,
     foodsLine,
     majorCount,
     moderateCount,
-    swapCount: input.swaps.length,
-    clashes: shown,
+    clashes: [...rows, ...shown],
     extraClashCount,
-    swapHint,
+    labels,
     noClashHeadline: t.noClashTitle,
     disclaimer: `${t.disclaimerStrong} ${t.disclaimerRest}`,
     footerBrand: FOOTER_BRAND[input.lang],
@@ -132,7 +132,8 @@ function wrapText(
     lines.length = maxLines;
   }
   const lastIdx = lines.length - 1;
-  if (lastIdx >= 0 && ctx.measureText(lines[lastIdx]!).width > maxWidth) {
+  const cut = lines.join(' ').length < words.join(' ').length;
+  if (lastIdx >= 0 && (cut || ctx.measureText(lines[lastIdx]!).width > maxWidth)) {
     let trimmed = lines[lastIdx]!;
     while (trimmed.length > 4 && ctx.measureText(`${trimmed}…`).width > maxWidth) {
       trimmed = trimmed.slice(0, -1);
@@ -148,8 +149,10 @@ function drawRoundedRect(
   y: number,
   w: number,
   h: number,
-  r: number
+  radius: number
 ): void {
+  // A radius over half the height makes the curves swing across the whole card.
+  const r = Math.min(radius, w / 2, h / 2);
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -170,7 +173,6 @@ export function renderShareCardToCanvas(
   const pad = 52;
   const contentW = width - pad * 2;
   const fontSans = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
-  const fontMono = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
   // Pass 1: measure height
   canvas.width = width;
@@ -181,7 +183,7 @@ export function renderShareCardToCanvas(
   ctx.font = `500 24px ${fontSans}`;
   const medLines = wrapText(ctx, model.medicinesLine, contentW - 40, 3);
   const foodLines = model.foodsLine
-    ? wrapText(ctx, `Also has: ${model.foodsLine}`, contentW - 40, 2)
+    ? wrapText(ctx, `${model.labels.foods}: ${model.foodsLine}`, contentW - 40, 2)
     : [];
 
   let cursorY = 186; // after header
@@ -191,10 +193,10 @@ export function renderShareCardToCanvas(
   const clashLayouts = model.clashes.map((c) => {
     ctx.font = `700 24px ${fontSans}`;
     const titleLines = wrapText(ctx, c.title, contentW - 56, 2);
-    ctx.font = `500 18px ${fontMono}`;
-    const pathLines = wrapText(ctx, c.pathText, contentW - 64, 3);
-    const boxH = 56 + titleLines.length * 30 + pathLines.length * 25 + 34;
-    return { clash: c, titleLines, pathLines, boxH };
+    ctx.font = `500 20px ${fontSans}`;
+    const detailLines = wrapText(ctx, c.detail, contentW - 64, 3);
+    const boxH = 56 + titleLines.length * 30 + detailLines.length * 25 + 34;
+    return { clash: c, titleLines, detailLines, boxH };
   });
 
   if (clashLayouts.length === 0) {
@@ -206,10 +208,6 @@ export function renderShareCardToCanvas(
     if (model.extraClashCount > 0) {
       cursorY += 40;
     }
-  }
-
-  if (model.swapHint) {
-    cursorY += 74;
   }
 
   ctx.font = `500 20px ${fontSans}`;
@@ -243,7 +241,7 @@ export function renderShareCardToCanvas(
 
   ctx.fillStyle = '#ccfbf1';
   ctx.font = `500 22px ${fontSans}`;
-  ctx.fillText('Medicine Cabinet Clash Summary', pad + 28, 114);
+  ctx.fillText(model.labels.heading, pad + 28, 114);
 
   // Right side household + date
   ctx.textAlign = 'right';
@@ -270,7 +268,7 @@ export function renderShareCardToCanvas(
 
   ctx.fillStyle = '#0f766e';
   ctx.font = `700 18px ${fontSans}`;
-  ctx.fillText('MEDICINES IN CABINET', pad + 22, y + 34);
+  ctx.fillText(model.labels.medicines, pad + 22, y + 34);
 
   ctx.fillStyle = '#0f172a';
   ctx.font = `600 24px ${fontSans}`;
@@ -292,22 +290,17 @@ export function renderShareCardToCanvas(
   // Metric pills row
   const pills = [
     {
-      label: `${model.majorCount} Major`,
+      label: model.labels.major(model.majorCount),
       bg: model.majorCount > 0 ? '#ffe4e6' : '#e2e8f0',
       fg: model.majorCount > 0 ? '#be123c' : '#334155',
     },
     {
-      label: `${model.moderateCount} Moderate`,
+      label: model.labels.moderate(model.moderateCount),
       bg: model.moderateCount > 0 ? '#fef3c7' : '#e2e8f0',
       fg: model.moderateCount > 0 ? '#92400e' : '#334155',
     },
-    {
-      label: `${model.swapCount} Verified Swap${model.swapCount === 1 ? '' : 's'}`,
-      bg: model.swapCount > 0 ? '#d1fae5' : '#e2e8f0',
-      fg: model.swapCount > 0 ? '#065f46' : '#334155',
-    },
   ];
-  const pillW = Math.floor((contentW - 32) / 3);
+  const pillW = Math.floor((contentW - 16) / 2);
   pills.forEach((p, idx) => {
     const px = pad + idx * (pillW + 16);
     ctx.fillStyle = p.bg;
@@ -337,7 +330,7 @@ export function renderShareCardToCanvas(
 
     ctx.fillStyle = '#047857';
     ctx.font = `500 20px ${fontSans}`;
-    ctx.fillText('All 5 Relate multi-hop queries found no documented clash in this dataset.', pad + 26, y + 86);
+    ctx.fillText(model.labels.noClashNote, pad + 26, y + 86);
     y += 126;
   } else {
     for (const item of clashLayouts) {
@@ -355,12 +348,13 @@ export function renderShareCardToCanvas(
       ctx.fill();
 
       // Severity pill
+      const badge = item.clash.badge.toUpperCase();
+      ctx.font = `700 15px ${fontSans}`;
       ctx.fillStyle = isMajor ? '#ffe4e6' : '#fef3c7';
-      drawRoundedRect(ctx, pad + 26, y + 16, 170, 30, 999);
+      drawRoundedRect(ctx, pad + 26, y + 16, ctx.measureText(badge).width + 28, 30, 15);
       ctx.fill();
       ctx.fillStyle = isMajor ? '#be123c' : '#92400e';
-      ctx.font = `700 15px ${fontSans}`;
-      ctx.fillText(item.clash.badge.toUpperCase(), pad + 40, y + 36);
+      ctx.fillText(badge, pad + 40, y + 36);
 
       // Title
       ctx.fillStyle = '#0f172a';
@@ -369,9 +363,9 @@ export function renderShareCardToCanvas(
         ctx.fillText(line, pad + 26, y + 76 + i * 30);
       });
 
-      // Path pill box
+      // What the warning means
       const pathY = y + 58 + item.titleLines.length * 30 + 10;
-      const pathBoxH = item.pathLines.length * 25 + 16;
+      const pathBoxH = item.detailLines.length * 25 + 16;
       ctx.fillStyle = '#f8fafc';
       drawRoundedRect(ctx, pad + 26, pathY, contentW - 48, pathBoxH, 10);
       ctx.fill();
@@ -380,8 +374,8 @@ export function renderShareCardToCanvas(
       ctx.stroke();
 
       ctx.fillStyle = '#334155';
-      ctx.font = `500 18px ${fontMono}`;
-      item.pathLines.forEach((line, i) => {
+      ctx.font = `500 20px ${fontSans}`;
+      item.detailLines.forEach((line, i) => {
         ctx.fillText(line, pad + 38, pathY + 26 + i * 25);
       });
 
@@ -392,25 +386,12 @@ export function renderShareCardToCanvas(
       ctx.fillStyle = '#475569';
       ctx.font = `600 20px ${fontSans}`;
       ctx.fillText(
-        `+ ${model.extraClashCount} more clash${model.extraClashCount === 1 ? '' : 'es'} in full MedClash view`,
+        model.labels.more(model.extraClashCount),
         pad + 8,
         y + 22
       );
       y += 40;
     }
-  }
-
-  if (model.swapHint) {
-    ctx.fillStyle = '#ecfdf5';
-    drawRoundedRect(ctx, pad, y, contentW, 56, 14);
-    ctx.fill();
-    ctx.strokeStyle = '#6ee7b7';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.fillStyle = '#065f46';
-    ctx.font = `600 20px ${fontSans}`;
-    ctx.fillText(model.swapHint, pad + 20, y + 35);
-    y += 74;
   }
 
   // Disclaimer & footer banner
@@ -421,7 +402,7 @@ export function renderShareCardToCanvas(
 
   ctx.fillStyle = '#fbbf24';
   ctx.font = `700 17px ${fontSans}`;
-  ctx.fillText('MEDICAL DISCLAIMER', pad + 24, footerY + 32);
+  ctx.fillText(model.labels.disclaimer, pad + 24, footerY + 32);
 
   ctx.fillStyle = '#f8fafc';
   ctx.font = `500 20px ${fontSans}`;

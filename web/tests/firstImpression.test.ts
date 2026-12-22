@@ -91,7 +91,7 @@ describe('30-second sample case tour (UP2 item 4)', () => {
       expect(s.step4Short).toBeTruthy();
       expect(s.step4Desc.toLowerCase()).not.toMatch(/\bsafe\b/);
     }
-    expect(SAMPLE_TOUR_STRINGS.en.step3Title).toContain('Now the hardest case: one ingredient, hundreds of brands');
+    expect(SAMPLE_TOUR_STRINGS.en.step3Title).toContain('one ingredient behind many brand names');
     expect(SAMPLE_TOUR_STRINGS.en.step4Desc).toContain('Information only, not medical advice');
   });
 

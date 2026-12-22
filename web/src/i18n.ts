@@ -1,6 +1,6 @@
 import type { StripScannerStrings } from './components/StripScanner';
 import { parseDoseFact } from './doseFacts';
-import type { ClashItem, ClashType, PathNodeStep, SaferSwapItem, TimetableSlotKey } from './types';
+import type { ClashItem, ClashType, CountryCode, PathNodeStep, SaferSwapItem, TimetableSlotKey } from './types';
 
 export type Lang = 'en' | 'hi' | 'te';
 
@@ -40,6 +40,8 @@ export interface UiStrings {
   metricSwaps: (count: number) => string;
   engineReadyPill: (nodes: number) => string;
   smartSearchLabel: string;
+  smartSearchLabelUs: string;
+  skipToMain: string;
   checkedIn: (ms: number) => string;
   emptyStateTitle: string;
   emptyStateDesc: string;
@@ -81,6 +83,12 @@ export interface UiStrings {
   sheetQuestionsHeading: string;
   sheetNoClashes: string;
   sheetPathLabel: string;
+  sheetColBrand: string;
+  sheetColIngredients: string;
+  sheetColForm: string;
+  sheetColTime: string;
+  sheetColMedicines: string;
+  sheetColTimingNote: string;
   sheetDefaultQuestions: string[];
   heroHeadline: string;
   heroTagline: string;
@@ -164,7 +172,7 @@ function seconds(ms: number): string {
 
 export const STRINGS: Record<Lang, UiStrings> = {
   en: {
-    worksOffline: 'Works offline',
+    worksOffline: 'Graph works offline',
     settingsBtn: 'Settings',
     underTheHood: 'Under the hood',
     forDevelopers: 'For developers',
@@ -178,8 +186,10 @@ export const STRINGS: Record<Lang, UiStrings> = {
     householdTitle: 'Whose medicines?',
     sampleHouseholdNote: 'Sample households — Grandpa, Mom, and Dad are example data, not real people.',
     editCabinetToggle: (n) => `Medicines (${n}) — add, scan, or ask`,
-    engineReadyPill: (n) => `Works offline · ${n.toLocaleString('en-IN')}-node graph`,
+    engineReadyPill: (n) => `Graph works offline · ${n.toLocaleString('en-IN')}-node graph`,
     smartSearchLabel: 'Typos and Hindi or Telugu names are fine',
+    smartSearchLabelUs: 'Typos and spoken names are fine',
+    skipToMain: 'Skip to main content',
     customTab: 'Custom',
     searchLabel: 'Add a medicine by brand name',
     searchPlaceholder: 'Try Dolo 650 or Sinarest',
@@ -265,6 +275,12 @@ export const STRINGS: Record<Lang, UiStrings> = {
     sheetQuestionsHeading: 'Questions to Ask the Doctor / Pharmacist',
     sheetNoClashes: 'No clash found in our data for the listed medicines.',
     sheetPathLabel: 'Graph path',
+    sheetColBrand: 'Medicine',
+    sheetColIngredients: 'Active ingredients',
+    sheetColForm: 'Form',
+    sheetColTime: 'Time of day',
+    sheetColMedicines: 'Medicines',
+    sheetColTimingNote: 'Why this time',
     sheetDefaultQuestions: [
       'Are any of these medicines duplicating the same active ingredient or drug class?',
       'Should the timing, dose, or brand of any flagged medicine be adjusted?',
@@ -273,7 +289,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     heroHeadline: 'Catch the double dose hiding in your family\'s medicine cabinet.',
     heroTagline: 'Get an AI second opinion, then see what the medicine graph can prove.',
     heroProofScore: '37/40',
-    heroProofDetail: 'on our blind test with AI and graph together · AI alone 36 · graph alone 26',
+    heroProofDetail: 'AI + graph blind test (AI 36, graph 26) — only the graph shows the proof',
     demoUsLipitor: 'Lipitor 20 + Grapefruit juice',
     demoUsGrandpa: 'Load Grandpa\'s cabinet (Plavix + Prilosec)',
     demoUsMom: 'Load Mom\'s cold + pain relief (duplicate acetaminophen)',
@@ -366,7 +382,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
   },
 
   hi: {
-    worksOffline: 'ऑफ़लाइन चलता है',
+    worksOffline: 'ग्राफ़ ऑफ़लाइन चलता है',
     settingsBtn: 'सेटिंग',
     underTheHood: 'तकनीकी जानकारी',
     forDevelopers: 'डेवलपर के लिए',
@@ -380,8 +396,10 @@ export const STRINGS: Record<Lang, UiStrings> = {
     householdTitle: 'किसकी दवाइयाँ?',
     sampleHouseholdNote: 'नमूना परिवार — दादाजी, माँ और पापा उदाहरण डेटा हैं, असली लोग नहीं।',
     editCabinetToggle: (n) => `दवाइयाँ (${n}) — जोड़ें, स्कैन करें या पूछें`,
-    engineReadyPill: (n) => `ऑफ़लाइन चलता है · ${n.toLocaleString('en-IN')} नोड ग्राफ़`,
+    engineReadyPill: (n) => `ग्राफ़ ऑफ़लाइन चलता है · ${n.toLocaleString('en-IN')} नोड ग्राफ़`,
     smartSearchLabel: 'स्पेलिंग की गलती या हिंदी/तेलुगु नाम भी चलेंगे',
+    smartSearchLabelUs: 'स्पेलिंग की गलती या बोलकर नाम खोजना भी चलेगा',
+    skipToMain: 'मुख्य सामग्री पर जाएँ',
     customTab: 'कस्टम',
     searchLabel: 'ब्रांड नाम से दवा जोड़ें',
     searchPlaceholder: 'जैसे Dolo 650 या Sinarest',
@@ -467,6 +485,12 @@ export const STRINGS: Record<Lang, UiStrings> = {
     sheetQuestionsHeading: 'डॉक्टर / फार्मासिस्ट से पूछने के सवाल',
     sheetNoClashes: 'इस सूची के लिए हमारे डेटा में कोई टकराव नहीं मिला।',
     sheetPathLabel: 'ग्राफ़ पथ',
+    sheetColBrand: 'दवा',
+    sheetColIngredients: 'मुख्य घटक',
+    sheetColForm: 'रूप',
+    sheetColTime: 'समय',
+    sheetColMedicines: 'दवाइयाँ',
+    sheetColTimingNote: 'यह समय क्यों',
     sheetDefaultQuestions: [
       'क्या इनमें से कोई दो दवाएँ एक ही मुख्य घटक या दवा वर्ग की हैं?',
       'क्या किसी बताई गई दवा का समय, खुराक या ब्रांड बदलना चाहिए?',
@@ -475,7 +499,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     heroHeadline: 'अपने परिवार की दवा अलमारी में छिपी दोहरी खुराक पकड़ें।',
     heroTagline: 'AI की दूसरी राय लें, फिर देखें कि दवा-ग्राफ़ क्या साबित कर सकता है।',
     heroProofScore: '37/40',
-    heroProofDetail: 'हमारे ब्लाइंड टेस्ट में AI और ग्राफ़ साथ में · सिर्फ़ AI 36 · सिर्फ़ ग्राफ़ 26',
+    heroProofDetail: 'AI + ग्राफ़ ब्लाइंड टेस्ट (AI 36, ग्राफ़ 26) — सबूत सिर्फ़ ग्राफ़ दिखाता है',
     demoUsLipitor: 'Lipitor 20 + चकोतरा जूस (Grapefruit)',
     demoUsGrandpa: 'दादाजी की दवाइयाँ (Plavix + Prilosec)',
     demoUsMom: 'माँ की सर्दी + दर्द की दवा (दोहरा acetaminophen)',
@@ -568,7 +592,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
   },
 
   te: {
-    worksOffline: 'ఆఫ్‌లైన్‌లో పనిచేస్తుంది',
+    worksOffline: 'గ్రాఫ్ ఆఫ్‌లైన్‌లో పనిచేస్తుంది',
     settingsBtn: 'సెట్టింగ్‌లు',
     underTheHood: 'సాంకేతిక వివరాలు',
     forDevelopers: 'డెవలపర్ల కోసం',
@@ -582,8 +606,10 @@ export const STRINGS: Record<Lang, UiStrings> = {
     householdTitle: 'ఎవరి మందులు?',
     sampleHouseholdNote: 'నమూనా కుటుంబాలు — తాతయ్య, అమ్మ, నాన్న ఉదాహరణ డేటా మాత్రమే, నిజమైన వ్యక్తులు కారు.',
     editCabinetToggle: (n) => `మందులు (${n}) — జోడించండి, స్కాన్, అడగండి`,
-    engineReadyPill: (n) => `ఆఫ్‌లైన్‌లో పనిచేస్తుంది · ${n.toLocaleString('en-IN')} నోడ్ గ్రాఫ్`,
+    engineReadyPill: (n) => `గ్రాఫ్ ఆఫ్‌లైన్‌లో పనిచేస్తుంది · ${n.toLocaleString('en-IN')} నోడ్ గ్రాఫ్`,
     smartSearchLabel: 'స్పెల్లింగ్ తప్పులు, హిందీ/తెలుగు పేర్లు కూడా పనిచేస్తాయి',
+    smartSearchLabelUs: 'స్పెల్లింగ్ తప్పులు లేదా మాట్లాడి చెప్పిన పేర్లు కూడా పనిచేస్తాయి',
+    skipToMain: 'ప్రధాన అంశానికి వెళ్లండి',
     customTab: 'కస్టమ్',
     searchLabel: 'బ్రాండ్ పేరుతో మందు జోడించండి',
     searchPlaceholder: 'ఉదా: Dolo 650 లేదా Sinarest',
@@ -669,6 +695,12 @@ export const STRINGS: Record<Lang, UiStrings> = {
     sheetQuestionsHeading: 'డాక్టర్ / ఫార్మసిస్ట్‌ను అడగాల్సిన ప్రశ్నలు',
     sheetNoClashes: 'ఈ జాబితాకు మా డేటాలో ఎటువంటి ఘర్షణ కనబడలేదు.',
     sheetPathLabel: 'గ్రాఫ్ మార్గం',
+    sheetColBrand: 'మందు',
+    sheetColIngredients: 'ప్రధాన పదార్థాలు',
+    sheetColForm: 'రూపం',
+    sheetColTime: 'సమయం',
+    sheetColMedicines: 'మందులు',
+    sheetColTimingNote: 'ఈ సమయం ఎందుకు',
     sheetDefaultQuestions: [
       'ఈ మందుల్లో ఏవైనా ఒకే ప్రధాన పదార్థం లేదా ఒకే రకం మందులు రెండుసార్లు ఉన్నాయా?',
       'గుర్తించిన ఏదైనా మందు సమయం, మోతాదు లేదా బ్రాండ్ మార్చాలా?',
@@ -677,7 +709,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     heroHeadline: 'మీ కుటుంబ మందుల పెట్టెలో దాగిన డబుల్ డోస్‌ను పట్టుకోండి.',
     heroTagline: 'AI రెండో అభిప్రాయం తీసుకోండి, తర్వాత మందుల గ్రాఫ్ ఏది నిరూపించగలదో చూడండి.',
     heroProofScore: '37/40',
-    heroProofDetail: 'మా బ్లైండ్ టెస్ట్‌లో AI, గ్రాఫ్ కలిపి · AI మాత్రమే 36 · గ్రాఫ్ మాత్రమే 26',
+    heroProofDetail: 'AI + గ్రాఫ్ బ్లైండ్ టెస్ట్ (AI 36, గ్రాఫ్ 26) — ఆధారం గ్రాఫ్ మాత్రమే చూపుతుంది',
     demoUsLipitor: 'Lipitor 20 + గ్రేప్‌ఫ్రూట్ జ్యూస్',
     demoUsGrandpa: 'తాతయ్య మందులు (Plavix + Prilosec)',
     demoUsMom: 'అమ్మ జలుబు + నొప్పి మందులు (రెండుసార్లు acetaminophen)',
@@ -949,4 +981,27 @@ export function localizeSwapReason(swap: SaferSwapItem, lang: Lang): string {
     return `${swap.swapBrand} (${swap.ingredient}) ${swap.condition} के लिए इस्तेमाल होती है और हमारे डेटा में अलमारी की बाकी दवाइयों से कोई टकराव नहीं मिला।`;
   }
   return `${swap.swapBrand} (${swap.ingredient}) ను ${swap.condition} కోసం వాడతారు; మా డేటాలో మిగిలిన మందులతో ఏ ఘర్షణా కనబడలేదు.`;
+}
+
+const PERSON_LABELS: Record<Exclude<Lang, 'en'>, Record<string, string>> = {
+  hi: { Grandpa: 'दादाजी', Mom: 'माँ', Dad: 'पापा', Custom: 'कस्टम' },
+  te: { Grandpa: 'తాతయ్య', Mom: 'అమ్మ', Dad: 'నాన్న', Custom: 'కస్టమ్' },
+};
+
+/** Display-only household name in the active language (internal keys stay Grandpa / Mom / Dad / Custom). */
+export function localizePersonName(name: string, lang: Lang): string {
+  if (lang === 'en') return name === 'Custom' ? STRINGS.en.customTab : name;
+  return PERSON_LABELS[lang][name] ?? name;
+}
+
+const US_BREAKFAST_LABEL: Record<Lang, string> = {
+  en: 'Breakfast (08:30)',
+  hi: 'नाश्ता (08:30)',
+  te: 'అల్పాహారం (08:30)',
+};
+
+/** Slot label for the daily schedule; drops "Chai" in the US pack. */
+export function scheduleSlotLabel(slot: TimetableSlotKey, lang: Lang, country: CountryCode = 'in'): string {
+  if (country === 'us' && slot === 'breakfast') return US_BREAKFAST_LABEL[lang];
+  return STRINGS[lang].scheduleSlotLabels[slot];
 }

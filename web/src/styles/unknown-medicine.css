@@ -1,0 +1,28 @@
+.unknown-medicine {
+  margin-top: 0.6rem;
+  padding: 0.8rem 0.9rem;
+  border: 1.5px solid #fcd34d;
+  border-radius: 10px;
+  background: #fffbeb;
+  color: #1f2937;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.unknown-medicine p {
+  margin: 0 0 0.45rem;
+}
+
+.unknown-medicine .unknown-medicine-title {
+  font-weight: 700;
+}
+
+.unknown-medicine .unknown-medicine-note {
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+}
+
+.unknown-medicine .unknown-medicine-shared {
+  font-weight: 600;
+  color: #9f1239;
+}

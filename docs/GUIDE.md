@@ -107,9 +107,9 @@ relate skill install
 
 ## Where the data lives
 
-- **Committed Relate stores:** `data/medclash.rl` (India, 1,233 nodes, 1,911 relationships) and `data/medclash-us.rl` (US, 848 nodes, 1,255 relationships).
+- **Committed Relate stores:** `data/medclash.rl` (India, 1,233 nodes, 1,945 relationships) and `data/medclash-us.rl` (US, 848 nodes, 1,289 relationships).
 - **Browser WASM exports:** `data/export/medclash.cypher` (India, default) and `data/export/packs/{in,us}/` (`medclash.cypher` + `stats.json`).
-- **Shared Cypher query set:** `queries/*.cypher` (14 named queries shared by CLI, MCP/agent and browser).
+- **Shared Cypher query set:** `queries/*.cypher` (15 named queries shared by CLI, MCP/agent and browser).
 - **Rebuild deterministically from CSVs:** `python data/build.py`.
 
 ## Why a graph (and why pair it with AI)?
@@ -162,13 +162,13 @@ Full Relate feature matrix: **[`docs/RELATE.md`](RELATE.md)** · Architecture & 
 
 ### Browser App Screenshots (`@relate/relate-wasm`)
 
-| Household Clash Paths (Grandpa) | Show Cypher Proof |
+| Three medicines together (kidney warning) | Every pair, including what could not be checked |
 |---|---|
-| ![Grandpa clashes](img/web-grandpa-clashes.png) | ![Show Cypher](img/web-show-cypher.png) |
+| ![Kidney warning](img/gallery/03-kidney-warning.png) | ![Pair grid](img/gallery/06-every-pair.png) |
 
-| Zero-Clash Swaps (`NOT EXISTS`) | Interactive Graph Explorer |
+| Daily schedule with running total | Medicine map |
 |---|---|
-| ![Safer swaps](img/web-safer-swaps.png) | ![Graph explorer](img/web-graph-explorer.png) |
+| ![Daily schedule](img/gallery/04-daily-schedule.png) | ![Medicine map](img/gallery/05-medicine-map.png) |
 
 ## Data sources and licences
 

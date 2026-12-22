@@ -1744,11 +1744,16 @@ pre {
   color: var(--text-secondary);
 }
 
-.sheet-clash-path code {
-  font-size: 0.76rem;
+.sheet-clash-path code,
+.sheet-clash-path-text {
+  font-size: 0.78rem;
   background: rgba(255, 255, 255, 0.8);
   padding: 0.1rem 0.35rem;
   border-radius: 4px;
+}
+
+.print-only-url {
+  display: none;
 }
 
 .sheet-clash-source {
@@ -1837,6 +1842,13 @@ pre {
 
   .sheet-page {
     padding: 0 !important;
+  }
+
+  .print-only-url {
+    display: inline;
+    word-break: break-all;
+    font-size: 0.72rem;
+    color: #334155;
   }
 
   .sheet-section,
@@ -2637,6 +2649,11 @@ summary:focus-visible,
   .tour-body-row {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  /* In a column the 320px basis would become an empty 320px tall gap. */
+  .tour-copy {
+    flex: none;
   }
 
   .tour-cta-btn {
@@ -4636,5 +4653,48 @@ button.hero-proof {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+.ask-already {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.ask-not-checked {
+  margin: 0.4rem 0;
+  padding: 0.5rem 0.7rem;
+  border: 1px dashed var(--text-secondary);
+  border-radius: 8px;
+}
+
+/* The sample case stays in view while the page scrolls to each part it talks about. */
+.tour-container {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 40;
+}
+
+html:has(.guided-tour-card) {
+  scroll-padding-top: 11rem;
+}
+
+@media (max-width: 767px) {
+  .guided-tour-card {
+    padding: 0.6rem 0.8rem;
+    gap: 0.4rem;
+  }
+
+  .guided-tour-card .tour-stepper {
+    display: none;
+  }
+
+  html:has(.guided-tour-card) {
+    scroll-padding-top: 17rem;
+  }
+
+  .app-shell:has(.guided-tour-card) .mobile-clash-bar {
+    display: none;
   }
 }

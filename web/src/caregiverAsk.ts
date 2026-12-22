@@ -1,6 +1,8 @@
 import { swapRefusalText, type SwapRefusal } from './clinicalSafety';
 import { formatPathText } from './doctorSheet';
+import { buildPairMatrix } from './pairMatrix';
 import { normalizeBrandKey } from './trigram';
+import type { TripleRisk } from './tripleRisk';
 import type { BrandSummary, ClashItem, FoodItem, PersonItem, SaferSwapItem } from './types';
 
 export interface CaregiverDbLike {
@@ -11,7 +13,8 @@ export interface CaregiverDbLike {
     brandKeys: string[],
     foodKeys: string[],
     person?: string
-  ): { clashes: ClashItem[]; swaps: SaferSwapItem[]; swapRefusal?: SwapRefusal | null; elapsedMs: number };
+  ): { clashes: ClashItem[]; swaps: SaferSwapItem[]; swapRefusal?: SwapRefusal | null; triple?: TripleRisk | null; elapsedMs: number };
+  getBrandsByKeys(keys: string[]): BrandSummary[];
   recordPersonTakes(
     personName: string,
     brandKey: string,
@@ -35,8 +38,18 @@ export interface CaregiverAnswer {
     pathText: string;
     source: string;
     detail: string;
+    /** False when the warning was already in the cabinet and is not about what was asked. */
+    aboutQuestion?: boolean;
   }[];
+  /** Names in the question that are not in our data, so nothing was checked for them. */
+  notChecked?: string[];
+  /** Pairs with a medicine from the question that our data cannot settle. */
+  pairGaps?: string[];
+  /** The question mentions something this check does not look at, such as pregnancy or a child. */
+  outsideScope?: boolean;
   swaps: { forBrand: string; swapBrand: string; ingredient: string; condition: string }[];
+  /** Painkiller + blood pressure medicine + water pill in the checked list. */
+  triple?: TripleRisk | null;
   /** Set instead of swaps for a high-risk cabinet (queries/high_risk_cabinet.cypher). */
   swapRefusal?: string;
   elapsedMs: number;
@@ -194,6 +207,57 @@ function extractPhrases(question: string, person: string | null, foods: FoodItem
   return out;
 }
 
+/** Pregnancy, age, allergies, illness and dose size: none of these are part of the pair check. */
+const OUTSIDE_SCOPE_RE =
+  /\b(pregnan\w*|breast\s?feed\w*|nursing|baby|infant|toddler|child|children|kids?|years?[\s-]old|allerg\w*|asthma|kidney|liver|ulcer|surgery|alcohol|overdose|how (?:much|many)|double|extra dose)\b/i;
+
+const count = (n: number) => `${n} ${n === 1 ? 'warning' : 'warnings'}`;
+
+/** Names in the question that matched nothing, minus fragments of names that did match. */
+function namesNotChecked(unresolved: string[], resolved: BrandSummary[]): string[] {
+  const known = resolved.map((b) => b.name.toLowerCase());
+  return unresolved.filter((phrase) => {
+    const words = phrase.toLowerCase().split(' ');
+    return !words.some((w) => w.length >= 3 && known.some((name) => name.split(' ').includes(w)));
+  });
+}
+
+interface AskedSplit {
+  readonly asked: string;
+  readonly about: ClashItem[];
+  readonly already: ClashItem[];
+}
+
+/** Separates warnings about the asked medicine or food from ones the cabinet already had. */
+function splitByQuestion(clashes: ClashItem[], brands: BrandSummary[], foods: FoodItem[]): AskedSplit {
+  const keys = new Set(brands.map((b) => b.key));
+  const foodNames = foods.map((f) => f.name);
+  const isAbout = (c: ClashItem) =>
+    c.brandKeys.some((k) => keys.has(k)) || foodNames.some((f) => c.title.includes(f) || c.brands.includes(f));
+  return {
+    asked: [...brands.map((b) => b.name), ...foodNames].join(' + '),
+    about: clashes.filter(isAbout),
+    already: clashes.filter((c) => !isAbout(c)),
+  };
+}
+
+/** Pairs of an asked medicine with another one where data is missing and no clash was found. */
+function gapsForQuestion(brands: BrandSummary[], clashes: ClashItem[], asked: BrandSummary[]): string[] {
+  const keys = new Set(asked.map((b) => b.key));
+  return buildPairMatrix(brands, clashes, null)
+    .pairs.filter((p) => p.state === 'limited' && (keys.has(p.a.key) || keys.has(p.b.key)))
+    .map((p) => `${p.a.name} + ${p.b.name} (${p.unknown.join(', ')})`);
+}
+
+function clashHeadline({ asked, about, already }: AskedSplit): string {
+  if (!asked) return `Clash found — ${count(already.length)} in our data.`;
+  if (about.length === 0) {
+    return `${asked}: no clash found in our data. But this cabinet already has ${count(already.length)}.`;
+  }
+  const rest = already.length > 0 ? ` This cabinet also had ${count(already.length)} already.` : '';
+  return `Clash found — ${count(about.length)} about ${asked}.${rest}`;
+}
+
 /**
  * Deterministic in-browser Caregiver Assistant running over the exact same
  * Relate WASM named queries as `agent/ask.py` (zero API keys, zero hallucinations).
@@ -217,7 +281,7 @@ export function askCaregiverInBrowser(question: string, db: CaregiverDbLike): Ca
       return {
         intent: 'not_found',
         verdict: 'NOT_FOUND',
-        headline: `I found no path for '${rawBrand}' in my data, so nothing was recorded.`,
+        headline: `'${rawBrand}' is not in our data, so nothing was recorded or checked. Ask a pharmacist.`,
         person: matchedPerson,
         brandsChecked: [],
         foodsChecked: [],
@@ -260,6 +324,7 @@ export function askCaregiverInBrowser(question: string, db: CaregiverDbLike): Ca
         ingredient: s.ingredient,
         condition: s.condition,
       })),
+      triple: check.triple,
       swapRefusal: refusalNote(check),
       elapsedMs: check.elapsedMs,
       disclaimer: DISCLAIMER,
@@ -288,7 +353,7 @@ export function askCaregiverInBrowser(question: string, db: CaregiverDbLike): Ca
     return {
       intent: 'not_found',
       verdict: 'NOT_FOUND',
-      headline: `I found no path for '${unresolved.join(', ')}' in my data.`,
+      headline: `'${unresolved.join(', ')}' is not in our data, so it was not checked. Ask a pharmacist.`,
       person: personObj?.name,
       brandsChecked: [],
       foodsChecked: [],
@@ -305,7 +370,7 @@ export function askCaregiverInBrowser(question: string, db: CaregiverDbLike): Ca
     return {
       intent: 'not_found',
       verdict: 'NOT_FOUND',
-      headline: 'I found no path for that in my data (no recognized household member or medicine brand).',
+      headline: 'I could not find a family member or medicine from our data in that question, so nothing was checked.',
       brandsChecked: [],
       foodsChecked: [],
       clashes: [],
@@ -321,13 +386,17 @@ export function askCaregiverInBrowser(question: string, db: CaregiverDbLike): Ca
     personObj?.name
   );
 
+  const split = splitByQuestion(check.clashes, resolvedBrands, matchedFoods);
+  const pairGaps = gapsForQuestion(db.getBrandsByKeys(allBrandKeys), check.clashes, resolvedBrands);
+  const notChecked = namesNotChecked(unresolved, resolvedBrands);
+
   const warning = unknownPerson
     ? `No household cabinet found for '${unknownPerson}' — checking only the named medicine(s).`
     : undefined;
 
   const baseHeadline =
     check.clashes.length > 0
-      ? `Clash found — ${check.clashes.length} ${check.clashes.length === 1 ? 'warning' : 'warnings'} in our data.`
+      ? clashHeadline(split)
       : check.swapRefusal
         ? `No clash found in our data, but this cabinet has high-risk medicines — ask a pharmacist.`
         : `No clash found in our data across ${allBrandKeys.length} ${allBrandKeys.length === 1 ? 'medicine' : 'medicines'}.`;
@@ -340,12 +409,16 @@ export function askCaregiverInBrowser(question: string, db: CaregiverDbLike): Ca
     person: personObj?.name,
     brandsChecked: resolvedBrands.map((b) => b.name),
     foodsChecked: matchedFoods.map((f) => f.name),
-    clashes: check.clashes.map((c) => ({
+    notChecked,
+    pairGaps,
+    outsideScope: OUTSIDE_SCOPE_RE.test(q),
+    clashes: [...split.about, ...split.already].map((c) => ({
       title: c.title,
       severity: c.severity,
       pathText: formatPathText(c.path),
       source: c.source,
       detail: c.detail,
+      aboutQuestion: !split.asked || split.about.includes(c),
     })),
     swaps: check.swaps.slice(0, 3).map((s) => ({
       forBrand: s.forBrand,
@@ -353,6 +426,7 @@ export function askCaregiverInBrowser(question: string, db: CaregiverDbLike): Ca
       ingredient: s.ingredient,
       condition: s.condition,
     })),
+    triple: check.triple,
     swapRefusal: refusalNote(check),
     elapsedMs: check.elapsedMs,
     disclaimer: DISCLAIMER,

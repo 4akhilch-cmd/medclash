@@ -10,6 +10,8 @@ export interface DayScheduleStrings {
   nextDose: string;
   unplaced: (brand: string, count: number) => string;
   noDoses: string;
+  overnight: string;
+  overnightDose: (brand: string, units: number) => string;
 }
 
 export const DAY_SCHEDULE_STRINGS: Record<Lang, DayScheduleStrings> = {
@@ -25,6 +27,8 @@ export const DAY_SCHEDULE_STRINGS: Record<Lang, DayScheduleStrings> = {
     unplaced: (brand, n) =>
       `${brand}: ${n} more ${n === 1 ? 'dose' : 'doses'} a day not shown, because no time here keeps the gaps our data asks for. Ask a pharmacist when to take it.`,
     noDoses: 'Each medicine is shown once, because no doses were entered. Follow your prescription for how often to take it.',
+    overnight: 'Overnight',
+    overnightDose: (brand, n) => `${brand}: ${n} more during the night, counted in the day total.`,
   },
   hi: {
     overTitle: (ing, slot) => `${ing} बड़ों की सीमा से ज़्यादा हो जाती है, समय: ${slot}`,
@@ -38,6 +42,8 @@ export const DAY_SCHEDULE_STRINGS: Record<Lang, DayScheduleStrings> = {
     unplaced: (brand, n) =>
       `${brand}: रोज़ की ${n} और खुराक यहाँ नहीं दिखाई गई, क्योंकि कोई समय ज़रूरी अंतर नहीं रखता। कब लेनी है, फार्मासिस्ट से पूछें।`,
     noDoses: 'हर दवा एक ही बार दिखाई गई है, क्योंकि खुराक दर्ज नहीं है। कितनी बार लेनी है, इसके लिए डॉक्टर का पर्चा देखें।',
+    overnight: 'रात में',
+    overnightDose: (brand, n) => `${brand}: रात में ${n} और, दिन के कुल में गिनी गई है।`,
   },
   te: {
     overTitle: (ing, slot) => `${ing} పెద్దల పరిమితిని దాటే సమయం: ${slot}`,
@@ -51,5 +57,54 @@ export const DAY_SCHEDULE_STRINGS: Record<Lang, DayScheduleStrings> = {
     unplaced: (brand, n) =>
       `${brand}: రోజుకు మరో ${n} మోతాదు ఇక్కడ చూపలేదు, ఎందుకంటే ఏ సమయమూ అవసరమైన వ్యవధిని ఇవ్వడం లేదు. ఎప్పుడు తీసుకోవాలో ఫార్మసిస్ట్‌ను అడగండి.`,
     noDoses: 'మోతాదులు నమోదు చేయలేదు కాబట్టి ప్రతి మందును ఒక్కసారే చూపాం. ఎన్నిసార్లు తీసుకోవాలో డాక్టర్ రాసిన చీటీ చూడండి.',
+    overnight: 'రాత్రి మధ్యలో',
+    overnightDose: (brand, n) => `${brand}: రాత్రి మరో ${n}, రోజు మొత్తంలో లెక్కించాం.`,
   },
 };
+
+const SAMPLE_DOSE_LABELS: Record<Exclude<Lang, 'en'>, Record<string, string>> = {
+  hi: {
+    '1 tab after lunch': 'दोपहर के खाने के बाद 1 गोली',
+    '1 tab morning': 'सुबह 1 गोली',
+    '1 tab twice daily': 'दिन में 2 बार 1 गोली',
+    '1 tab twice daily for joint pain': 'जोड़ों के दर्द के लिए दिन में 2 बार 1 गोली',
+    '1 tab 4 times daily for fever': 'बुखार के लिए दिन में 4 बार 1 गोली',
+    '1 tab 3 times daily for cold': 'सर्दी के लिए दिन में 3 बार 1 गोली',
+    '1 tab before breakfast': 'नाश्ते से पहले 1 गोली',
+    '1 tab at night': 'रात में 1 गोली',
+    '1 cap before breakfast': 'नाश्ते से पहले 1 कैप्सूल',
+    '1 tab at bedtime': 'सोने से पहले 1 गोली',
+    '1 tab after breakfast': 'नाश्ते के बाद 1 गोली',
+    '2 caplets 3x daily (label max)': 'दिन में 3 बार 2 कैप्लेट (लेबल की अधिकतम मात्रा)',
+    '2 caplets at bedtime + 2 overnight': 'सोने से पहले 2 कैप्लेट + रात में 2',
+    '1 tab empty stomach': 'खाली पेट 1 गोली',
+    'as needed for knee pain': 'घुटने के दर्द के लिए ज़रूरत पड़ने पर',
+    '1 tab for fever': 'बुखार के लिए 1 गोली',
+    '1 tab for cold': 'सर्दी के लिए 1 गोली',
+  },
+  te: {
+    '1 tab after lunch': 'మధ్యాహ్న భోజనం తర్వాత 1 టాబ్లెట్',
+    '1 tab morning': 'ఉదయం 1 టాబ్లెట్',
+    '1 tab twice daily': 'రోజుకు 2 సార్లు 1 టాబ్లెట్',
+    '1 tab twice daily for joint pain': 'కీళ్ల నొప్పికి రోజుకు 2 సార్లు 1 టాబ్లెట్',
+    '1 tab 4 times daily for fever': 'జ్వరానికి రోజుకు 4 సార్లు 1 టాబ్లెట్',
+    '1 tab 3 times daily for cold': 'జలుబుకు రోజుకు 3 సార్లు 1 టాబ్లెట్',
+    '1 tab before breakfast': 'అల్పాహారానికి ముందు 1 టాబ్లెట్',
+    '1 tab at night': 'రాత్రి 1 టాబ్లెట్',
+    '1 cap before breakfast': 'అల్పాహారానికి ముందు 1 క్యాప్సూల్',
+    '1 tab at bedtime': 'పడుకునే ముందు 1 టాబ్లెట్',
+    '1 tab after breakfast': 'అల్పాహారం తర్వాత 1 టాబ్లెట్',
+    '2 caplets 3x daily (label max)': 'రోజుకు 3 సార్లు 2 క్యాప్లెట్లు (లేబుల్ గరిష్ట పరిమితి)',
+    '2 caplets at bedtime + 2 overnight': 'పడుకునే ముందు 2 క్యాప్లెట్లు + రాత్రి 2',
+    '1 tab empty stomach': 'ఖాళీ కడుపుతో 1 టాబ్లెట్',
+    'as needed for knee pain': 'మోకాలి నొప్పికి అవసరమైనప్పుడు',
+    '1 tab for fever': 'జ్వరానికి 1 టాబ్లెట్',
+    '1 tab for cold': 'జలుబుకు 1 టాబ్లెట్',
+  },
+};
+
+/** Display-only localization for sample household dose texts; unknown/custom texts pass through unchanged. */
+export function localizeSampleDose(dose: string, lang: Lang): string {
+  if (lang === 'en') return dose;
+  return SAMPLE_DOSE_LABELS[lang][dose.trim()] ?? dose;
+}

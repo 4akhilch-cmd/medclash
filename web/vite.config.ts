@@ -69,6 +69,7 @@ function medclashAssetsPlugin(): Plugin {
     'direct_interaction',
     'blocked_escape',
     'high_risk_cabinet',
+    'triple_risk',
     'food_interaction',
     'spacing',
     'timetable',
@@ -109,6 +110,14 @@ function medclashAssetsPlugin(): Plugin {
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
+        if (req.url === '/llm-baseline.json') {
+          const evalBaseline = path.join(repoRoot, 'eval', 'llm_baseline.json');
+          if (fs.existsSync(evalBaseline)) {
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.end(fs.readFileSync(evalBaseline, 'utf-8'));
+            return;
+          }
+        }
         const m = /^\/packs\/(in|us)-(seed|vec)\.txt$/.exec(req.url ?? '');
         if (!m) return next();
         const packs = cachedPacks ?? loadAll().packs;
@@ -121,6 +130,10 @@ function medclashAssetsPlugin(): Plugin {
       if (isVitest) return;
       const distDir = path.join(__dirname, 'dist');
       if (!fs.existsSync(distDir)) return;
+      const evalBaseline = path.join(repoRoot, 'eval', 'llm_baseline.json');
+      if (fs.existsSync(evalBaseline)) {
+        fs.copyFileSync(evalBaseline, path.join(distDir, 'llm-baseline.json'));
+      }
       const packs = cachedPacks ?? loadAll().packs;
       const packsDir = path.join(distDir, 'packs');
       fs.mkdirSync(packsDir, { recursive: true });

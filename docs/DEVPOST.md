@@ -25,7 +25,7 @@ MedClash turns a family's medicine box into a property graph on **Relate by Neo4
 2. **Grounded caregiver assistant (`agent/ask.py`) + Relate MCP.** Runs locally with zero keys by default; calls only named queries, refuses to guess on unknown brands, quotes the exact path and regulatory source, and records household updates (`"Mom started Crocin Cold & Flu"`) as ACID `TAKES` edges.
 3. **Python CLI and Neo4j bridge.** `python -m medclash [--country us] household Mom`, `spacing`, `timetable`, `--toon` output, `relate serve` over HTTP/Bolt/MCP, and push/pull to Neo4j (`docs/NEO4J.md`, `docs/NEO4J-LIVE.md`).
 
-Data (current build): **India** 1,233 nodes / 1,911 relationships (1,026 brands); **United States** 848 nodes / 1,255 relationships (641 brands); both share 113 ingredients, 6 enzymes, 7 foods, 55 drug classes, 23 conditions, 187 `INTERACTS_WITH` edges and 14 `SPACE_APART` edges.
+Data (current build): **India** 1,233 nodes / 1,945 relationships (1,026 brands); **United States** 848 nodes / 1,289 relationships (641 brands); both share 113 ingredients, 6 enzymes, 7 foods, 55 drug classes, 23 conditions, 187 `INTERACTS_WITH` edges and 14 `SPACE_APART` edges.
 
 ---
 
@@ -37,7 +37,7 @@ First built for the Relate by Neo4j hackathon (first commit 9 Dec 2026) and exte
 |---|---|
 | Embedded single-file `.rl` store (knowledge + household memory) | `data/medclash.rl`, `data/medclash-us.rl`, `data/build.py` |
 | `@relate/relate-wasm` + OPFS Web Worker | `web/src/db.ts`, `web/src/opfsSync.ts`, `web/src/relateOpfs.worker.ts` |
-| Cypher 25 / GQL, 14 shared named queries | `queries/*.cypher` |
+| Cypher 25 / GQL, 15 shared named queries | `queries/*.cypher` |
 | `CREATE GRAPH TYPE` schema (65 + 4 unique = 69 constraints) | `data/build.py` |
 | `db.classify` read-only guard (Playground) | `web/src/db.ts`, `web/tests/playground.test.ts` |
 | `NOT EXISTS` zero-clash swaps & high-risk cabinet refusal | `queries/safer_swap.cypher`, `queries/high_risk_cabinet.cypher` |

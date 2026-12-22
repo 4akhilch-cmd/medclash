@@ -113,7 +113,7 @@ export function WhyGraphCompare({ clashes, swaps, elapsedMs, lang }: WhyGraphCom
                     <XCircle size={14} aria-hidden="true" />
                     <span className="wg-tag wg-tag-miss">MISSED by flat table</span>
                     <strong>
-                      {swaps.length} NOT EXISTS-verified swap candidate{swaps.length === 1 ? '' : 's'}
+                      {swaps.length} graph-checked swap idea{swaps.length === 1 ? '' : 's'}
                     </strong>
                   </div>
                   <p className="wg-miss-reason">
@@ -130,7 +130,7 @@ export function WhyGraphCompare({ clashes, swaps, elapsedMs, lang }: WhyGraphCom
         <div className="why-graph-col why-graph-col-relate">
           <div className="why-graph-col-head">
             <GitBranch size={15} aria-hidden="true" />
-            <h3>Relate Multi-Hop Graph (2–4 hops + NOT EXISTS)</h3>
+            <h3>Multi-hop medicine graph (2–4 hops)</h3>
           </div>
 
           {clashes.length === 0 && swaps.length === 0 ? (
@@ -160,7 +160,7 @@ export function WhyGraphCompare({ clashes, swaps, elapsedMs, lang }: WhyGraphCom
                 <li key={`${s.forBrandKey}-${s.swapBrandKey}`} className="wg-item wg-item-swap">
                   <div className="wg-item-head">
                     <Sparkles size={14} aria-hidden="true" />
-                    <span className="wg-tag wg-tag-swap">NOT EXISTS verified swap</span>
+                    <span className="wg-tag wg-tag-swap">Graph-checked swap</span>
                     <strong>
                       {s.forBrand} → {s.swapBrand} ({s.ingredient})
                     </strong>

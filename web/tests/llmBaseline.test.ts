@@ -1,5 +1,14 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { loadBaseline, parseBaseline, sampleCases, scoreText } from '../src/llmBaseline';
+import { AI_COMPARE_STRINGS } from '../src/i18n/aiCompare';
+import { blindShowcaseCases, loadBaseline, parseBaseline, sampleCases, scoreText } from '../src/llmBaseline';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const evalBaseline = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, '../../eval/llm_baseline.json'), 'utf-8')
+);
 
 const sample = {
   model: 'gemini-test',
@@ -21,6 +30,57 @@ describe('llm baseline', () => {
     expect(d?.cases).toHaveLength(5);
     expect(d?.suites.blind_v2?.strict).toBe(15);
     expect(scoreText(d!.suites.ablation)).toBe('7/40');
+  });
+
+  it('reads all blind and own scores directly from eval/llm_baseline.json', () => {
+    const d = parseBaseline(evalBaseline);
+    expect(d).not.toBeNull();
+    const blind = d!.suites.blind_v2!;
+    expect(scoreText(blind)).toBe('36/40');
+    expect(scoreText(blind.graph!)).toBe('26/40');
+    expect(scoreText(blind.hybrid!)).toBe('37/40');
+    expect(blind.false_alarms).toBe(0);
+    expect(blind.negatives).toBe(6);
+    expect(blind.graph!.false_alarms).toBe(0);
+    expect(blind.hybrid!.false_alarms).toBe(0);
+
+    const own = d!.suites.ablation;
+    expect(scoreText(own)).toBe('27/40');
+    expect(scoreText(own.graph!)).toBe('40/40');
+    expect(scoreText(own.hybrid!)).toBe('40/40');
+  });
+
+  it('picks 3 distinct blind showcase cases: AI-only, both caught, and plain AI wrong', () => {
+    const d = parseBaseline(evalBaseline)!;
+    const picked = blindShowcaseCases(d);
+    expect(picked.map((p) => p.kind)).toEqual(['ai_only', 'both', 'ai_wrong']);
+
+    const [aiOnly, both, aiWrong] = picked;
+    expect(aiOnly!.item.suite).toBe('blind_v2');
+    expect(aiOnly!.item.graph_pass).toBe(false);
+    expect(aiOnly!.item.strict_pass).toBe(true);
+
+    expect(both!.item.suite).toBe('blind_v2');
+    expect(both!.item.graph_pass).toBe(true);
+    expect(both!.item.strict_pass).toBe(true);
+    expect(both!.item.brand_keys.length).toBeGreaterThan(0);
+
+    expect(aiWrong!.item.suite).toBe('blind_v2');
+    expect(aiWrong!.item.strict_pass).toBe(false);
+    expect(aiWrong!.item.graph_pass).toBe(true);
+    expect(aiWrong!.item.brand_keys.length).toBeGreaterThan(0);
+  });
+
+  it('keeps honest copy in en, hi and te without saying safe or 40/40 beats AI', () => {
+    for (const lang of ['en', 'hi', 'te'] as const) {
+      const s = AI_COMPARE_STRINGS[lang];
+      expect(s.whyPairBody.length).toBeGreaterThan(30);
+      expect(s.ownNote.length).toBeGreaterThan(20);
+      expect(s.whyPairBody.toLowerCase()).not.toMatch(/\bsafe\b/);
+      expect(s.whyPairBody).not.toContain('40/40');
+    }
+    expect(AI_COMPARE_STRINGS.en.whyPairBody.toLowerCase()).toContain('graph alone scores lower');
+    expect(AI_COMPARE_STRINGS.en.whyPairBody.toLowerCase()).toContain('could not check');
   });
 
   it('rejects data without a model or ablation summary', () => {

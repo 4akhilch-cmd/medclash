@@ -29,3 +29,10 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
       });
   });
 }
+
+// A case link (#country=...&person=... or #cabinet=...) pasted into an open tab only changes the hash, so load it afresh.
+if (typeof window !== 'undefined') {
+  window.addEventListener('hashchange', () => {
+    if (/(?:country|cabinet|person)=/.test(window.location.hash)) window.location.reload();
+  });
+}
