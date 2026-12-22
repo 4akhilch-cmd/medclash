@@ -4,7 +4,7 @@
 
 > **AI proposes, the graph proves.** Ask for an AI second opinion and MedClash checks every AI finding against its own graph: *confirmed by both*, *AI only, not verified*, or *graph only*. On a blind 40-case set, Gemini alone got **36**, our graph alone **26**, and the two together **37**, with 0 false alarms on 6 clean controls. We publish the result even though the AI beat our graph: [`eval/LLM-BASELINE.md`](eval/LLM-BASELINE.md).
 
-**[▶ Try it live: medclash.vercel.app](https://medclash.vercel.app)** (no install, no account) · **Demo video:** coming soon · **[3-minute judge path](JUDGES.md)**
+**[▶ Try it live: medclash.vercel.app](https://medclash.vercel.app)** (no install, no account) · **[Demo video](https://youtu.be/afncut5KQ5E)** · **[3-minute judge path](JUDGES.md)**
 
 ![MedClash: US Tylenol + NyQuil, then India Dolo 650 + Sinarest, as Relate graph paths](docs/img/hero.gif)
 
@@ -42,6 +42,8 @@ cd web && npm install && npm run dev                                            
 ```
 
 ## Why Relate
+
+**Relate mode: single file.** Each country's whole graph (medicine knowledge plus household memory) is one embedded `.rl` file in this repo: [`data/medclash.rl`](data/medclash.rl) (India) and [`data/medclash-us.rl`](data/medclash-us.rl) (US). One file needs no server, so the same graph serves the CLI, the caregiver agent and Relate's MCP server, and the browser app loads the same build in WebAssembly.
 
 | Relate feature | Where in this repo |
 |---|---|
