@@ -42,6 +42,12 @@ try {
   await page.waitForFunction(() => /Omez 20/.test(document.body.innerText) && /Facid 20/.test(document.body.innerText), null, { timeout: 20_000 });
   check(true, 'Dad: Omez 20 to Facid 20');
 
+  // A cabinet with no clash must get an answer, not sit on "Checking".
+  await page.locator('.household-btn:has-text("Custom")').first().click();
+  await page.locator('input[role="combobox"]').first().fill('Pan 40');
+  await page.getByRole('option').filter({ hasText: 'Pan 40' }).first().click();
+  await page.locator('.no-clash-card').waitFor({ timeout: 20_000 }).then(() => check(true, 'no-clash cabinet gets an answer'), () => check(false, 'no-clash cabinet gets an answer'));
+
   await page.waitForFunction(() => navigator.serviceWorker?.controller || navigator.serviceWorker?.ready.then(() => true), null, { timeout: 30_000 });
   await context.setOffline(true);
   const offline = await context.newPage();

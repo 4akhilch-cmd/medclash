@@ -12,7 +12,7 @@ import { FALLBACK_QUERIES } from './fallbackQueries';
 import { solveTimetableFromRows, type TimetableQueryRow } from './timetable';
 import { normalizeBrandKey, trigramVector } from './trigram';
 import { normaliseQuery } from './nameNormalise';
-import { batchSeedStatements } from './seedBatch';
+import { batchSeedStatements, splitBrandVectors } from './seedBatch';
 import { buildSwapRefusal, type SwapRefusal } from './clinicalSafety';
 import { KNOWN_INGREDIENTS_CYPHER, tagCoverage } from './coverageQuery';
 import type {
@@ -1329,7 +1329,8 @@ async function loadScriptIntoDbAsync(db: RelateDb, cypherScript: string): Promis
   }
   if (buf) statements.push(buf);
 
-  const batched = batchSeedStatements(statements);
+  const { seed, vectors } = splitBrandVectors(statements);
+  const batched = batchSeedStatements(seed);
   for (let i = 0; i < batched.length; i++) {
     const raw = db.execute(batched[i]!, null);
     const parsed = JSON.parse(raw) as WireEnvelope;
@@ -1337,7 +1338,7 @@ async function loadScriptIntoDbAsync(db: RelateDb, cypherScript: string): Promis
       throw new Error(`Graph load failed at statement #${i + 1}: ${parsed.error}`);
     }
   }
-  return deferredIndexes;
+  return [...vectors, ...deferredIndexes];
 }
 
 const cachedByCountry = new Map<CountryCode, Promise<MedClashDb>>();

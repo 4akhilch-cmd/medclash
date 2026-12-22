@@ -53,6 +53,8 @@ self.onmessage = async (event: MessageEvent<{ id: number; method: string; args?:
       const db = await ensureDb(requested);
       result = buildBootPayload(db, requested);
       self.postMessage({ id, ok: true, result: localizeForCountry(result, requested) });
+      // Get name search ready once the first result is on screen; a search before that prepares it itself.
+      setTimeout(() => db.ensureSearchIndexes(), 2500);
       return;
     }
 

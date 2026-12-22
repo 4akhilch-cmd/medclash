@@ -8,6 +8,7 @@ const BASE_URL = process.env.BASE_URL ?? 'http://127.0.0.1:4181';
 const SHOTS = process.env.SHOTS;
 const VIEWS = { desktop: { width: 1280, height: 800 }, mobile: { width: 390, height: 844 } };
 const DOLO_SINAREST = '#country=in&person=Mom';
+const GRANDPA = '#country=in&person=Grandpa';
 const answer = (concerns, unrecognised = []) => ({ status: 200, json: { model: 'mock-model', concerns, unrecognised } });
 const error = (code, status) => ({ status, json: { error: code } });
 const concern = (type, items, reason) => ({ type, items, reason, severity: 'moderate' });
@@ -35,6 +36,8 @@ async function open(browser, view, { reply, hash = '', lang, country = 'in' }) {
   });
   await page.goto(`${BASE_URL}/?country=${country}${hash}`);
   await page.getByTestId('so-ask').waitFor({ timeout: 30_000 });
+  // The household in the link is applied just after the first result.
+  if (hash.includes('Grandpa')) await page.locator('.chip-name', { hasText: 'Ecosprin' }).first().waitFor();
   if (lang) await page.locator('select').filter({ has: page.locator(`option[value="${lang}"]`) }).first().selectOption(lang);
   return { page, sent, done: () => context.close() };
 }
@@ -50,7 +53,7 @@ async function capture(page, name) {
 
 async function mixedStates(browser, view) {
   let release;
-  const { page, sent, done } = await open(browser, view, { reply: new Promise((r) => (release = r)) });
+  const { page, sent, done } = await open(browser, view, { hash: GRANDPA, reply: new Promise((r) => (release = r)) });
   await page.waitForTimeout(500);
   check(sent.length === 0, `${view}: nothing sent before the click`);
   await capture(page, `${view}-idle`);
@@ -89,13 +92,13 @@ const OUTCOMES = [
   { name: 'busy', reply: error('busy', 503), hash: '#country=in&cabinet=dolo650,telma40', testId: 'so-unavailable', text: /AI is busy/ },
   { name: 'nothing', reply: answer([]), hash: '#country=in&cabinet=dolo650,telma40', testId: 'so-nothing', text: /not proof of safety/ },
   { name: 'recorded-us', reply: error('busy', 503), country: 'us', testId: 'so-source', text: /Recorded answer/ },
-  { name: 'hindi', reply: mixed, lang: 'hi', testId: 'so-source', text: /लाइव/ },
-  { name: 'telugu', reply: mixed, lang: 'te', testId: 'so-source', text: /ప్రత్యక్ష/ },
+  { name: 'hindi', reply: mixed, hash: GRANDPA, lang: 'hi', testId: 'so-source', text: /लाइव/ },
+  { name: 'telugu', reply: mixed, hash: GRANDPA, lang: 'te', testId: 'so-source', text: /ప్రత్యక్ష/ },
 ];
 
 const browser = await chromium.launch();
 try {
-  for (const view of Object.keys(VIEWS)) {
+  for (const view of process.env.VIEW ? [process.env.VIEW] : Object.keys(VIEWS)) {
     await mixedStates(browser, view);
     for (const outcome of OUTCOMES) await expectOutcome(browser, view, outcome);
   }

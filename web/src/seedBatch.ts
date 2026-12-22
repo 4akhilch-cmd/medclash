@@ -43,3 +43,24 @@ export function batchSeedStatements(statements: string[], chunk = 400): string[]
   flush();
   return out;
 }
+
+const BRAND_VEC_RE = /^(CREATE \(:Brand \{key: ('(?:[^'\\]|\\.)*').*), vec: (vector\(\[[^\]]*\], 64, FLOAT32\))(.*)$/s;
+
+/**
+ * Only name search needs the brand vectors, and they are half of the load time.
+ * Splits them out so the first clash can show before they are added.
+ */
+export function splitBrandVectors(statements: string[], chunk = 400): { seed: string[]; vectors: string[] } {
+  const rows: string[] = [];
+  const seed = statements.map((s) => {
+    const m = BRAND_VEC_RE.exec(s);
+    if (!m) return s;
+    rows.push(`{k: ${m[2]}, v: ${m[3]}}`);
+    return `${m[1]}${m[4]}`;
+  });
+  const vectors: string[] = [];
+  for (let i = 0; i < rows.length; i += chunk) {
+    vectors.push(`UNWIND [${rows.slice(i, i + chunk).join(', ')}] AS row MATCH (b:Brand {key: row.k}) SET b.vec = row.v;`);
+  }
+  return { seed, vectors };
+}

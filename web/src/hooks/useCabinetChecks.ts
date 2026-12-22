@@ -60,7 +60,7 @@ export function useCabinetChecks(db: MedClashWorkerClient | null, cabinet: Cabin
       recordCheck(EMPTY_CHECK, '');
       return;
     }
-    const sig = `${activePerson}|${brandSig(activePerson, selectedBrandKeys, selectedFoodKeys)}`;
+    const sig = brandSig(activePerson, selectedBrandKeys, selectedFoodKeys);
     if (sig === lastCheckedSigRef.current) return;
     lastCheckedSigRef.current = sig;
     let cancelled = false;
