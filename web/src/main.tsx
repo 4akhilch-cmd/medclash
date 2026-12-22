@@ -1,7 +1,17 @@
+import { whenFirstResultReady } from './firstResult';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { detectDefaultCountry } from './country';
+import { bootWorkerClient } from './workerClient';
 import './styles.css';
+
+// Start loading Relate WASM and the active country pack immediately instead of waiting for React mount.
+if (typeof window !== 'undefined' && typeof Worker !== 'undefined') {
+  void bootWorkerClient(detectDefaultCountry()).catch(() => {
+    // Surfaced by useEngineBoot inside React.
+  });
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -10,7 +20,8 @@ createRoot(document.getElementById('root')!).render(
 );
 
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
+  // Offline caching fetches several MB, so it waits until the first result is on screen.
+  whenFirstResultReady(() => {
     void navigator.serviceWorker
       .register('/sw.js', { updateViaCache: 'none' })
       .catch(() => {

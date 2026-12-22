@@ -14,20 +14,20 @@
 
 ## The 3-minute path
 
-1. **Open the live app** (**[medclash.vercel.app](https://medclash.vercel.app)**). It loads a Relate graph into your browser with WebAssembly; no account or key needed. The header shows one compact `Relate WASM` status pill.
-2. **US example (about 30 s).** The country switch defaults to your locale; pick **United States**, preset **Mom** (`Tylenol Extra Strength 500` + `NyQuil Severe Cold & Flu`). The duplicate-ingredient card shows `NyQuil -[CONTAINS]-> Paracetamol <-[CONTAINS]- Tylenol` with a 4,300 mg/day sum at label doses (over the 4,000 mg adult limit, so MAJOR) and the FDA source. Acetaminophen overdose is a real US problem: [CDC researchers estimated 78,414 ED visits a year](https://pubmed.ncbi.nlm.nih.gov/21565648/) (2006-07) for overdoses not related to drug abuse; about 17%, roughly 13,000, were medicine-taking mistakes.
+1. **Open the live app** (**[medclash.vercel.app](https://medclash.vercel.app)**). It loads a Relate graph into your browser with WebAssembly; checking medicines and scanning strips run on your device with no account or key. The header shows one compact `Relate WASM` status pill.
+2. **US example (about 30 s).** The country switch defaults to your locale; pick **United States**, preset **Mom** (`Tylenol Extra Strength 500` + `NyQuil Severe Cold & Flu`). The duplicate-ingredient card shows `NyQuil -[CONTAINS]-> Paracetamol <-[CONTAINS]- Tylenol` with a 4,300 mg/day sum at label doses (over the 4,000 mg adult limit, so MAJOR) and the FDA source. Acetaminophen overdose is a real US problem: [CDC researchers estimated 78,414 ED visits a year](https://pubmed.ncbi.nlm.nih.gov/21565648/) (2006-07) for overdoses not related to drug abuse; most were self-harm, and about 17%, roughly 13,000 a year, were medicine-taking mistakes.
 3. **Switch to India (about 30 s), the hardest case.** Preset **Mom** (`Dolo 650`, `Sinarest`, `Pan 40`): one ingredient, many brands (77 of the 1,026 Indian brands in our data contain paracetamol), **4,100 mg/day** vs the 4,000 mg/day [FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information). Try **Grandpa** for the dual-NSAID path and the NSAID + ARB + diuretic "triple whammy", and type `Bruffen` or `Doloo` to see typo-tolerant fulltext + vector search.
 4. **Path playback (about 30 s).** On any clash card press the play button to walk the path hop by hop (`Brand -> Ingredient -> Enzyme <- Food`). Click **Show Cypher** for the exact query, and **Apply swap** on a `NOT EXISTS`-verified alternative to watch the clash count drop.
-5. **AI second opinion (about 30 s).** Click **Get an AI second opinion**. Gemini reviews the same list on its own, and each finding is marked *confirmed by both*, *AI only, not verified* or *graph only*. If Gemini is busy, a recorded real answer is shown and labelled. Blind set of 40: Gemini alone **36**, our graph alone **26**, together **37**, 0/6 false alarms ([`eval/LLM-BASELINE.md`](eval/LLM-BASELINE.md)). Then open **Every pair checked** to see which pairs we could not check.
-6. **Playground (about 30 s).** Open **Developer / Export > Cypher Playground** and run your own read-only query. Writes (`CREATE`, `MERGE`, GQL `INSERT`, ...) are rejected by Relate's own `db.classify` before execution.
+5. **AI second opinion (about 30 s).** Click **Get an AI second opinion**. Google Gemini reviews the same list on its own (sending only medicine and food names), and each finding is marked *confirmed by both*, *AI only, not verified* or *graph only*. If Gemini is busy, a recorded real answer is shown and labelled. Blind set of 40: Gemini alone (`gemini-3.1-flash-lite`, one run) **36**, our graph alone **26**, together **37**, **0/6** false alarms on clean controls ([`eval/LLM-BASELINE.md`](eval/LLM-BASELINE.md); live app tries `gemini-3.5-flash-lite` first). Then open **Every pair checked** to see which pairs we could not check.
+6. **Playground & scanner (about 30 s).** Open **Developer / Export > Cypher Playground** and run a read-only query; writes (`CREATE`, `MERGE`, GQL `INSERT`, ...) are rejected by Relate's own `db.classify` before execution. The on-device read-twice strip scanner (Tesseract.js) has 0 wrong auto-verifications across 38 real Wikimedia photos (21 *Please confirm* with right medicine/ingredient in choices, 2 without, 15 *Can't read*) and 96 synthetic strips (37 Verified right, 0 wrong, 55 *Please confirm*, 4 *Can't read*); see [`docs/OCR.md`](docs/OCR.md).
 
 ---
 
-## Optional: CLI, agent and MCP (offline, zero keys)
+## Optional: CLI, agent and MCP (local, zero keys)
 
 ```bash
 python -m venv .venv && .venv/Scripts/activate      # macOS/Linux: source .venv/bin/activate
-pip install relate-db==1.6.0 -e . pytest mcp google-genai
+pip install -r requirements.txt -e .
 python -m medclash --country us household Mom       # US pack
 python -m medclash household all                    # India pack, all 3 cabinets
 python agent/ask.py "Can Grandpa take Brufen for knee pain?"   # named queries only, quotes paths + sources
@@ -37,13 +37,16 @@ python agent/mcp_smoke.py                           # Relate's built-in MCP serv
 ## Optional: full test suite and benchmark
 
 ```bash
-pytest tests -q            # 124 tests
-pytest agent/tests -q      # 24 tests
-cd web && npm install && npx vitest run && npm run build   # 176 Vitest tests
-python eval/benchmark.py   # MAIN 40/40 (flat table 9/40); held-out v1 is now a development set
+pytest tests -q                                     # 124 tests
+pytest agent/tests -q                               # 24 tests
+cd web && npm install && npm run build && npx vitest run   # 183 Vitest tests in 31 files
+node tests/a11y.mjs && node tests/no-false-clear.mjs && node tests/offline.mjs   # Playwright browser checks
+python eval/benchmark.py                            # own 40-case dev set: 40/40 vs flat table 9/40
 ```
 
-Everything else (Relate feature-by-feature table, architecture, screenshots): [`README.md`](README.md), [`docs/RELATE.md`](docs/RELATE.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/GUIDE.md`](docs/GUIDE.md).
+Reproduce the blind-set comparison (Gemini alone **36**, graph alone **26**, AI + graph **37**, 0/6 false alarms) from the saved Gemini answers with no API key: see the one-line command in [`README.md`](README.md#proof--benchmarks).
+
+Everything else (Relate feature-by-feature table, architecture, scanner results, screenshots): [`README.md`](README.md), [`docs/RELATE.md`](docs/RELATE.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/OCR.md`](docs/OCR.md), [`docs/GUIDE.md`](docs/GUIDE.md).
 
 ---
 

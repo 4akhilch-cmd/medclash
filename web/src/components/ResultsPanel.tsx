@@ -1,8 +1,11 @@
 // Right panel: results tabs and the clash / schedule / graph-explorer views (heavy views are lazy).
 import { lazy, Suspense, type ReactNode } from 'react';
 import type { ResultsTab } from '../appTypes';
+import type { BootStage } from '../bootPreview';
 import type { CabinetState } from '../hooks/useCabinetState';
 import type { Lang, UiStrings } from '../i18n';
+import { MAP_STRINGS } from '../i18n/medicineMap';
+import { BOOT_PROGRESS_STRINGS } from '../i18n/bootProgress';
 import type { MedClashWorkerClient } from '../workerClient';
 import { ClashResults } from './ClashResults';
 import { DoctorVisitSheet } from './DoctorVisitSheet';
@@ -23,10 +26,12 @@ interface ResultsPanelProps {
   t: UiStrings;
   lang: Lang;
   db: MedClashWorkerClient | null;
+  bootStage: BootStage;
   cabinet: CabinetState;
   activeTab: ResultsTab;
   showWhyGraph: boolean;
   judgeMode?: boolean;
+  tourAskNonce?: number;
   onSelectTab: (tab: ResultsTab) => void;
   onToggleWhyGraph: (open: boolean) => void;
   onApplySwap: (oldKey: string, newKey: string) => void;
@@ -48,6 +53,8 @@ function CheckerPanel(p: ResultsPanelProps) {
     <div id="panel-checker" role="tabpanel" aria-labelledby="tab-checker">
       <ResultsSummaryBar
         t={t}
+        lang={lang}
+        booting={!p.db}
         majorCount={cabinet.majorCount}
         moderateCount={cabinet.moderateCount}
         swapCount={checkResult.swaps.length}
@@ -56,7 +63,13 @@ function CheckerPanel(p: ResultsPanelProps) {
         showWhyGraph={p.showWhyGraph}
         onToggleWhyGraph={p.onToggleWhyGraph}
       />
-      {p.db && <SecondOpinionPanel lang={lang} cabinet={cabinet} />}
+      {p.db ? (
+        <SecondOpinionPanel lang={lang} cabinet={cabinet} tourAskNonce={p.tourAskNonce} />
+      ) : (
+        <div className="so-panel-boot" aria-hidden="true">
+          <span>{BOOT_PROGRESS_STRINGS[lang].aiPendingNote}</span>
+        </div>
+      )}
       {p.showWhyGraph && selectedBrandKeys.length > 0 && (
         <Suspense fallback={null}>
           <WhyGraphCompare
@@ -74,6 +87,7 @@ function CheckerPanel(p: ResultsPanelProps) {
         t={t}
         lang={lang}
         engineReady={Boolean(p.db)}
+        bootStage={p.bootStage}
         cabinet={cabinet}
         showRule={Boolean(p.judgeMode)}
         onApplySwap={p.onApplySwap}
@@ -82,16 +96,17 @@ function CheckerPanel(p: ResultsPanelProps) {
   );
 }
 
-function ExplorerPanel({ db, cabinet }: Pick<ResultsPanelProps, 'db' | 'cabinet'>) {
+function ExplorerPanel({ db, cabinet, lang }: Pick<ResultsPanelProps, 'db' | 'cabinet' | 'lang'>) {
+  const loading = MAP_STRINGS[lang].loading;
   let body: ReactNode;
   if (db) {
     body = (
-      <Suspense fallback={<LoadingCard label="Loading interactive Graph Explorer…" />}>
-        <GraphExplorer db={db} brandKeys={cabinet.selectedBrandKeys} foodKeys={cabinet.selectedFoodKeys} />
+      <Suspense fallback={<LoadingCard label={loading} />}>
+        <GraphExplorer db={db} brandKeys={cabinet.selectedBrandKeys} foodKeys={cabinet.selectedFoodKeys} lang={lang} />
       </Suspense>
     );
   } else {
-    body = <LoadingCard label="Loading Relate WASM graph…" />;
+    body = <LoadingCard label={loading} />;
   }
   return (
     <div id="panel-explorer" role="tabpanel" aria-labelledby="tab-explorer">
@@ -112,12 +127,16 @@ function SchedulePanel({ lang, cabinet }: Pick<ResultsPanelProps, 'lang' | 'cabi
 
 export function ResultsPanel(p: ResultsPanelProps) {
   const { t, lang, cabinet } = p;
+  const shownClashCount =
+    !p.db || (cabinet.status === 'checking' && cabinet.checkResult.clashes.length === 0)
+      ? null
+      : cabinet.checkResult.clashes.length;
   return (
     <section className="results-panel" aria-label="Clash analysis results">
       <ResultsTabs
         t={t}
         activeTab={p.activeTab}
-        clashCount={cabinet.checkResult.clashes.length}
+        clashCount={shownClashCount}
         onSelect={p.onSelectTab}
         actions={
           <DoctorVisitSheet
@@ -133,7 +152,7 @@ export function ResultsPanel(p: ResultsPanelProps) {
         }
       />
       {p.activeTab === 'schedule' && <SchedulePanel lang={lang} cabinet={cabinet} />}
-      {p.activeTab === 'explorer' && <ExplorerPanel db={p.db} cabinet={cabinet} />}
+      {p.activeTab === 'explorer' && <ExplorerPanel db={p.db} cabinet={cabinet} lang={lang} />}
       {p.activeTab === 'checker' && <CheckerPanel {...p} />}
     </section>
   );

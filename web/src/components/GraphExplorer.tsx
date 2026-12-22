@@ -1,272 +1,184 @@
-import { useEffect, useRef, useState } from 'react';
+// Medicine map tab: how the medicines in the cabinet connect, in plain words (raw names live under "Under the hood").
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type cytoscape from 'cytoscape';
-import { Expand, Maximize2, MousePointerClick, RotateCcw } from 'lucide-react';
-import type { MedClashWorkerClient } from '../workerClient';
+import { Network, RotateCcw } from 'lucide-react';
+import type { Lang } from '../i18n';
+import { edgeSentence, MAP_STRINGS, type MapStrings } from '../i18n/medicineMap';
+import { buildElements, drawMap, swatchFor } from '../mapCy';
+import { layoutMap, mergeSubgraph, NARROW_BELOW, sharedIngredients, type SharedIngredient } from '../mapModel';
 import type { SubgraphData } from '../types';
+import type { MedClashWorkerClient } from '../workerClient';
+import '../styles/medicine-map.css';
 
 interface GraphExplorerProps {
   db: MedClashWorkerClient;
   brandKeys: string[];
   foodKeys: string[];
+  lang?: Lang;
 }
 
-const NODE_PALETTE: Record<string, { bg: string; border: string; shape: string }> = {
-  Brand: { bg: '#0f766e', border: '#115e59', shape: 'round-rectangle' },
-  Ingredient: { bg: '#1e293b', border: '#0f172a', shape: 'round-rectangle' },
-  Enzyme: { bg: '#7c3aed', border: '#5b21b6', shape: 'round-hexagon' },
-  Food: { bg: '#ea580c', border: '#c2410c', shape: 'round-rectangle' },
-  DrugClass: { bg: '#2563eb', border: '#1d4ed8', shape: 'round-rectangle' },
-  Condition: { bg: '#059669', border: '#047857', shape: 'round-rectangle' },
-  Person: { bg: '#475569', border: '#334155', shape: 'round-rectangle' },
-};
+const EMPTY: SubgraphData = { nodes: [], edges: [] };
+const REL_ORDER = ['CONTAINS', 'IN_CLASS', 'METABOLIZED_BY', 'INTERACTS_WITH', 'INHIBITS', 'INDUCES'];
 
-export function GraphExplorer({ db, brandKeys, foodKeys }: GraphExplorerProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const cyRef = useRef<cytoscape.Core | null>(null);
-
-  const [graphData, setGraphData] = useState<SubgraphData>({ nodes: [], edges: [] });
-  const [selectedNode, setSelectedNode] = useState<{ label: string; name: string; added: number } | null>(null);
-  const [expandedSet, setExpandedSet] = useState<Set<string>>(new Set());
-
-  // Reset to whole-cabinet subgraph whenever cabinet changes
+function useWidth(ref: RefObject<HTMLElement | null>): number {
+  const [width, setWidth] = useState(0);
   useEffect(() => {
-    let cancelled = false;
-    void db.getCabinetSubgraph(brandKeys, foodKeys).then((initial) => {
-      if (cancelled) return;
-      setGraphData(initial);
-      setSelectedNode(null);
-      setExpandedSet(new Set());
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [db, brandKeys, foodKeys]);
+    const read = () => setWidth(Math.round(ref.current?.clientWidth ?? 0));
+    read();
+    window.addEventListener('resize', read);
+    return () => window.removeEventListener('resize', read);
+  }, [ref]);
+  return width;
+}
 
-  // Render Cytoscape
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
-    const elements: cytoscape.ElementDefinition[] = [
-      ...graphData.nodes.map((n) => {
-        const pal = NODE_PALETTE[n.label] ?? { bg: '#334155', border: '#1e293b', shape: 'round-rectangle' };
-        const maxLen = Math.max(n.label.length, n.name.length);
-        const estWidth = Math.max(100, Math.min(160, Math.round(maxLen * 7 + 26)));
-        const estHeight = n.name.length > 18 ? 62 : 48;
-        return {
-          data: {
-            id: n.id,
-            label: `${n.label}\n${n.name}`,
-            nodeLabel: n.label,
-            nodeName: n.name,
-            bg: pal.bg,
-            border: pal.border,
-            shape: pal.shape,
-            w: estWidth,
-            h: estHeight,
-          },
-        };
-      }),
-      ...graphData.edges.map((e) => {
-        const isDanger =
-          e.rel === 'INTERACTS_WITH' || e.rel === 'INHIBITS' || e.rel === 'INDUCES';
-        return {
-          data: {
-            id: e.id,
-            source: e.source,
-            target: e.target,
-            label: e.rel,
-            color: isDanger ? '#e11d48' : '#64748b',
-            width: isDanger ? 3 : 2,
-          },
-        };
-      }),
-    ];
-
-    let cancelled = false;
-    let cyInstance: cytoscape.Core | null = null;
-
-    void import('cytoscape').then(({ default: cytoscapeLib }) => {
-      if (cancelled || !el) return;
-
-      const cy = cytoscapeLib({
-        container: el,
-        elements,
-        wheelSensitivity: 0.25,
-        layout: {
-          name: 'cose',
-          animate: false,
-          padding: 36,
-          nodeRepulsion: () => 9000,
-          idealEdgeLength: () => 115,
-          nodeOverlap: 20,
-        },
-        style: [
-          {
-            selector: 'node',
-            style: {
-              label: 'data(label)',
-              'text-valign': 'center',
-              'text-halign': 'center',
-              'text-wrap': 'wrap',
-              'text-max-width': '138px',
-              'font-family': 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-              'font-size': '10.5px',
-              'font-weight': 600,
-              color: '#ffffff',
-              'background-color': 'data(bg)',
-              'border-color': 'data(border)',
-              'border-width': 2,
-              shape: 'data(shape)' as cytoscape.Css.NodeShape,
-              width: 'data(w)',
-              height: 'data(h)',
-              padding: '8px',
-            },
-          },
-          {
-            selector: 'node:selected',
-            style: {
-              'border-color': '#fbbf24',
-              'border-width': 4,
-            },
-          },
-          {
-            selector: 'edge',
-            style: {
-              width: 'data(width)',
-              'line-color': 'data(color)',
-              'target-arrow-color': 'data(color)',
-              'target-arrow-shape': 'triangle',
-              'curve-style': 'bezier',
-              'control-point-step-size': 48,
-              label: 'data(label)',
-              'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace',
-              'font-size': '8.5px',
-              'font-weight': 600,
-              color: '#334155',
-              'text-background-color': '#ffffff',
-              'text-background-opacity': 0.9,
-              'text-background-padding': '2px',
-            },
-          },
-        ],
-      });
-
-      cy.on('tap', 'node', (evt) => {
-        const node = evt.target;
-        const nLabel = String(node.data('nodeLabel') ?? '');
-        const nName = String(node.data('nodeName') ?? '');
-        if (!nLabel || !nName) return;
-
-        void db.expandNodeNeighbours(nLabel, nName).then((exp) => {
-          if (cancelled) return;
-          setGraphData((prev) => {
-            const nodeMap = new Map(prev.nodes.map((x) => [x.id, x]));
-            const edgeMap = new Map(prev.edges.map((x) => [x.id, x]));
-            let added = 0;
-            for (const n of exp.nodes) {
-              if (!nodeMap.has(n.id)) {
-                nodeMap.set(n.id, n);
-                added++;
-              }
-            }
-            for (const e of exp.edges) {
-              if (!edgeMap.has(e.id)) edgeMap.set(e.id, e);
-            }
-            setSelectedNode({ label: nLabel, name: nName, added });
-            return {
-              nodes: Array.from(nodeMap.values()),
-              edges: Array.from(edgeMap.values()),
-            };
-          });
-          setExpandedSet((prev) => new Set(prev).add(`${nLabel}:${nName}`));
-        });
-      });
-
-      cyInstance = cy;
-      cyRef.current = cy;
-      cy.fit(undefined, 32);
-    });
-
-    return () => {
-      cancelled = true;
-      cyInstance?.destroy();
-      cyRef.current = null;
-    };
-  }, [graphData, db]);
-
-  const handleReset = () => {
-    void db.getCabinetSubgraph(brandKeys, foodKeys).then((initial) => {
-      setGraphData(initial);
-      setSelectedNode(null);
-      setExpandedSet(new Set());
-    });
-  };
-
-  const handleFit = () => {
-    cyRef.current?.fit(undefined, 32);
-  };
-
+function MapLegend({ data, s, hasShared }: { data: SubgraphData; s: MapStrings; hasShared: boolean }) {
+  const labels = [...new Set(data.nodes.map((n) => n.label))];
   return (
-    <div className="explorer-card">
+    <ul className="explorer-legend" aria-label={s.legendLabel}>
+      {labels.map((label) => (
+        <li key={label} className="legend-item">
+          <span className="legend-dot" style={{ backgroundColor: swatchFor(label).bg }} aria-hidden="true" />
+          {s.types[label] ?? label}
+        </li>
+      ))}
+      {hasShared && (
+        <li className="legend-item">
+          <span className="legend-dot legend-dot-shared" aria-hidden="true" />
+          {s.sharedTag(2)}
+        </li>
+      )}
+    </ul>
+  );
+}
+
+function MapFacts({ data, s, narrow }: { data: SubgraphData; s: MapStrings; narrow: boolean }) {
+  const name = new Map(data.nodes.map((n) => [n.id, n.name]));
+  const rank = (rel: string) => (REL_ORDER.includes(rel) ? REL_ORDER.indexOf(rel) : REL_ORDER.length);
+  const edges = [...data.edges].sort((a, b) => rank(a.rel) - rank(b.rel));
+  return (
+    <details className="explorer-facts" open={narrow} data-testid="map-facts">
+      <summary>{s.listTitle(edges.length)}</summary>
+      {narrow && <p className="explorer-note">{s.noLabelsNote}</p>}
+      <ul>
+        {edges.map((e) => (
+          <li key={e.id}>{edgeSentence(s, e.rel, name.get(e.source) ?? e.source, name.get(e.target) ?? e.target)}</li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+function MapHood({ data, s }: { data: SubgraphData; s: MapStrings }) {
+  return (
+    <details className="explorer-hood">
+      <summary>{s.underHood}</summary>
+      <p>{s.rawCounts(data.nodes.length, data.edges.length)}</p>
+    </details>
+  );
+}
+
+function SharedBanner({ shared, s }: { shared: SharedIngredient[]; s: MapStrings }) {
+  if (!shared.length) return null;
+  return (
+    <div className="explorer-shared" role="note" data-testid="map-shared">
+      {shared.map((x) => (
+        <p key={x.id}>{s.sharedBanner(x.ingredient, x.medicines)}</p>
+      ))}
+    </div>
+  );
+}
+
+/** Loads the cabinet's connections and lets a tapped item pull in its neighbours. */
+function useMapData(db: MedClashWorkerClient, brandKeys: string[], foodKeys: string[]) {
+  const dataRef = useRef<SubgraphData>(EMPTY);
+  const [data, setData] = useState<SubgraphData>(EMPTY);
+  const [loaded, setLoaded] = useState(false);
+  const [note, setNote] = useState('');
+  const load = useCallback(() => {
+    void db.getCabinetSubgraph(brandKeys, foodKeys).then((initial) => {
+      dataRef.current = initial;
+      setData(initial);
+      setNote('');
+      setLoaded(true);
+    });
+  }, [db, brandKeys, foodKeys]);
+  useEffect(load, [load]);
+  const open = useCallback(
+    async (id: string, s: MapStrings) => {
+      const node = dataRef.current.nodes.find((n) => n.id === id);
+      if (!node) return;
+      const merged = mergeSubgraph(dataRef.current, await db.expandNodeNeighbours(node.label, node.name));
+      dataRef.current = merged.data;
+      setData(merged.data);
+      setNote(s.expanded(s.types[node.label] ?? node.label, node.name, merged.added));
+    },
+    [db]
+  );
+  return { data, loaded, note, load, open };
+}
+
+/** Draws the map into `canvas` whenever the data, width or language changes. */
+function useMapDrawing(canvas: RefObject<HTMLElement | null>, data: SubgraphData, width: number, s: MapStrings, onOpen: (id: string) => void) {
+  const shared = sharedIngredients(data);
+  const key = shared.map((x) => `${x.id}=${x.medicines.length}`).join('|');
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el || width === 0 || data.nodes.length === 0) return;
+    const found = sharedIngredients(data);
+    const tags = new Map(found.map((x) => [x.id, s.sharedTag(x.medicines.length)]));
+    const layout = layoutMap(data, width, tags);
+    const elements = buildElements(data, layout, s, tags, new Set(found.map((x) => x.id)));
+    let cy: cytoscape.Core | null = null;
+    let stale = false;
+    void drawMap(el, elements, layout, onOpen).then((made) => {
+      if (stale) made.destroy();
+      else cy = made;
+    });
+    return () => {
+      stale = true;
+      cy?.destroy();
+    };
+    // `key` stands for the shared-ingredient list, which is derived from `data`.
+  }, [canvas, data, width, s, onOpen, key]);
+  return shared;
+}
+
+export function GraphExplorer({ db, brandKeys, foodKeys, lang = 'en' }: GraphExplorerProps) {
+  const s = MAP_STRINGS[lang];
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLDivElement | null>(null);
+  const width = useWidth(cardRef);
+  const { data, loaded, note, load, open } = useMapData(db, brandKeys, foodKeys);
+  const onOpen = useCallback((id: string) => void open(id, s), [open, s]);
+  const shared = useMapDrawing(canvasRef, data, width, s, onOpen);
+  const has = data.nodes.length > 0;
+  return (
+    <div className="explorer-card" ref={cardRef} data-testid="medicine-map">
       <div className="explorer-toolbar">
         <div className="explorer-title-group">
           <h2 className="section-title">
-            <Expand size={17} />
-            Cabinet Subgraph Explorer
+            <Network size={17} aria-hidden="true" />
+            {s.title}
           </h2>
-          <span className="explorer-hint">
-            <MousePointerClick size={13} />
-            Click any node to expand its Relate neighbours ({graphData.nodes.length} nodes · {graphData.edges.length} edges)
-          </span>
+          <span className="explorer-hint">{s.hint}</span>
         </div>
-
-        <div className="explorer-controls">
-          <button type="button" className="cypher-toggle-btn" onClick={handleFit}>
-            <Maximize2 size={14} />
-            Fit view
-          </button>
-          <button type="button" className="cypher-toggle-btn" onClick={handleReset}>
-            <RotateCcw size={14} />
-            Reset subgraph
-          </button>
-        </div>
+        <button type="button" className="cypher-toggle-btn explorer-btn" onClick={load}>
+          <RotateCcw size={16} aria-hidden="true" />
+          {s.reset}
+        </button>
       </div>
-
-      <div className="explorer-legend" aria-label="Node type legend">
-        {Object.entries(NODE_PALETTE).map(([label, style]) => (
-          <span key={label} className="legend-item">
-            <span className="legend-dot" style={{ backgroundColor: style.bg }} />
-            {label}
-          </span>
-        ))}
-      </div>
-
-      {graphData.nodes.length === 0 ? (
-        <div className="explorer-empty">
-          Add medicines or select Grandpa, Mom, or Dad in the cabinet panel to explore the live graph.
-        </div>
+      <SharedBanner shared={shared} s={s} />
+      {has && <MapLegend data={data} s={s} hasShared={shared.length > 0} />}
+      {has ? (
+        <div ref={canvasRef} className="explorer-canvas" role="region" tabIndex={0} aria-label={s.canvasLabel} />
       ) : (
-        <div
-          ref={containerRef}
-          className="explorer-canvas"
-          role="region"
-          tabIndex={0}
-          aria-label="Interactive cabinet knowledge graph. Click nodes to expand neighbours."
-        />
+        <div className="explorer-empty">{loaded ? s.empty : s.loading}</div>
       )}
-
-      {selectedNode && (
-        <div className="explorer-status-bar" role="status">
-          <span>
-            Expanded <strong>{selectedNode.label}: {selectedNode.name}</strong> —{' '}
-            {selectedNode.added > 0
-              ? `added ${selectedNode.added} neighbour node${selectedNode.added === 1 ? '' : 's'} from Relate.`
-              : 'all direct neighbours are already visible.'}
-          </span>
-          <span className="expanded-count">{expandedSet.size} expanded</span>
-        </div>
-      )}
+      <div className="explorer-status-bar" role="status" hidden={!note}>
+        {note}
+      </div>
+      {has && <MapFacts data={data} s={s} narrow={width > 0 && width < NARROW_BELOW} />}
+      {has && <MapHood data={data} s={s} />}
     </div>
   );
 }

@@ -2,9 +2,11 @@
 import { ChevronDown, Pill } from 'lucide-react';
 import { Suspense, useEffect, useState } from 'react';
 import type { StorageMode } from '../appTypes';
+import { getBootPreview } from '../bootPreview';
 import type { CaregiverAnswer } from '../caregiverAsk';
 import type { CabinetState } from '../hooks/useCabinetState';
 import type { Lang, UiStrings } from '../i18n';
+import { BOOT_PROGRESS_STRINGS } from '../i18n/bootProgress';
 import type { MedClashWorkerClient } from '../workerClient';
 import { BrandSearch } from './BrandSearch';
 import { CabinetChips } from './CabinetChips';
@@ -51,17 +53,16 @@ function useCabinetDrawerOpen(forceOpen: boolean): [boolean, (next: boolean) => 
 }
 
 function SearchOrBooting({
-  t,
   db,
   cabinet,
   lang,
   searchSeed,
-}: Pick<CabinetPanelProps, 't' | 'db' | 'cabinet' | 'lang' | 'searchSeed'>) {
+}: Pick<CabinetPanelProps, 'db' | 'cabinet' | 'lang' | 'searchSeed'>) {
   if (!db) {
     return (
       <div className="engine-loading-inline" role="status">
-        <div className="spinner spinner-sm" aria-hidden="true" />
-        <span>{t.loadingTitle}</span>
+        <span className="boot-spinner" aria-hidden="true" />
+        <span>{BOOT_PROGRESS_STRINGS[lang].searchLoading}</span>
       </div>
     );
   }
@@ -85,7 +86,7 @@ function ScannerRow({
   cabinet,
   actions,
 }: Pick<CabinetPanelProps, 't' | 'lang' | 'db' | 'cabinet' | 'actions'>) {
-  if (!db) return <div className="scanner-row" />;
+  if (!db) return <div className="scanner-row scanner-row-boot" aria-hidden="true" />;
   return (
     <div className="scanner-row">
       <Suspense fallback={<LoadingHint label="Loading strip scanner" />}>
@@ -110,6 +111,10 @@ function ScannerRow({
 
 export function CabinetPanel(props: CabinetPanelProps) {
   const { t, lang, db, cabinet, storageMode, actions } = props;
+  const preview = !db ? getBootPreview(cabinet.country) : null;
+  const shownPeople = db ? cabinet.people : (preview?.people ?? []);
+  const shownPerson = db ? cabinet.activePerson : (preview?.activePerson ?? cabinet.activePerson);
+  const shownCount = db ? cabinet.selectedBrandKeys.length : (preview?.brandNames.length ?? 0);
   const forceOpen =
     Boolean(db) &&
     (cabinet.activePerson === 'Custom' ||
@@ -124,9 +129,10 @@ export function CabinetPanel(props: CabinetPanelProps) {
 
         <HouseholdTabs
           t={t}
-          people={cabinet.people}
-          activePerson={cabinet.activePerson}
+          people={shownPeople}
+          activePerson={shownPerson}
           onSelect={cabinet.selectPerson}
+          disabled={!db}
         />
         <p className="sample-data-note" data-testid="sample-data-note">
           {t.sampleHouseholdNote}
@@ -146,12 +152,12 @@ export function CabinetPanel(props: CabinetPanelProps) {
             }}
           >
             <Pill size={15} aria-hidden="true" />
-            <span>{t.editCabinetToggle(cabinet.selectedBrandKeys.length)}</span>
+            <span>{t.editCabinetToggle(shownCount)}</span>
             <ChevronDown size={16} className="disclosure-chevron" aria-hidden="true" />
           </summary>
 
           <div className="cabinet-edit-body">
-            <SearchOrBooting t={t} db={db} cabinet={cabinet} lang={lang} searchSeed={props.searchSeed} />
+            <SearchOrBooting db={db} cabinet={cabinet} lang={lang} searchSeed={props.searchSeed} />
             <ScannerRow t={t} lang={lang} db={db} cabinet={cabinet} actions={actions} />
             <CabinetChips
               t={t}
@@ -159,6 +165,7 @@ export function CabinetPanel(props: CabinetPanelProps) {
               brandByKey={cabinet.brandByKey}
               severityByKey={cabinet.clashingBrandKeys}
               onRemove={cabinet.removeBrand}
+              previewNames={preview?.brandNames}
             />
             <div className="cabinet-extras">
               <FoodToggles

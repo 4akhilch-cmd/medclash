@@ -1,6 +1,6 @@
 // Opt-in AI second opinion, shown above the graph's clash cards and reconciled with them.
 import { Sparkles } from 'lucide-react';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { LIMITS } from '../../api/_lib/schema';
 import type { CabinetState } from '../hooks/useCabinetState';
 import { useSecondOpinion } from '../hooks/useSecondOpinion';
@@ -14,6 +14,8 @@ import { SecondOpinionResult } from './SecondOpinionResult';
 interface SecondOpinionPanelProps {
   lang: Lang;
   cabinet: CabinetState;
+  /** Incremented only by the 30s sample case tour to run the AI check with a 5s fallback to saved answers. */
+  tourAskNonce?: number;
 }
 
 /** Finds the card by its clash id, or by position: cards are rendered in the order of the clash list. */
@@ -78,11 +80,18 @@ function useCabinetNames(cabinet: CabinetState, lang: Lang) {
   );
 }
 
-export function SecondOpinionPanel({ lang, cabinet }: SecondOpinionPanelProps) {
+export function SecondOpinionPanel({ lang, cabinet, tourAskNonce = 0 }: SecondOpinionPanelProps) {
   const s = SECOND_OPINION_STRINGS[lang];
   const { clashes } = cabinet.checkResult;
   const { request, items, tooMany } = useCabinetNames(cabinet, lang);
   const { loading, outcome, ask } = useSecondOpinion(request);
+  const lastNonceRef = useRef(0);
+  useEffect(() => {
+    if (tourAskNonce > 0 && tourAskNonce !== lastNonceRef.current && !tooMany && request.brands.length > 0 && items.length >= 2) {
+      lastNonceRef.current = tourAskNonce;
+      ask({ timeoutMs: 5000 });
+    }
+  }, [tourAskNonce, ask, tooMany, request.brands.length, items.length]);
   if (request.brands.length === 0 || items.length < 2) return null;
   const answered = outcome && outcome.kind !== 'unavailable' ? outcome : null;
   const onShowClash = (clash: ClashItem) => showCard(clash, clashes);
@@ -93,7 +102,7 @@ export function SecondOpinionPanel({ lang, cabinet }: SecondOpinionPanelProps) {
           <h2 id="so-title">{s.heading}</h2>
           <p className="so-note">{tooMany ? s.tooMany(LIMITS.brands, LIMITS.foods) : s.sendNote}</p>
         </div>
-        <button type="button" className="so-ask" onClick={ask} disabled={loading || tooMany} data-testid="so-ask">
+        <button type="button" className="so-ask" onClick={() => ask()} disabled={loading || tooMany} data-testid="so-ask">
           <Sparkles size={15} aria-hidden="true" />
           {outcome ? s.askAgainBtn : s.askBtn}
         </button>

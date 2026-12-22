@@ -1,3 +1,5 @@
+import wasmUrl from '@relate/relate-wasm/relate_bg.wasm?url';
+import type { BootStage } from './bootPreview';
 import type { SwapRefusal } from './clinicalSafety';
 import type { GuardrailProof } from './db';
 import type { CaregiverAnswer } from './caregiverAsk';
@@ -33,7 +35,7 @@ export interface BootPayload {
   initialBrandKeys: string[];
   initialBrands: BrandSummary[];
   initialCheck: CheckCabinetResult;
-  initialTimetable: TimetableResult;
+  initialTimetable: TimetableResult | null;
 }
 
 export interface SearchBrandsResult {
@@ -74,6 +76,42 @@ export interface MedClashWorkerClient {
 }
 
 let cachedBoot: Promise<{ client: MedClashWorkerClient; boot: BootPayload }> | null = null;
+let currentStage: BootStage = 'wasm';
+const stageListeners = new Set<(stage: BootStage) => void>();
+
+/** Subscribes to real worker boot stage updates (`wasm` -> `data` -> `check`). */
+export function subscribeBootStage(listener: (stage: BootStage) => void): () => void {
+  listener(currentStage);
+  stageListeners.add(listener);
+  return () => stageListeners.delete(listener);
+}
+
+async function compilePreloadedWasm(): Promise<WebAssembly.Module | undefined> {
+  try {
+    const res = fetch(wasmUrl);
+    if (typeof WebAssembly.compileStreaming === 'function') {
+      try {
+        return await WebAssembly.compileStreaming(res);
+      } catch {
+        // Fallback when dev server does not send application/wasm
+      }
+    }
+    const resolved = await res;
+    if (!resolved.ok) return undefined;
+    return await WebAssembly.compile(await resolved.arrayBuffer());
+  } catch {
+    return undefined;
+  }
+}
+
+async function fetchInitialSeed(country: CountryCode): Promise<string | undefined> {
+  try {
+    const res = await fetch(`/packs/${country}-seed.txt`);
+    return res.ok ? await res.text() : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 /**
  * Boot Relate WASM + knowledge graph inside a dedicated Web Worker so all
@@ -86,6 +124,9 @@ export function bootWorkerClient(
   if (cachedBoot) return cachedBoot;
 
   cachedBoot = (async () => {
+    // Consume the <link rel="preload"> WASM fetch in the window context so the worker never fetches it twice.
+    const wasmModulePromise = compilePreloadedWasm();
+    const seedCypherPromise = fetchInitialSeed(initialCountry);
     const worker = new Worker(new URL('./relateEngine.worker.ts', import.meta.url), {
       type: 'module',
     });
@@ -96,16 +137,24 @@ export function bootWorkerClient(
       { resolve: (val: unknown) => void; reject: (err: Error) => void }
     >();
 
-    worker.addEventListener('message', (evt: MessageEvent<{ id: number; ok: boolean; result?: unknown; error?: string }>) => {
-      const entry = pending.get(evt.data.id);
-      if (!entry) return;
-      pending.delete(evt.data.id);
-      if (evt.data.ok) {
-        entry.resolve(evt.data.result);
-      } else {
-        entry.reject(new Error(evt.data.error ?? 'Relate worker error'));
+    worker.addEventListener(
+      'message',
+      (evt: MessageEvent<{ id?: number; ok?: boolean; result?: unknown; error?: string; progress?: BootStage }>) => {
+        if (evt.data.progress) {
+          currentStage = evt.data.progress;
+          for (const fn of stageListeners) fn(currentStage);
+          return;
+        }
+        const entry = evt.data.id !== undefined ? pending.get(evt.data.id) : undefined;
+        if (!entry) return;
+        pending.delete(evt.data.id!);
+        if (evt.data.ok) {
+          entry.resolve(evt.data.result);
+        } else {
+          entry.reject(new Error(evt.data.error ?? 'Relate worker error'));
+        }
       }
-    });
+    );
 
     worker.addEventListener('error', (evt) => {
       const err = new Error(evt.message || 'Relate engine worker crashed');
@@ -120,7 +169,8 @@ export function bootWorkerClient(
         worker.postMessage({ id, method, args });
       });
 
-    const boot = await call<BootPayload>('boot', initialCountry);
+    const [wasmModule, seedCypher] = await Promise.all([wasmModulePromise, seedCypherPromise]);
+    const boot = await call<BootPayload>('boot', initialCountry, wasmModule, seedCypher);
 
     const client: MedClashWorkerClient = {
       country: boot.country,

@@ -1,15 +1,8 @@
+// 30-second sample case walkthrough card: double dose -> AI vs graph -> visible path -> what could not be checked.
 import { useEffect } from 'react';
-import {
-  ArrowRight,
-  ArrowRightLeft,
-  CheckCircle2,
-  GitBranch,
-  Play,
-  Sparkles,
-  User,
-  X,
-} from 'lucide-react';
-import { STRINGS, type Lang } from '../i18n';
+import { ArrowRight, CheckCircle2, GitBranch, HelpCircle, Play, Sparkles, X } from 'lucide-react';
+import type { Lang } from '../i18n';
+import { SAMPLE_TOUR_STRINGS, type SampleTourStrings } from '../i18n/sampleTour';
 
 export type TourStep = 1 | 2 | 3 | 'done';
 
@@ -26,40 +19,167 @@ export interface GuidedTourProps {
   onStep1SelectGrandpa: () => void;
   onStep2InspectClash: () => void;
   onStep3ApplySwap: () => void;
+  onJumpUnchecked?: () => void;
   onSkip: () => void;
   onFinish: () => void;
   onSetStep: (step: TourStep) => void;
 }
 
-/**
- * Non-blocking 3-step "Try the demo" guided tour for first-time visitors:
- *   1. Pick Grandpa's cabinet (loads Person -[:TAKES]-> Brand from Relate)
- *   2. See a multi-hop clash path
- *   3. Apply a verified swap and watch the clash count drop live
- */
-export function GuidedTour({
-  open,
+const STEP_LIST: { id: TourStep; num: number; key: 'step1Short' | 'step2Short' | 'step3Short' | 'step4Short' }[] = [
+  { id: 1, num: 1, key: 'step1Short' },
+  { id: 2, num: 2, key: 'step2Short' },
+  { id: 3, num: 3, key: 'step3Short' },
+  { id: 'done', num: 4, key: 'step4Short' },
+];
+
+function TourStepper({
   step,
   ready,
-  hasGrandpa,
-  clashCount,
-  hasSwaps,
-  lang,
-  onStep1SelectGrandpa,
-  onStep2InspectClash,
-  onStep3ApplySwap,
-  onSkip,
-  onFinish,
+  s,
   onSetStep,
-}: GuidedTourProps) {
-  const t = STRINGS[lang];
+}: {
+  step: TourStep;
+  ready: boolean;
+  s: SampleTourStrings;
+  onSetStep: (step: TourStep) => void;
+}) {
+  const currentNum = step === 'done' ? 4 : step;
+  return (
+    <ol className="tour-stepper" aria-label={s.ariaLabel}>
+      {STEP_LIST.map((item) => {
+        const isDone = currentNum > item.num;
+        const isCurrent = step === item.id;
+        return (
+          <li
+            key={String(item.id)}
+            className={`tour-step-chip ${isCurrent ? 'is-current' : ''} ${isDone ? 'is-done' : ''}`}
+            aria-current={isCurrent ? 'step' : undefined}
+          >
+            <button type="button" className="tour-step-btn" onClick={() => onSetStep(item.id)} disabled={!ready}>
+              <span className="tour-step-num" aria-hidden="true">
+                {isDone ? <CheckCircle2 size={13} /> : item.num}
+              </span>
+              <span>{s[item.key]}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function StepAction({
+  title,
+  desc,
+  cta,
+  testId,
+  disabled,
+  icon,
+  onClick,
+}: {
+  title: string;
+  desc: string;
+  cta: string;
+  testId: string;
+  disabled: boolean;
+  icon: React.ReactNode;
+  onClick: () => void;
+}) {
+  return (
+    <>
+      <div className="tour-copy">
+        <h2 className="tour-heading">{title}</h2>
+        <p className="tour-desc">{desc}</p>
+      </div>
+      <button type="button" className="tour-cta-btn" data-testid={testId} disabled={disabled} onClick={onClick}>
+        {icon}
+        <span>{cta}</span>
+        <ArrowRight size={14} aria-hidden="true" />
+      </button>
+    </>
+  );
+}
+
+function StepDone({ p, s }: { p: GuidedTourProps; s: SampleTourStrings }) {
+  return (
+    <>
+      <div className="tour-copy">
+        <h2 className="tour-heading">{s.step4Title}</h2>
+        <p className="tour-desc">{s.step4Desc}</p>
+      </div>
+      <div className="tour-done-actions">
+        {p.onJumpUnchecked && (
+          <button
+            type="button"
+            className="tour-skip-btn"
+            data-testid="tour-jump-unchecked-btn"
+            onClick={p.onJumpUnchecked}
+          >
+            <HelpCircle size={14} aria-hidden="true" />
+            <span>{s.step4JumpUnchecked}</span>
+          </button>
+        )}
+        <button type="button" className="tour-cta-btn tour-cta-done" data-testid="tour-done-btn" onClick={p.onFinish}>
+          <CheckCircle2 size={15} aria-hidden="true" />
+          <span>{s.step4DoneCta}</span>
+        </button>
+      </div>
+    </>
+  );
+}
+
+function TourBody(p: GuidedTourProps & { s: SampleTourStrings }) {
+  const { step, ready, hasGrandpa, clashCount, s } = p;
+  if (step === 1) {
+    return (
+      <StepAction
+        title={s.step1Title}
+        desc={s.step1Desc}
+        cta={ready ? s.step1Cta : s.loadingEngine}
+        testId="tour-step-1-cta"
+        disabled={!ready || !hasGrandpa}
+        icon={<Play size={14} aria-hidden="true" />}
+        onClick={p.onStep1SelectGrandpa}
+      />
+    );
+  }
+  if (step === 2) {
+    return (
+      <StepAction
+        title={s.step2Title(clashCount)}
+        desc={s.step2Desc}
+        cta={s.step2Cta}
+        testId="tour-step-2-cta"
+        disabled={!ready || clashCount === 0}
+        icon={<Sparkles size={14} aria-hidden="true" />}
+        onClick={p.onStep2InspectClash}
+      />
+    );
+  }
+  if (step === 3) {
+    return (
+      <StepAction
+        title={s.step3Title}
+        desc={s.step3Desc}
+        cta={s.step3Cta}
+        testId="tour-step-3-cta"
+        disabled={!ready}
+        icon={<GitBranch size={14} aria-hidden="true" />}
+        onClick={p.onStep3ApplySwap}
+      />
+    );
+  }
+  return <StepDone p={p} s={s} />;
+}
+
+export function GuidedTour(props: GuidedTourProps) {
+  const { open, step, ready, lang, onSkip, onSetStep } = props;
+  const s = SAMPLE_TOUR_STRINGS[lang];
 
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onSkip();
-      }
+      if (e.key === 'Escape') onSkip();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -67,142 +187,25 @@ export function GuidedTour({
 
   if (!open) return null;
 
-  const steps: { id: 1 | 2 | 3; label: string; icon: typeof User }[] = [
-    { id: 1, label: t.tourStep1Short, icon: User },
-    { id: 2, label: t.tourStep2Short, icon: GitBranch },
-    { id: 3, label: t.tourStep3Short, icon: ArrowRightLeft },
-  ];
-
-  const numericStep = step === 'done' ? 4 : step;
-
   return (
-    <section
-      className="guided-tour-card"
-      aria-label={t.tourAriaLabel}
-      data-testid="guided-tour"
-    >
+    <section className="guided-tour-card" aria-label={s.ariaLabel} data-testid="guided-tour">
       <div className="tour-top-row">
         <div className="tour-badge-group">
           <span className="tour-pill">
             <Sparkles size={13} aria-hidden="true" />
-            {t.tourBadge}
+            {s.badge}
           </span>
-          <ol className="tour-stepper" aria-label="Demo steps">
-            {steps.map((s) => {
-              const isDone = numericStep > s.id;
-              const isCurrent = step === s.id;
-              return (
-                <li
-                  key={s.id}
-                  className={`tour-step-chip ${isCurrent ? 'is-current' : ''} ${isDone ? 'is-done' : ''}`}
-                  aria-current={isCurrent ? 'step' : undefined}
-                >
-                  <button
-                    type="button"
-                    className="tour-step-btn"
-                    onClick={() => onSetStep(s.id)}
-                    disabled={!ready}
-                  >
-                    <span className="tour-step-num" aria-hidden="true">
-                      {isDone ? <CheckCircle2 size={13} /> : s.id}
-                    </span>
-                    <span>{s.label}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
+          <TourStepper step={step} ready={ready} s={s} onSetStep={onSetStep} />
         </div>
 
-        <button
-          type="button"
-          className="tour-skip-btn"
-          data-testid="tour-skip-btn"
-          onClick={onSkip}
-        >
-          <span>{step === 'done' ? t.closeBtn : t.tourSkip}</span>
+        <button type="button" className="tour-skip-btn" data-testid="tour-skip-btn" onClick={onSkip}>
+          <span>{s.exitBtn}</span>
           <X size={14} aria-hidden="true" />
         </button>
       </div>
 
       <div className="tour-body-row">
-        {step === 1 && (
-          <>
-            <div className="tour-copy">
-              <h2 className="tour-heading">{t.tourStep1Title}</h2>
-              <p className="tour-desc">{t.tourStep1Desc}</p>
-            </div>
-            <button
-              type="button"
-              className="tour-cta-btn"
-              data-testid="tour-step-1-cta"
-              disabled={!ready || !hasGrandpa}
-              onClick={onStep1SelectGrandpa}
-            >
-              <Play size={14} aria-hidden="true" />
-              <span>{ready ? t.tourStep1Cta : t.tourLoadingEngine}</span>
-              <ArrowRight size={14} aria-hidden="true" />
-            </button>
-          </>
-        )}
-
-        {step === 2 && (
-          <>
-            <div className="tour-copy">
-              <h2 className="tour-heading">{t.tourStep2Title(clashCount)}</h2>
-              <p className="tour-desc">{t.tourStep2Desc}</p>
-            </div>
-            <button
-              type="button"
-              className="tour-cta-btn"
-              data-testid="tour-step-2-cta"
-              disabled={!ready || clashCount === 0}
-              onClick={onStep2InspectClash}
-            >
-              <GitBranch size={14} aria-hidden="true" />
-              <span>{t.tourStep2Cta}</span>
-              <ArrowRight size={14} aria-hidden="true" />
-            </button>
-          </>
-        )}
-
-        {step === 3 && (
-          <>
-            <div className="tour-copy">
-              <h2 className="tour-heading">{t.tourStep3Title}</h2>
-              <p className="tour-desc">{t.tourStep3Desc}</p>
-            </div>
-            <button
-              type="button"
-              className="tour-cta-btn"
-              data-testid="tour-step-3-cta"
-              disabled={!ready || !hasSwaps}
-              onClick={onStep3ApplySwap}
-            >
-              <ArrowRightLeft size={14} aria-hidden="true" />
-              <span>{t.tourStep3Cta}</span>
-              <ArrowRight size={14} aria-hidden="true" />
-            </button>
-          </>
-        )}
-
-        {step === 'done' && (
-          <>
-            <div className="tour-copy">
-              <h2 className="tour-heading">{t.tourDoneTitle}</h2>
-              <p className="tour-desc">{t.tourDoneDesc}</p>
-            </div>
-            <button
-              type="button"
-              className="tour-cta-btn tour-cta-done"
-              data-testid="tour-done-btn"
-              onClick={onFinish}
-            >
-              <CheckCircle2 size={15} aria-hidden="true" />
-              <span>{t.tourDoneCta}</span>
-            </button>
-          </>
-        )}
+        <TourBody {...props} s={s} />
       </div>
     </section>
   );

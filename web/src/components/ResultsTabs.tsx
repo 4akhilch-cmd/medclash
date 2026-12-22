@@ -8,7 +8,7 @@ import { handleTabListKeyDown } from '../tabKeys';
 interface ResultsTabsProps {
   t: UiStrings;
   activeTab: ResultsTab;
-  clashCount: number;
+  clashCount: number | null;
   onSelect: (tab: ResultsTab) => void;
   actions: ReactNode;
 }
@@ -29,7 +29,7 @@ export function ResultsTabs({ t, activeTab, clashCount, onSelect, actions }: Res
         <button {...tabProps('checker')}>
           <ShieldAlert size={15} aria-hidden="true" />
           {t.tabClashPaths}
-          <span className="view-tab-count">{clashCount}</span>
+          {clashCount !== null && <span className="view-tab-count">{clashCount}</span>}
         </button>
         <button {...tabProps('schedule')}>
           <CalendarClock size={15} aria-hidden="true" />

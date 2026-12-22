@@ -8,9 +8,59 @@ import { defineConfig, type Plugin } from 'vite';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
 
+const BRAND_VEC_RE =
+  /^(CREATE \(:Brand \{key: ('(?:[^'\\]|\\.)*').*), vec: (vector\(\[[^\]]*\], 64, FLOAT32\))(.*)$/;
+
+function splitPackForBrowser(cypherText: string): { seed: string; vec: string } {
+  const seedLines: string[] = [];
+  const vecRows: string[] = [];
+  for (const line of cypherText.split(/\r?\n/)) {
+    const m = BRAND_VEC_RE.exec(line.trim());
+    if (m) {
+      vecRows.push(`{k: ${m[2]}, v: ${m[3]}}`);
+      seedLines.push(`${m[1]}${m[4]}`);
+    } else {
+      seedLines.push(line);
+    }
+  }
+  const vecStmts: string[] = [];
+  for (let i = 0; i < vecRows.length; i += 400) {
+    vecStmts.push(
+      `UNWIND [${vecRows.slice(i, i + 400).join(', ')}] AS row MATCH (b:Brand {key: row.k}) SET b.vec = row.v;`
+    );
+  }
+  return { seed: seedLines.join('\n'), vec: vecStmts.join('\n') };
+}
+
+function readPackData(code: 'in' | 'us', fallbackCypher: string, fallbackSource: string, fallbackStats: Record<string, unknown> | null, fallbackHasReal: boolean) {
+  const packCypherPath = path.join(repoRoot, 'data', 'export', 'packs', code, 'medclash.cypher');
+  const packStatsPath = path.join(repoRoot, 'data', 'export', 'packs', code, 'stats.json');
+  const packExists = fs.existsSync(packCypherPath);
+  let packStats: Record<string, unknown> | null = null;
+  if (fs.existsSync(packStatsPath)) {
+    try {
+      packStats = JSON.parse(fs.readFileSync(packStatsPath, 'utf-8'));
+    } catch {
+      packStats = null;
+    }
+  }
+  const cypher = packExists ? fs.readFileSync(packCypherPath, 'utf-8') : fallbackCypher;
+  const split = splitPackForBrowser(cypher);
+  return {
+    cypher,
+    seed: split.seed,
+    vec: split.vec,
+    source: packExists ? `data/export/packs/${code}/medclash.cypher` : fallbackSource,
+    stats: packStats ?? fallbackStats,
+    hasRealData: packExists || fallbackHasReal,
+  };
+}
+
 function medclashAssetsPlugin(): Plugin {
   const virtualId = 'virtual:medclash-assets';
   const resolvedVirtualId = '\0' + virtualId;
+  const isVitest = Boolean(process.env.VITEST);
+  let cachedPacks: Record<'in' | 'us', ReturnType<typeof readPackData>> | null = null;
 
   const queryNames = [
     'duplicate_ingredient',
@@ -28,57 +78,80 @@ function medclashAssetsPlugin(): Plugin {
     'household_cabinet',
   ];
 
+  const loadAll = () => {
+    const exportCypherPath = path.join(repoRoot, 'data', 'export', 'medclash.cypher');
+    const exportStatsPath = path.join(repoRoot, 'data', 'export', 'stats.json');
+    const hasRealData = fs.existsSync(exportCypherPath);
+    const cypherSource = hasRealData ? 'data/export/medclash.cypher' : 'web/src/fixture.cypher';
+    const cypherText = hasRealData
+      ? fs.readFileSync(exportCypherPath, 'utf-8')
+      : fs.readFileSync(path.join(__dirname, 'src', 'fixture.cypher'), 'utf-8');
+    let stats: Record<string, unknown> | null = null;
+    if (fs.existsSync(exportStatsPath)) {
+      try {
+        stats = JSON.parse(fs.readFileSync(exportStatsPath, 'utf-8'));
+      } catch {
+        stats = null;
+      }
+    }
+    cachedPacks = {
+      in: readPackData('in', cypherText, cypherSource, stats, hasRealData),
+      us: readPackData('us', cypherText, cypherSource, stats, hasRealData),
+    };
+    return { hasRealData, cypherSource, cypherText, stats, packs: cachedPacks };
+  };
+
   return {
     name: 'medclash-assets',
     resolveId(id) {
       if (id === virtualId) return resolvedVirtualId;
       return null;
     },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const m = /^\/packs\/(in|us)-(seed|vec)\.txt$/.exec(req.url ?? '');
+        if (!m) return next();
+        const packs = cachedPacks ?? loadAll().packs;
+        const body = m[2] === 'seed' ? packs[m[1] as 'in' | 'us'].seed : packs[m[1] as 'in' | 'us'].vec;
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        res.end(body);
+      });
+    },
+    writeBundle() {
+      if (isVitest) return;
+      const distDir = path.join(__dirname, 'dist');
+      if (!fs.existsSync(distDir)) return;
+      const packs = cachedPacks ?? loadAll().packs;
+      const packsDir = path.join(distDir, 'packs');
+      fs.mkdirSync(packsDir, { recursive: true });
+      for (const code of ['in', 'us'] as const) {
+        fs.writeFileSync(path.join(packsDir, `${code}-seed.txt`), packs[code].seed);
+        fs.writeFileSync(path.join(packsDir, `${code}-vec.txt`), packs[code].vec);
+      }
+    },
     load(id) {
       if (id !== resolvedVirtualId) return null;
 
-      const exportCypherPath = path.join(repoRoot, 'data', 'export', 'medclash.cypher');
-      const exportStatsPath = path.join(repoRoot, 'data', 'export', 'stats.json');
       const queriesDir = path.join(repoRoot, 'queries');
-
-      const hasRealData = fs.existsSync(exportCypherPath);
-      const cypherSource = hasRealData ? 'data/export/medclash.cypher' : 'web/src/fixture.cypher';
-      const cypherText = hasRealData
-        ? fs.readFileSync(exportCypherPath, 'utf-8')
-        : fs.readFileSync(path.join(__dirname, 'src', 'fixture.cypher'), 'utf-8');
-
-      let stats: Record<string, unknown> | null = null;
-      if (fs.existsSync(exportStatsPath)) {
-        try {
-          stats = JSON.parse(fs.readFileSync(exportStatsPath, 'utf-8'));
-        } catch {
-          stats = null;
-        }
-      }
-
-      const loadPack = (code: 'in' | 'us') => {
-        const packCypherPath = path.join(repoRoot, 'data', 'export', 'packs', code, 'medclash.cypher');
-        const packStatsPath = path.join(repoRoot, 'data', 'export', 'packs', code, 'stats.json');
-        const packExists = fs.existsSync(packCypherPath);
-        let packStats: Record<string, unknown> | null = null;
-        if (fs.existsSync(packStatsPath)) {
-          try {
-            packStats = JSON.parse(fs.readFileSync(packStatsPath, 'utf-8'));
-          } catch {
-            packStats = null;
-          }
-        }
-        return {
-          cypher: packExists ? fs.readFileSync(packCypherPath, 'utf-8') : cypherText,
-          source: packExists ? `data/export/packs/${code}/medclash.cypher` : cypherSource,
-          stats: packStats ?? stats,
-          hasRealData: packExists || hasRealData,
-        };
-      };
+      const { hasRealData, cypherSource, cypherText, stats, packs } = loadAll();
 
       const countryPacks = {
-        in: loadPack('in'),
-        us: loadPack('us'),
+        in: {
+          cypher: isVitest ? packs.in.cypher : '',
+          seedUrl: '/packs/in-seed.txt',
+          vecUrl: '/packs/in-vec.txt',
+          source: packs.in.source,
+          stats: packs.in.stats,
+          hasRealData: packs.in.hasRealData,
+        },
+        us: {
+          cypher: isVitest ? packs.us.cypher : '',
+          seedUrl: '/packs/us-seed.txt',
+          vecUrl: '/packs/us-vec.txt',
+          source: packs.us.source,
+          stats: packs.us.stats,
+          hasRealData: packs.us.hasRealData,
+        },
       };
 
       const queries: Record<string, string> = {};
@@ -94,7 +167,7 @@ function medclashAssetsPlugin(): Plugin {
       return [
         `export const HAS_REAL_DATA = ${JSON.stringify(hasRealData)};`,
         `export const CYPHER_SOURCE = ${JSON.stringify(cypherSource)};`,
-        `export const GRAPH_CYPHER = ${JSON.stringify(cypherText)};`,
+        `export const GRAPH_CYPHER = ${JSON.stringify(isVitest ? cypherText : '')};`,
         `export const EXPORT_STATS = ${JSON.stringify(stats)};`,
         `export const COUNTRY_PACKS = ${JSON.stringify(countryPacks)};`,
         `export const SHARED_QUERIES = ${JSON.stringify(queries)};`,
@@ -114,6 +187,8 @@ function collectPrecacheFiles(dir: string, root: string, out: string[] = []): st
       continue;
     }
     if (rel === 'sw.js' || rel === 'precache-manifest.json' || rel.endsWith('.map')) continue;
+    // The social preview image is only for link previews, never needed offline.
+    if (rel === 'og-image.png') continue;
     out.push(`/${rel}`);
   }
   return out;
@@ -129,6 +204,19 @@ function precacheManifestPlugin(): Plugin {
     name: 'medclash-precache-manifest',
     apply: 'build',
     closeBundle() {
+      const indexPath = path.join(distDir, 'index.html');
+      const assetsDir = path.join(distDir, 'assets');
+      if (fs.existsSync(indexPath) && fs.existsSync(assetsDir)) {
+        const wasmFile = fs.readdirSync(assetsDir).find((f) => /^relate_bg-.*\.wasm$/.test(f));
+        if (wasmFile) {
+          const tag = `<link rel="preload" href="/assets/${wasmFile}" as="fetch" crossorigin />`;
+          const html = fs.readFileSync(indexPath, 'utf-8');
+          if (!html.includes(tag)) {
+            fs.writeFileSync(indexPath, html.replace('</head>', `    ${tag}\n  </head>`));
+          }
+        }
+      }
+
       const swPath = path.join(distDir, 'sw.js');
       if (!fs.existsSync(swPath)) return;
 

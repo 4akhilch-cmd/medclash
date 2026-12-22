@@ -80,7 +80,7 @@ export function useCabinetChecks(db: MedClashWorkerClient | null, cabinet: Cabin
     };
   }, [db, activePerson, selectedBrandKeys, selectedFoodKeys, lastCheckedSigRef, recordCheck, setFailedFor]);
 
-  // Rebuild the daily timetable when the person or cabinet changes.
+  // Rebuild the daily timetable when the person or cabinet changes (deferred slightly on first paint).
   useEffect(() => {
     if (!db) return;
     if (selectedBrandKeys.length === 0) {
@@ -90,13 +90,18 @@ export function useCabinetChecks(db: MedClashWorkerClient | null, cabinet: Cabin
     }
     const sig = `${activePerson}|${selectedBrandKeys.join(',')}`;
     if (sig === lastTimetableSigRef.current) return;
-    lastTimetableSigRef.current = sig;
     let cancelled = false;
-    void db.buildDailyTimetable(activePerson, selectedBrandKeys).then((tt) => {
-      if (!cancelled) startTransition(() => setTimetable(tt));
-    });
+    const run = () => {
+      if (cancelled) return;
+      lastTimetableSigRef.current = sig;
+      void db.buildDailyTimetable(activePerson, selectedBrandKeys).then((tt) => {
+        if (!cancelled) startTransition(() => setTimetable(tt));
+      });
+    };
+    const timer = window.setTimeout(run, lastTimetableSigRef.current ? 0 : 120);
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
   }, [db, activePerson, selectedBrandKeys, lastTimetableSigRef, setTimetable]);
 }

@@ -7,12 +7,39 @@ import type { CountryCode } from './types';
 let activeCountry: CountryCode = 'in';
 let dbInstance: MedClashDb | null = null;
 
-async function ensureDb(country: CountryCode = activeCountry): Promise<MedClashDb> {
+async function ensureDb(
+  country: CountryCode = activeCountry,
+  onProgress?: (stage: 'wasm' | 'data') => void,
+  preloaded?: { wasmModule?: WebAssembly.Module; seedCypher?: string }
+): Promise<MedClashDb> {
   if (!dbInstance || activeCountry !== country) {
     activeCountry = country;
-    dbInstance = await bootBrowserDb(country);
+    dbInstance = await bootBrowserDb(country, onProgress, preloaded);
   }
   return dbInstance;
+}
+
+const vecPromises = new WeakMap<MedClashDb, Promise<void>>();
+
+function ensureSearchReady(db: MedClashDb): Promise<void> {
+  if (!db.needsVectorLoad()) {
+    db.ensureSearchIndexes();
+    return Promise.resolve();
+  }
+  let p = vecPromises.get(db);
+  if (!p) {
+    p = fetch(db.vecUrl!)
+      .then((res) => (res.ok ? res.text() : ''))
+      .then((text) => {
+        if (text) db.applyVectorScript(text);
+        db.ensureSearchIndexes();
+      })
+      .catch(() => {
+        db.ensureSearchIndexes();
+      });
+    vecPromises.set(db, p);
+  }
+  return p;
 }
 
 function buildBootPayload(db: MedClashDb, country: CountryCode) {
@@ -26,10 +53,6 @@ function buildBootPayload(db: MedClashDb, country: CountryCode) {
   const initialBrandKeys = defaultPerson ? defaultPerson.brands.map((b) => b.key) : [];
   const initialBrands = db.getBrandsByKeys(initialBrandKeys);
   const initialCheck = db.checkCabinet(initialBrandKeys, [], defaultPerson?.name);
-  const initialTimetable = db.buildDailyTimetable(
-    defaultPerson?.name ?? '',
-    initialBrandKeys
-  );
   return {
     country,
     stats: db.stats,
@@ -39,7 +62,7 @@ function buildBootPayload(db: MedClashDb, country: CountryCode) {
     initialBrandKeys,
     initialBrands,
     initialCheck,
-    initialTimetable,
+    initialTimetable: null,
   };
 }
 
@@ -50,11 +73,15 @@ self.onmessage = async (event: MessageEvent<{ id: number; method: string; args?:
 
     if (method === 'boot' || method === 'switchCountry') {
       const requested = (args[0] as CountryCode | undefined) ?? activeCountry;
-      const db = await ensureDb(requested);
+      const wasmModule = args[1] as WebAssembly.Module | undefined;
+      const seedCypher = args[2] as string | undefined;
+      const emit = (stage: 'wasm' | 'data' | 'check') => self.postMessage({ progress: stage });
+      const db = await ensureDb(requested, emit, { wasmModule, seedCypher });
+      emit('check');
       result = buildBootPayload(db, requested);
       self.postMessage({ id, ok: true, result: localizeForCountry(result, requested) });
-      // Get name search ready once the first result is on screen; a search before that prepares it itself.
-      setTimeout(() => db.ensureSearchIndexes(), 2500);
+      // Load search vectors and indexes once the first result is on screen; an earlier search prepares them itself.
+      setTimeout(() => void ensureSearchReady(db), 2500);
       return;
     }
 
@@ -67,13 +94,16 @@ self.onmessage = async (event: MessageEvent<{ id: number; method: string; args?:
       case 'getNamedQueryPresets':
         result = db.getNamedQueryPresets();
         break;
-      case 'runReadOnlyPlayground':
+      case 'runReadOnlyPlayground': {
+        const cypher = args[0] as string;
+        if (/\b(SEARCH|FULLTEXT)\b/i.test(cypher)) await ensureSearchReady(db);
         result = db.runReadOnlyPlayground(
-          args[0] as string,
+          cypher,
           (args[1] as Record<string, unknown> | undefined) ?? {},
           (args[2] as 'run' | 'explain' | 'profile' | undefined) ?? 'run'
         );
         break;
+      }
       case 'getAllBrands':
         result = db.getAllBrands();
         break;
@@ -81,6 +111,7 @@ self.onmessage = async (event: MessageEvent<{ id: number; method: string; args?:
         result = db.getBrandsByKeys(args[0] as string[]);
         break;
       case 'searchBrands':
+        await ensureSearchReady(db);
         result = db.searchBrands(args[0] as string, args[1] as number | undefined);
         break;
       case 'listFoods':

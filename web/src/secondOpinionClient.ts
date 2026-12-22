@@ -23,6 +23,7 @@ type Cabinet = Pick<OpinionRequest, 'country' | 'brands' | 'foods'>;
 interface Deps {
   signal: AbortSignal;
   fetcher?: typeof fetch;
+  timeoutMs?: number;
 }
 
 /** Same country and same names in any order give the same signature. */
@@ -53,12 +54,17 @@ export function findRecording(json: unknown, cabinet: Cabinet): OpinionOutcome |
   return hit && opinion ? { kind: 'recorded', opinion, lang: hit.lang, recordedAt: hit.recorded_at } : null;
 }
 
-async function askLive(req: OpinionRequest, signal: AbortSignal, fetcher: typeof fetch): Promise<OpinionOutcome> {
+async function askLive(
+  req: OpinionRequest,
+  signal: AbortSignal,
+  fetcher: typeof fetch,
+  timeoutMs: number
+): Promise<OpinionOutcome> {
   const res = await fetcher(OPINION_URL, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(req),
-    signal: AbortSignal.any([signal, AbortSignal.timeout(CLIENT_TIMEOUT_MS)]),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]),
   });
   const json = (await res.json()) as { model?: unknown };
   if (!res.ok) return { kind: 'unavailable', code: parseErrorCode(json) ?? 'busy' };
@@ -76,10 +82,13 @@ async function loadRecording(req: OpinionRequest, signal: AbortSignal, fetcher: 
 }
 
 /** Never throws. The caller drops the result when it aborted the signal itself. */
-export async function getSecondOpinion(req: OpinionRequest, { signal, fetcher = fetch }: Deps): Promise<OpinionOutcome> {
+export async function getSecondOpinion(
+  req: OpinionRequest,
+  { signal, fetcher = fetch, timeoutMs = CLIENT_TIMEOUT_MS }: Deps
+): Promise<OpinionOutcome> {
   let live: OpinionOutcome;
   try {
-    live = await askLive(req, signal, fetcher);
+    live = await askLive(req, signal, fetcher, timeoutMs);
   } catch {
     live = { kind: 'unavailable', code: 'busy' };
   }

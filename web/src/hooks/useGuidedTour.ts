@@ -1,7 +1,7 @@
-// Guided "Try 3-step demo" tour state and step handlers.
+// 30-second sample case walkthrough: double dose -> AI vs graph -> visible path -> what could not be checked.
 import { useCallback, useState } from 'react';
-import { TOUR_STORAGE_KEY, type TourStep } from '../components/GuidedTour';
 import type { ResultsTab } from '../appTypes';
+import { TOUR_STORAGE_KEY, type TourStep } from '../components/GuidedTour';
 import type { CountryCode } from '../types';
 
 function persistTourDone(): void {
@@ -12,17 +12,34 @@ function persistTourDone(): void {
   }
 }
 
-function scrollToFirstClash(): void {
+function scrollToSelector(selector: string, block: ScrollLogicalPosition = 'center'): void {
   requestAnimationFrame(() => {
-    document.querySelector('.clash-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const el = document.querySelector<HTMLElement>(selector);
+    if (!el) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block });
   });
+}
+
+function openDetails(selector: string): void {
+  const el = document.querySelector<HTMLDetailsElement>(selector);
+  if (el) el.open = true;
+}
+
+function waitForElement(selector: string, onFound: () => void, tries = 40): void {
+  if (document.querySelector(selector)) {
+    onFound();
+    return;
+  }
+  if (tries <= 0) return;
+  window.setTimeout(() => waitForElement(selector, onFound, tries - 1), 80);
 }
 
 export function useGuidedTour(
   switchCountry: (next: CountryCode, personName?: string) => Promise<void>,
-  setActiveTab: (tab: ResultsTab) => void
+  setActiveTab: (tab: ResultsTab) => void,
+  onTriggerSecondOpinion?: () => void
 ) {
-  // Collapsed by default so the first clash card is immediately visible above the fold
   const [tourOpen, setTourOpen] = useState<boolean>(false);
   const [tourStep, setTourStep] = useState<TourStep>(1);
 
@@ -39,25 +56,39 @@ export function useGuidedTour(
 
   const step1 = useCallback(() => {
     setActiveTab('checker');
-    void switchCountry('us', 'Mom').then(() => setTourStep(2));
+    void switchCountry('us', 'Mom').then(() => {
+      setTourStep(2);
+      scrollToSelector('#first-clash-card', 'start');
+    });
   }, [setActiveTab, switchCountry]);
 
   const step2 = useCallback(() => {
     setActiveTab('checker');
+    onTriggerSecondOpinion?.();
     setTourStep(3);
-    scrollToFirstClash();
-  }, [setActiveTab]);
+    scrollToSelector('[data-testid="second-opinion"]', 'start');
+  }, [setActiveTab, onTriggerSecondOpinion]);
 
   const step3 = useCallback(() => {
     setActiveTab('checker');
     void switchCountry('in', 'Mom').then(() => {
       setTourStep('done');
       persistTourDone();
-      scrollToFirstClash();
+      waitForElement('#first-clash-card', () => {
+        openDetails('#first-clash-card details.clash-why');
+        openDetails('details[data-testid="pair-matrix"]');
+        onTriggerSecondOpinion?.();
+        scrollToSelector('#first-clash-card', 'start');
+      });
     });
-  }, [setActiveTab, switchCountry]);
+  }, [setActiveTab, switchCountry, onTriggerSecondOpinion]);
 
-  /** Finishes the tour when the user applies the swap it asked for. */
+  const jumpToUnchecked = useCallback(() => {
+    openDetails('details[data-testid="pair-matrix"]');
+    scrollToSelector('[data-testid="pair-matrix"]', 'start');
+  }, []);
+
+  /** Finishes the tour when the user applies a swap during the walkthrough. */
   const onSwapApplied = useCallback(() => {
     if (tourOpen && tourStep !== 'done') {
       setTourStep('done');
@@ -65,5 +96,5 @@ export function useGuidedTour(
     }
   }, [tourOpen, tourStep]);
 
-  return { tourOpen, tourStep, setTourStep, start, skip, step1, step2, step3, onSwapApplied };
+  return { tourOpen, tourStep, setTourStep, start, skip, step1, step2, step3, jumpToUnchecked, onSwapApplied };
 }

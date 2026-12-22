@@ -1,15 +1,13 @@
-/**
- * SLAY shot list. Every scene starts from a fresh page (India pack, Grandpa loaded) so any one scene can be
- * re-recorded alone. `setup` runs while the capture is paused; `run` is what the viewer sees.
- */
+// Playwright scene-by-scene choreography for the 2:44 MedClash SLAY demo video.
+// Uses data-testid and structural selectors (never fragile UI text) and paces every cue to the scene's audio length.
 
-const PACK_TIMEOUT = 40000;
+const PACK_TIMEOUT = 40_000;
 
-async function pillTitle(k) {
-  return (await k.sel('enginePill').first().getAttribute('title').catch(() => '')) || '';
+export function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
 }
 
-/** Switch country and wait until the engine pill reports a different graph and a clash card is shown. */
+/** Switch country pack using a page-kit handle and wait until the engine pill reports the new graph. */
 export async function switchPack(k, code, { visible = false } = {}) {
   const sel = k.sel('countrySelect');
   if ((await sel.inputValue()) === code) return;
@@ -17,7 +15,7 @@ export async function switchPack(k, code, { visible = false } = {}) {
     await k.moveTo(sel, 18);
     await k.sleep(400);
   }
-  const before = await pillTitle(k);
+  const before = (await k.sel('enginePill').first().getAttribute('title').catch(() => '')) || '';
   await sel.selectOption(code);
   await k.cut(async () => {
     await k.page.waitForFunction(({ b, css }) => {
@@ -28,183 +26,478 @@ export async function switchPack(k, code, { visible = false } = {}) {
   });
 }
 
-async function selectPerson(k, name, pause = 1200) {
-  await k.tab(name).first().click();
-  await k.sleep(pause);
+export async function installDemoCursor(page) {
+  await page.evaluate(() => {
+    if (document.getElementById('medclash-demo-cursor')) return;
+    const style = document.createElement('style');
+    style.id = 'medclash-demo-cursor-style';
+    style.textContent = `
+      @keyframes medclashRipple {
+        0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.9; }
+        100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+      }
+      #medclash-demo-cursor {
+        position: fixed;
+        left: 1620px;
+        top: 220px;
+        width: 24px;
+        height: 24px;
+        margin-left: -12px;
+        margin-top: -12px;
+        border-radius: 50%;
+        background: rgba(245, 158, 11, 0.32);
+        border: 3px solid #d97706;
+        box-shadow: 0 0 0 2px #0f172a, 0 0 0 5px rgba(255, 255, 255, 0.92), 0 4px 14px rgba(0, 0, 0, 0.35);
+        pointer-events: none;
+        z-index: 2147483646;
+        transition: transform 0.1s ease;
+      }
+      .medclash-click-ripple {
+        position: fixed;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 3px solid #f59e0b;
+        background: rgba(245, 158, 11, 0.25);
+        pointer-events: none;
+        z-index: 2147483645;
+        animation: medclashRipple 0.55s ease-out forwards;
+      }
+    `;
+    document.head.appendChild(style);
+    const cursor = document.createElement('div');
+    cursor.id = 'medclash-demo-cursor';
+    document.body.appendChild(cursor);
+    window.addEventListener('mousemove', (e) => {
+      cursor.style.left = `${e.clientX}px`;
+      cursor.style.top = `${e.clientY}px`;
+    });
+    window.addEventListener('mousedown', (e) => {
+      cursor.style.transform = 'scale(0.75)';
+      const r = document.createElement('div');
+      r.className = 'medclash-click-ripple';
+      r.style.left = `${e.clientX}px`;
+      r.style.top = `${e.clientY}px`;
+      document.body.appendChild(r);
+      setTimeout(() => r.remove(), 600);
+    });
+    window.addEventListener('mouseup', () => {
+      cursor.style.transform = 'scale(1)';
+    });
+  });
 }
 
-async function addBySearch(k, text) {
-  const input = k.sel('searchInput');
-  await input.click();
-  await input.fill(text);
-  await k.sel('searchOption').first().waitFor({ timeout: 8000 });
-  await k.sel('searchOption').first().click();
-  await k.sleep(800);
+async function moveNear(page, locator, { dx = 0, dy = 0, edge = 'center', steps = 16 } = {}) {
+  const box = await locator.boundingBox({ timeout: 1500 }).catch(() => null);
+  if (!box) return null;
+  let x = box.x + box.width / 2;
+  let y = box.y + box.height / 2;
+  if (edge === 'right') x = Math.min(1890, box.x + box.width + 26);
+  if (edge === 'left') x = Math.max(24, box.x - 24);
+  if (edge === 'top-right') {
+    x = Math.min(1890, box.x + box.width - 14);
+    y = Math.max(24, box.y + 16);
+  }
+  await page.mouse.move(x + dx, y + dy, { steps });
+  return box;
 }
 
-const bar = (label, hit, total, color) => `<div style="display:flex;align-items:center;gap:18px;margin:12px 0">
-  <div style="width:320px;font-size:26px;color:#cbd5e1;font-weight:700">${label}</div>
-  <div style="flex:1;height:44px;border-radius:10px;background:#1e293b;overflow:hidden">
-    <div style="width:${Math.max(4, Math.round((hit / total) * 100))}%;height:100%;background:${color}"></div></div>
-  <div style="width:120px;text-align:right;font-size:34px;font-weight:900">${hit}/${total}</div></div>`;
-const GREEN = 'linear-gradient(90deg,#10b981,#06b6d4)';
+async function smoothClick(page, locator, { park = 'right', pauseAfterMs = 180 } = {}) {
+  await locator.scrollIntoViewIfNeeded().catch(() => {});
+  await sleep(120);
+  const box = await locator.boundingBox().catch(() => null);
+  if (box) {
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    await page.mouse.move(cx, cy, { steps: 14 });
+    await sleep(80);
+  }
+  await locator.click();
+  const afterBox = await locator.boundingBox().catch(() => box);
+  if (afterBox) {
+    const cy = afterBox.y + afterBox.height / 2;
+    if (park === 'right') {
+      await page.mouse.move(Math.min(1885, afterBox.x + afterBox.width + 42), Math.max(30, cy), { steps: 10 });
+    } else if (park === 'above') {
+      await page.mouse.move(afterBox.x + afterBox.width / 2, Math.max(24, afterBox.y - 26), { steps: 10 });
+    }
+  }
+  if (pauseAfterMs > 0) await sleep(pauseAfterMs);
+}
 
-const RESULTS_CARD = `<div style="width:1500px;color:#f8fafc;font-family:system-ui,'Segoe UI',sans-serif">
-  <div style="font-size:22px;color:#34d399;font-weight:800;letter-spacing:.06em">REPRODUCIBLE OFFLINE BENCHMARKS · eval/RESULTS.md</div>
-  <h1 style="font-size:54px;margin:14px 0 24px;font-weight:900">Same 40 household cabinets</h1>
-  ${bar('Flat pairwise table', 9, 40, 'linear-gradient(90deg,#ef4444,#f97316)')}${bar('MedClash graph', 40, 40, GREEN)}
-  <h2 style="font-size:34px;margin:36px 0 8px">Blind set, written after the build</h2>
-  ${bar('MedClash graph', 24, 40, GREEN)}
-  <p style="font-size:28px;color:#ccfbf1;font-weight:700;margin:14px 0 0">0 false alarms on 6 negative controls · misses published in eval/HELDOUT-V2.md</p></div>`;
+async function smoothScrollWindow(page, deltaY, steps = 14) {
+  const stepY = deltaY / steps;
+  for (let i = 0; i < steps; i++) {
+    await page.evaluate((dy) => window.scrollBy(0, dy), stepY);
+    await sleep(35);
+  }
+}
 
-const END_CARD = `<div style="text-align:center;color:#f8fafc;font-family:system-ui,'Segoe UI',sans-serif;padding:0 120px">
-  <div style="font-size:32px;color:#34d399;font-weight:800;letter-spacing:.08em">MEDCLASH</div>
-  <h1 style="font-size:80px;line-height:1.1;margin:26px 0 22px;font-weight:900">Catch the double dose<br>before it happens.</h1>
-  <p style="font-size:46px;color:#5eead4;margin:0;font-weight:800">medclash.vercel.app</p>
-  <p style="font-size:28px;color:#cbd5e1;margin:22px 0 0">AI proposes, the graph proves · runs in your browser · no account</p>
-  <p style="font-size:28px;color:#fbbf24;margin-top:40px;font-weight:700">Information only, not medical advice. Talk to your pharmacist.</p></div>`;
+async function scrollElementIntoView(page, locator, block = 'start') {
+  await locator.evaluate((el, b) => el.scrollIntoView({ behavior: 'smooth', block: b }), block).catch(() => {});
+  await sleep(350);
+}
 
-export const SHOTS = {
-  danger: {
-    setup: (k) => selectPerson(k, 'Mom'),
-    run: async (k) => {
-      const total = k.sel('clashCard').first().getByText(/4,100\s*mg/).first();
-      await k.step('push in on 4,100 mg', () => k.punch(total, 1.45), 'clashCard');
-      await k.sleep(4000);
-      await k.step('pull back', () => k.punch(total, 1), 'clashCard');
+function makePacer(durationSec, markContentStart) {
+  let t0 = 0;
+  return {
+    start() {
+      t0 = Date.now();
+      markContentStart();
     },
+    elapsedSec() {
+      return (Date.now() - t0) / 1000;
+    },
+    async untilFrac(frac) {
+      const target = durationSec * frac;
+      const rem = target - (Date.now() - t0) / 1000;
+      if (rem > 0) await sleep(rem * 1000);
+    },
+    async finish() {
+      const rem = durationSec + 0.2 - (Date.now() - t0) / 1000;
+      if (rem > 0) await sleep(rem * 1000);
+    },
+  };
+}
+
+async function openCabinet(page, baseUrl, { country = 'in', person = 'Mom', waitSelector = '.clash-card' } = {}) {
+  // Deterministic fallback for local preview so /api/second-opinion immediately uses /second-opinions.json.
+  await page.route('**/api/second-opinion', async (route) => {
+    await sleep(180);
+    await route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'not_configured' }) });
+  });
+  const base = baseUrl.replace(/\/+$/, '');
+  const url = `${base}/?country=${country}#country=${country}&person=${encodeURIComponent(person)}`;
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.household-btn.is-active', { timeout: 30_000 });
+  if (person && person !== 'Custom') {
+    await page.waitForFunction(
+      (expected) => {
+        const el = document.querySelector('.household-btn.is-active .person-name');
+        return el && el.textContent?.trim() === expected;
+      },
+      person,
+      { timeout: 25_000 }
+    );
+  }
+  if (waitSelector) {
+    await page.waitForSelector(waitSelector, { timeout: 30_000 });
+  }
+  if (person === 'Grandpa') {
+    await page.waitForSelector('[data-testid="swap-refusal"]', { timeout: 20_000 }).catch(() => {});
+  }
+  if (person === 'Dad') {
+    await page.waitForSelector('.swap-apply-btn', { timeout: 20_000 }).catch(() => {});
+  }
+  await installDemoCursor(page);
+  await page.mouse.move(1760, 190);
+  await sleep(300);
+}
+
+export const SCENE_HANDLERS = {
+  // 1. Instant Hook: Mom's double dose within frame 0 (0:00) + animated 2-hop graph path.
+  async '01-mom-double-dose'({ page, baseUrl, durationSec, markContentStart }) {
+    await openCabinet(page, baseUrl, { country: 'in', person: 'Mom', waitSelector: '[data-testid="dose-meter"]' });
+    const p = makePacer(durationSec, markContentStart);
+    p.start();
+
+    await p.untilFrac(0.12);
+    await moveNear(page, page.locator('[data-testid="dose-meter"]').first(), { edge: 'right', steps: 20 });
+
+    await p.untilFrac(0.42);
+    await smoothClick(page, page.locator('[data-testid="play-path-btn"]').first(), { park: 'right', pauseAfterMs: 250 });
+
+    await p.untilFrac(0.75);
+    await moveNear(page, page.locator('[data-testid="hero-headline"]').first(), { edge: 'right', steps: 22 });
+
+    await p.finish();
   },
-  intro: {
-    setup: (k) => selectPerson(k, 'Mom'),
-    run: async (k) => {
-      await k.step('hover the 40/40 result', () => k.moveTo(k.sel('heroProof'), 20), 'heroProof');
-      await k.sleep(2200);
-      await k.step('play the path', () => k.playFirstPath(3200), 'playPath');
-    },
+
+  // 2. AI Second Opinion (real recorded Gemini answer) + proof link back to verified graph card.
+  async '02-second-opinion'({ page, baseUrl, durationSec, markContentStart }) {
+    await openCabinet(page, baseUrl, { country: 'in', person: 'Mom', waitSelector: '[data-testid="so-ask"]' });
+    const p = makePacer(durationSec, markContentStart);
+    p.start();
+
+    await p.untilFrac(0.06);
+    await smoothClick(page, page.locator('[data-testid="so-ask"]'), { park: 'right', pauseAfterMs: 200 });
+    await page.waitForSelector('[data-testid="so-result"]', { timeout: 15_000 });
+
+    await p.untilFrac(0.40);
+    await moveNear(page, page.locator('[data-testid="so-finding-confirmed"]').first(), { edge: 'right', steps: 20 });
+
+    await p.untilFrac(0.68);
+    const proofLink = page.locator('.so-confirmed .so-proof-link').first();
+    if (await proofLink.count()) {
+      await smoothClick(page, proofLink, { park: 'right', pauseAfterMs: 300 });
+    }
+    await moveNear(page, page.locator('.clash-card').first(), { edge: 'right', steps: 18 });
+
+    await p.finish();
   },
-  ai: {
-    setup: (k) => selectPerson(k, 'Mom'),
-    run: async (k, def) => {
-      await k.step('ask for the AI second opinion', () => k.click(k.sel('aiOpinionBtn'), 1200), 'aiOpinionBtn');
-      await k.step('wait for the reconciled verdict', () => k.cut(() => k.sel('aiAgree').first().waitFor({ timeout: 60000 })), 'aiAgree');
-      k.caption(def.tag, def.caption2);
-      await k.step('point at the agreement', () => k.moveTo(k.sel('aiAgree'), 18), 'aiAgree');
-      await k.sleep(3500);
-    },
+
+  // 3. Same graph in US pack: Tylenol Extra Strength + NyQuil + Daily Schedule tab.
+  async '03-graph-path-us'({ page, baseUrl, durationSec, markContentStart }) {
+    await openCabinet(page, baseUrl, { country: 'us', person: 'Mom', waitSelector: '[data-testid="play-path-btn"]' });
+    const p = makePacer(durationSec, markContentStart);
+    p.start();
+
+    await p.untilFrac(0.08);
+    await moveNear(page, page.locator('[data-testid="country-select"]'), { edge: 'right', steps: 16 });
+    await p.untilFrac(0.22);
+    await moveNear(page, page.locator('[data-testid="dose-meter"]').first(), { edge: 'right', steps: 18 });
+
+    await p.untilFrac(0.34);
+    await smoothClick(page, page.locator('[data-testid="play-path-btn"]').first(), { park: 'right', pauseAfterMs: 250 });
+
+    await p.untilFrac(0.70);
+    await smoothClick(page, page.locator('#tab-schedule'), { park: 'right', pauseAfterMs: 250 });
+    await page.waitForSelector('[data-testid="timetable-view"]', { timeout: 15_000 });
+    await smoothScrollWindow(page, 180, 12);
+
+    await p.finish();
   },
-  us: {
-    run: async (k) => {
-      await k.step('switch to the US pack', () => switchPack(k, 'us', { visible: true }), 'countrySelect');
-      await k.step('open Mom', () => k.click(k.tab('Mom'), 900), 'householdTab');
-      await k.step('play the path', () => k.playFirstPath(2600), 'playPath');
-    },
+
+  // 4. Pair coverage grid on Grandpa's 5-medicine cabinet.
+  async '04-pair-grid'({ page, baseUrl, durationSec, markContentStart }) {
+    await openCabinet(page, baseUrl, { country: 'in', person: 'Grandpa', waitSelector: '[data-testid="pair-matrix"]' });
+    const matrix = page.locator('[data-testid="pair-matrix"]');
+    const p = makePacer(durationSec, markContentStart);
+    p.start();
+
+    await p.untilFrac(0.10);
+    await scrollElementIntoView(page, matrix, 'center');
+    const isOpen = await matrix.evaluate((el) => el.hasAttribute('open'));
+    if (!isOpen) {
+      await smoothClick(page, matrix.locator('summary'), { park: 'right', pauseAfterMs: 250 });
+    }
+    await scrollElementIntoView(page, matrix, 'center');
+
+    await p.untilFrac(0.42);
+    const cells = matrix.locator('td');
+    const count = await cells.count();
+    if (count > 3) {
+      await moveNear(page, cells.nth(Math.min(3, count - 1)), { edge: 'right', steps: 18 });
+    }
+    await p.untilFrac(0.70);
+    if (count > 8) {
+      await moveNear(page, cells.nth(count - 1), { edge: 'right', steps: 18 });
+    } else {
+      await moveNear(page, matrix, { edge: 'right', steps: 18 });
+    }
+
+    await p.finish();
   },
-  scan: {
-    setup: (k) => selectPerson(k, 'Custom', 600),
-    run: async (k) => {
-      await k.step('open the scanner', () => k.click(k.sel('scanBtn'), 400), 'scanBtn');
-      await k.step('pick the Sinarest strip', () => k.click(k.sel('sampleStrip'), 900), 'sampleStrip');
-      await k.step('OCR match', () => k.cut(() => k.sel('ocrMatch').first().waitFor({ timeout: 40000 })), 'ocrMatch');
-      await k.sleep(1800);
-      await k.step('add to cabinet', () => k.click(k.sel('ocrConfirm'), 900), 'ocrConfirm');
-    },
+
+  // 5. Dad verified NOT EXISTS swap -> switch to Grandpa BEFORE naming him -> high-risk swap refusal.
+  async '05-swap-and-refusal'({ page, baseUrl, durationSec, markContentStart }) {
+    await openCabinet(page, baseUrl, { country: 'in', person: 'Dad', waitSelector: '.swap-apply-btn' });
+    const p = makePacer(durationSec, markContentStart);
+    p.start();
+
+    await p.untilFrac(0.10);
+    await scrollElementIntoView(page, page.locator('.swaps-section').first(), 'center');
+
+    await p.untilFrac(0.25);
+    await smoothClick(page, page.locator('.swap-apply-btn').first(), { park: 'right', pauseAfterMs: 250 });
+    await page.waitForSelector('[data-testid="swap-diff-banner"]', { timeout: 15_000 }).catch(() => {});
+    await moveNear(page, page.locator('[data-testid="swap-diff-banner"]').first(), { edge: 'right', steps: 16 });
+
+    // Switch to Grandpa BEFORE the narrator transitions to Grandpa (~50% mark).
+    await p.untilFrac(0.48);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'auto' }));
+    const grandpaTab = page
+      .locator('.household-tabs button[role="tab"]')
+      .filter({ has: page.locator('.person-name', { hasText: /^Grandpa$/ }) })
+      .first();
+    await smoothClick(page, grandpaTab, { park: 'right', pauseAfterMs: 300 });
+    await page.waitForSelector('[data-testid="swap-refusal"]', { timeout: 15_000 });
+
+    await p.untilFrac(0.62);
+    await scrollElementIntoView(page, page.locator('[data-testid="swap-refusal"]'), 'center');
+    await moveNear(page, page.locator('[data-testid="swap-refusal"]'), { edge: 'left', steps: 18 });
+
+    await p.finish();
   },
-  typo: {
-    setup: async (k) => {
-      await selectPerson(k, 'Custom', 600);
-      await addBySearch(k, 'Sinarest');
-    },
-    run: async (k) => {
-      await k.step('type the spoken name', async () => {
-        await k.click(k.sel('searchInput'), 200);
-        await k.page.keyboard.type('dolo six fifty', { delay: 85 });
-        await k.sel('searchOption').first().waitFor({ timeout: 8000 });
-      }, 'searchInput');
-      await k.sleep(1400);
-      await k.step('pick Dolo 650', () => k.click(k.sel('searchOption').first(), 900), 'searchOption');
-      await k.step('show the clash', () => k.moveTo(k.sel('clashCard').first().locator('h2, h3').first(), 18), 'clashCard');
-      await k.sleep(1800);
-    },
+
+  // 6. Caregiver Assistant grounded Q&A via instant one-click chip (no slow typing).
+  async '06-caregiver-qa'({ page, baseUrl, durationSec, markContentStart }) {
+    await openCabinet(page, baseUrl, { country: 'in', person: 'Grandpa', waitSelector: '[data-testid="ask-assistant-btn"]' });
+    const p = makePacer(durationSec, markContentStart);
+    p.start();
+
+    await p.untilFrac(0.08);
+    await smoothClick(page, page.locator('[data-testid="ask-assistant-btn"]'), { park: 'right', pauseAfterMs: 220 });
+    await page.waitForSelector('[data-testid="ask-example-0"]', { timeout: 10_000 });
+
+    await p.untilFrac(0.28);
+    await smoothClick(page, page.locator('[data-testid="ask-example-0"]'), { park: 'right', pauseAfterMs: 200 });
+    await page.waitForSelector('[data-testid="ask-answer-card"]', { timeout: 15_000 });
+
+    await p.untilFrac(0.58);
+    await page.evaluate(() => {
+      const box = document.querySelector('.ask-drawer-modal') || document.querySelector('.ask-results-list');
+      if (box) box.scrollBy({ top: 180, behavior: 'smooth' });
+    });
+    await moveNear(page, page.locator('[data-testid="ask-answer-card"]').first(), { edge: 'right', steps: 18 });
+
+    await p.finish();
   },
-  swap: {
-    run: async (k, def) => {
-      await k.step('open Dad', () => k.click(k.tab('Dad'), 900), 'householdTab');
-      await k.step('apply the proven swap', async () => {
-        await k.moveTo(k.sel('swapApply'), 18);
-        await k.sleep(1600);
-        await k.click(k.sel('swapApply').first(), 2600);
-      }, 'swapApply');
-      await k.scrollTop();
-      k.caption(def.tag, def.caption2);
-      await k.step('open Grandpa', () => k.click(k.tab('Grandpa'), 900), 'householdTab');
-      await k.step('show the refusal', () => k.moveTo(k.sel('swapRefusal'), 18), 'swapRefusal');
-      await k.sleep(2500);
-    },
+
+  // 7. Short on-device Strip Scanner ending cleanly on "Please confirm" (glare hides strength).
+  async '07-scanner-confirm'({ page, baseUrl, durationSec, markContentStart }) {
+    await openCabinet(page, baseUrl, { country: 'in', person: 'Custom', waitSelector: '[data-testid="scan-strip-btn"]' });
+    // Pre-warm Tesseract WASM worker before recording starts so the live scan finishes briskly on camera.
+    await page.locator('[data-testid="scan-strip-btn"]').click();
+    await page.waitForSelector('[data-testid="sample-strip-dolo-650"]', { timeout: 15_000 });
+    await page.locator('[data-testid="sample-strip-dolo-650"]').click();
+    await page.waitForSelector('[data-testid="ocr-confirm-add-btn"], [data-testid="scan-med-verified"], [data-testid="scan-med-confirm"]', { timeout: 45_000 });
+    await page.evaluate(() => {
+      const m = document.querySelector('.scanner-modal');
+      if (m) m.scrollTo({ top: 0, behavior: 'auto' });
+    });
+    await page.mouse.move(1460, 320);
+    await sleep(250);
+
+    const p = makePacer(durationSec, markContentStart);
+    p.start();
+
+    await p.untilFrac(0.06);
+    await smoothClick(page, page.locator('[data-testid="sample-strip-ecosprin-glare"]'), { park: 'right', pauseAfterMs: 150 });
+    await page.waitForSelector('[data-testid="scan-med-confirm"]', { timeout: 45_000 });
+
+    await scrollElementIntoView(page, page.locator('[data-testid="scan-med-confirm"]').first(), 'center');
+    await sleep(200);
+    await moveNear(page, page.locator('[data-testid="scan-cropped-ink"]').first(), { edge: 'right', steps: 18 });
+
+    await p.untilFrac(0.68);
+    await moveNear(page, page.locator('[data-testid="scan-confirm-choices"]').first(), { edge: 'right', steps: 18 });
+
+    await p.finish();
   },
-  ask: {
-    run: async (k) => {
-      await k.step('open the assistant', () => k.click(k.sel('askBtn'), 500), 'askBtn');
-      await k.step('type the question', async () => {
-        await k.click(k.sel('askInput'), 150);
-        await k.page.keyboard.type('Can Grandpa take Brufen for knee pain?', { delay: 38 });
-      }, 'askInput');
-      await k.step('submit', () => k.click(k.sel('askSubmit'), 300), 'askSubmit');
-      await k.step('show the answer', async () => {
-        await k.sel('askAnswer').first().waitFor({ timeout: 10000 });
-        await k.moveTo(k.sel('askAnswer').first(), 16);
-      }, 'askAnswer');
-      await k.sleep(2200);
-    },
+
+  // 8. Languages (Hindi -> Large Text -> Telugu -> back to English) + English Doctor Visit Sheet.
+  async '08-languages-sheet'({ page, baseUrl, durationSec, markContentStart }) {
+    await openCabinet(page, baseUrl, { country: 'in', person: 'Grandpa', waitSelector: '[data-testid="lang-select"]' });
+    const langSel = page.locator('[data-testid="lang-select"]');
+    const elderBtn = page.locator('label:has([data-testid="elder-mode-toggle"])');
+    const p = makePacer(durationSec, markContentStart);
+    p.start();
+
+    await p.untilFrac(0.02);
+    await moveNear(page, langSel, { edge: 'center', steps: 10 });
+    await langSel.selectOption('hi');
+    await moveNear(page, page.locator('.clash-card').first(), { edge: 'right', steps: 14 });
+
+    await p.untilFrac(0.20);
+    await smoothClick(page, elderBtn, { park: 'right', pauseAfterMs: 120 });
+    await smoothScrollWindow(page, 130, 8);
+
+    await p.untilFrac(0.40);
+    await langSel.selectOption('te');
+    await moveNear(page, page.locator('.clash-card').first(), { edge: 'right', steps: 14 });
+
+    await p.untilFrac(0.60);
+    await elderBtn.click();
+    await langSel.selectOption('en');
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'auto' }));
+    await sleep(100);
+    await smoothClick(page, page.locator('[data-testid="doctor-sheet-btn"]'), { park: 'right', pauseAfterMs: 200 });
+    await page.waitForSelector('[data-testid="print-sheet-btn"]', { timeout: 10_000 });
+    await p.untilFrac(0.80);
+    await page.evaluate(() => {
+      const m = document.getElementById('doctor-visit-sheet-printable');
+      if (m) m.scrollBy({ top: 180, behavior: 'smooth' });
+    });
+
+    await p.finish();
   },
-  lang: {
-    run: async (k) => {
-      const lang = k.sel('langSelect');
-      await k.step('switch to Hindi', async () => {
-        await k.moveTo(lang, 18);
-        await lang.selectOption('hi');
-      }, 'langSelect');
-      await k.sleep(1500);
-      const elder = k.page.locator('label', { has: k.sel('elderToggle') });
-      await k.step('large text', () => k.click(elder, 1400), 'elderToggle');
-      await k.step('flash Telugu', async () => {
-        await lang.selectOption('te');
-        await k.sleep(1500);
-        await lang.selectOption('hi');
-      }, 'langSelect');
-      await k.step('open the doctor sheet', () => k.click(k.sel('doctorSheetBtn'), 1200), 'doctorSheetBtn');
-      await k.page.mouse.wheel(0, 300);
-      await k.sleep(1200);
-    },
+
+  // 9. Under the hood + Read-only Cypher Playground on Mom's cabinet (real rows + blocked CREATE write).
+  async '09-under-the-hood'({ page, baseUrl, durationSec, markContentStart }) {
+    await openCabinet(page, baseUrl, { country: 'in', person: 'Mom', waitSelector: '[data-testid="under-the-hood-btn"]' });
+    const p = makePacer(durationSec, markContentStart);
+    p.start();
+
+    await p.untilFrac(0.03);
+    await smoothClick(page, page.locator('[data-testid="under-the-hood-btn"]'), { park: 'right', pauseAfterMs: 180 });
+    await page.waitForSelector('[data-testid="judge-mode-panel"]', { timeout: 10_000 });
+    await moveNear(page, page.locator('[data-testid="judge-mode-panel"]'), { edge: 'top-right', steps: 16 });
+
+    await p.untilFrac(0.24);
+    await smoothClick(page, page.locator('[data-testid="dev-export-summary"]'), { park: 'right', pauseAfterMs: 120 });
+    await smoothClick(page, page.locator('[data-testid="cypher-playground-btn"]'), { park: 'right', pauseAfterMs: 150 });
+    await page.waitForSelector('[data-testid="cypher-playground-modal"]', { timeout: 10_000 });
+
+    await p.untilFrac(0.42);
+    await smoothClick(page, page.locator('[data-testid="playground-run-btn"]'), { park: 'right', pauseAfterMs: 200 });
+    await page.waitForSelector('[data-testid="playground-output"]', { timeout: 10_000 });
+    await scrollElementIntoView(page, page.locator('[data-testid="playground-output"]'), 'end');
+
+    await p.untilFrac(0.68);
+    const input = page.locator('[data-testid="playground-cypher-input"]');
+    await input.fill("CREATE (:Brand {key:'x'})");
+    await smoothClick(page, page.locator('[data-testid="playground-run-btn"]'), { park: 'right', pauseAfterMs: 200 });
+    await scrollElementIntoView(page, page.locator('[data-testid="playground-output"]'), 'end');
+
+    await p.finish();
   },
-  limits: {
-    run: async (k) => {
-      const notes = k.sel('scopeNotes');
-      await k.step('open the scope notes', () => k.click(notes.locator('summary'), 900), 'scopeNotes');
-      await k.step('point at the limits', () => k.moveTo(notes.locator('li', { hasText: 'Adult label doses only' }), 18), 'scopeNotes');
-      await k.sleep(3000);
-      await k.step('point at coverage', () => k.moveTo(notes.locator('li', { hasText: 'not checked' }), 18), 'scopeNotes');
-      await k.sleep(2000);
-    },
+
+  // 10. Honest in-app benchmark comparison panel (36 / 26 / 37 blind, 40 / 9 own).
+  async '10-honest-benchmark'({ page, baseUrl, durationSec, markContentStart }) {
+    await openCabinet(page, baseUrl, { country: 'in', person: 'Mom', waitSelector: '[data-testid="ai-vs-graph-btn"]' });
+    const p = makePacer(durationSec, markContentStart);
+    p.start();
+
+    await p.untilFrac(0.04);
+    await smoothClick(page, page.locator('[data-testid="ai-vs-graph-btn"]'), { park: 'right', pauseAfterMs: 220 });
+    await page.waitForSelector('[data-testid="ai-vs-graph-panel"]', { timeout: 10_000 });
+
+    await p.untilFrac(0.22);
+    await moveNear(page, page.locator('[data-testid="avg-row-llm"]'), { edge: 'right', steps: 16 });
+    await p.untilFrac(0.42);
+    await moveNear(page, page.locator('[data-testid="avg-row-graph"]'), { edge: 'right', steps: 16 });
+    await p.untilFrac(0.58);
+    const secondDot = page.locator('.avg-dot').nth(1);
+    if (await secondDot.count()) {
+      await smoothClick(page, secondDot, { park: 'right', pauseAfterMs: 200 });
+    }
+    await p.untilFrac(0.78);
+    const thirdDot = page.locator('.avg-dot').nth(2);
+    if (await thirdDot.count()) {
+      await smoothClick(page, thirdDot, { park: 'right', pauseAfterMs: 200 });
+    }
+
+    await p.finish();
   },
-  evidence: {
-    run: async (k, def) => {
-      await k.step('under the hood', () => k.click(k.sel('hoodBtn'), 1500), 'hoodBtn');
-      await k.step('open the playground', async () => {
-        await k.click(k.sel('playgroundOpen'), 500);
-        await k.sel('playgroundModal').first().waitFor({ timeout: 10000 });
-      }, 'playgroundOpen');
-      await k.step('run a read-only query', () => k.click(k.sel('playgroundRun'), 2000), 'playgroundRun');
-      await k.step('try a write', async () => {
-        await k.sel('playgroundInput').fill("CREATE (:Brand {key:'x'})");
-        await k.click(k.sel('playgroundRun'), 2200);
-      }, 'playgroundInput');
-      k.caption(def.tag, def.caption2);
-      await k.overlay(RESULTS_CARD, 'slay-results-card');
-      await k.sleep(5000);
-    },
-  },
-  close: {
-    setup: (k) => k.overlay(END_CARD, 'slay-end-card'),
-    run: (k) => k.sleep(1500),
+
+  // 11. Real in-app Clinical Scope & Limitations + smooth return to Mom's clash card & disclaimer.
+  async '11-limits-close'({ page, baseUrl, durationSec, markContentStart }) {
+    await openCabinet(page, baseUrl, { country: 'in', person: 'Mom', waitSelector: '[data-testid="scope-notes"]' });
+    const p = makePacer(durationSec, markContentStart);
+    p.start();
+
+    await p.untilFrac(0.04);
+    const scope = page.locator('[data-testid="scope-notes"]');
+    await scrollElementIntoView(page, scope, 'center');
+    const isOpen = await scope.evaluate((el) => el.hasAttribute('open'));
+    if (!isOpen) {
+      await smoothClick(page, scope.locator('summary'), { park: 'right', pauseAfterMs: 250 });
+    }
+    await scrollElementIntoView(page, scope, 'end');
+
+    await p.untilFrac(0.35);
+    await moveNear(page, scope.locator('li').nth(1), { edge: 'right', steps: 18 });
+    await p.untilFrac(0.50);
+    await moveNear(page, scope.locator('li').nth(4), { edge: 'right', steps: 18 });
+
+    await p.untilFrac(0.64);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    await sleep(500);
+    await moveNear(page, page.locator('[data-testid="hero-headline"]'), { edge: 'right', steps: 20 });
+
+    await p.finish();
   },
 };
+
+export const SHOTS = SCENE_HANDLERS;

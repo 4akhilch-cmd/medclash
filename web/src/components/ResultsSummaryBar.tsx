@@ -1,9 +1,12 @@
 // Metric badges (major / moderate / swaps), the "Why a graph?" toggle and the query timing.
 import { Sparkles } from 'lucide-react';
-import type { UiStrings } from '../i18n';
+import type { Lang, UiStrings } from '../i18n';
+import { BOOT_PROGRESS_STRINGS } from '../i18n/bootProgress';
 
 interface ResultsSummaryBarProps {
   t: UiStrings;
+  lang: Lang;
+  booting?: boolean;
   majorCount: number;
   moderateCount: number;
   swapCount: number;
@@ -23,7 +26,17 @@ function Metric({ count, label, tone }: { count: number; label: (n: number) => s
 }
 
 export function ResultsSummaryBar(p: ResultsSummaryBarProps) {
-  const { t } = p;
+  const { t, lang } = p;
+  if (p.booting) {
+    return (
+      <div className="results-summary-bar" data-testid="summary-booting">
+        <span className="summary-boot-pill" role="status">
+          <span className="boot-spinner" aria-hidden="true" />
+          {BOOT_PROGRESS_STRINGS[lang].summaryChecking}
+        </span>
+      </div>
+    );
+  }
   return (
     <div className="results-summary-bar">
       <div className="summary-metrics">

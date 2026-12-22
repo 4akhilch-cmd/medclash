@@ -1,5 +1,6 @@
 // Body of the clash tab: booting / empty / no-clash states, or the clash cards with refusal and swaps.
 import { AlertTriangle, CheckCircle2, Pill } from 'lucide-react';
+import type { BootStage } from '../bootPreview';
 import { groupClashes } from '../clashGroups';
 import type { Lang, UiStrings } from '../i18n';
 import { CLASH_CARD_STRINGS } from '../i18n/clashCard';
@@ -7,6 +8,7 @@ import { COVERAGE_STRINGS } from '../i18n/coverage';
 import { buildPairMatrix } from '../pairMatrix';
 import type { ClashItem } from '../types';
 import type { CabinetState } from '../hooks/useCabinetState';
+import { BootProgressCard } from './BootProgressCard';
 import { CheckStatusCard } from './CheckStatusCard';
 import { ClashCard } from './ClashCard';
 import { PairMatrix } from './PairMatrix';
@@ -17,19 +19,10 @@ interface ClashResultsProps {
   t: UiStrings;
   lang: Lang;
   engineReady: boolean;
+  bootStage: BootStage;
   cabinet: CabinetState;
   showRule?: boolean;
   onApplySwap: (oldKey: string, newKey: string) => void;
-}
-
-function BootingCard({ t }: { t: UiStrings }) {
-  return (
-    <div className="empty-state-card" role="status">
-      <div className="spinner" aria-hidden="true" />
-      <h2>{t.loadingTitle}</h2>
-      <p>{t.loadingBody}</p>
-    </div>
-  );
 }
 
 function EmptyCabinetCard({ t, cabinet }: Pick<ClashResultsProps, 't' | 'cabinet'>) {
@@ -134,12 +127,13 @@ export function ClashResults({
   t,
   lang,
   engineReady,
+  bootStage,
   cabinet,
   showRule = false,
   onApplySwap,
 }: ClashResultsProps) {
   const { clashes, swaps, swapRefusal } = cabinet.checkResult;
-  if (!engineReady) return <BootingCard t={t} />;
+  if (!engineReady) return <BootProgressCard country={cabinet.country} lang={lang} stage={bootStage} />;
   if (cabinet.selectedBrandKeys.length === 0) return <EmptyCabinetCard t={t} cabinet={cabinet} />;
   if (cabinet.status === 'failed') return <CheckStatusCard lang={lang} failed />;
   if (cabinet.status === 'checking' && clashes.length === 0) return <CheckStatusCard lang={lang} failed={false} />;

@@ -8,7 +8,8 @@ import { chromium } from 'playwright';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const webDir = path.resolve(__dirname, '..');
-const PORT = 4174;
+// Set A11Y_PORT when another copy already uses 4174, otherwise the audit would test that copy instead.
+const PORT = Number(process.env.A11Y_PORT ?? 4174);
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 
 function waitForServer(url, timeoutMs = 20000) {
@@ -78,7 +79,7 @@ let browser;
 try {
   await waitForServer(BASE_URL);
   browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: process.env.A11Y_LOCALE ?? 'en-US' });
   const page = await context.newPage();
 
   console.log('Running Playwright + axe accessibility, fold & keyboard audit...');

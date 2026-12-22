@@ -5,12 +5,13 @@ import type { PersonItem } from '../types';
 
 interface HouseholdTabsProps {
   t: UiStrings;
-  people: PersonItem[];
+  people: readonly PersonItem[];
   activePerson: string;
   onSelect: (name: string) => void;
+  disabled?: boolean;
 }
 
-export function HouseholdTabs({ t, people, activePerson, onSelect }: HouseholdTabsProps) {
+export function HouseholdTabs({ t, people, activePerson, onSelect, disabled = false }: HouseholdTabsProps) {
   return (
     <div
       className="household-tabs"
@@ -24,6 +25,7 @@ export function HouseholdTabs({ t, people, activePerson, onSelect }: HouseholdTa
           type="button"
           role="tab"
           aria-selected={activePerson === person.name}
+          disabled={disabled}
           className={`household-btn ${activePerson === person.name ? 'is-active' : ''}`}
           onClick={() => onSelect(person.name)}
         >
@@ -36,6 +38,7 @@ export function HouseholdTabs({ t, people, activePerson, onSelect }: HouseholdTa
         type="button"
         role="tab"
         aria-selected={activePerson === 'Custom'}
+        disabled={disabled}
         className={`household-btn ${activePerson === 'Custom' ? 'is-active' : ''}`}
         onClick={() => onSelect('Custom')}
       >

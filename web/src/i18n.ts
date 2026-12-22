@@ -353,7 +353,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     sheetTabDoctor: 'Doctor Visit Sheet',
     sheetTabPng: 'Share PNG Card',
     addFoodToggle: () => 'Add food or drink',
-    mobileClashesJump: (n) => `See ${n} clash ${n === 1 ? 'warning' : 'warnings'}`,
+    mobileClashesJump: (n) => (n === 1 ? '1 clash: what to do & why' : `${n} clashes: what to do & why`),
     moreSwapsToggle: (n) => `Show ${n} more ${n === 1 ? 'alternative' : 'alternatives'}`,
     voiceUnsupported: (loc) =>
       `Voice input (${loc}) is not supported in this browser — type a brand name or scan a strip instead.`,
@@ -555,7 +555,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     sheetTabDoctor: 'डॉक्टर विज़िट शीट',
     sheetTabPng: 'PNG कार्ड शेयर करें',
     addFoodToggle: () => 'खान-पान जोड़ें',
-    mobileClashesJump: (n) => `${n} टकराव ${n === 1 ? 'चेतावनी' : 'चेतावनियाँ'} देखें`,
+    mobileClashesJump: (n) => `${n} टकराव: क्या करें और क्यों`,
     moreSwapsToggle: (n) => `${n} और विकल्प देखें`,
     voiceUnsupported: (loc) =>
       `इस ब्राउज़र में बोलकर खोजने की सुविधा (${loc}) नहीं है — कृपया दवा का नाम टाइप करें या पत्ता स्कैन करें।`,
@@ -757,7 +757,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     sheetTabDoctor: 'డాక్టర్ విజిట్ షీట్',
     sheetTabPng: 'PNG కార్డ్ షేర్ చేయండి',
     addFoodToggle: () => 'ఆహారం, పానీయం జోడించండి',
-    mobileClashesJump: (n) => `${n} ఘర్షణ ${n === 1 ? 'హెచ్చరిక' : 'హెచ్చరికలు'} చూడండి`,
+    mobileClashesJump: (n) => `${n} ఘర్షణ: ఏం చేయాలి & ఎందుకు`,
     moreSwapsToggle: (n) => `మరో ${n} ${n === 1 ? 'ప్రత్యామ్నాయం' : 'ప్రత్యామ్నాయాలు'} చూపించండి`,
     voiceUnsupported: (loc) =>
       `ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ (${loc}) అందుబాటులో లేదు — దయచేసి బ్రాండ్ పేరు టైప్ చేయండి లేదా స్ట్రిప్ స్కాన్ చేయండి.`,
@@ -860,7 +860,7 @@ const HI_CLASH_FORMATTERS: Record<ClashType, ClashFormatter> = {
     return {
       title: `${b1} और ${target} के बीच ≥ ${hrs} घंटे का अंतर रखें`,
       summary: `${b1} (${ing1}) और ${target} के बीच कम से कम ${hrs} घंटे का अंतर रखना ज़रूरी है, ताकि शरीर दवा को ठीक से सोख सके।`,
-      detail: `एक साथ लेने पर शरीर ${b1} को ठीक से सोख नहीं पाएगा — कम से कम ${hrs} घंटे का अंतर रखें।`,
+      detail: `एक साथ लेने पर दवा का असर कम हो सकता है। कम से कम ${hrs} घंटे का अंतर रखें।`,
     };
   },
   direct_interaction: ({ b1, b2, ing1, ing2 }) => ({
@@ -921,7 +921,7 @@ const TE_CLASH_FORMATTERS: Record<ClashType, ClashFormatter> = {
     return {
       title: `${b1} మరియు ${target} మధ్య ≥ ${hrs} ${unit} వ్యవధి ఉంచండి`,
       summary: `${b1} మరియు ${target} మధ్య కనీసం ${hrs} ${unit} వ్యవధి అవసరం.`,
-      detail: `ఒకేసారి తీసుకుంటే శరీరం ${b1} ను సరిగ్గా గ్రహించలేకపోవచ్చు — కనీసం ${hrs} ${unit} వ్యవధి పాటించండి.`,
+      detail: `ఒకేసారి తీసుకుంటే మందు ప్రభావం తగ్గవచ్చు. కనీసం ${hrs} ${unit} వ్యవధి పాటించండి.`,
     };
   },
   direct_interaction: ({ b1, b2, ing1, ing2 }) => ({

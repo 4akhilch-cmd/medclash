@@ -4,17 +4,17 @@ Moved out of the README so the front page stays skimmable. Counts are from curre
 
 > **Information only, not medical advice. Check with your doctor or pharmacist.**
 
-Two country packs ship in the repo: **India** (`data/medclash.rl`, the default) and **United States** (`data/medclash-us.rl`). The CLI selects one with `--country {in,us}`, for example `python -m medclash --country us household Mom` (Tylenol Extra Strength 500 + NyQuil Severe Cold & Flu: duplicate acetaminophen, 2,150 mg/day in the demo schedule).
+Two country packs ship in the repo: **India** (`data/medclash.rl`, the default) and **United States** (`data/medclash-us.rl`). The CLI selects one with `--country {in,us}`, for example `python -m medclash --country us household Mom` (Tylenol Extra Strength 500 + NyQuil Severe Cold & Flu: duplicate acetaminophen, 4,300 mg/day at label doses).
 
 ## Setup and run
 
-**3 commands to a first result (offline, zero API keys):**
+**3 commands to a first result (local, zero API keys):**
 
 ```bash
 # 1. Create venv and install medclash + dependencies
 python -m venv .venv
 .venv/Scripts/activate          # macOS/Linux: source .venv/bin/activate
-pip install relate-db==1.6.0 -e . pytest mcp google-genai
+pip install -r requirements.txt -e .
 
 # 2. Inspect Grandpa's household cabinet, dose spacing, and daily timetable via the CLI
 python -m medclash household Grandpa
@@ -22,7 +22,7 @@ python -m medclash --country us household Mom      # US pack
 python -m medclash spacing "Thyronorm 50" "Pan 40" --food dairy --food caffeine
 python -m medclash timetable Grandpa
 
-# 3. Ask the caregiver assistant (quotes exact Relate paths + FDA sources + swap; add --explain or --toon)
+# 3. Ask the caregiver assistant (quotes exact Relate paths + regulatory sources + swap; add --explain or --toon)
 python agent/ask.py --explain "Can Grandpa take Brufen for knee pain?"
 python agent/ask.py --toon "Can Grandpa take Brufen for knee pain?"
 ```
@@ -61,7 +61,8 @@ Then verify MCP connectivity over `relate serve --mcp stdio`:
 # Connect as an MCP client to `relate serve --mcp stdio`
 python agent/mcp_smoke.py
 
-# Optional: use free-tier Gemini to phrase the same tool-grounded paths
+# Optional: install google-genai and use free-tier Gemini to phrase the same tool-grounded paths
+pip install google-genai
 GEMINI_API_KEY=your_free_key python agent/ask.py --gemini "Can Dad have grapefruit juice with Atorva 10?"
 ```
 
@@ -106,16 +107,17 @@ relate skill install
 
 ## Where the data lives
 
-- **Committed Relate stores:** `data/medclash.rl` (India, 1,233 nodes, 1,861 relationships) and `data/medclash-us.rl` (US, 848 nodes, 1,203 relationships).
+- **Committed Relate stores:** `data/medclash.rl` (India, 1,233 nodes, 1,911 relationships) and `data/medclash-us.rl` (US, 848 nodes, 1,255 relationships).
 - **Browser WASM exports:** `data/export/medclash.cypher` (India, default) and `data/export/packs/{in,us}/` (`medclash.cypher` + `stats.json`).
-- **Shared Cypher query set:** `queries/*.cypher` (12 named queries shared by CLI, MCP/agent and browser).
+- **Shared Cypher query set:** `queries/*.cypher` (14 named queries shared by CLI, MCP/agent and browser).
 - **Rebuild deterministically from CSVs:** `python data/build.py`.
 
-## Why a graph?
+## Why a graph (and why pair it with AI)?
 
-Flat lookup tables check one pair of generics at a time; vector search alone retrieves similar text without proving a mechanism. In MedClash, **every warning is a verifiable multi-hop path** in Relate.
+Flat lookup tables check one pair of generics at a time; plain AI answers cannot show the underlying rule path; vector search alone retrieves similar text without proving a mechanism. In MedClash, **AI proposes and the graph proves**: every graph warning is a verifiable multi-hop path in Relate, and every AI second-opinion finding is checked against that graph.
 
-**Reproducible 40-case offline ablation benchmark (`python eval/benchmark.py`, [`eval/RESULTS.md`](../eval/RESULTS.md)):** **MedClash on Relate scores 40/40 (100.0%)** — **34/34 clashes & spacing rules caught, 0 missed, 0 false alarms, 30/30 traps passed** (`p50` roughly 0.1-0.2 s per case on a developer laptop; run it yourself for your machine) vs **9/40 (22.5%)** for a flat pairwise generic interaction table (**5/34 caught, 29 missed, 0/30 traps passed**). **Held-out sets, reported honestly:** held-out v1 (`eval/heldout.jsonl`, 30 cases) was first scored 17/30 and has since been used to fix data gaps, so it is now a development set (30/30 today) and is not evidence of generalisation. **Blind held-out v2** (`eval/heldout_v2.jsonl`, 40 cases, 25 India + 15 US, written without reading the data) scored 20/40 on its first run and **24/40 (60%) after brand-coverage work and the 11 Dec data audit, 0/6 false alarms on negative controls** (flat table 13/40). Misses are brands missing from the graph, not rule failures; see [`eval/HELDOUT-V2.md`](../eval/HELDOUT-V2.md).
+- **Blind held-out v2 (`eval/heldout_v2.jsonl`, 40 cases — 25 India + 15 US, written without reading our data):** Gemini alone (`gemini-3.1-flash-lite`, one run) scored **36/40**, MedClash graph alone **26/40 (65%)** (up from 20, 23, and 24 as general brand and FDA-label coverage grew), and **AI + graph 37/40**, with **0/6 false alarms** on clean controls (flat table 13/40 as of 11 Dec). All 14 remaining graph misses include a brand not yet in our graph. Details: [`eval/LLM-BASELINE.md`](../eval/LLM-BASELINE.md) and [`eval/HELDOUT-V2.md`](../eval/HELDOUT-V2.md).
+- **Own 40-case development set (`python eval/benchmark.py`, [`eval/RESULTS.md`](../eval/RESULTS.md)):** MedClash on Relate **40/40** (used while building the rules, so not an independent score) vs Gemini alone **27 strict / 35 lenient** vs flat pairwise table **9/40**. Held-out v1 (`eval/heldout.jsonl`, 30 cases) was first scored 17/30 and has since been used to fix data gaps, so it is now a development set (30/30) and is not evidence of generalisation.
 
 Running `python -m medclash household all` against `data/medclash.rl` surfaces verifiable multi-hop paths across all 5 clash rules for the demo household (Mom, Grandpa, Dad):
 
@@ -147,7 +149,7 @@ Brands: atorva10, clopilet75, omez20
   2. [ENZYME_CLASH] (MAJOR)
      Explain: Omez 20 (Omeprazole) blocks the CYP2C19 enzyme that processes Clopidogrel in Clopilet 75, altering how strongly Clopilet 75 works.
      Path:   Clopilet 75 -[CONTAINS]-> Clopidogrel -[METABOLIZED_BY]-> CYP2C19 <-[INHIBITS]- Omeprazole <-[CONTAINS]- Omez 20
-     Source: https://www.fda.gov/drugs/drug-interactions-labeling/drug-development-and-drug-interactions-table-substrates-inhibitors-and-inducers
+     Source: https://www.fda.gov/drugs/drug-interactions-labeling/healthcare-professionals-fdas-examples-drugs-interact-cyp-enzymes-and-transporter-systems
 ```
 
 Food-enzyme paths work through the same multi-label `Ingredient|Food` traversal (`python -m medclash check "Atorva 10" --food grapefruit` → `Atorva 10 -[CONTAINS]-> Atorvastatin -[METABOLIZED_BY]-> CYP3A4 <-[INHIBITS]- Grapefruit juice`), and `safer_swap.cypher` uses `NOT EXISTS` to verify alternatives with no clash found in our data.
@@ -156,7 +158,7 @@ Food-enzyme paths work through the same multi-label `Ingredient|Food` traversal 
 
 ![MedClash Architecture](img/architecture.svg)
 
-Full Relate feature matrix: **[`docs/RELATE.md`](RELATE.md)** · Architecture & Mermaid diagram: [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) · 90-second demo script: [`docs/DEMO.md`](DEMO.md) · Optional Neo4j Bolt bridge: [`docs/NEO4J.md`](NEO4J.md)
+Full Relate feature matrix: **[`docs/RELATE.md`](RELATE.md)** · Architecture & Mermaid diagram: [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) · Strip scanner evaluation: [`docs/OCR.md`](OCR.md) · Optional Neo4j Bolt bridge: [`docs/NEO4J.md`](NEO4J.md)
 
 ### Browser App Screenshots (`@relate/relate-wasm`)
 
@@ -170,9 +172,9 @@ Full Relate feature matrix: **[`docs/RELATE.md`](RELATE.md)** · Architecture & 
 
 ## Data sources and licences
 
-Every enzyme and interaction edge in the graph carries a `source` property pointing to its primary reference:
-- **Indian medicine brand-to-ingredient mappings:** Public Indian medicines datasets / CDSCO & pharmacy listings (open data, cited per brand).
-- **CYP450 substrates, inhibitors, and inducers:** U.S. FDA *Drug Development and Drug Interactions: Table of Substrates, Inhibitors and Inducers* (`fda.gov`, public domain).
-- **Direct drug-drug interactions & `max_daily_mg`:** U.S. FDA Drug Labels / openFDA `drug/label` API (CC0 / public domain).
+Curated enzyme, interaction and spacing edges in the graph carry a `source` property pointing to their regulatory reference (FDA/DailyMed, NIH, or EMA/UK EMC/CDSCO for non-US drugs); AI-only findings carry no graph citation and are labelled *AI only, not verified in our data*:
+- **Indian and US medicine brand-to-ingredient mappings:** Public open medicine datasets, DailyMed, and CDSCO & pharmacy listings (open data, cited per brand).
+- **CYP450 substrates, inhibitors, and inducers:** U.S. FDA *Drug Development and Drug Interactions: Table of Substrates, Inhibitors and Inducers* (`fda.gov`, public domain) plus DailyMed / EMA labels.
+- **Direct drug-drug interactions & `max_daily_mg`:** U.S. FDA Drug Labels / DailyMed (`nlm.nih.gov`, public domain) and EMA / UK EMC SmPC / CDSCO for drugs not marketed in the US.
+- **Clinical review status:** Data has not yet been reviewed by a licensed pharmacist.
 - **Full source, licence, and clinical audit trails:** See [`data/raw/LICENSES.md`](../data/raw/LICENSES.md), [`data/raw/SOURCES.md`](../data/raw/SOURCES.md), and [`data/AUDIT.md`](../data/AUDIT.md). Automated CI checks run via [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
-

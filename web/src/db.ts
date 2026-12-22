@@ -98,8 +98,10 @@ export interface GuardrailProof {
 export class MedClashDb {
   private db: RelateDb;
   public readonly stats: GraphStats;
+  public readonly vecUrl?: string;
   private planCache = new Map<string, string[]>();
   private deferredIndexStatements: string[];
+  private vectorsLoaded = false;
   private brandsCache: BrandSummary[] | null = null;
   private ingredientsCache: IngredientBrandGroup[] | null = null;
 
@@ -121,10 +123,32 @@ export class MedClashDb {
     };
   }
 
-  constructor(db: RelateDb, stats: GraphStats, deferredIndexStatements: string[] = []) {
+  constructor(db: RelateDb, stats: GraphStats, deferredIndexStatements: string[] = [], vecUrl?: string) {
     this.db = db;
     this.stats = stats;
     this.deferredIndexStatements = deferredIndexStatements;
+    this.vecUrl = vecUrl;
+    this.vectorsLoaded = !vecUrl;
+  }
+
+  /** Loads lazily fetched brand vector statements once before index creation. */
+  public applyVectorScript(vecCypher: string): void {
+    if (this.vectorsLoaded) return;
+    this.vectorsLoaded = true;
+    const stmts = vecCypher
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l.length > 0 && !l.startsWith('//'));
+    for (const stmt of stmts) {
+      const parsed = JSON.parse(this.db.execute(stmt, null)) as WireEnvelope;
+      if (parsed.error) {
+        throw new Error(`Relate vector load failed: ${parsed.error}`);
+      }
+    }
+  }
+
+  public needsVectorLoad(): boolean {
+    return !this.vectorsLoaded && Boolean(this.vecUrl);
   }
 
   public ensureSearchIndexes(): void {
@@ -1356,36 +1380,54 @@ export { detectDefaultCountry } from './country';
 
 /**
  * Boot Relate WASM in the browser for the selected country pack (`in` | `us`).
- * Caches each country's in-memory RelateDb instance so switching India <-> US is instant.
+ * Fetches the seed Cypher in parallel with Relate WASM and caches each country's instance.
  */
-export function bootBrowserDb(country: CountryCode = 'in'): Promise<MedClashDb> {
+export function bootBrowserDb(
+  country: CountryCode = 'in',
+  onProgress?: (stage: 'wasm' | 'data') => void,
+  preloaded?: { wasmModule?: WebAssembly.Module; seedCypher?: string }
+): Promise<MedClashDb> {
   const existing = cachedByCountry.get(country);
   if (existing) return existing;
 
   const promise = (async () => {
     const t0 = performance.now();
-    if (!wasmInitPromise) {
-      wasmInitPromise = import('@relate/relate-wasm/relate_bg.wasm?url').then(
-        ({ default: wasmUrl }) => init({ module_or_path: wasmUrl })
-      );
-    }
-    await wasmInitPromise;
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    onProgress?.('wasm');
     const pack = COUNTRY_PACKS?.[country];
-    const cypherText = pack?.cypher ?? GRAPH_CYPHER;
+    const seedUrl = pack?.seedUrl;
+    const seedPromise = preloaded?.seedCypher
+      ? Promise.resolve(preloaded.seedCypher)
+      : pack?.cypher
+        ? Promise.resolve(pack.cypher)
+        : seedUrl
+          ? fetch(seedUrl).then((res) => {
+              if (!res.ok) throw new Error(`Failed to fetch medicine pack (${res.status})`);
+              return res.text();
+            })
+          : Promise.resolve(GRAPH_CYPHER);
+
+    if (!wasmInitPromise) {
+      wasmInitPromise = preloaded?.wasmModule
+        ? init({ module_or_path: preloaded.wasmModule })
+        : import('@relate/relate-wasm/relate_bg.wasm?url').then(({ default: wasmUrl }) =>
+            init({ module_or_path: wasmUrl })
+          );
+    }
+    const [, cypherText] = await Promise.all([wasmInitPromise, seedPromise]);
+    onProgress?.('data');
+
     const cypherSource = pack?.source ?? CYPHER_SOURCE;
     const exportStats = pack?.stats ?? EXPORT_STATS;
     const hasReal = pack?.hasRealData ?? HAS_REAL_DATA;
 
     const db = new RelateDb(false, null, RELATE_WASM_OPTIONS);
     const deferredIndexes = await loadScriptIntoDbAsync(db, cypherText);
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
     const loadMs = performance.now() - t0;
     const baseStats =
       buildStatsFromExport(loadMs, cypherSource, hasReal, exportStats, country) ??
       { ...buildStats(db, loadMs, cypherSource, hasReal), country };
     const stats = { ...baseStats, storageMode: 'memory' as const, country };
-    return new MedClashDb(db, stats, deferredIndexes);
+    return new MedClashDb(db, stats, deferredIndexes, pack?.cypher ? undefined : pack?.vecUrl);
   })();
 
   cachedByCountry.set(country, promise);

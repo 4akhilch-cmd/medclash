@@ -23,6 +23,11 @@ WITH cab_ings, interactors, bad_classes, cab_classes, collect(DISTINCT ce.name) 
 OPTIONAL MATCH (fd:Food)-[:INHIBITS|INDUCES]->(fe:Enzyme)
 WHERE fd.key IN $foods OR (fd.key = 'grapefruitjuice' AND 'grapefruit' IN $foods)
 WITH cab_ings, interactors, bad_classes, cab_classes, cab_enz, collect(DISTINCT fe.name) AS food_enz
+// Ingredients that must be kept hours apart from the cabinet or the chosen foods (e.g. any calcium antacid
+// beside levothyroxine): moving to one of these would leave the same clash in place.
+OPTIONAL MATCH (sp:Ingredient)-[:SPACE_APART]-(so)
+WHERE (so:Ingredient AND so.key IN cab_ings) OR (so:Food AND so.key IN $foods)
+WITH cab_ings, interactors, bad_classes, cab_classes, cab_enz, food_enz, collect(DISTINCT sp.key) AS spaced
 MATCH (flagged:Brand {key: $flagged_brand})-[cf:CONTAINS]->(fi:Ingredient)-[:IN_CLASS]->(fc:DrugClass)-[:USED_FOR]->(cond:Condition)
 WHERE NOT (fi.key = 'aspirin' AND coalesce(cf.mg, 0) <= 150 AND fc.name = 'NSAID')
 MATCH (cond)<-[:USED_FOR]-(sc:DrugClass)<-[:IN_CLASS]-(si:Ingredient)<-[ca:CONTAINS]-(alt:Brand)
@@ -48,6 +53,18 @@ WHERE alt.key <> $flagged_brand
   })
   AND NOT EXISTS { MATCH (alt)-[:CONTAINS]->(ai:Ingredient) WHERE ai.key IN cab_ings }
   AND NOT EXISTS { MATCH (alt)-[:CONTAINS]->(ai:Ingredient) WHERE ai.key IN interactors }
+  AND NOT EXISTS { MATCH (alt)-[:CONTAINS]->(ai:Ingredient) WHERE ai.key IN spaced }
+  // Montelukast has an FDA boxed warning (serious mood and behaviour changes) and is not a casual stand-in
+  // for a cold or allergy medicine, so it is never suggested.
+  AND NOT EXISTS { MATCH (alt)-[:CONTAINS]->(:Ingredient {key: 'montelukast'}) }
+  // Only suggest what we can actually check: an ingredient with no interaction, enzyme or spacing data
+  // would look clash-free just because we know nothing about it (same rule as the pair grid).
+  AND NOT EXISTS {
+    MATCH (alt)-[:CONTAINS]->(g:Ingredient)
+    WHERE NOT EXISTS { MATCH (g)-[:INTERACTS_WITH]-(:Ingredient) }
+      AND NOT EXISTS { MATCH (g)-[:METABOLIZED_BY|INHIBITS|INDUCES]->(:Enzyme) }
+      AND NOT EXISTS { MATCH (g)-[:SPACE_APART]-() }
+  }
   // Class-level inheritance: if any class-mate of the alternative interacts with something in the
   // cabinet (e.g. ibuprofen<->telmisartan), the whole class is skipped (so no Advil -> Aleve swap).
   AND NOT EXISTS { MATCH (alt)-[:CONTAINS]->(:Ingredient)-[:IN_CLASS]->(dc:DrugClass) WHERE dc.name IN bad_classes }

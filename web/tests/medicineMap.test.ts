@@ -1,0 +1,157 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { bootNodeDb } from '../src/db';
+import { MAP_STRINGS, edgeSentence } from '../src/i18n/medicineMap';
+import { buildElements, showEdgeWords } from '../src/mapCy';
+import { layoutMap, mergeSubgraph, sharedIngredients, wrapText, type MapLayout } from '../src/mapModel';
+import type { SubgraphData } from '../src/types';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const wasm = fs.readFileSync(path.resolve(__dirname, '../node_modules/@relate/relate-wasm/relate_bg.wasm'));
+const db = bootNodeDb(wasm);
+
+function overlaps(layout: MapLayout): string[] {
+  const bad: string[] = [];
+  const p = layout.placed;
+  for (let i = 0; i < p.length; i++) {
+    for (let j = i + 1; j < p.length; j++) {
+      const a = p[i];
+      const b = p[j];
+      const apart = Math.abs(a.x - b.x) >= (a.w + b.w) / 2 || Math.abs(a.y - b.y) >= (a.h + b.h) / 2;
+      if (!apart) bad.push(`${a.id} / ${b.id}`);
+    }
+  }
+  return bad;
+}
+
+const CABINETS: [string, string[], string[]][] = [
+  ['Dolo 650 + Sinarest + Pan 40', ['dolo650', 'sinarest', 'pan40'], []],
+  ['Atorva 10 + grapefruit', ['atorva10'], ['grapefruitjuice']],
+  ['Mom with food', ['dolo650', 'sinarest', 'pan40', 'atorva10'], ['grapefruitjuice', 'dairy']],
+];
+
+describe('Medicine map layout', () => {
+  for (const width of [350, 390, 620, 760, 1000]) {
+    for (const [name, brands, foods] of CABINETS) {
+      it(`has no overlapping boxes and stays inside the canvas: ${name} at ${width}px`, () => {
+        const layout = layoutMap(db.getCabinetSubgraph(brands, foods), width);
+        expect(overlaps(layout)).toEqual([]);
+        for (const p of layout.placed) {
+          expect(p.x - p.w / 2).toBeGreaterThanOrEqual(0);
+          expect(p.x + p.w / 2).toBeLessThanOrEqual(width);
+          expect(p.y - p.h / 2).toBeGreaterThanOrEqual(0);
+          expect(p.y + p.h / 2).toBeLessThanOrEqual(layout.height);
+          expect(p.h).toBeGreaterThanOrEqual(44);
+        }
+      });
+    }
+  }
+
+  it('stays overlap free after opening a node with many neighbours', () => {
+    const base = db.getCabinetSubgraph(['dolo650', 'sinarest', 'pan40'], []);
+    const { data, added } = mergeSubgraph(base, db.expandNodeNeighbours('Ingredient', 'Paracetamol'));
+    expect(added).toBeGreaterThan(0);
+    for (const width of [350, 760]) expect(overlaps(layoutMap(data, width))).toEqual([]);
+  });
+
+  it('uses bigger text than the old 10.5px map', () => {
+    expect(layoutMap(db.getCabinetSubgraph(['dolo650'], []), 760).font).toBeGreaterThanOrEqual(15);
+    expect(layoutMap(db.getCabinetSubgraph(['dolo650'], []), 350).font).toBeGreaterThanOrEqual(12);
+  });
+
+  it('breaks a word that is wider than its box instead of spilling out', () => {
+    const lines = wrapText('Chlorpheniramine maleate', 80, 13);
+    expect(lines.length).toBeGreaterThan(1);
+    expect(lines.every((l) => l.length <= Math.floor(80 / (13 * 0.58)))).toBe(true);
+  });
+
+  it('never breaks a word in the middle at phone width for the sample cabinets', () => {
+    for (const [, brands, foods] of CABINETS) {
+      for (const width of [360, 364, 390]) {
+        const data = db.getCabinetSubgraph(brands, foods);
+        const layout = layoutMap(data, width);
+        for (const p of layout.placed) {
+          const name = data.nodes.find((n) => n.id === p.id)!.name;
+          const shown = p.lines.join(' ');
+          for (const w of name.split(/\s+/)) expect(shown).toContain(w);
+        }
+      }
+    }
+  });
+  it('places medicines sharing an ingredient side by side at the top without crossing Pan 40', () => {
+    const data = db.getCabinetSubgraph(['dolo650', 'pan40', 'sinarest'], []);
+    const layout = layoutMap(data, 760);
+    const yOf = (name: string) => {
+      const node = data.nodes.find((n) => n.name === name)!;
+      return layout.placed.find((p) => p.id === node.id)!.y;
+    };
+    expect(yOf('Dolo 650')).toBeLessThan(yOf('Sinarest'));
+    expect(yOf('Sinarest')).toBeLessThan(yOf('Pan 40'));
+    expect(yOf('Paracetamol')).toBeLessThan(yOf('Pantoprazole'));
+  });
+});
+
+describe('Medicine map shared ingredient', () => {
+  it('finds Paracetamol shared by Dolo 650 and Sinarest', () => {
+    const shared = sharedIngredients(db.getCabinetSubgraph(['dolo650', 'sinarest', 'pan40'], []));
+    expect(shared).toHaveLength(1);
+    expect(shared[0].ingredient).toBe('Paracetamol');
+    expect(shared[0].medicines.sort()).toEqual(['Dolo 650', 'Sinarest']);
+  });
+
+  it('finds nothing shared when no ingredient repeats', () => {
+    expect(sharedIngredients(db.getCabinetSubgraph(['dolo650', 'pan40'], []))).toEqual([]);
+  });
+
+  it('marks the shared ingredient and its lines for emphasis', () => {
+    const data = db.getCabinetSubgraph(['dolo650', 'sinarest'], []);
+    const layout = layoutMap(data, 760);
+    const ids = new Set(sharedIngredients(data).map((x) => x.id));
+    const els = buildElements(data, layout, MAP_STRINGS.en, new Map(), ids);
+    expect(els.filter((e) => e.classes === 'shared').map((e) => e.data.id)).toEqual([...ids]);
+    const thick = els.filter((e) => 'source' in e.data && e.data.width === 5);
+    expect(thick).toHaveLength(2);
+  });
+});
+
+describe('Medicine map words', () => {
+  it('uses plain edge labels in all three languages, never the raw names', () => {
+    const raw = ['CONTAINS', 'IN_CLASS', 'METABOLIZED_BY'];
+    for (const lang of ['en', 'hi', 'te'] as const) {
+      for (const rel of raw) {
+        const label = MAP_STRINGS[lang].relLabel[rel];
+        expect(label).toBeTruthy();
+        expect(label).not.toMatch(/[A-Z_]{4,}/);
+      }
+    }
+    expect(MAP_STRINGS.en.relLabel.CONTAINS).toBe('contains');
+    expect(MAP_STRINGS.en.relLabel.IN_CLASS).toBe('is a type of');
+    expect(MAP_STRINGS.en.relLabel.METABOLIZED_BY).toBe('broken down by');
+  });
+
+  it('writes every edge of a real cabinet as a sentence in each language', () => {
+    const data = db.getCabinetSubgraph(['atorva10'], ['grapefruitjuice']);
+    const names = new Map(data.nodes.map((n) => [n.id, n.name]));
+    for (const lang of ['en', 'hi', 'te'] as const) {
+      for (const e of data.edges) {
+        const text = edgeSentence(MAP_STRINGS[lang], e.rel, names.get(e.source)!, names.get(e.target)!);
+        expect(text).toContain(names.get(e.source)!);
+        expect(text).not.toMatch(/IN_CLASS|METABOLIZED_BY|CONTAINS/);
+      }
+    }
+  });
+
+  it('keeps the plain title free of developer words in every language', () => {
+    for (const lang of ['en', 'hi', 'te'] as const) {
+      expect(MAP_STRINGS[lang].title).not.toMatch(/Subgraph|Explorer|Cypher|Relate/i);
+    }
+  });
+
+  it('draws no words on the lines of a phone-width map, and a short sentence list replaces them', () => {
+    const data: SubgraphData = db.getCabinetSubgraph(['dolo650', 'sinarest'], []);
+    expect(showEdgeWords(layoutMap(data, 350), data.edges.length, true)).toBe(false);
+    expect(showEdgeWords(layoutMap(data, 760), data.edges.length, false)).toBe(true);
+  });
+});

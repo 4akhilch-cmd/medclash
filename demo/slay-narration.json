@@ -1,116 +1,203 @@
 {
-  "voice": "en-US-AndrewNeural",
-  "rate": "+4%",
-  "zoom": 1.25,
+  "version": 2,
+  "targetDurationSec": 164,
+  "minDurationSec": 150,
+  "maxDurationSec": 175,
+  "maxSilenceGapSec": 1.5,
+  "viewport": { "width": 1920, "height": 1004 },
+  "captionBarHeight": 76,
+  "outputSize": { "width": 1920, "height": 1080 },
+  "voice": {
+    "defaultSapiVoice": "Microsoft Zira Desktop",
+    "rate": 1,
+    "edgeVoice": "en-US-AndrewNeural",
+    "edgeRate": "+4%",
+    "ownVoiceDir": "demo/slay/voice"
+  },
   "selectors": {
     "countrySelect": "[data-testid=\"country-select\"]",
     "langSelect": "[data-testid=\"lang-select\"]",
     "elderToggle": "[data-testid=\"elder-mode-toggle\"]",
     "enginePill": "[data-testid=\"storage-mode-pill\"]",
+    "heroHeadline": "[data-testid=\"hero-headline\"]",
     "heroProof": "[data-testid=\"hero-proof\"], [data-testid=\"ai-vs-graph-btn\"]",
+    "doseMeter": "[data-testid=\"dose-meter\"]",
     "playPath": "[data-testid=\"play-path-btn\"]",
     "clashCard": ".clash-card",
     "householdTab": ".household-btn",
     "searchInput": "#brand-search-input",
     "searchOption": ".search-option",
+    "pairMatrix": "[data-testid=\"pair-matrix\"]",
+    "timetableTab": "#tab-schedule",
+    "timetableView": "[data-testid=\"timetable-view\"]",
     "scanBtn": "[data-testid=\"scan-strip-btn\"]",
-    "sampleStrip": "[data-testid=\"sample-strip-sinarest\"]",
-    "ocrMatch": "[data-testid=\"ocr-match-sinarest\"]",
+    "sampleStripDolo": "[data-testid=\"sample-strip-dolo-650\"]",
+    "sampleStripGlare": "[data-testid=\"sample-strip-ecosprin-glare\"]",
+    "scanMedConfirm": "[data-testid=\"scan-med-confirm\"]",
+    "scanCroppedInk": "[data-testid=\"scan-cropped-ink\"]",
+    "scanConfirmChoices": "[data-testid=\"scan-confirm-choices\"]",
     "ocrConfirm": "[data-testid=\"ocr-confirm-add-btn\"]",
     "swapApply": ".swap-apply-btn",
+    "swapDiffBanner": "[data-testid=\"swap-diff-banner\"]",
     "swapRefusal": "[data-testid=\"swap-refusal\"]",
     "askBtn": "[data-testid=\"ask-assistant-btn\"]",
+    "askExample0": "[data-testid=\"ask-example-0\"]",
     "askInput": "[data-testid=\"ask-assistant-input\"]",
     "askSubmit": "[data-testid=\"ask-assistant-submit\"]",
     "askAnswer": "[data-testid=\"ask-answer-card\"]",
     "doctorSheetBtn": "[data-testid=\"doctor-sheet-btn\"]",
+    "printSheetBtn": "[data-testid=\"print-sheet-btn\"]",
     "scopeNotes": "[data-testid=\"scope-notes\"]",
     "hoodBtn": "[data-testid=\"under-the-hood-btn\"]",
-    "playgroundOpen": "[data-testid=\"judge-demo-playground\"]",
+    "judgeModePanel": "[data-testid=\"judge-mode-panel\"]",
+    "devExportSummary": "[data-testid=\"dev-export-summary\"]",
+    "playgroundOpen": "[data-testid=\"cypher-playground-btn\"]",
     "playgroundModal": "[data-testid=\"cypher-playground-modal\"]",
     "playgroundRun": "[data-testid=\"playground-run-btn\"]",
     "playgroundInput": "[data-testid=\"playground-cypher-input\"]",
-    "aiOpinionBtn": "[data-testid=\"ai-second-opinion-btn\"]",
-    "aiOpinionPanel": "[data-testid=\"ai-second-opinion\"]",
-    "aiAgree": "[data-testid=\"ai-verdict-agree\"]"
+    "playgroundOutput": "[data-testid=\"playground-output\"]",
+    "aiOpinionBtn": "[data-testid=\"so-ask\"]",
+    "aiOpinionResult": "[data-testid=\"so-result\"]",
+    "aiFindingConfirmed": "[data-testid=\"so-finding-confirmed\"]",
+    "aiVsGraphBtn": "[data-testid=\"ai-vs-graph-btn\"]",
+    "aiVsGraphPanel": "[data-testid=\"ai-vs-graph-panel\"]"
   },
   "scenes": [
     {
-      "id": "danger",
-      "tag": "Major clash",
-      "caption": "Dolo 650 + Sinarest: 4,100 mg of paracetamol a day. The adult limit is 4,000.",
-      "line": "Four thousand one hundred milligrams of paracetamol a day. That is what Mom, in this sample family, gets from two everyday brands."
+      "id": "01-mom-double-dose",
+      "number": 1,
+      "badge": "MOM'S DOUBLE DOSE",
+      "caption": "Dolo 650 + Sinarest both contain paracetamol — 4,100 mg/day over the 4,000 mg adult limit.",
+      "displayText": "Two everyday pills in Mom's cabinet — Dolo 650 for fever and Sinarest for a cold — both contain paracetamol. Together they reach 4,100 milligrams a day, over the 4,000 milligram adult limit. MedClash catches it in your browser, with no sign-up.",
+      "ttsText": "Two everyday pills in Mom's cabinet, Dolo six fifty for fever and Sigh nah rest for a cold, both contain pair ah see tah mol. Together they reach four thousand one hundred milligrams a day, over the four thousand milligram adult limit. MedClash catches it in your browser, with no sign-up.",
+      "cues": [
+        "0%: Open straight on Mom's cabinet showing the red double-dose card.",
+        "45%: Click Play path to animate the 2-hop Brand -> Ingredient <- Brand graph path."
+      ]
     },
     {
-      "id": "intro",
-      "tag": "MedClash",
-      "caption": "One hidden shared ingredient, with its graph path and its FDA source.",
-      "line": "MedClash checks a sample family's medicine cabinet right in your browser, with no sign-up. It finds the ingredient the two brands share, and shows the exact graph path and its source."
+      "id": "02-second-opinion",
+      "number": 2,
+      "badge": "AI SECOND OPINION",
+      "caption": "AI proposes, the graph proves: Gemini flags the overlap, MedClash links straight to the verified path.",
+      "displayText": "AI proposes, the graph proves. Tap the optional Gemini second opinion, and it flags the same paracetamol overlap. MedClash then checks that finding against a local graph database and links straight to the verified proof path.",
+      "ttsText": "A I proposes, the graph proves. Tap the optional Gemini second opinion, and it flags the same pair ah see tah mol overlap. MedClash then checks that finding against a local graph database and links straight to the verified proof path.",
+      "cues": [
+        "10%: Click Ask AI second opinion to reveal the real recorded Gemini answer.",
+        "68%: Click the proof link to jump directly back to the verified clash card."
+      ]
     },
     {
-      "id": "ai",
-      "tag": "AI proposes, the graph proves",
-      "caption": "An AI second opinion on the same cabinet, checked claim by claim against the graph.",
-      "caption2": "Confirmed: the AI and the graph agree, with the path and the source.",
-      "requires": "aiOpinionBtn",
-      "line": "AI proposes, the graph proves. Ask for an AI second opinion, and Gemini reviews the same cabinet. Every claim it makes is checked against the graph. Here they agree, so the clash is confirmed, with the path and the source. If the AI flags something the graph cannot verify, MedClash says so, and sends you to a pharmacist.",
-      "fallback": null
+      "id": "03-graph-path-us",
+      "number": 3,
+      "badge": "US PACK & SCHEDULE",
+      "caption": "Same graph in the US: Tylenol Extra Strength + NyQuil = 4,300 mg/day acetaminophen.",
+      "displayText": "Switch to the United States and the same graph catches Tylenol Extra Strength plus NyQuil: 4,300 milligrams a day of acetaminophen, a leading cause of liver emergency visits. Every hop traces from brand to ingredient, and maps the daily schedule.",
+      "ttsText": "Switch to the United States and the same graph catches Tylenol Extra Strength plus NyQuil: four thousand three hundred milligrams a day of acetaminophen, a leading cause of liver emergency visits. Every hop traces from brand to ingredient, and maps the daily schedule.",
+      "cues": [
+        "0%: US pack Mom cabinet already loaded with Tylenol + NyQuil clash.",
+        "32%: Click Play path to animate the 2-hop acetaminophen path.",
+        "72%: Switch to the Daily Schedule tab to show how doses add up across the day."
+      ]
     },
     {
-      "id": "us",
-      "tag": "Same graph, US pack",
-      "caption": "Tylenol Extra Strength + NyQuil: 4,300 mg/day acetaminophen (limit 4,000).",
-      "line": "Same graph in the US. Tylenol plus NyQuil is 4,300 milligrams of acetaminophen a day. US labels warn about doubling up. MedClash does that check across the whole cabinet."
+      "id": "04-pair-grid",
+      "number": 4,
+      "badge": "PAIR COVERAGE GRID",
+      "caption": "Every medicine pair mapped: clash, checked in our data, or limited coverage — never hiding blind spots.",
+      "displayText": "Look at Grandpa's five medicines. Instead of hiding blind spots, the pair grid maps every medicine pair: which ones clash, which ones were checked in our data, and which ones have limited coverage, never calling an unchecked pair clear.",
+      "ttsText": "Look at Grandpa's five medicines. Instead of hiding blind spots, the pair grid maps every medicine pair: which ones clash, which ones were checked in our data, and which ones have limited coverage, never calling an unchecked pair clear.",
+      "cues": [
+        "10%: Open Grandpa's pair grid and scroll smoothly over the pair coverage table and list."
+      ]
     },
     {
-      "id": "scan",
-      "tag": "Offline strip scanner",
-      "caption": "Scan a Sinarest strip: text read offline in the browser, matched to the graph.",
-      "line": "Caregivers don't type drug names. They scan the strip. The text is read offline, right in the browser, and matched to the graph even when the spelling is off."
+      "id": "05-swap-and-refusal",
+      "number": 5,
+      "badge": "SWAPS & REFUSAL",
+      "caption": "Dad: NOT EXISTS verifies a famotidine swap. Grandpa: blood-pressure + water pill triggers swap refusal.",
+      "displayText": "For Dad, his stomach pill blocks the CYP2C19 enzyme that activates his heart pill. Relate verifies a famotidine swap with NOT EXISTS, and his clashes drop. Now switch to Grandpa: with a blood-pressure pill and a water pill, MedClash refuses to suggest any swap and tells you to ask a pharmacist.",
+      "ttsText": "For Dad, his stomach pill blocks the sip two see nineteen enzyme that activates his heart pill. Reh late verifies a famotidine swap with NOT EXISTS, and his clashes drop. Now switch to Grandpa: with a blood-pressure pill and a water pill, MedClash refuses to suggest any swap and tells you to ask a pharmacist.",
+      "cues": [
+        "0%: Dad's cabinet showing the 4-hop CYP2C19 enzyme clash.",
+        "28%: Apply the verified famotidine swap and show the clash drop banner.",
+        "54%: Switch to Grandpa FIRST, then scroll to the high-risk swap refusal card and hold."
+      ]
     },
     {
-      "id": "typo",
-      "tag": "Type it how you say it",
-      "caption": "\"dolo six fifty\" finds Dolo 650, and the duplicate paracetamol is flagged at once.",
-      "line": "Or they type it the way they say it. Dolo six fifty still finds Dolo 650, and the double dose with Sinarest shows up at once."
+      "id": "06-caregiver-qa",
+      "number": 6,
+      "badge": "CAREGIVER ASSISTANT",
+      "caption": "Ask in plain words: every answer comes from the live graph with FDA label sources.",
+      "displayText": "Caregivers can also ask in plain words. One tap asks whether Grandpa can take Brufen for knee pain. The answer is no: the graph returns his aspirin and diclofenac clash paths, backed by FDA label sources.",
+      "ttsText": "Caregivers can also ask in plain words. One tap asks whether Grandpa can take Broo fen for knee pain. The answer is no: the graph returns his aspirin and dye kloh fen ack clash paths, backed by F D A label sources.",
+      "cues": [
+        "10%: Open Caregiver Assistant and click the preset chip (no slow typing).",
+        "45%: Answer appears right as voice says 'The answer is no'; scroll gently over paths and sources."
+      ]
     },
     {
-      "id": "swap",
-      "tag": "Swaps only when proven",
-      "caption": "Dad: Omez 20 to famotidine, with no clash path in our data (checked by NOT EXISTS).",
-      "caption2": "Grandpa takes an ARB and a diuretic: no swaps suggested. Ask a pharmacist.",
-      "line": "MedClash suggests a swap only when the graph can prove it avoids the clash. For Dad, it can. For Grandpa, with a blood-pressure pill and a water pill, it can't, so it says ask a pharmacist. It never calls anything safe."
+      "id": "07-scanner-confirm",
+      "number": 7,
+      "badge": "STRIP SCANNER · CONFIRM",
+      "caption": "Reads twice on-device. When glare hides the strength, it refuses to guess and stops on Please confirm.",
+      "displayText": "No one wants to type unfamiliar drug names. The on-device strip scanner reads the pack twice. When glare hides the strength, MedClash refuses to guess, shows the cropped ink, and stops on please confirm so a human picks the exact dose.",
+      "ttsText": "No one wants to type unfamiliar drug names. The on-device strip scanner reads the pack twice. When glare hides the strength, MedClash refuses to guess, shows the cropped ink, and stops on please confirm so a human picks the exact dose.",
+      "cues": [
+        "5%: Open Strip Scanner and select the glare sample strip.",
+        "35%: Result renders with cropped ink and Please confirm choices; highlight choices and hold."
+      ]
     },
     {
-      "id": "ask",
-      "tag": "Caregiver Assistant",
-      "caption": "A plain-words question, answered only from graph paths, each with its source.",
-      "line": "Ask in plain words: can Grandpa take Brufen for knee pain? The answer lists nine clash paths, including his aspirin and his diclofenac, each with its source."
+      "id": "08-languages-sheet",
+      "number": 8,
+      "badge": "हिन्दी · తెలుగు · ENGLISH SHEET",
+      "caption": "Hindi, Large Text for elders, Telugu, and a printable English Doctor Visit Sheet.",
+      "displayText": "Every warning switches cleanly to Hindi or Telugu, with a large-text mode so family elders can read it clearly. Switch back to English and open the one-page Doctor Visit Sheet, ready to print or share at the pharmacy.",
+      "ttsText": "Every warning switches cleanly to Hindi or Telugu, with a large-text mode so family elders can read it clearly. Switch back to English and open the one-page Doctor Visit Sheet, ready to print or share at the pharmacy.",
+      "cues": [
+        "0%: Switch to Hindi (0-25%).",
+        "25%: Toggle Large Text on (25-50%).",
+        "50%: Switch to Telugu (50-72%).",
+        "72%: Switch back to English, turn off Large Text, and open the English Doctor Visit Sheet."
+      ]
     },
     {
-      "id": "lang",
-      "tag": "हिन्दी · తెలుగు · Large text",
-      "caption": "Every explanation in Hindi or Telugu, a large-text mode, and a one-page sheet for the pharmacist.",
-      "line": "Every explanation switches to Hindi or Telugu. A large-text mode helps the elders read it, and one tap makes a one-page sheet to take to the pharmacist."
+      "id": "09-under-the-hood",
+      "number": 9,
+      "badge": "UNDER THE HOOD · CYPHER",
+      "caption": "Relate WASM graph database in-browser: live read-only Cypher rows, write attempts blocked.",
+      "displayText": "Under the hood runs Relate, a real graph database compiled to WebAssembly inside the browser. Open the read-only Cypher playground on Mom's cabinet: live queries return real clash rows, and write attempts are blocked directly by the engine.",
+      "ttsText": "Under the hood runs Reh late, a real graph database compiled to WebAssembly inside the browser. Open the read only Cypher playground on Mom's cabinet: live queries return real clash rows, and write attempts are blocked directly by the engine.",
+      "cues": [
+        "0%: Open Under the hood panel on Mom's cabinet and hover key architecture cards.",
+        "38%: Open Cypher Playground and run duplicate_ingredient to show real clash rows.",
+        "70%: Run a CREATE write attempt to show the engine blocking writes."
+      ]
     },
     {
-      "id": "limits",
-      "tag": "What it can't check",
-      "caption": "Adult label doses only. No kidney or liver adjustment, pregnancy, allergies or children's doses.",
-      "line": "It is honest about what it can't check: adult label doses only, no kidney or liver adjustments, no pregnancy, no children's doses. A name it cannot match is shown as not checked, never as no clash."
+      "id": "10-honest-benchmark",
+      "number": 10,
+      "badge": "HONEST BENCHMARK · 36 / 26 / 37",
+      "caption": "Blind set (40): Gemini alone 36 · Graph alone 26 · Together 37 (0 false alarms on 6 controls).",
+      "displayText": "Here is the honest result on a blind set of 40 cases written after the build: Gemini alone scores 36, the graph alone scores 26, and both together reach 37, with zero false alarms on six clean controls. On our own 40 cases, the graph scores 40 and a flat table scores 9.",
+      "ttsText": "Here is the honest result on a blind set of forty cases written after the build: Gemini alone scores thirty six, the graph alone scores twenty six, and both together reach thirty seven, with zero false alarms on six clean controls. On our own forty cases, the graph scores forty and a flat table scores nine.",
+      "cues": [
+        "0%: Open the in-app AI vs Graph comparison panel.",
+        "40%: Highlight the blind-set summary and sample case browser."
+      ]
     },
     {
-      "id": "evidence",
-      "tag": "Evidence",
-      "caption": "Read-only Cypher on the live graph. A CREATE is blocked by the engine.",
-      "caption2": "40/40 on our main set vs 9/40 for a flat pairwise table. Blind set 24/40, 0 false alarms.",
-      "line": "Under the hood it's a real graph database, Relate, compiled to WebAssembly, and every query is inspectable and read-only. On our 40-case benchmark, the graph catches 40 of 40; a flat pairwise table catches 9. On a blind set written after the build, it scores 24 of 40, with zero false alarms."
-    },
-    {
-      "id": "close",
-      "tag": "",
-      "caption": "",
-      "line": "MedClash. Catch the double dose before it happens. Try it at medclash dot vercel dot app. Information only, not medical advice. Talk to your pharmacist."
+      "id": "11-limits-close",
+      "number": 11,
+      "badge": "LIMITS · MEDCLASH.VERCEL.APP",
+      "caption": "Information only, not medical advice. Not yet pharmacist-reviewed. medclash.vercel.app",
+      "displayText": "Our biggest remaining gap: all 14 blind-set misses for the graph are brands not in our database yet, and this data is not yet reviewed by a licensed pharmacist. Core graph checks run on your device; the optional AI opinion is online. Try MedClash at medclash.vercel.app. Information only, not medical advice.",
+      "ttsText": "Our biggest remaining gap: all fourteen blind-set misses for the graph are brands not in our database yet, and this data is not yet reviewed by a licensed pharmacist. Core graph checks run on your device; the optional A I opinion is online. Try MedClash at med clash dot ver sell dot app. Information only, not medical advice.",
+      "cues": [
+        "0%: Expand Clinical scope and limitations in the real footer.",
+        "62%: Smoothly scroll back up to Mom's double-dose card and MedClash header."
+      ]
     }
   ]
 }

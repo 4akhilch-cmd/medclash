@@ -1,8 +1,7 @@
 // MedClash app shell: composes the engine boot, cabinet state hooks and the page sections.
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import type { ResultsTab } from './appTypes';
 import { AppFooter } from './components/AppFooter';
-import { AiVsGraphPanel } from './components/AiVsGraphPanel';
 import { AppHeader } from './components/AppHeader';
 import { BootError } from './components/BootError';
 import { CabinetPanel } from './components/CabinetPanel';
@@ -13,6 +12,10 @@ import { preloadHeavyUi } from './components/lazy';
 import { MobileClashJump } from './components/MobileClashJump';
 import { ResultsPanel } from './components/ResultsPanel';
 import { TourSection } from './components/TourSection';
+
+const AiVsGraphPanel = lazy(() =>
+  import('./components/AiVsGraphPanel').then((m) => ({ default: m.AiVsGraphPanel }))
+);
 import { useAiCompare } from './hooks/useAiCompare';
 import { useCabinetChecks } from './hooks/useCabinetChecks';
 import { useCabinetState } from './hooks/useCabinetState';
@@ -32,9 +35,10 @@ export function App() {
   const judge = useJudgeMode();
   const [activeTab, setActiveTab] = useState<ResultsTab>('checker');
   const [showWhyGraph, setShowWhyGraph] = useState(false);
+  const [tourAskNonce, setTourAskNonce] = useState(0);
 
   const cabinet = useCabinetState();
-  const { db, bootError, opfsBridge, storageMode } = useEngineBoot(
+  const { db, bootStage, bootError, opfsBridge, storageMode } = useEngineBoot(
     cabinet.country,
     cabinet.applyBoot,
     cabinet.setPeople
@@ -46,10 +50,11 @@ export function App() {
   }, [db]);
 
   const { switchCountry } = useCountryPack(db, cabinet);
-  const tour = useGuidedTour(switchCountry, setActiveTab);
+  const triggerSecondOpinion = useCallback(() => setTourAskNonce((n) => n + 1), []);
+  const tour = useGuidedTour(switchCountry, setActiveTab, triggerSecondOpinion);
   const { applySwap, runSwapDemo } = useSwap(db, cabinet, setActiveTab, tour.onSwapApplied);
   const household = useHouseholdActions(db, opfsBridge, cabinet);
-  const baseline = useLlmBaseline();
+  const baseline = useLlmBaseline(Boolean(db));
   const aiCompare = useAiCompare(cabinet, switchCountry, setActiveTab);
 
   const { selectPerson, setSelectedFoodKeys } = cabinet;
@@ -100,12 +105,14 @@ export function App() {
         onToggleCompare={() => aiCompare.setOpen((v) => !v)}
       />
       {baseline && aiCompare.open && (
-        <AiVsGraphPanel
-          data={baseline}
-          lang={lang}
-          onTryCase={(c) => void aiCompare.tryCase(c)}
-          onClose={() => aiCompare.setOpen(false)}
-        />
+        <Suspense fallback={null}>
+          <AiVsGraphPanel
+            data={baseline}
+            lang={lang}
+            onTryCase={(c) => void aiCompare.tryCase(c)}
+            onClose={() => aiCompare.setOpen(false)}
+          />
+        </Suspense>
       )}
       {judge.judgeMode && <JudgeModeSection db={db} storageMode={storageMode} actions={judgeActions} />}
       <TourSection
@@ -129,10 +136,12 @@ export function App() {
           t={t}
           lang={lang}
           db={db}
+          bootStage={bootStage}
           cabinet={cabinet}
           activeTab={activeTab}
           showWhyGraph={showWhyGraph}
           judgeMode={judge.judgeMode}
+          tourAskNonce={tourAskNonce}
           onSelectTab={setActiveTab}
           onToggleWhyGraph={setShowWhyGraph}
           onApplySwap={applySwap}

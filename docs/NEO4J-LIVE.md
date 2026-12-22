@@ -15,7 +15,9 @@ Then open http://localhost:7474 (neo4j / medclash-local) and run, for example:
 MATCH p=(:Brand {key:'dolo650'})-[:CONTAINS]->(:Ingredient)<-[:CONTAINS]-(:Brand {key:'sinarest'}) RETURN p
 ```
 
-## Result (run on 10 Dec 2026, neo4j:5-community, relate-db 1.6.0, India pack)
+## Result (run on 10 Dec 2026, neo4j:5-community, relate-db 1.6.0, India pack snapshot)
+
+*(Note: this parity check ran on the 10 Dec 2026 India pack snapshot of 1,233 nodes and 1,861 relationships; the 22 Dec FDA label expansion later brought the current India pack to 1,233 nodes and 1,911 relationships — re-run the commands above to verify the latest build.)*
 
 | Check | Relate (`data/medclash.rl`) | Neo4j 5 (after push) |
 |---|---|---|

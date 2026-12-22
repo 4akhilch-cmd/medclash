@@ -71,7 +71,9 @@ export function useCabinetState() {
       return;
     }
     lastCheckedSigRef.current = brandSig(boot.initialPerson, boot.initialBrandKeys, []);
-    lastTimetableSigRef.current = `${boot.initialPerson}|${boot.initialBrandKeys.join(',')}`;
+    lastTimetableSigRef.current = boot.initialTimetable
+      ? `${boot.initialPerson}|${boot.initialBrandKeys.join(',')}`
+      : '';
     setAllBrands(boot.initialBrands);
     setActivePerson(boot.initialPerson);
     setSelectedBrandKeys(boot.initialBrandKeys);

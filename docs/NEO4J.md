@@ -2,7 +2,7 @@
 
 > **Disclaimer:** Information only, not medical advice. Check with your doctor or pharmacist.
 
-MedClash runs **100% offline** out of the box on a single committed Relate file (`data/medclash.rl`) and in the browser via `@relate/relate-wasm` — **no Neo4j server or cloud account is required** to use, test, or demo MedClash.
+MedClash checks medicines and reads strip photos **on your device** out of the box using a committed Relate file (`data/medclash.rl`) and `@relate/relate-wasm` in the browser — **no Neo4j server or cloud account is required** to use, test, or demo MedClash. (Optional network features: the AI second opinion sends medicine and food names to Google Gemini, and voice search uses your browser's speech service.)
 
 When a community pharmacy, clinic, or family care team outgrows a single-device cupboard and wants a shared multi-user dashboard (Neo4j Browser, Bloom, or Aura Free), `scripts/push_to_neo4j.py` exports the exact same knowledge graph and household `(:Person)-[:TAKES]->(:Brand)` memory over Bolt.
 

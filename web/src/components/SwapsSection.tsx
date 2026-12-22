@@ -1,4 +1,4 @@
-// "Safer swaps" section: the top suggestion plus a collapsible list of more swaps.
+// "Safer swaps" section: closed by default, because asking a pharmacist comes before changing a medicine.
 import { ChevronDown } from 'lucide-react';
 import type { Lang, UiStrings } from '../i18n';
 import type { SaferSwapItem } from '../types';
@@ -14,27 +14,20 @@ interface SwapsSectionProps {
 const swapKey = (s: SaferSwapItem) => `${s.forBrandKey}-${s.swapBrandKey}`;
 
 export function SwapsSection({ t, lang, swaps, onApplySwap }: SwapsSectionProps) {
-  const [first, ...rest] = swaps;
-  if (!first) return null;
+  if (swaps.length === 0) return null;
   return (
-    <div className="swaps-section">
-      <h2 className="swaps-heading">{t.swapsHeading}</h2>
-      <div className="swaps-grid">
-        <SaferSwapCard key={swapKey(first)} swap={first} onApplySwap={onApplySwap} lang={lang} />
+    <details className="swaps-section more-swaps-details" data-testid="more-swaps-details">
+      <summary className="more-swaps-summary">
+        <span>
+          {t.swapsHeading} ({swaps.length})
+        </span>
+        <ChevronDown size={14} className="disclosure-chevron" aria-hidden="true" />
+      </summary>
+      <div className="swaps-grid more-swaps-grid">
+        {swaps.map((swap) => (
+          <SaferSwapCard key={swapKey(swap)} swap={swap} onApplySwap={onApplySwap} lang={lang} />
+        ))}
       </div>
-      {rest.length > 0 && (
-        <details className="more-swaps-details" data-testid="more-swaps-details">
-          <summary className="more-swaps-summary">
-            <span>{t.moreSwapsToggle(rest.length)}</span>
-            <ChevronDown size={14} className="disclosure-chevron" aria-hidden="true" />
-          </summary>
-          <div className="swaps-grid more-swaps-grid">
-            {rest.map((swap) => (
-              <SaferSwapCard key={swapKey(swap)} swap={swap} onApplySwap={onApplySwap} lang={lang} />
-            ))}
-          </div>
-        </details>
-      )}
-    </div>
+    </details>
   );
 }

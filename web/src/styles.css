@@ -4523,6 +4523,107 @@ button.hero-proof {
   color: var(--text-muted);
   font-weight: 500;
 }
+.tour-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* UP2 Phone 390x844 first screen: show the headline clash and dose number above the fold, keeping >= 44px targets. */
+@media (max-width: 767px) {
+  .cabinet-panel .panel-card {
+    padding: 0.5rem 0.7rem;
+    gap: 0.3rem;
+  }
+
+  .cabinet-panel .section-title {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  .sample-data-note {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
+
+  .results-panel {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .view-tabs-bar {
+    display: contents;
+  }
+
+  .view-tabs {
+    order: 1;
+    margin-bottom: 0.45rem;
+  }
+
+  #panel-checker,
+  #panel-schedule,
+  #panel-explorer {
+    order: 2;
+  }
+
+  .view-tabs-actions {
+    order: 3;
+    margin-top: 0.65rem;
+  }
+
+  #panel-checker {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #panel-checker > * {
+    order: 10;
+  }
+
+  #panel-checker > .swap-diff-banner {
+    order: 1;
+  }
+
+  #panel-checker > .clashes-heading {
+    order: 2;
+    margin-bottom: 0.35rem;
+    font-size: 0.88rem;
+  }
+
+  #panel-checker > .clashes-list,
+  #panel-checker > .boot-progress-card,
+  #panel-checker > .empty-state-card {
+    order: 3;
+  }
+
+  #panel-checker > .so-panel {
+    order: 4;
+    margin: 0.75rem 0 0;
+  }
+
+  #panel-checker > .results-summary-bar {
+    order: 5;
+    margin: 0.75rem 0 0;
+  }
+
+  #panel-checker > .why-graph-panel {
+    order: 6;
+    margin-top: 0.65rem;
+  }
+
+  #panel-checker > .pair-matrix {
+    order: 7;
+    margin-top: 0.75rem;
+  }
+
+  #panel-checker > .swaps-section {
+    order: 8;
+    margin-top: 0.75rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

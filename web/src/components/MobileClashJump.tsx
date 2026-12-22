@@ -3,8 +3,8 @@ import { ArrowDown } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { UiStrings } from '../i18n';
 
-/** The card counts as reached when its top is in the upper two thirds of the screen, or above it. */
-const REACHED_AT = 0.65;
+/** The card counts as reached once its top enters the upper third of the screen, or above it. */
+const REACHED_AT = 0.35;
 
 function useFirstCardReached(clashCount: number): boolean {
   const [reached, setReached] = useState(false);

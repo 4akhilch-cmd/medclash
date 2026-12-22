@@ -26,6 +26,7 @@ export function TourSection({ tour, engineReady, clashCount, hasSwaps, lang }: T
         onStep1SelectGrandpa={tour.step1}
         onStep2InspectClash={tour.step2}
         onStep3ApplySwap={tour.step3}
+        onJumpUnchecked={tour.jumpToUnchecked}
         onSkip={tour.skip}
         onFinish={tour.skip}
         onSetStep={tour.setTourStep}

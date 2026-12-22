@@ -11,7 +11,7 @@ interface Entry {
 export interface SecondOpinionState {
   loading: boolean;
   outcome: OpinionOutcome | null;
-  ask: () => void;
+  ask: (opts?: { timeoutMs?: number }) => void;
 }
 
 export function useSecondOpinion(request: OpinionRequest): SecondOpinionState {
@@ -22,12 +22,12 @@ export function useSecondOpinion(request: OpinionRequest): SecondOpinionState {
   // An answer in flight for the previous cabinet is no longer wanted.
   useEffect(() => () => controller.current?.abort(), [signature]);
 
-  const ask = useCallback(() => {
+  const ask = useCallback((opts?: { timeoutMs?: number }) => {
     controller.current?.abort();
     const current = new AbortController();
     controller.current = current;
     setEntry({ signature, outcome: null });
-    void getSecondOpinion(request, { signal: current.signal }).then((outcome) => {
+    void getSecondOpinion(request, { signal: current.signal, timeoutMs: opts?.timeoutMs }).then((outcome) => {
       if (controller.current !== current) return;
       setEntry(current.signal.aborted ? null : { signature, outcome });
     });

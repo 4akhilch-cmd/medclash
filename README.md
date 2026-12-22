@@ -1,66 +1,59 @@
 # MedClash
 
-**Catch the double dose hiding in your family's medicine cabinet.** A local-first medicine knowledge graph (built on Relate, runs fully in your browser) that finds same-ingredient overdoses, drug-drug and food-drug clashes across every brand a household takes.
-
-> **AI proposes, the graph proves.** Ask for an AI second opinion and MedClash checks every AI finding against its own graph: *confirmed by both*, *AI only, not verified*, or *graph only*. On a blind 40-case set, Gemini alone got **36**, our graph alone **26**, and the two together **37**, with 0 false alarms on 6 clean controls. We publish the result even though the AI beat our graph: [`eval/LLM-BASELINE.md`](eval/LLM-BASELINE.md).
+Different medicine brands often hide the same active ingredient or interact through liver enzymes, and each box only warns about itself.
 
 **[▶ Try it live: medclash.vercel.app](https://medclash.vercel.app)** (no install, no account) · **[Demo video](https://youtu.be/afncut5KQ5E)** · **[3-minute judge path](JUDGES.md)**
 
+> **AI proposes, the graph proves.** MedClash checks a family's medicines on your device against a Relate knowledge graph, and when you click **Get an AI second opinion**, Google Gemini reviews the same list and every AI finding is matched against the graph: *confirmed by both*, *AI only, not verified*, or *graph only*.
+
+| | Blind set (40 cases) | Own set (40 cases) |
+|---|---:|---:|
+| Gemini alone (`gemini-3.1-flash-lite`, one run) | **36** | 27 strict (35 lenient) |
+| MedClash graph alone | 26 | **40** |
+| AI + graph | **37** | **40** |
+| Flat drug-pair table | 13 (11 Dec) | 9 |
+
+**Limits:** 0 false alarms on 6 blind clean controls (0/10 overall). Gemini beat our graph on the blind set because all 14 graph misses include a brand not yet in our catalogue; 11 of 31 blind clashes caught by AI + graph are *AI only, not verified*. Our own 40 cases were used while building the rules (not an independent score). The benchmark ran `gemini-3.1-flash-lite` once; the live app tries `gemini-3.5-flash-lite` first. Data has not been reviewed by a licensed pharmacist ([`eval/LLM-BASELINE.md`](eval/LLM-BASELINE.md)).
+
 ![MedClash: US Tylenol + NyQuil, then India Dolo 650 + Sinarest, as Relate graph paths](docs/img/hero.gif)
-
-**Why it matters.** Tylenol Extra Strength and NyQuil Severe Cold & Flu both contain acetaminophen. The warning is in the small print, and it only helps if you know both products contain it. The [FDA says](https://www.fda.gov/drugs/safe-use-over-counter-pain-relievers-and-fever-reducers/acetaminophen) not to use more than one acetaminophen product at a time. CDC researchers estimated [78,414 US emergency visits a year](https://pubmed.ncbi.nlm.nih.gov/21565648/) (2006-07) for acetaminophen overdoses not related to drug abuse; most were self-harm, and about 17%, roughly 13,000 a year, were medicine-taking mistakes. In India one ingredient hides behind many brands (**77 of the 1,026** Indian brands in our data contain paracetamol): at our sample family's doses, **Dolo 650** + **Sinarest** add up to **4,100 mg/day** against the [4,000 mg/day FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information).
-
-<sub>On the 4,000 mg ceiling: it is the FDA maximum on OTC labels for healthy adults. Some manufacturers label 3,000-3,250 mg/day, and lower limits apply with liver disease or regular alcohol use. MedClash flags the 4,000 mg ceiling and still shows the daily total, so a stricter limit can be checked by eye.</sub>
 
 > **Information only, not medical advice. Check with your doctor or pharmacist.**
 
-## Proof
+## Why it matters
 
-| | Our own 40 cases | Blind set v2, 40 cases |
-|---|---|---|
-| MedClash graph | **40** | 26 |
-| Gemini alone (`gemini-3.1-flash-lite`, one run) | 27 strict, 35 lenient | **36** |
-| AI + graph | 40 | **37** |
-| Simple drug-pair table | 9 | 13 (11 Dec) |
+Tylenol Extra Strength and NyQuil Severe Cold & Flu both contain acetaminophen. The warning is in the small print, and it only helps if you know both products contain it. The [FDA says](https://www.fda.gov/drugs/safe-use-over-counter-pain-relievers-and-fever-reducers/acetaminophen) not to use more than one acetaminophen product at a time. CDC researchers estimated [78,414 US emergency visits a year](https://pubmed.ncbi.nlm.nih.gov/21565648/) (2006-07) for acetaminophen overdoses not related to drug abuse; most were self-harm, and about 17%, roughly 13,000 a year, were medicine-taking mistakes. In India one ingredient hides behind many brands (**77 of the 1,026** Indian brands in our data contain paracetamol): at our sample family's doses, **Dolo 650** + **Sinarest** add up to **4,100 mg/day** against the [4,000 mg/day FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information).
 
-- Our own cases were also used while building the rules, so 40/40 is not an independent score.
-- The blind set was written without looking at our data. The graph first scored 20/40, then 23, 24 and 26 as general coverage grew. All 14 misses include a brand we do not have yet.
-- Details: [`eval/RESULTS.md`](eval/RESULTS.md), [`eval/HELDOUT-V2.md`](eval/HELDOUT-V2.md), [`eval/LLM-BASELINE.md`](eval/LLM-BASELINE.md). Typo, spoken, Hindi and Telugu names: **14/15**.
+<sub>On the 4,000 mg ceiling: it is the FDA maximum on OTC labels for healthy adults. Some manufacturers label 3,000-3,250 mg/day, and lower limits apply with liver disease or regular alcohol use. MedClash flags the 4,000 mg ceiling and still shows the daily total, so a stricter limit can be checked by eye.</sub>
 
-**What it cannot check, it says.** Every pair of medicines is marked *clash*, *no clash in our data*, or *not enough data: ask a pharmacist*.
+## Proof & benchmarks
+
+- **Blind set (`eval/heldout_v2.jsonl`, 40 cases, written without reading our data):** Gemini alone **36/40**, MedClash graph alone **26/40** (up from 20, 23, 24 as general coverage grew), AI + graph **37/40**, **0/6** false alarms on clean controls. All 14 remaining graph misses include a brand not yet in our graph.
+- **Reproduce the blind-set result from the saved Gemini answers (no API key, no network, runs from a clean clone after setup):**
+
+```bash
+python eval/blind_check.py
+```
+
+- **Own 40-case ablation set (`eval/RESULTS.md`) & fuzzy names:** MedClash graph **40/40** (development set used while building rules) vs flat drug-pair table **9/40**; Gemini alone **27 strict / 35 lenient**. Typo, spoken, Hindi and Telugu names: **14/15**.
+- **Medicine strip scanner (real photos first; tuned on these sets, not held-out — full table in [`docs/OCR.md`](docs/OCR.md)):**
+  - **38 openly licensed real photos** (`data/strips/open/`, mostly European/US generic packs outside the Indian brand catalogue, 11 unreadable bare pills/non-Latin/warning-only): two-reading app engine gets **0** wrong auto-verifications, **0** exact Indian-catalogue Verified, **21/38 (55.3%)** *Please confirm* with the right medicine or ingredient in the 3 choices, **2/38 (5.3%)** *Please confirm* without it, **15/38 (39.5%)** *Can't read* (median 3.7 s). Legacy single-reading matcher: **23/38 (60.5%)**.
+  - **96 synthetic strips** (rendered test strips, not real packs): **37** Verified right, **0** Verified wrong, **55** Please confirm, **4** Can't read (median 1.4 s). **8 in-app synthetic samples**: **6** Verified right, **2** glare samples held in Please confirm, **0** wrong.
+- **What it cannot check, it says.** Every pair of medicines is marked *clash*, *no clash in our data*, or *not enough data: ask a pharmacist*.
 
 ## Try it in 10 seconds
 
-**Live app (zero install, runs Relate in your browser):** **[medclash.vercel.app](https://medclash.vercel.app)**
+**Live app (zero install; medicine checks and strip scanning run on your device via Relate WASM):** **[medclash.vercel.app](https://medclash.vercel.app)**
 
 **One click to a clash:** [US Mom: Tylenol + NyQuil, 4,300 mg/day](https://medclash.vercel.app/#country=us&person=Mom) · [India Mom: Dolo 650 + Sinarest, 4,100 mg/day](https://medclash.vercel.app/#country=in&person=Mom)
 
 ```bash
-git clone <this repo> && cd medclash && python -m venv .venv && .venv/Scripts/activate   # macOS/Linux: source .venv/bin/activate
-pip install relate-db==1.6.0 -e . && python -m medclash --country us household Mom && python -m medclash household Mom   # US, then India
-cd web && npm install && npm run dev                                                          # the browser app
+git clone https://github.com/4akhilch-cmd/medclash.git && cd medclash
+python -m venv .venv && .venv/Scripts/activate          # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt -e .
+python -m medclash --country us household Mom          # US pack
+python -m medclash household Mom                       # India pack
+cd web && npm install && npm run dev                   # browser app
 ```
-
-## Why Relate
-
-**Relate mode: single file.** Each country's whole graph (medicine knowledge plus household memory) is one embedded `.rl` file in this repo: [`data/medclash.rl`](data/medclash.rl) (India) and [`data/medclash-us.rl`](data/medclash-us.rl) (US). One file needs no server, so the same graph serves the CLI, the caregiver agent and Relate's MCP server, and the browser app loads the same build in WebAssembly.
-
-| Relate feature | Where in this repo |
-|---|---|
-| Embedded single-file `.rl` store (knowledge + household memory) | [`data/medclash.rl`](data/medclash.rl) (India), [`data/medclash-us.rl`](data/medclash-us.rl) (US), built by [`data/build.py`](data/build.py) |
-| `@relate/relate-wasm` + OPFS in the browser, the graph runs with no backend | [`web/src/db.ts`](web/src/db.ts), [`web/src/opfsSync.ts`](web/src/opfsSync.ts), [`web/src/relateOpfs.worker.ts`](web/src/relateOpfs.worker.ts) |
-| Cypher 25 / GQL, 12 shared named queries | [`queries/*.cypher`](queries/) (GQL `INSERT` blocking tested in [`web/tests/playground.test.ts`](web/tests/playground.test.ts)) |
-| `CREATE GRAPH TYPE` schema (65 schema + 4 unique = 69 constraints) | [`data/build.py`](data/build.py) (`medclash_schema`) |
-| `db.classify` read-only guard for the Cypher Playground | [`web/src/db.ts`](web/src/db.ts) |
-| `NOT EXISTS` swap suggestions (never called "safe") | [`queries/safer_swap.cypher`](queries/safer_swap.cypher) |
-| Fulltext + vector brand search (`brand_ft`, `brand_vec`) | [`queries/find_brand_hybrid.cypher`](queries/find_brand_hybrid.cypher), [`queries/find_brand.cypher`](queries/find_brand.cypher) |
-| TOON compact output (45.9%-59.7% fewer tokens) | [`agent/toon.py`](agent/toon.py), [`agent/TOON_BENCHMARK.md`](agent/TOON_BENCHMARK.md) |
-| MCP via `relate serve --mcp stdio --read-only --safe` | [`agent/mcp.json`](agent/mcp.json), [`agent/mcp/`](agent/mcp/), [`agent/mcp/TRANSCRIPT.md`](agent/mcp/TRANSCRIPT.md) |
-| `relate skill install` | [`agent/SKILL_DISCOVERY.md`](agent/SKILL_DISCOVERY.md) |
-| Cypher vs SQL on the same data: identical answers on 200 cabinets, half the query length, zero joins (SQLite is faster on raw latency; numbers published) | [`docs/GRAPH-VS-SQL.md`](docs/GRAPH-VS-SQL.md), [`scripts/graph_vs_sql.py`](scripts/graph_vs_sql.py) |
-| Same graph and the same `.cypher` files on a live Neo4j 5 server (Bolt push, counts match 1,233 / 1,861) | [`docs/NEO4J-LIVE.md`](docs/NEO4J-LIVE.md), [`scripts/push_to_neo4j.py`](scripts/push_to_neo4j.py) |
-
-Every row, with the command to see it live: [`docs/RELATE.md`](docs/RELATE.md).
 
 ## How it works
 
@@ -77,7 +70,28 @@ flowchart LR
     P["Person<br/>Mom, Grandpa"] -->|TAKES| B
 ```
 
-Every warning is a path through this graph. Interaction warnings link to their FDA or NIH source where we have one. Two country packs (India: 1,233 nodes, 1,861 relationships; US: 848 nodes, 1,203 relationships) share one ingredient/enzyme/interaction layer, and the browser app, CLI and caregiver agent all run the same 12 queries. The agent never writes free-form Cypher and never calls any medicine "safe": with no path, it says "no clash found in our data".
+Every graph warning is a path through this graph. Curated interaction, enzyme and spacing edges link to their regulatory source (FDA/DailyMed, NIH, or EMA/UK EMC/CDSCO for non-US drugs); AI-only findings are labelled *AI only, not verified in our data*. Two country packs (India: 1,233 nodes, 1,911 relationships; US: 848 nodes, 1,255 relationships) share one ingredient/enzyme/interaction layer, and the browser app, CLI and caregiver agent share the named queries in `queries/`. The agent never writes free-form Cypher and never calls any medicine "safe": with no path, it says "no clash found in our data".
+
+## The graph engine (Relate by Neo4j)
+
+**Relate mode: single file.** Each country's whole graph (medicine knowledge plus household memory) is one embedded `.rl` file in this repo: [`data/medclash.rl`](data/medclash.rl) (India) and [`data/medclash-us.rl`](data/medclash-us.rl) (US). One file needs no server, so the same graph serves the CLI, the caregiver agent and Relate's MCP server, and the browser app loads the same build in WebAssembly.
+
+| Relate feature | Where in this repo |
+|---|---|
+| Embedded single-file `.rl` store (knowledge + household memory) | [`data/medclash.rl`](data/medclash.rl) (India), [`data/medclash-us.rl`](data/medclash-us.rl) (US), built by [`data/build.py`](data/build.py) |
+| `@relate/relate-wasm` + OPFS in the browser (the graph runs on your device with no graph backend) | [`web/src/db.ts`](web/src/db.ts), [`web/src/opfsSync.ts`](web/src/opfsSync.ts), [`web/src/relateOpfs.worker.ts`](web/src/relateOpfs.worker.ts) |
+| Cypher 25 / GQL, 14 shared named queries | [`queries/*.cypher`](queries/) (GQL `INSERT` blocking tested in [`web/tests/playground.test.ts`](web/tests/playground.test.ts)) |
+| `CREATE GRAPH TYPE` schema (65 schema + 4 unique = 69 constraints) | [`data/build.py`](data/build.py) (`medclash_schema`) |
+| `db.classify` read-only guard for the Cypher Playground | [`web/src/db.ts`](web/src/db.ts) |
+| `NOT EXISTS` swap suggestions (never called "safe") | [`queries/safer_swap.cypher`](queries/safer_swap.cypher) |
+| Fulltext + vector brand search (`brand_ft`, `brand_vec`) | [`queries/find_brand_hybrid.cypher`](queries/find_brand_hybrid.cypher), [`queries/find_brand.cypher`](queries/find_brand.cypher) |
+| TOON compact output (45.9%-59.7% fewer tokens) | [`agent/toon.py`](agent/toon.py), [`agent/TOON_BENCHMARK.md`](agent/TOON_BENCHMARK.md) |
+| MCP via `relate serve --mcp stdio --read-only --safe` | [`agent/mcp.json`](agent/mcp.json), [`agent/mcp/`](agent/mcp/), [`agent/mcp/TRANSCRIPT.md`](agent/mcp/TRANSCRIPT.md) |
+| `relate skill install` | [`agent/SKILL_DISCOVERY.md`](agent/SKILL_DISCOVERY.md) |
+| Cypher vs SQL on the same data: identical answers on 200 cabinets, half the query length, zero joins (SQLite is faster on raw latency; numbers published) | [`docs/GRAPH-VS-SQL.md`](docs/GRAPH-VS-SQL.md), [`scripts/graph_vs_sql.py`](scripts/graph_vs_sql.py) |
+| Same graph and `.cypher` files verified on a live Neo4j 5 server (10 Dec 2026 Bolt push) | [`docs/NEO4J-LIVE.md`](docs/NEO4J-LIVE.md), [`scripts/push_to_neo4j.py`](scripts/push_to_neo4j.py) |
+
+Every row, with the command to see it live: [`docs/RELATE.md`](docs/RELATE.md).
 
 ## Docs
 
@@ -85,22 +99,24 @@ Every warning is a path through this graph. Interaction warnings link to their F
 - [`docs/GUIDE.md`](docs/GUIDE.md): CLI, agent, MCP/HTTP/Bolt serving, household memory, screenshots, sample output
 - [`docs/RELATE.md`](docs/RELATE.md): Relate feature-by-feature proof
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): system diagram, full graph model and counts, design decisions
+- [`docs/OCR.md`](docs/OCR.md): read-twice strip scanner evaluation (real photos first, then synthetic)
 - [`docs/DEVPOST.md`](docs/DEVPOST.md): the submission story
-- [`docs/NEO4J.md`](docs/NEO4J.md): optional Neo4j Bolt bridge · [`docs/DEMO.md`](docs/DEMO.md): demo script
-- [`eval/RESULTS.md`](eval/RESULTS.md), [`eval/HELDOUT-V2.md`](eval/HELDOUT-V2.md): benchmarks · [`data/release/`](data/release/): reusable India graph dataset
+- [`docs/NEO4J.md`](docs/NEO4J.md): optional Neo4j Bolt bridge · [`docs/NEO4J-LIVE.md`](docs/NEO4J-LIVE.md): live Neo4j 5 parity check
+- [`eval/LLM-BASELINE.md`](eval/LLM-BASELINE.md), [`eval/HELDOUT-V2.md`](eval/HELDOUT-V2.md), [`eval/RESULTS.md`](eval/RESULTS.md): benchmarks · [`data/release/`](data/release/): reusable India graph dataset
 - Sources and licences: [`data/raw/LICENSES.md`](data/raw/LICENSES.md), [`data/raw/SOURCES.md`](data/raw/SOURCES.md), [`data/AUDIT.md`](data/AUDIT.md)
 
 ## Disclosure
 
-MedClash uses open data. Checking medicines and reading photos happen on your device; no account or key is needed. Two things can leave it, and only when you use them: the **AI second opinion** sends the medicine and food names (no names, ages, doses or photos) to Google Gemini through our server function, and **voice search** uses your browser's speech service. In the command-line tool, the optional `--gemini` phrasing mode sends only the already-computed evidence payload (never free-form Cypher) to the Gemini API when you supply your own key. The `relate-db==1.6.0` package is pinned in `requirements.txt` and `pyproject.toml`.
+MedClash uses open data. Checking medicines and reading photos happen on your device; no account or key is needed. Two things can leave your device, and only when you use them: the **AI second opinion** sends only the medicine and food names (no names, ages, doses or photos) to Google Gemini through our server function, and **voice search** uses your browser's speech service. In the command-line tool, the optional `--gemini` phrasing mode sends only the already-computed evidence payload (never free-form Cypher) to the Gemini API when you supply your own key. The `relate-db==1.6.0` package is pinned in `requirements.txt` and `pyproject.toml`.
 
-## Clinical scope and limitations
+## Clinical scope, limitations, and biggest remaining gaps
 
 - **What it checks:** duplicate ingredients (with daily totals at household doses), two medicines from the same drug class, enzyme (CYP) paths, direct interactions, food interactions and dose spacing. It is not a diagnosis tool and does not judge whether a medicine is right for a person.
-- **Coverage:** 1,026 Indian and 641 US brands mapped to 113 ingredients, with 139 interaction edges. A name that matches no brand, or matches several products, is reported as **not checked**, never as "no clash".
+- **Coverage (biggest remaining gap):** 1,026 Indian and 641 US brands mapped to 113 ingredients, with 187 interaction edges (174 drug-drug and 13 food-drug) and 14 spacing edges. All 14 blind-set graph misses involve brands not yet in our graph, and 17 of 113 ingredients remain uncovered ("not enough data"). A name that matches no brand, or matches several products, is reported as **not checked**, never as "no clash".
+- **No pharmacist review yet:** sources are FDA drug labels (DailyMed), FDA safety communications, NIH pages, and EMA/UK EMC/CDSCO for non-US drugs (see [`data/AUDIT.md`](data/AUDIT.md)), but the dataset has not yet been reviewed by a licensed pharmacist.
 - **Adult label doses only:** no children's dosing, no kidney or liver dose adjustment, no pregnancy or breastfeeding guidance, no allergies.
 - **High-risk cabinets get no swap suggestions:** with a blood thinner, an ACE inhibitor or ARB plus a diuretic, lithium or methotrexate, MedClash says "Ask a pharmacist before changing anything in this cabinet" ([`queries/high_risk_cabinet.cypher`](queries/high_risk_cabinet.cypher)).
-- **Sources:** FDA drug labels (DailyMed), FDA safety communications and NIH pages. Not every edge has a link yet; see [`data/AUDIT.md`](data/AUDIT.md). The data has not yet been reviewed by a licensed pharmacist.
+- **Real-world strip OCR:** on 38 real Wikimedia photos, curved/angled boxes and non-Latin packaging still produce 15/38 *Can't read* and 2/38 wrong suggestions in *Please confirm* (0 wrong auto-verifications; [`docs/OCR.md`](docs/OCR.md)).
 - **Demo households** (Mom, Dad, Grandpa) are synthetic, not real patients.
 - **Found an error?** Please [open an issue](https://github.com/4akhilch-cmd/medclash/issues) with the medicine names and the source you checked.
 
@@ -110,4 +126,4 @@ MedClash uses open data. Checking medicines and reading photos happen on your de
 
 ---
 
-Built with **Google Antigravity** and **Relate by Neo4j**. Licensed under the [MIT License](LICENSE).
+AI coding assistants: **Google Antigravity** and **Claude Code**. App technologies: **Google Gemini** (optional AI second opinion and CLI `--gemini` phrasing) and **Relate by Neo4j** (embedded graph database). First built for the Relate by Neo4j hackathon (first commit 9 Dec 2026) and extended since. Licensed under the [MIT License](LICENSE).

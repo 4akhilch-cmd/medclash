@@ -9,6 +9,8 @@ declare module 'virtual:medclash-assets' {
     'in' | 'us',
     {
       cypher: string;
+      seedUrl?: string;
+      vecUrl?: string;
       source: string;
       stats: Record<string, unknown> | null;
       hasRealData: boolean;
