@@ -43,6 +43,15 @@ try {
   const falseClear = log.slice(log.indexOf('checking')).some((s) => s.startsWith('clear'));
   if (!log.includes('checking') || falseClear || log.includes('clear:1')) throw new Error('false "No clash found" shown');
   console.log('PASS: no false "No clash found"');
+
+  // Switching country must keep the sample family's daily total, both ways.
+  const cardHas = (text) =>
+    page.waitForFunction((t) => document.querySelector('#first-clash-card')?.textContent.includes(t), text, { timeout: 20_000 });
+  await page.getByTestId('country-select').selectOption('us');
+  await cardHas('4,300 mg');
+  await page.getByTestId('country-select').selectOption('in');
+  await cardHas('4,100 mg');
+  console.log('PASS: daily totals survive a country switch');
 } finally {
   await browser.close();
   server.kill();
