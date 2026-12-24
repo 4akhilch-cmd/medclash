@@ -25,7 +25,7 @@ MedClash turns a family's medicine box into a property graph on **Relate by Neo4
 2. **Grounded caregiver assistant (`agent/ask.py`) + Relate MCP.** Runs locally with zero keys by default; calls only named queries, refuses to guess on unknown brands, quotes the exact path and regulatory source, and records household updates (`"Mom started Crocin Cold & Flu"`) as ACID `TAKES` edges.
 3. **Python CLI and Neo4j bridge.** `python -m medclash [--country us] household Mom`, `spacing`, `timetable`, `--toon` output, `relate serve` over HTTP/Bolt/MCP, and push/pull to Neo4j (`docs/NEO4J.md`, `docs/NEO4J-LIVE.md`).
 
-Data (current build): **United States** 1,036 nodes / 1,623 relationships (678 brands); **India** 1,518 nodes / 2,264 relationships (1,056 brands); both share 139 ingredients, 6 enzymes, 12 foods, 224 Indian and 120 US meals, 55 drug classes, 23 conditions, 285 `INTERACTS_WITH` edges and 25 `SPACE_APART` edges.
+Data (current build): **United States** 1,294 nodes / 2,455 relationships (830 brands); **India** 1,624 nodes / 2,937 relationships (1,056 brands); both share 199 ingredients, 6 enzymes, 12 foods, 224 Indian and 120 US meals, 84 drug classes, 40 conditions, 867 `INTERACTS_WITH` edges and 25 `SPACE_APART` edges.
 
 ---
 

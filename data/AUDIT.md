@@ -330,3 +330,13 @@ Expanding each row to the medicines we hold gives 60 pairs. **The first check fo
 Not covered: three or more medicines that act on the brain, cimetidine, and non-selective alpha blockers. Repeat it with `python eval/older_adults_check.py`.
 
 `INTERACTS_WITH`: 226 to **242** (221 drug-drug, 21 food-drug). Relationships: India 1,945 to **1,961**, US 1,289 to **1,305**.
+
+## Famous US medicines added (25 Dec 2026)
+
+A check of about 130 household US medicine names found 61 missing, among them Ozempic, prednisone, Cymbalta, Ambien, Adderall and Paxlovid. We added 60 ingredients and 152 US brands.
+
+- **Method:** each warning pair was proposed by hand, then a script searched the FDA label (openFDA) of one of the two medicines for the other medicine or its class. A pair with no label text was dropped. Snippets behind the specific pairs were read one by one, which removed several pairs: the Paxlovid label recommends prednisone as an alternative, for example.
+- **Result:** 563 new medicine pairs and 19 food rows, each linked to the label used.
+- **Older adults check:** the same geriatric list, expanded to the new medicines, is 105 pairs. It first found 101; the four gaps (cyclobenzaprine with other drying medicines) were added, so it finds 105.
+- **Blind set:** unchanged (Gemini 36, graph 26, together 37, no false alarms). The blind file was not used to choose what to add.
+- **Limits:** no pharmacist has reviewed these rows. Severity is our reading of the label. New medicines are never offered as swaps.

@@ -109,3 +109,62 @@ meloxicam,NSAID
 oxycodone,Opioid Analgesic
 hydrocodone,Opioid Analgesic
 codeine,Opioid Analgesic
+semaglutide,GLP-1 Medicine
+tirzepatide,GLP-1 Medicine
+dulaglutide,GLP-1 Medicine
+liraglutide,GLP-1 Medicine
+insulinglargine,Long-Acting Insulin
+insulinlispro,Mealtime Insulin
+dabigatran,Anticoagulant
+ezetimibe,Cholesterol Absorption Inhibitor
+valsartan,ARB
+carvedilol,Beta Blocker
+prednisone,Corticosteroid
+methylprednisolone,Corticosteroid
+paroxetine,SSRI
+citalopram,SSRI
+duloxetine,SNRI
+venlafaxine,SNRI
+bupropion,NDRI Antidepressant
+trazodone,Serotonin Modulator
+lorazepam,Benzodiazepine
+clonazepam,Benzodiazepine
+diazepam,Benzodiazepine
+zolpidem,Sleep Medicine
+amphetamine,Stimulant
+lisdexamfetamine,Stimulant
+methylphenidate,Stimulant
+quetiapine,Antipsychotic
+aripiprazole,Antipsychotic
+lamotrigine,Anticonvulsant
+topiramate,Anticonvulsant
+levetiracetam,Anticonvulsant
+valproate,Anticonvulsant
+celecoxib,NSAID
+fluticasone,Inhaled Steroid
+albuterol,Quick-Relief Bronchodilator
+salmeterol,Long-Acting Bronchodilator
+budesonide,Inhaled Steroid
+formoterol,Long-Acting Bronchodilator
+tiotropium,Inhaled Anticholinergic
+loperamide,Antidiarrheal
+polyethyleneglycol,Laxative
+cephalexin,Cephalosporin Antibiotic
+tadalafil,PDE5 Inhibitor
+finasteride,5-Alpha Reductase Inhibitor
+estradiol,Estrogen
+ethinylestradiol,Estrogen
+drospirenone,Progestin
+hydroxychloroquine,Antimalarial / Lupus Medicine
+sumatriptan,Triptan
+ondansetron,Anti-Nausea (5-HT3)
+nirmatrelvir,COVID-19 Antiviral
+ritonavir,Antiviral Booster
+oseltamivir,Flu Antiviral
+valacyclovir,Herpes Antiviral
+isotretinoin,Retinoid
+cyclobenzaprine,Muscle Relaxant
+nitroglycerin,Nitrate
+morphine,Opioid Analgesic
+potassiumchloride,Potassium Supplement
+tizanidine,Muscle Relaxant

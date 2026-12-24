@@ -17,14 +17,19 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-ACE_ARB = ["enalapril", "lisinopril", "losartan", "olmesartan", "ramipril", "telmisartan"]
-OPIOIDS = ["codeine", "hydrocodone", "oxycodone", "tramadol"]
-DRYING = ["amitriptyline", "chlorpheniramine", "dicyclomine", "diphenhydramine", "doxylamine"]
-WARFARIN = ["amiodarone", "ciprofloxacin", "clarithromycin", "escitalopram", "fluoxetine", "sertraline", "sulfamethoxazole"]
+ACE_ARB = ["enalapril", "lisinopril", "losartan", "olmesartan", "ramipril", "telmisartan", "valsartan"]
+OPIOIDS = ["codeine", "hydrocodone", "morphine", "oxycodone", "tramadol"]
+BENZOS = ["alprazolam", "clonazepam", "diazepam", "lorazepam"]
+STEROIDS = ["methylprednisolone", "prednisone"]
+NSAIDS = ["aspirin", "celecoxib", "diclofenac", "ibuprofen", "meloxicam", "naproxen"]
+DRYING = ["amitriptyline", "chlorpheniramine", "cyclobenzaprine", "dicyclomine", "diphenhydramine", "doxylamine"]
+WARFARIN = ["amiodarone", "ciprofloxacin", "clarithromycin", "sulfamethoxazole"]
+WARFARIN += ["citalopram", "escitalopram", "fluoxetine", "paroxetine", "sertraline"]
 
 ROWS = {
     "Two of: ACE inhibitor, ARB, potassium-sparing water pill": list(combinations([*ACE_ARB, "spironolactone"], 2)),
-    "Opioid + benzodiazepine": list(product(OPIOIDS, ["alprazolam"])),
+    "Opioid + benzodiazepine": list(product(OPIOIDS, BENZOS)),
+    "Steroid tablets + NSAID": list(product(STEROIDS, NSAIDS)),
     "Opioid + gabapentin or pregabalin": list(product(OPIOIDS, ["gabapentin", "pregabalin"])),
     "Two strongly drying (anticholinergic) medicines": list(combinations(DRYING, 2)),
     "Lithium + ACE inhibitor or ARB": list(product(["lithium"], ACE_ARB)),

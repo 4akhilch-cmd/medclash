@@ -45,18 +45,18 @@ flowchart LR
 
 ## Graph model and counts
 
-Counts come from `data/export/packs/{in,us}/stats.json` (current build). Both packs share 139 ingredients, 6 enzymes, 12 foods, 224 Indian and 120 US meals, 55 drug classes and 23 conditions; only brands, `CONTAINS` edges and the demo household differ.
+Counts come from `data/export/packs/{in,us}/stats.json` (current build). Both packs share 199 ingredients, 6 enzymes, 12 foods, 224 Indian and 120 US meals, 84 drug classes and 40 conditions; only brands, `CONTAINS` edges and the demo household differ.
 
 | | India pack (`data/medclash.rl`) | US pack (`data/medclash-us.rl`) |
 |---|---:|---:|
-| Nodes / relationships | **1,518 / 2,264** | **1,036 / 1,623** |
-| `Brand` | 1,056 | 678 |
-| `Ingredient`, `Enzyme`, `Food`, `Meal`, `DrugClass`, `Condition`, `Person` | 139, 6, 12, 224, 55, 23, 3 | 139, 6, 12, 120, 55, 23, 3 |
-| `CONTAINS {mg}` | 1,559 | 968 |
+| Nodes / relationships | **1,624 / 2,937** | **1,294 / 2,455** |
+| `Brand` | 1,056 | 830 |
+| `Ingredient`, `Enzyme`, `Food`, `Meal`, `DrugClass`, `Condition`, `Person` | 199, 6, 12, 224, 84, 40, 3 | 199, 6, 12, 120, 84, 40, 3 |
+| `CONTAINS {mg}` | 1,559 | 1,127 |
 | `TAKES` | 11 | 12 |
 | Brands containing paracetamol / acetaminophen | 77 | 63 |
 
-Shared edges (identical in both): `METABOLIZED_BY` 58, `INHIBITS` 18, `INDUCES` 8, `IN_CLASS` 110, `USED_FOR` 47, `INTERACTS_WITH` 285 (248 between medicines or supplements, 37 with food), `SPACE_APART` 25.
+Shared edges (identical in both): `METABOLIZED_BY` 58, `INHIBITS` 18, `INDUCES` 8, `IN_CLASS` 169, `USED_FOR` 79, `INTERACTS_WITH` 867 (811 between medicines or supplements, 56 with food), `SPACE_APART` 25.
 
 Schema: `CREATE GRAPH TYPE medclash_schema` (65 constraints) plus 4 uniqueness constraints = 69 constraints and 6 named indexes (`relate info --database ./data/medclash.rl`): `brand_ft` (fulltext), `brand_vec` (64-dim cosine vector), and four uniqueness-backed indexes.
 

@@ -1,14 +1,14 @@
 {
-  "nodes": 1518,
-  "relationships": 2264,
+  "nodes": 1624,
+  "relationships": 2937,
   "labels": {
     "Brand": 1056,
-    "Ingredient": 139,
+    "Ingredient": 199,
     "Enzyme": 6,
     "Food": 12,
     "Meal": 224,
-    "DrugClass": 55,
-    "Condition": 23,
+    "DrugClass": 84,
+    "Condition": 40,
     "Person": 3
   },
   "relationship_types": {
@@ -17,9 +17,9 @@
     "METABOLIZED_BY": 58,
     "INHIBITS": 18,
     "INDUCES": 8,
-    "IN_CLASS": 110,
-    "USED_FOR": 47,
-    "INTERACTS_WITH": 285,
+    "IN_CLASS": 169,
+    "USED_FOR": 79,
+    "INTERACTS_WITH": 867,
     "SPACE_APART": 25,
     "TAKES": 11
   },

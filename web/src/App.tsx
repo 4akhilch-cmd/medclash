@@ -149,6 +149,7 @@ export function App() {
                   <AiVsGraphPanel
                     data={baseline}
                     lang={lang}
+                    country={cabinet.country}
                     onTryCase={(c) => void aiCompare.tryCase(c)}
                     onClose={() => aiCompare.setOpen(false)}
                   />

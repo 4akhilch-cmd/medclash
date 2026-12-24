@@ -71,6 +71,11 @@ describe('llm baseline', () => {
     expect(aiWrong!.item.brand_keys.length).toBeGreaterThan(0);
   });
 
+  it('shows US readers US cases first', () => {
+    const picked = blindShowcaseCases(parseBaseline(evalBaseline)!, 'us');
+    expect(picked.map((p) => p.item.country)).toEqual(['us', 'us', 'in']);
+  });
+
   it('keeps honest copy in en, hi and te without saying safe or 40/40 beats AI', () => {
     for (const lang of ['en', 'hi', 'te'] as const) {
       const s = AI_COMPARE_STRINGS[lang];

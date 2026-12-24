@@ -42,7 +42,7 @@ pytest tests -q                                     # data, graph and query test
 pytest agent/tests -q                               # agent tests
 cd web && npm install && npm run build && npx vitest run   # Vitest
 node tests/a11y.mjs && node tests/no-false-clear.mjs && node tests/offline.mjs   # Playwright browser checks
-python eval/older_adults_check.py                   # pairs geriatric specialists say to avoid: 60/60 (first check: 44)
+python eval/older_adults_check.py                   # pairs geriatric specialists say to avoid: 105/105 (first check: 44 of 60)
 python eval/benchmark.py                            # own 40-case dev set: 40/40 vs flat table 9/40
 ```
 

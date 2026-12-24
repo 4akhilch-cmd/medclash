@@ -9,6 +9,7 @@ import {
 } from '@phosphor-icons/react';
 import { useState } from 'react';
 import type { Lang } from '../i18n';
+import type { CountryCode } from '../types';
 import { AI_COMPARE_STRINGS, type AiCompareStrings } from '../i18n/aiCompare';
 import {
   blindShowcaseCases,
@@ -24,6 +25,7 @@ import '../look/judge.css';
 import { AiCompareCase } from './AiCompareCase';
 
 interface AiVsGraphPanelProps {
+  country?: CountryCode;
   data: LlmBaseline;
   lang: Lang;
   onTryCase: (c: LlmCase) => void;
@@ -108,12 +110,12 @@ function BlindCaseBrowser({
   );
 }
 
-export function AiVsGraphPanel({ data, lang, onTryCase, onClose }: AiVsGraphPanelProps) {
+export function AiVsGraphPanel({ data, lang, country, onTryCase, onClose }: AiVsGraphPanelProps) {
   const s = AI_COMPARE_STRINGS[lang];
   const { ablation, blind_v2: blind } = data.suites;
   const blindRows = blind ? rowsForSuite(blind, s) : [];
   const ownRows = rowsForSuite(ablation, s, data.hybrid);
-  const showcase = blindShowcaseCases(data);
+  const showcase = blindShowcaseCases(data, country);
 
   return (
     <section

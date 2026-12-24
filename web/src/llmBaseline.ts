@@ -153,9 +153,10 @@ export async function loadBaseline(fetcher: typeof fetch = fetch): Promise<LlmBa
   }
 }
 
-/** Three blind-set cases: graph missed & AI caught, both caught, and plain AI wrong (preferring runnable ones). */
-export function blindShowcaseCases(data: LlmBaseline): BlindShowcaseCase[] {
-  const blind = data.cases.filter((c) => c.suite === 'blind_v2');
+/** Three blind-set cases: graph missed & AI caught, both caught, and plain AI wrong. Runnable cases and the reader's own country come first. */
+export function blindShowcaseCases(data: LlmBaseline, country: CountryCode = 'in'): BlindShowcaseCase[] {
+  const all = data.cases.filter((c) => c.suite === 'blind_v2');
+  const blind = [...all.filter((c) => c.country === country), ...all.filter((c) => c.country !== country)];
   const aiOnly = blind.find((c) => !c.graph_pass && c.strict_pass && c.expected_verdict === 'CLASH_FOUND');
   const both =
     blind.find((c) => c.graph_pass && c.strict_pass && c.expected_verdict === 'CLASH_FOUND' && c.brand_keys.length > 0) ??
