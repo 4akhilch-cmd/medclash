@@ -23,7 +23,7 @@ function editDistance(a: string, b: string): number {
 }
 
 /** 1 for equal, 0 for nothing in common. A part-typed name counts as equal to the start of the full one. */
-function likeness(typed: string, name: string): number {
+export function likeness(typed: string, name: string): number {
   if (!typed || !name) return 0;
   if (name.startsWith(typed)) return 1;
   return 1 - editDistance(typed, name) / Math.max(typed.length, name.length);

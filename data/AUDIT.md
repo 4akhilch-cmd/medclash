@@ -320,3 +320,13 @@ A second reviewer tried pairs by hand and found dangerous ones that returned "no
 - **Suggested but not added:** metformin with common painkillers, and low-dose aspirin with furosemide. The labels we read do not name those pairs.
 
 `INTERACTS_WITH`: 187 to **226** (205 drug-drug, 21 food-drug). Relationships: India 1,911 to **1,945**, US 1,255 to **1,289**.
+
+## Check against a geriatric specialists' list (23 Dec 2026)
+
+Reference: American Geriatrics Society 2023 Beers Criteria, Table 5, drug pairs older adults should avoid (doi:10.1111/jgs.18372). MedClash is not reviewed or endorsed by the Society.
+
+Expanding each row to the medicines we hold gives 60 pairs. **The first check found 44 of 60.** The 16 gaps were real, among them lithium with common blood pressure medicines and water pills. Each was read in an FDA label (openFDA) before it was added, and the graph now finds 60 of 60. Because the list was used to fix the data, 60/60 is a coverage check and not a blind score. The blind score did not change (26/40).
+
+Not covered: three or more medicines that act on the brain, cimetidine, and non-selective alpha blockers. Repeat it with `python eval/older_adults_check.py`.
+
+`INTERACTS_WITH`: 226 to **242** (221 drug-drug, 21 food-drug). Relationships: India 1,945 to **1,961**, US 1,289 to **1,305**.

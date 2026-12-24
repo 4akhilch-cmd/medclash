@@ -536,6 +536,9 @@ def test_every_clash_edge_has_severity_evidence_and_source(client: MedClashClien
     allowed_evidence = {
         "FDA Boxed Warning / Contraindicated",
         "FDA Safety Communication",
+        "NIH NCCIH",
+        "NIH MedlinePlus",
+        "NHS (UK)",
         "FDA Drug Label (DailyMed)",
         "EMA / MHRA / UK EMC SmPC",
         "FDA CYP Table (Regulatory)",

@@ -1,5 +1,5 @@
 // The expandable "Why this clash?" part of a card: read-aloud control, diagram and query per reason.
-import { ChevronDown } from 'lucide-react';
+import { CaretDown } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { combinationTitle } from '../clashCopy';
 import type { ClashGroup } from '../clashGroups';
@@ -12,6 +12,7 @@ import { ClashTelemetry } from './ClashTelemetry';
 import { PathDiagram } from './PathDiagram';
 import { QueryDetails } from './QueryDetails';
 import { ReadAloudButton } from './ReadAloudButton';
+import '../look/why.css';
 
 function ClashReason({ clash, lang }: { clash: ClashItem; lang: Lang }) {
   const t = STRINGS[lang];
@@ -49,7 +50,7 @@ export function ClashWhy({ group, clashes, lang, country, defaultOpen }: ClashWh
     >
       <summary className="clash-why-summary">
         {CLASH_CARD_STRINGS[lang].why}
-        <ChevronDown size={16} className="disclosure-chevron" aria-hidden="true" />
+        <CaretDown size={18} weight="duotone" className="disclosure-chevron" aria-hidden="true" />
       </summary>
       {open && (
         <ReadAloudButton

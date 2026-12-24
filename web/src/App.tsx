@@ -1,22 +1,15 @@
-// MedClash app shell: composes the engine boot, cabinet state hooks and the page sections.
+// MedClash app shell: composes engine boot, cabinet hooks, v2 frame, 4 tabs, and footer.
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import type { ResultsTab } from './appTypes';
 import { AppFooter } from './components/AppFooter';
 import { AppHeader } from './components/AppHeader';
 import { BootError } from './components/BootError';
-import { CabinetPanel } from './components/CabinetPanel';
-import { DisclaimerBanner } from './components/DisclaimerBanner';
+import { DevExportMenu } from './components/DevExportMenu';
 import { HeroStrip } from './components/HeroStrip';
 import { JudgeModeSection } from './components/JudgeModeSection';
 import { preloadHeavyUi } from './components/lazy';
-import { MobileClashJump } from './components/MobileClashJump';
 import { ResultsPanel } from './components/ResultsPanel';
 import { TourSection } from './components/TourSection';
-
-const AiVsGraphPanel = lazy(() =>
-  import('./components/AiVsGraphPanel').then((m) => ({ default: m.AiVsGraphPanel }))
-);
-import { scoreText } from './llmBaseline';
 import { useAiCompare } from './hooks/useAiCompare';
 import { useCabinetChecks } from './hooks/useCabinetChecks';
 import { useCabinetState } from './hooks/useCabinetState';
@@ -26,9 +19,18 @@ import { useEngineBoot } from './hooks/useEngineBoot';
 import { useGuidedTour } from './hooks/useGuidedTour';
 import { useHouseholdActions } from './hooks/useHouseholdActions';
 import { useJudgeMode } from './hooks/useJudgeMode';
-import { useLlmBaseline } from './hooks/useLlmBaseline';
 import { useElderMode, useLanguage } from './hooks/useLanguage';
+import { useLlmBaseline } from './hooks/useLlmBaseline';
 import { useSwap } from './hooks/useSwap';
+import { scoreText } from './llmBaseline';
+import './look/frame.css';
+import './look/gaps.css';
+import './look/overlays.css';
+import './look/warnings.css';
+
+const AiVsGraphPanel = lazy(() =>
+  import('./components/AiVsGraphPanel').then((m) => ({ default: m.AiVsGraphPanel }))
+);
 
 export function App() {
   const { lang, setLang, t } = useLanguage();
@@ -77,13 +79,15 @@ export function App() {
 
   if (bootError) return <BootError message={bootError} />;
 
-  const clashCount = cabinet.checkResult.clashes.length;
+  const isChecking = switchingCountry || cabinet.status === 'checking';
+  const shownClashCount = !db || isChecking ? null : cabinet.checkResult.clashes.length;
+
   return (
-    <div className={`app-shell${judge.judgeMode ? '' : ' plain-view'}`}>
+    <div className={`app-shell mc-page${judge.judgeMode ? '' : ' plain-view'}`}>
       <a href="#main-content" className="skip-link">
         {t.skipToMain}
       </a>
-      <DisclaimerBanner t={t} />
+
       <AppHeader
         t={t}
         db={db}
@@ -92,48 +96,26 @@ export function App() {
         elderMode={elderMode}
         judgeMode={judge.judgeMode}
         storageMode={storageMode}
+        activeTab={activeTab}
+        clashCount={shownClashCount}
+        onSelectTab={setActiveTab}
         onCountryChange={(c) => void switchCountry(c)}
         onLangChange={setLang}
         onElderModeChange={setElderMode}
         onToggleJudgeMode={() => judge.setJudgeMode((v) => !v)}
       />
-      <HeroStrip
-        t={t}
-        showDemoButton={!tour.tourOpen}
-        onStartTour={tour.start}
-        hasBenchmark={baseline !== null}
-        benchmarkScore={baseline?.suites.blind_v2?.hybrid ? scoreText(baseline.suites.blind_v2.hybrid) : undefined}
-        compareOpen={aiCompare.open}
-        onToggleCompare={() => aiCompare.setOpen((v) => !v)}
-      />
-      {baseline && aiCompare.open && (
-        <Suspense fallback={null}>
-          <AiVsGraphPanel
-            data={baseline}
-            lang={lang}
-            onTryCase={(c) => void aiCompare.tryCase(c)}
-            onClose={() => aiCompare.setOpen(false)}
-          />
-        </Suspense>
-      )}
+
       {judge.judgeMode && <JudgeModeSection db={db} storageMode={storageMode} actions={judgeActions} />}
+
       <TourSection
         tour={tour}
         engineReady={Boolean(db)}
-        clashCount={clashCount}
+        clashCount={cabinet.checkResult.clashes.length}
         hasSwaps={cabinet.checkResult.swaps.length > 0}
         lang={lang}
       />
-      <main id="main-content" className="main-container">
-        <CabinetPanel
-          t={t}
-          lang={lang}
-          db={db}
-          cabinet={cabinet}
-          storageMode={storageMode}
-          searchSeed={judge.judgeSearchSeed}
-          actions={household}
-        />
+
+      <main id="main-content" className="mc-main">
         <ResultsPanel
           t={t}
           lang={lang}
@@ -145,13 +127,61 @@ export function App() {
           showWhyGraph={showWhyGraph}
           judgeMode={judge.judgeMode}
           tourAskNonce={tourAskNonce}
+          searchSeed={judge.judgeSearchSeed}
+          householdActions={household}
+          renderIntroRow={(quietLinks) => (
+            <>
+              <HeroStrip
+                t={t}
+                lang={lang}
+                showDemoButton={!tour.tourOpen}
+                onStartTour={tour.start}
+                hasBenchmark={baseline !== null}
+                benchmarkScore={
+                  baseline?.suites.blind_v2?.hybrid ? scoreText(baseline.suites.blind_v2.hybrid) : undefined
+                }
+                compareOpen={aiCompare.open}
+                onToggleCompare={() => aiCompare.setOpen((v) => !v)}
+                quietLinks={quietLinks}
+              />
+              {baseline && aiCompare.open && (
+                <Suspense fallback={null}>
+                  <AiVsGraphPanel
+                    data={baseline}
+                    lang={lang}
+                    onTryCase={(c) => void aiCompare.tryCase(c)}
+                    onClose={() => aiCompare.setOpen(false)}
+                  />
+                </Suspense>
+              )}
+            </>
+          )}
           onSelectTab={setActiveTab}
           onToggleWhyGraph={setShowWhyGraph}
           onApplySwap={applySwap}
         />
       </main>
-      {activeTab === 'checker' && !switchingCountry && clashCount > 0 && <MobileClashJump t={t} clashCount={clashCount} />}
-      <AppFooter t={t} lang={lang} />
+
+      <AppFooter
+        t={t}
+        lang={lang}
+        tools={
+          <DevExportMenu
+            t={t}
+            db={db}
+            lang={lang}
+            activePerson={cabinet.activePerson}
+            selectedBrandKeys={cabinet.selectedBrandKeys}
+            selectedFoodKeys={cabinet.selectedFoodKeys}
+            storageMode={storageMode}
+            linkCopied={household.linkCopied}
+            onShare={household.shareLink}
+            onDownloadCypher={household.downloadCypher}
+            onClear={cabinet.clearCabinet}
+            onResetDemo={household.resetDemo}
+          />
+        }
+      />
     </div>
   );
 }

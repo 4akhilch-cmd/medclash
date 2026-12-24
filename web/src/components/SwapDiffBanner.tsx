@@ -1,5 +1,5 @@
 // "Applied swap" banner with before/after clash counts and an Undo button.
-import { ArrowRight, RotateCcw, Sparkles } from 'lucide-react';
+import { ArrowCounterClockwise, ArrowRight, Sparkle } from '@phosphor-icons/react';
 import type { SwapDiff } from '../appTypes';
 import type { Lang } from '../i18n';
 
@@ -37,11 +37,11 @@ export function SwapDiffBanner({
   return (
     <div className="swap-diff-banner" data-testid="swap-diff-banner" role="status">
       <div className="swap-diff-main">
-        <Sparkles size={16} className="swap-diff-icon" aria-hidden="true" />
+        <Sparkle size={18} weight="duotone" className="swap-diff-icon" aria-hidden="true" />
         <div>
           <strong>
             {c.applied} {diff.fromBrand}{' '}
-            <ArrowRight size={13} className="inline-arrow" aria-hidden="true" /> {diff.toBrand}
+            <ArrowRight size={14} weight="duotone" className="inline-arrow" aria-hidden="true" /> {diff.toBrand}
           </strong>
           <span className="swap-diff-counts">
             {c.clashes} <span className="count-before">{diff.beforeClashes}</span> →{' '}
@@ -51,7 +51,7 @@ export function SwapDiffBanner({
         </div>
       </div>
       <button type="button" className="swap-undo-btn" data-testid="swap-undo-btn" onClick={onUndo}>
-        <RotateCcw size={13} aria-hidden="true" />
+        <ArrowCounterClockwise size={14} weight="duotone" aria-hidden="true" />
         {c.undo}
       </button>
     </div>

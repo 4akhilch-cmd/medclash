@@ -4,6 +4,10 @@
 MATCH (b1:Brand)-[:CONTAINS]->(i1:Ingredient)-[m:METABOLIZED_BY]->(e:Enzyme)<-[r:INHIBITS|INDUCES]-(f:Food)
 WHERE b1.key IN $brands
   AND (f.key IN $foods OR (f.key = 'grapefruitjuice' AND 'grapefruit' IN $foods))
+  AND NOT (f.key = 'stjohnswort' AND EXISTS {
+    MATCH (bsj:Brand)-[:CONTAINS]->(:Ingredient {key: 'stjohnswort'})
+    WHERE bsj.key IN $brands
+  })
 RETURN
   'enzyme_clash' AS clash_type,
   b1.name AS brand1,

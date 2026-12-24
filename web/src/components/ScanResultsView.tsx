@@ -1,6 +1,6 @@
 // Renders the scan photo overlay, Verified / Please confirm / Can't read cards, add button, and raw OCR text.
+import { Keyboard, Plus, XCircle } from '@phosphor-icons/react';
 import { useState } from 'react';
-import { Keyboard, Plus, XCircle } from 'lucide-react';
 import type { ScanStrings } from '../i18n/scan';
 import type { ScanOutcome } from '../ocrRun';
 import type { BrandSummary } from '../types';
@@ -52,7 +52,7 @@ export function ScanResultsView({
       {medicines.length === 0 ? (
         <div className="scan-cant-read-card" data-testid="scan-cant-read">
           <span className="scan-verdict-badge is-cant-read">
-            <XCircle size={13} aria-hidden="true" />
+            <XCircle size={15} weight="duotone" aria-hidden="true" />
             {copy.badgeCantRead}
           </span>
           <p className="scanner-no-match">{copy.cantReadBody}</p>
@@ -62,7 +62,7 @@ export function ScanResultsView({
             data-testid="ocr-type-instead-btn"
             onClick={onTypeInstead}
           >
-            <Keyboard size={15} aria-hidden="true" />
+            <Keyboard size={16} weight="duotone" aria-hidden="true" />
             {copy.typeInsteadBtn}
           </button>
         </div>
@@ -93,7 +93,7 @@ export function ScanResultsView({
               data-testid="ocr-confirm-add-btn"
               onClick={onConfirmAdd}
             >
-              <Plus size={15} aria-hidden="true" />
+              <Plus size={16} weight="duotone" aria-hidden="true" />
               {copy.addToCabinet(readyToAdd.length)}
             </button>
           </div>

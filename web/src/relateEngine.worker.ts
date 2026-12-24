@@ -44,6 +44,7 @@ function ensureSearchReady(db: MedClashDb): Promise<void> {
 
 function buildBootPayload(db: MedClashDb, country: CountryCode) {
   const foods = db.listFoods();
+  const meals = db.listMeals();
   const people = db.listPeople();
   // Mom shows the clearest case in both packs: one ingredient in two brands, over the daily limit.
   const defaultPerson =
@@ -57,6 +58,7 @@ function buildBootPayload(db: MedClashDb, country: CountryCode) {
     country,
     stats: db.stats,
     foods,
+    meals,
     people,
     initialPerson: defaultPerson?.name ?? 'Custom',
     initialBrandKeys,
@@ -131,11 +133,12 @@ self.onmessage = async (event: MessageEvent<{ id: number; method: string; args?:
         result = db.checkCabinet(
           args[0] as string[],
           args[1] as string[],
-          args[2] as string | undefined
+          args[2] as string | undefined,
+          args[3] as Record<string, number | null> | undefined
         );
         break;
       case 'getCabinetSubgraph':
-        result = db.getCabinetSubgraph(args[0] as string[], args[1] as string[]);
+        result = db.getCabinetSubgraph(args[0] as string[], args[1] as string[], (args[2] as string[] | undefined) ?? []);
         break;
       case 'expandNodeNeighbours':
         result = db.expandNodeNeighbours(args[0] as string, args[1] as string);

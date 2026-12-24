@@ -1,5 +1,12 @@
 // Benchmark comparison: blind test first (from eval/llm_baseline.json), 3 blind cases, then our own build set.
-import { Bot, ExternalLink, GitBranch, ShieldCheck, X, type LucideIcon } from 'lucide-react';
+import {
+  ArrowSquareOut,
+  GitBranch,
+  Robot,
+  ShieldCheck,
+  X,
+  type Icon as PhosphorIcon,
+} from '@phosphor-icons/react';
 import { useState } from 'react';
 import type { Lang } from '../i18n';
 import { AI_COMPARE_STRINGS, type AiCompareStrings } from '../i18n/aiCompare';
@@ -13,7 +20,7 @@ import {
   type LlmSuiteSummary,
   type SuiteSubScore,
 } from '../llmBaseline';
-import '../styles/ai-compare.css';
+import '../look/judge.css';
 import { AiCompareCase } from './AiCompareCase';
 
 interface AiVsGraphPanelProps {
@@ -25,7 +32,7 @@ interface AiVsGraphPanelProps {
 
 interface Row {
   tone: 'llm' | 'graph' | 'both';
-  icon: LucideIcon;
+  icon: PhosphorIcon;
   label: string;
   score: SuiteSubScore;
   controls?: number;
@@ -33,7 +40,7 @@ interface Row {
 
 function rowsForSuite(suite: LlmSuiteSummary, s: AiCompareStrings, fallbackHybrid?: SuiteSubScore): Row[] {
   const rows: Row[] = [
-    { tone: 'llm', icon: Bot, label: s.ai, score: suite, controls: suite.negatives },
+    { tone: 'llm', icon: Robot, label: s.ai, score: suite, controls: suite.negatives },
   ];
   if (suite.graph) {
     rows.push({ tone: 'graph', icon: GitBranch, label: s.graph, score: suite.graph, controls: suite.negatives });
@@ -51,7 +58,7 @@ function ScoreRow({ row, s, testPrefix }: { row: Row; s: AiCompareStrings; testP
   return (
     <li className={`avg-row avg-${tone}`} data-testid={`${testPrefix}-${tone}`}>
       <span className="avg-label">
-        <Icon size={14} aria-hidden="true" />
+        <Icon size={20} weight="duotone" aria-hidden="true" />
         <span>
           {label}
           {score.false_alarms !== undefined && (
@@ -109,12 +116,17 @@ export function AiVsGraphPanel({ data, lang, onTryCase, onClose }: AiVsGraphPane
   const showcase = blindShowcaseCases(data);
 
   return (
-    <section className="avg-container" aria-labelledby="avg-title" data-testid="ai-vs-graph-panel">
+    <section
+      className="avg-container"
+      aria-labelledby="avg-title"
+      data-testid="ai-vs-graph-panel"
+      data-lang={lang}
+    >
       <div className="avg-panel">
         <div className="avg-head">
           <h2 id="avg-title">{s.title}</h2>
           <button type="button" className="avg-close" onClick={onClose} aria-label={s.close}>
-            <X size={16} aria-hidden="true" />
+            <X size={20} weight="duotone" aria-hidden="true" />
           </button>
         </div>
 
@@ -151,7 +163,7 @@ export function AiVsGraphPanel({ data, lang, onTryCase, onClose }: AiVsGraphPane
         </div>
 
         <a className="avg-link" href={RESULTS_URL} target="_blank" rel="noopener noreferrer">
-          {s.method} <ExternalLink size={12} aria-hidden="true" />
+          {s.method} <ArrowSquareOut size={16} weight="duotone" aria-hidden="true" />
         </a>
       </div>
     </section>

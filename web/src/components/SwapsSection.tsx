@@ -1,5 +1,5 @@
 // "Safer swaps" section: closed by default, because asking a pharmacist comes before changing a medicine.
-import { ChevronDown } from 'lucide-react';
+import { CaretDown } from '@phosphor-icons/react';
 import type { Lang, UiStrings } from '../i18n';
 import type { SaferSwapItem } from '../types';
 import { SaferSwapCard } from './SaferSwapCard';
@@ -21,7 +21,7 @@ export function SwapsSection({ t, lang, swaps, onApplySwap }: SwapsSectionProps)
         <span>
           {t.swapsHeading} ({swaps.length})
         </span>
-        <ChevronDown size={14} className="disclosure-chevron" aria-hidden="true" />
+        <CaretDown size={15} weight="duotone" className="disclosure-chevron" aria-hidden="true" />
       </summary>
       <div className="swaps-grid more-swaps-grid">
         {swaps.map((swap) => (

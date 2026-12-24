@@ -1,0 +1,37 @@
+/* First-load card, dose bar inside the detail cards, whole-list warnings and the unknown-name card. */
+.boot-progress-card { display: flex; flex-direction: column; gap: 14px; min-height: 320px; }
+.boot-eyebrow { align-self: flex-start; padding: 4px 12px; border-radius: 999px; background: var(--wall); color: var(--peacock); font-size: 0.85rem; font-weight: 600; }
+.boot-question { margin: 0; }
+.boot-med-list, .boot-steps { margin: 0; padding: 0; list-style: none; }
+.boot-med-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.boot-med-pill { padding: 4px 12px; border: 1px solid var(--hairline); border-radius: 999px; color: var(--ink); font-size: 0.9rem; font-weight: 600; }
+.boot-steps { display: grid; gap: 10px; }
+.boot-step { display: flex; align-items: center; gap: 10px; color: var(--ink-soft); }
+.boot-step.is-active { color: var(--ink); font-weight: 600; }
+.boot-step.is-done { color: var(--niche); }
+.boot-step-icon, .boot-spinner { flex: none; }
+.boot-spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--hairline); border-top-color: var(--rani); border-radius: 50%; animation: boot-turn 0.8s linear infinite; }
+@keyframes boot-turn { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .boot-spinner { animation: none; } }
+.boot-honest-note { margin: auto 0 0; padding-top: 12px; border-top: 1px solid var(--hairline); color: var(--ink-soft); font-size: 0.9rem; }
+.boot-slow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; font-weight: 600; }
+.summary-boot-pill, .so-panel-boot { display: flex; align-items: center; gap: 10px; color: var(--ink-soft); font-size: 0.9rem; }
+
+.dose-meter { display: grid; gap: 6px; margin: 4px 0 12px; max-width: 640px; }
+.dose-meter p { margin: 0; }
+.dose-total { font-family: var(--font-head); font-weight: 400; font-size: 1.5rem; }
+.dose-meter.is-over .dose-total, .dose-meter.is-over .dose-legend strong { color: var(--rani); }
+.dose-breakdown { color: var(--ink-soft); font-size: 0.92rem; }
+.dose-track { position: relative; height: 12px; margin: 4px 0; border-radius: 999px; background: var(--wall); }
+.dose-fill { display: block; height: 100%; border-radius: 999px; background: var(--peacock); }
+.is-over .dose-fill { background: var(--rani); }
+.dose-limit { position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--paper); }
+.dose-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
+
+.triple-note, .triple-sources { margin: 0; color: var(--ink-soft); font-size: 0.92rem; }
+.clash-reason-tech { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.unknown-medicine p { margin: 0; }
+.unknown-medicine-note { color: var(--ink-soft); font-size: 0.9rem; }
+.unknown-medicine .unknown-medicine-shared { color: var(--rani); font-weight: 600; }
+.mc-detail-action svg { flex: none; }
+.so-idle { margin: 18px 0 0; }

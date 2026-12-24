@@ -1,5 +1,5 @@
 // Accessible "Read aloud" toggle button using window.speechSynthesis with honest no-voice fallback.
-import { Square, Volume2 } from 'lucide-react';
+import { SpeakerHigh, Stop } from '@phosphor-icons/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { Lang } from '../i18n';
 import { READ_ALOUD_STRINGS } from '../i18n/readAloud';
@@ -114,7 +114,11 @@ export function ReadAloudButton({
         data-testid={testId}
         onClick={handleToggle}
       >
-        {speaking ? <Square size={13} aria-hidden="true" /> : <Volume2 size={14} aria-hidden="true" />}
+        {speaking ? (
+          <Stop size={14} weight="duotone" aria-hidden="true" />
+        ) : (
+          <SpeakerHigh size={15} weight="duotone" aria-hidden="true" />
+        )}
         <span>{speaking ? s.stopReading : s.readAloud}</span>
       </button>
       {noVoiceNote && (

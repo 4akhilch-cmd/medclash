@@ -1,6 +1,6 @@
 // Inline brand search picker so a caregiver can swap or manually choose a brand in 1 tap.
 import { useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
+import { MagnifyingGlass } from '@phosphor-icons/react';
 import type { ScanStrings } from '../i18n/scan';
 import type { BrandSummary } from '../types';
 import type { MedClashWorkerClient } from '../workerClient';
@@ -33,7 +33,7 @@ export function ScanBrandPicker({ db, fallbackOptions, copy, onPick }: ScanBrand
   return (
     <div className="ocr-correction-panel" data-testid="ocr-correction-panel">
       <div className="ocr-correction-search">
-        <Search size={13} aria-hidden="true" />
+        <MagnifyingGlass size={14} weight="duotone" aria-hidden="true" />
         <input
           type="text"
           className="ocr-correction-input"

@@ -1,13 +1,18 @@
-// Brand search combobox with fuzzy trigram search, keyboard navigation, and optional voice input.
-import { ingredientsText } from '../strength';
-import { useEffect, useId, useRef, useState } from 'react';
-import { Mic, MicOff, Plus, Search } from 'lucide-react';
+// Unified Add bar combobox: fuzzy trigram brand search, Photo, Speak, and Paste a list triggers.
+import { MagnifyingGlass, Microphone, MicrophoneSlash, Plus } from '@phosphor-icons/react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { STRINGS, type Lang, type UiStrings } from '../i18n';
+import { LOOK_STRINGS } from '../i18n/look';
+import { likeness } from '../closeName';
 import { normaliseQuery } from '../nameNormalise';
+import { ingredientsText } from '../strength';
 import { normalizeBrandKey } from '../trigram';
-import { UnknownMedicine } from './UnknownMedicine';
-import type { BrandSummary, CountryCode } from '../types';
+import { MEAL_STRINGS } from '../i18n/meals';
+import { findMeals } from '../meals';
+import type { BrandSummary, CountryCode, MealItem } from '../types';
 import type { MedClashWorkerClient } from '../workerClient';
+import { DishReader } from './DishReader';
+import { UnknownMedicine } from './UnknownMedicine';
 
 interface SpeechRecognitionEventLike {
   results: ArrayLike<{ 0: { transcript: string } }>;
@@ -42,11 +47,7 @@ function stopSafely(rec: SpeechRecognitionLike | null): void {
   }
 }
 
-function useVoiceSearch(
-  voiceLocale: string,
-  t: UiStrings,
-  onTranscript: (text: string) => void
-) {
+function useVoiceSearch(voiceLocale: string, t: UiStrings, onTranscript: (text: string) => void) {
   const [listening, setListening] = useState(false);
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
   const recRef = useRef<SpeechRecognitionLike | null>(null);
@@ -94,45 +95,48 @@ function useVoiceSearch(
   return { listening, voiceNote, toggle };
 }
 
-interface SearchDropdownProps {
+function SearchDropdown({
+  listboxId,
+  results,
+  activeIndex,
+  selectedKeys,
+  inCabinetTag,
+  onHover,
+  onSelect,
+}: {
   listboxId: string;
-  query: string;
   results: BrandSummary[];
   activeIndex: number;
   selectedKeys: string[];
   inCabinetTag: string;
   onHover: (idx: number) => void;
   onSelect: (brand: BrandSummary) => void;
-}
-
-function SearchDropdown(p: SearchDropdownProps) {
+}) {
   return (
-    <ul id={p.listboxId} role="listbox" className="search-dropdown">
-      {p.results.map((brand, idx) => {
-        const alreadyAdded = p.selectedKeys.includes(brand.key);
+    <ul id={listboxId} role="listbox" className="mc-search-dropdown">
+      {results.map((brand, idx) => {
+        const alreadyAdded = selectedKeys.includes(brand.key);
         const ingSummary = ingredientsText(brand.ingredients);
         return (
           <li
             key={brand.key}
-            id={`${p.listboxId}-${idx}`}
+            id={`${listboxId}-${idx}`}
             role="option"
-            aria-selected={idx === p.activeIndex}
-            className={`search-option ${idx === p.activeIndex ? 'is-active' : ''} ${alreadyAdded ? 'is-added' : ''}`}
-            onMouseEnter={() => p.onHover(idx)}
+            aria-selected={idx === activeIndex}
+            className={`mc-search-option${idx === activeIndex ? ' is-active' : ''}${alreadyAdded ? ' is-added' : ''}`}
+            onMouseEnter={() => onHover(idx)}
             onMouseDown={(e) => {
               e.preventDefault();
-              p.onSelect(brand);
+              onSelect(brand);
             }}
           >
             <div className="option-main">
               <span className="option-name">{brand.name}</span>
               <span className="option-ings">{ingSummary || brand.form}</span>
             </div>
-            <div className="option-right">
-              <span className="option-action">
-                {alreadyAdded ? p.inCabinetTag : <Plus size={14} aria-hidden="true" />}
-              </span>
-            </div>
+            <span className="option-action">
+              {alreadyAdded ? inCabinetTag : <Plus size={16} weight="duotone" aria-hidden="true" />}
+            </span>
           </li>
         );
       })}
@@ -146,26 +150,35 @@ function didYouMeanName(query: string, top: BrandSummary | undefined): string | 
   return top.key !== typedKey && !top.key.startsWith(typedKey) ? top.name : null;
 }
 
+/** "doloo" is a misspelled Dolo; "pesto pasta" only happens to share letters with Bestor. */
+function looksLikeTypo(typed: string, name: string): boolean {
+  const [a = '', ...rest] = typed.toLowerCase().split(/\s+/).filter((w) => !/^\d+$/.test(w));
+  const b = name.toLowerCase().split(/\s+/)[0] ?? '';
+  return rest.length === 0 && Math.abs(a.length - b.length) <= 2 && likeness(a, b) >= 0.6;
+}
+
 function useBrandQuery(db: MedClashWorkerClient, query: string, open: boolean) {
-  const [results, setResults] = useState<BrandSummary[]>([]);
+  const [rawResults, setRawResults] = useState<BrandSummary[]>([]);
   const [answered, setAnswered] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  const trimmed = query.trim();
 
   useEffect(() => {
-    if (!open && query.trim().length === 0) return;
+    if (!open || trimmed.length === 0) return;
     let cancelled = false;
-    void db.findCloseBrands(query, 8).then((found) => {
+    void db.findCloseBrands(trimmed, 8).then((found) => {
       if (cancelled) return;
-      setResults(found);
-      setAnswered(query);
+      setRawResults(found);
+      setAnswered(trimmed);
       setActiveIndex(0);
     });
     return () => {
       cancelled = true;
     };
-  }, [db, query, open]);
+  }, [db, trimmed, open]);
 
-  const notFound = query.trim().length >= 3 && answered === query && results.length === 0;
+  const results = open && trimmed.length > 0 ? rawResults : [];
+  const notFound = trimmed.length >= 3 && answered === trimmed && results.length === 0;
   return { results, notFound, activeIndex, setActiveIndex };
 }
 
@@ -183,15 +196,17 @@ function handleComboboxKey(
   e: React.KeyboardEvent<HTMLInputElement>,
   results: BrandSummary[],
   activeIndex: number,
+  hasQuery: boolean,
   actions: { open: () => void; close: () => void; setIndex: (fn: (i: number) => number) => void; pick: (b: BrandSummary) => void }
 ) {
   const n = results.length;
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (!hasQuery) return;
     e.preventDefault();
     actions.open();
     const step = e.key === 'ArrowDown' ? 1 : -1;
     actions.setIndex((i) => (n > 0 ? (i + step + n) % n : 0));
-  } else if (e.key === 'Enter' && n > 0) {
+  } else if (e.key === 'Enter' && n > 0 && hasQuery) {
     e.preventDefault();
     const match = results[activeIndex] ?? results[0];
     if (match) actions.pick(match);
@@ -204,113 +219,50 @@ function voiceLocaleFor(country: CountryCode, lang: Lang): string {
   return country === 'us' && lang === 'en' ? 'en-US' : VOICE_LOCALE[lang];
 }
 
-interface SearchFieldProps {
-  ref: React.Ref<HTMLInputElement>;
-  query: string;
-  placeholder: string;
-  open: boolean;
-  listboxId: string;
-  activeOptionId: string | undefined;
-  voiceLocale: string;
-  listening: boolean;
-  onChange: (value: string) => void;
-  onFocus: () => void;
-  onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
-  onVoiceToggle: () => void;
-}
-
-function SearchField({
-  ref,
-  query,
-  placeholder,
-  open,
-  listboxId,
-  activeOptionId,
-  voiceLocale,
-  listening,
-  onChange,
-  onFocus,
-  onKeyDown,
-  onVoiceToggle,
-}: SearchFieldProps) {
-  return (
-    <div className="search-input-wrap">
-      <Search size={17} className="search-icon" aria-hidden="true" />
-      <input
-        ref={ref}
-        id="brand-search-input"
-        type="text"
-        className="search-input search-input-with-mic"
-        value={query}
-        onChange={(e) => onChange(e.target.value)}
-        onFocus={onFocus}
-        onKeyDown={onKeyDown}
-        placeholder={placeholder}
-        role="combobox"
-        aria-autocomplete="list"
-        aria-expanded={open}
-        aria-controls={listboxId}
-        aria-activedescendant={activeOptionId}
-        autoComplete="off"
-      />
-      <button
-        type="button"
-        className={`voice-mic-btn ${listening ? 'is-listening' : ''}`}
-        data-testid="voice-search-btn"
-        aria-label={listening ? 'Stop voice input' : `Speak medicine name (${voiceLocale})`}
-        aria-pressed={listening}
-        title={`Voice search (${voiceLocale})`}
-        onClick={onVoiceToggle}
-      >
-        {listening ? <MicOff size={16} aria-hidden="true" /> : <Mic size={16} aria-hidden="true" />}
-      </button>
-    </div>
-  );
-}
-
-function SearchStatusNotes({
-  voiceNote,
-  suggestion,
-  didYouMean,
-}: {
-  voiceNote: string | null;
-  suggestion: string | null;
-  didYouMean: (name: string) => string;
-}) {
-  return (
-    <>
-      {voiceNote && (
-        <p className="voice-status-note" role="status" data-testid="voice-status-note">
-          {voiceNote}
-        </p>
-      )}
-      {suggestion && (
-        <p className="voice-status-note" role="status" data-testid="did-you-mean">
-          {didYouMean(suggestion)}
-        </p>
-      )}
-    </>
-  );
-}
-
 interface BrandSearchProps {
+  meals?: MealItem[];
+  selectedMeals?: MealItem[];
+  onToggleMeal?: (meal: MealItem) => void;
   db: MedClashWorkerClient;
   selectedKeys: string[];
   onAddBrand: (brand: BrandSummary) => void;
   lang?: Lang;
   country?: CountryCode;
   externalQuery?: string;
+  photoSlot?: ReactNode;
+  pasteSlot?: ReactNode;
+}
+
+const MEAL_PREFIX = 'meal:';
+const NO_MEALS: MealItem[] = [];
+
+/** Meals share the medicine list, marked "Meal or drink" and placed first when the typed words match one. */
+function mealOptions(meals: MealItem[], query: string, lang: Lang): BrandSummary[] {
+  return findMeals(meals, query).map((m) => ({
+    key: `${MEAL_PREFIX}${m.key}`,
+    name: m.names[lang],
+    manufacturer: '',
+    form: MEAL_STRINGS[lang].tag,
+    source: '',
+    ingredients: [],
+  }));
 }
 
 export function BrandSearch({
+  meals = NO_MEALS,
+  selectedMeals = NO_MEALS,
+  onToggleMeal,
   db,
   selectedKeys,
   onAddBrand,
   lang = 'en',
   country = 'in',
   externalQuery,
+  photoSlot,
+  pasteSlot,
 }: BrandSearchProps) {
   const t = STRINGS[lang];
+  const ls = LOOK_STRINGS[lang];
   const isUs = country === 'us';
   const voiceLocale = voiceLocaleFor(country, lang);
   const [query, setQuery] = useState('');
@@ -331,75 +283,143 @@ export function BrandSearch({
     if (seeded) inputRef.current?.focus();
   }, [seeded]);
 
-  const { results, notFound, activeIndex, setActiveIndex } = useBrandQuery(db, query, open);
+  const hasQuery = query.trim().length > 0;
+  const { results: brands, notFound: noBrand, activeIndex, setActiveIndex } = useBrandQuery(db, query, open);
+  const mealHits = open ? mealOptions(meals, query, lang) : [];
+  const results = [...mealHits, ...brands].slice(0, 8);
+  const notFound = noBrand && mealHits.length === 0;
+  const addedKeys = [...selectedKeys, ...selectedMeals.map((m) => `${MEAL_PREFIX}${m.key}`)];
   useOutsideDismiss(containerRef, () => setOpen(false));
 
   const voice = useVoiceSearch(voiceLocale, t, (transcript) => {
     setQuery(transcript);
-    setOpen(true);
+    setOpen(transcript.trim().length > 0);
     inputRef.current?.focus();
   });
 
   const selectBrand = (brand: BrandSummary) => {
-    if (!selectedKeys.includes(brand.key)) onAddBrand(brand);
+    if (!addedKeys.includes(brand.key)) {
+      const meal = meals.find((m) => `${MEAL_PREFIX}${m.key}` === brand.key);
+      if (meal) onToggleMeal?.(meal);
+      else onAddBrand(brand);
+    }
     setQuery('');
     setOpen(false);
     inputRef.current?.focus();
   };
 
-  const activeOptionId = open && results[activeIndex] ? `${listboxId}-${activeIndex}` : undefined;
+  const showList = open && hasQuery && results.length > 0;
+  const activeOptionId = showList && results[activeIndex] ? `${listboxId}-${activeIndex}` : undefined;
+  const dish = query.trim();
+  const exactBrand = brands.some((b) => normalizeBrandKey(b.name) === normalizeBrandKey(dish));
+  /** A name we do not list as a meal may still be one, even when some medicine is spelled a little like it. */
+  const guess = didYouMeanName(query, brands[0]);
+  const typo = guess !== null && looksLikeTypo(dish, guess);
+  const maybeDish = open && dish.length >= 3 && mealHits.length === 0 && !exactBrand && !typo && (notFound || guess !== null);
+  const suggestion = hasQuery && typo && mealHits.length === 0 ? guess : null;
 
   return (
-    <div className="brand-search" ref={containerRef}>
-      <label htmlFor="brand-search-input" className="field-label">
-        {isUs ? t.searchLabelUs : t.searchLabel}
-      </label>
+    <div className="mc-add-wrap" ref={containerRef}>
+      <div className="mc-add-bar">
+        <label htmlFor="brand-search-input" className="mc-add-label">
+          <MagnifyingGlass size={22} weight="duotone" className="mc-add-search-icon" aria-hidden="true" />
+          <span className="sr-only">{isUs ? t.searchLabelUs : t.searchLabel}</span>
+          <input
+            ref={inputRef}
+            id="brand-search-input"
+            type="text"
+            className="mc-add-input"
+            value={query}
+            onChange={(e) => {
+              const val = e.target.value;
+              setQuery(val);
+              setOpen(val.trim().length > 0);
+            }}
+            onFocus={() => {
+              if (query.trim().length > 0) setOpen(true);
+            }}
+            onKeyDown={(e) =>
+              handleComboboxKey(e, results, activeIndex, hasQuery, {
+                open: () => setOpen(true),
+                close: () => setOpen(false),
+                setIndex: setActiveIndex,
+                pick: selectBrand,
+              })
+            }
+            placeholder={ls.addMedPlaceholder}
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={showList}
+            aria-controls={listboxId}
+            aria-activedescendant={activeOptionId}
+            autoComplete="off"
+          />
+        </label>
 
-      <SearchField
-        ref={inputRef}
-        query={query}
-        placeholder={isUs ? t.searchPlaceholderUs : t.searchPlaceholder}
-        open={open}
-        listboxId={listboxId}
-        activeOptionId={activeOptionId}
-        voiceLocale={voiceLocale}
-        listening={voice.listening}
-        onChange={(val) => {
-          setQuery(val);
-          setOpen(true);
-        }}
-        onFocus={() => setOpen(true)}
-        onKeyDown={(e) =>
-          handleComboboxKey(e, results, activeIndex, {
-            open: () => setOpen(true),
-            close: () => setOpen(false),
-            setIndex: setActiveIndex,
-            pick: selectBrand,
-          })
-        }
-        onVoiceToggle={voice.toggle}
-      />
+        <div className="mc-add-actions">
+          {photoSlot}
+          <button
+            type="button"
+            className={`mc-add-btn${voice.listening ? ' is-listening' : ''}`}
+            data-testid="voice-search-btn"
+            aria-label={voice.listening ? 'Stop voice input' : ls.addSpeak}
+            aria-pressed={voice.listening}
+            onClick={voice.toggle}
+          >
+            {voice.listening ? (
+              <MicrophoneSlash size={20} weight="duotone" aria-hidden="true" />
+            ) : (
+              <Microphone size={20} weight="duotone" aria-hidden="true" />
+            )}
+            <span className="mc-add-btn-text">{ls.addSpeak}</span>
+          </button>
+          {pasteSlot}
+        </div>
+      </div>
 
-      <p className="search-hint">{isUs ? t.smartSearchLabelUs : t.smartSearchLabel}</p>
-
-      <SearchStatusNotes
-        voiceNote={voice.voiceNote}
-        suggestion={didYouMeanName(query, results[0])}
-        didYouMean={t.didYouMean}
-      />
-      {notFound && (
-        <UnknownMedicine key={query.trim()} name={query.trim()} db={db} selectedKeys={selectedKeys} lang={lang} canLookUp={isUs} />
-      )}
-      {open && results.length > 0 && (
+      {showList && (
         <SearchDropdown
           listboxId={listboxId}
-          query={query}
           results={results}
           activeIndex={activeIndex}
-          selectedKeys={selectedKeys}
+          selectedKeys={addedKeys}
           inCabinetTag={t.inCabinetTag}
           onHover={setActiveIndex}
           onSelect={selectBrand}
+        />
+      )}
+
+      {voice.voiceNote && (
+        <p className="mc-add-status" role="status" data-testid="voice-status-note">
+          {voice.voiceNote}
+        </p>
+      )}
+      {suggestion && (
+        <p className="mc-add-status" role="status" data-testid="did-you-mean">
+          {t.didYouMean(suggestion)}
+        </p>
+      )}
+      {notFound && (
+        <UnknownMedicine
+          key={query.trim()}
+          name={query.trim()}
+          db={db}
+          selectedKeys={selectedKeys}
+          lang={lang}
+          canLookUp={isUs}
+        />
+      )}
+      {maybeDish && (
+        <DishReader
+          key={`dish-${dish}`}
+          dish={dish}
+          lang={lang}
+          country={country}
+          onAdd={(meal) => {
+            onToggleMeal?.(meal);
+            setQuery('');
+            setOpen(false);
+          }}
         />
       )}
     </div>

@@ -86,4 +86,30 @@ describe('Doctor Visit Sheet formatting & WhatsApp export', () => {
     });
     expect(outHi).toContain('केवल जानकारी के लिए, डॉक्टरी सलाह नहीं।');
   });
+
+  it('includes brain-medicine warning with AGS Beers source and uses US food names in US mode', () => {
+    const out = buildWhatsAppSummary({
+      personName: 'Grandpa',
+      dateStr: '23 Dec 2026',
+      brands: [],
+      foods: [{ key: 'dairy', name: 'Milk curd & dairy (calcium)' }],
+      clashes: [],
+      swaps: [],
+      brain: {
+        members: [
+          { brand: 'Ultracet', brandKey: 'ultracet', ingredient: 'Tramadol' },
+          { brand: 'Alprax 0.25', brandKey: 'alprax0.25', ingredient: 'Alprazolam' },
+          { brand: 'Pregaba 75', brandKey: 'pregaba75', ingredient: 'Pregabalin' },
+        ],
+      },
+      lang: 'en',
+      country: 'us',
+    });
+    expect(out).toContain('Ultracet (Tramadol)');
+    expect(out).toContain('Alprax 0.25 (Alprazolam)');
+    expect(out).toContain('Pregaba 75 (Pregabalin)');
+    expect(out).toContain('https://doi.org/10.1111/jgs.18372');
+    expect(out).toContain('Dairy (milk, yogurt, cheese)');
+    expect(out).not.toContain('Milk curd');
+  });
 });

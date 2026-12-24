@@ -70,6 +70,8 @@ function medclashAssetsPlugin(): Plugin {
     'blocked_escape',
     'high_risk_cabinet',
     'triple_risk',
+    'brain_load',
+    'nutrient_total',
     'food_interaction',
     'spacing',
     'timetable',

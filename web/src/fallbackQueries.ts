@@ -8,6 +8,7 @@ export const FALLBACK_QUERIES: Record<string, string> = {
 // Example: { "brands": ["dolo650", "sinarest"] }
 MATCH (b1:Brand)-[c1:CONTAINS]->(ing:Ingredient)<-[c2:CONTAINS]-(b2:Brand)
 WHERE b1.key IN $brands AND b2.key IN $brands AND b1.key < b2.key
+  AND NOT coalesce(ing.supplement, false)
 RETURN
   b1.name AS brand1,
   b1.key AS brand1_key,
@@ -59,7 +60,10 @@ RETURN
 MATCH (b1:Brand)-[:CONTAINS]->(i1:Ingredient)-[m:METABOLIZED_BY]->(e:Enzyme)<-[r:INHIBITS|INDUCES]-(mod)
 WHERE b1.key IN $brands
   AND (
-    (mod:Food AND mod.key IN $foods)
+    (mod:Food AND mod.key IN $foods AND NOT (mod.key = 'stjohnswort' AND EXISTS {
+      MATCH (bsj:Brand)-[:CONTAINS]->(:Ingredient {key: 'stjohnswort'})
+      WHERE bsj.key IN $brands
+    }))
     OR (mod:Ingredient AND EXISTS {
       MATCH (b2:Brand)-[:CONTAINS]->(mod)
       WHERE b2.key IN $brands AND b2.key <> b1.key AND mod.key <> i1.key

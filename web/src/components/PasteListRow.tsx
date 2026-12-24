@@ -1,6 +1,6 @@
 // One parsed line from "Paste a list": Matched, Please confirm (choices), or Not found (kept visible).
 import { ingredientsText } from '../strength';
-import { AlertTriangle, Check, CheckCircle2, HelpCircle, Plus, Search } from 'lucide-react';
+import { Check, CheckCircle, MagnifyingGlass, Plus, Question, Warning } from '@phosphor-icons/react';
 import { useState } from 'react';
 import type { PasteListStrings } from '../i18n/pasteList';
 import { SCAN_STRINGS } from '../i18n/scan';
@@ -28,7 +28,7 @@ function RowBadge({ state, s }: { state: PasteLineResult['state']; s: PasteListS
   if (state === 'matched') {
     return (
       <span className="paste-badge is-matched">
-        <CheckCircle2 size={13} aria-hidden="true" />
+        <CheckCircle size={14} weight="duotone" aria-hidden="true" />
         {s.badgeMatched}
       </span>
     );
@@ -36,14 +36,14 @@ function RowBadge({ state, s }: { state: PasteLineResult['state']; s: PasteListS
   if (state === 'confirm') {
     return (
       <span className="paste-badge is-confirm">
-        <AlertTriangle size={13} aria-hidden="true" />
+        <Warning size={14} weight="duotone" aria-hidden="true" />
         {s.badgeConfirm}
       </span>
     );
   }
   return (
     <span className="paste-badge is-not-found">
-      <HelpCircle size={13} aria-hidden="true" />
+      <Question size={14} weight="duotone" aria-hidden="true" />
       {s.badgeNotFound}
     </span>
   );
@@ -74,7 +74,11 @@ function MatchedChoice({
       onClick={() => onPick(isPicked ? null : brand)}
     >
       <span className="paste-choice-main">
-        {already || isPicked ? <Check size={13} aria-hidden="true" /> : <Plus size={13} aria-hidden="true" />}
+        {already || isPicked ? (
+          <Check size={14} weight="duotone" aria-hidden="true" />
+        ) : (
+          <Plus size={14} weight="duotone" aria-hidden="true" />
+        )}
         <strong>{brand.name}</strong>
       </span>
       <span className="paste-choice-sub">
@@ -115,7 +119,7 @@ function ConfirmChoices({
               onClick={() => onPick(isPicked ? null : opt)}
             >
               <span className="paste-choice-main">
-                {isPicked && <Check size={13} aria-hidden="true" />}
+                {isPicked && <Check size={14} weight="duotone" aria-hidden="true" />}
                 <strong>{opt.name}</strong>
               </span>
               <span className="paste-choice-sub">
@@ -145,7 +149,7 @@ export function PasteListRow({ line, picked, selectedKeys, db, lang, s, onPick }
           className="paste-search-toggle"
           onClick={() => setSearching((v) => !v)}
         >
-          <Search size={12} aria-hidden="true" />
+          <MagnifyingGlass size={13} weight="duotone" aria-hidden="true" />
           {searching ? s.hideSearchBtn : s.pickOtherBtn}
         </button>
       </div>
@@ -163,7 +167,7 @@ export function PasteListRow({ line, picked, selectedKeys, db, lang, s, onPick }
       )}
       {showManualPick && picked && (
         <p className="paste-manual-picked">
-          <Check size={13} aria-hidden="true" /> <strong>{picked.name}</strong>
+          <Check size={14} weight="duotone" aria-hidden="true" /> <strong>{picked.name}</strong>
         </p>
       )}
       {searching && (

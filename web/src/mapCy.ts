@@ -1,4 +1,5 @@
-// Cytoscape drawing for the Medicine map: fixed positions from mapModel, big plain labels, shared ingredient emphasised.
+// Cytoscape drawing for the Why / Medicine map: peacock canvas, rounded readable pills, pink clash lines.
+import { wideGapFor } from './mapModel';
 import type cytoscape from 'cytoscape';
 import type { MapStrings } from './i18n/medicineMap';
 import type { MapLayout } from './mapModel';
@@ -6,26 +7,30 @@ import type { SubgraphData } from './types';
 
 export interface Swatch {
   bg: string;
+  fg: string;
   border: string;
   shape: string;
 }
 
-// White text on every background is 4.5:1 or better.
+// Every foreground/background pair is >= 4.5:1 contrast.
 export const NODE_PALETTE: Record<string, Swatch> = {
-  Brand: { bg: '#0f766e', border: '#115e59', shape: 'round-rectangle' },
-  Ingredient: { bg: '#1e293b', border: '#0f172a', shape: 'round-rectangle' },
-  Enzyme: { bg: '#6d28d9', border: '#5b21b6', shape: 'cut-rectangle' },
-  Food: { bg: '#c2410c', border: '#9a3412', shape: 'round-rectangle' },
-  DrugClass: { bg: '#1d4ed8', border: '#1e40af', shape: 'round-rectangle' },
-  Condition: { bg: '#047857', border: '#065f46', shape: 'round-rectangle' },
-  Person: { bg: '#475569', border: '#334155', shape: 'round-rectangle' },
+  Brand: { bg: '#C3282F', fg: '#FFFFFF', border: '#C3282F', shape: 'round-rectangle' },
+  Ingredient: { bg: '#146C6E', fg: '#FFFFFF', border: '#1F8B8D', shape: 'round-rectangle' },
+  Enzyme: { bg: '#1D5A73', fg: '#FFFFFF', border: '#2E7996', shape: 'round-rectangle' },
+  Food: { bg: '#B45309', fg: '#FFFFFF', border: '#D97706', shape: 'round-rectangle' },
+  Meal: { bg: '#8A4B00', fg: '#FFFFFF', border: '#C27A1A', shape: 'round-rectangle' },
+  DrugClass: { bg: '#4B5563', fg: '#FFFFFF', border: '#7B8694', shape: 'round-rectangle' },
+  Condition: { bg: '#0E7A53', fg: '#FFFFFF', border: '#169C6B', shape: 'round-rectangle' },
+  Person: { bg: '#0F5F63', fg: '#FFFFFF', border: '#2A878B', shape: 'round-rectangle' },
 };
-const FALLBACK: Swatch = { bg: '#334155', border: '#1e293b', shape: 'round-rectangle' };
-const DANGER = new Set(['INTERACTS_WITH', 'INHIBITS', 'INDUCES']);
-const SHARED_BORDER = '#f59e0b';
-const SHARED_LINE = '#b45309';
-const DANGER_LINE = '#be123c';
-const PLAIN_LINE = '#475569';
+
+const FALLBACK: Swatch = { bg: '#146C6E', fg: '#FFFFFF', border: '#238C8E', shape: 'round-rectangle' };
+const DANGER = new Set(['INTERACTS_WITH', 'INHIBITS', 'INDUCES', 'SPACE_APART']);
+const SHARED_BG = '#F7B52C';
+const SHARED_FG = '#04272B';
+const SHARED_BORDER = '#FFD98A';
+const CLASH_PINK = '#F58CB1';
+const PLAIN_LINE = '#5FA2A5';
 
 export function swatchFor(label: string): Swatch {
   return NODE_PALETTE[label] ?? FALLBACK;
@@ -36,69 +41,98 @@ export function showEdgeWords(layout: MapLayout, edgeCount: number, emphasised: 
   return !layout.narrow && (edgeCount <= 18 || emphasised);
 }
 
+function nodeColors(label: string, isShared: boolean) {
+  const sw = swatchFor(label);
+  if (isShared) return { bg: SHARED_BG, fg: SHARED_FG, border: SHARED_BORDER, shape: sw.shape };
+  return { bg: sw.bg, fg: sw.fg, border: sw.bg, shape: sw.shape };
+}
+
 function nodeElements(data: SubgraphData, layout: MapLayout, tags: Map<string, string>, shared: Set<string>) {
   const at = new Map(layout.placed.map((p) => [p.id, p]));
   return data.nodes.map((n) => {
     const p = at.get(n.id);
-    const sw = swatchFor(n.label);
+    const isShared = shared.has(n.id);
+    const tone = nodeColors(n.label, isShared);
     return {
-      data: { id: n.id, label: p?.lines.join('\n') ?? n.name, bg: sw.bg, border: sw.border, shape: sw.shape, w: p?.w ?? 100, h: p?.h ?? 44, tagged: tags.has(n.id) },
+      data: {
+        id: n.id,
+        label: p?.lines.join('\n') ?? n.name,
+        bg: tone.bg,
+        fg: tone.fg,
+        border: tone.border,
+        shape: tone.shape,
+        w: p?.w ?? 120,
+        h: p?.h ?? 48,
+        tagged: tags.has(n.id),
+      },
       position: { x: p?.x ?? 0, y: p?.y ?? 0 },
-      classes: shared.has(n.id) ? 'shared' : '',
+      classes: isShared ? 'shared' : '',
     };
   });
 }
 
 function edgeElements(data: SubgraphData, layout: MapLayout, s: MapStrings, shared: Set<string>) {
   const col = new Map(layout.placed.map((p) => [p.id, p]));
+  // A clash curves out into the gap on the right, so the plain words there give way to it.
+  const clashInGap = data.edges.some((e) => DANGER.has(e.rel) && col.get(e.source)?.col === col.get(e.target)?.col);
   return data.edges.map((e) => {
-    const same = col.get(e.source)?.col === col.get(e.target)?.col;
+    const from = col.get(e.source)?.col ?? 0;
+    const to = col.get(e.target)?.col ?? 0;
+    const same = from === to;
     const hot = shared.has(e.target) && e.rel === 'CONTAINS';
     const emphasised = hot || DANGER.has(e.rel);
-    const words = showEdgeWords(layout, data.edges.length, emphasised);
+    const quiet = clashInGap && !emphasised && e.rel !== 'CONTAINS' && e.rel !== 'HAS';
+    const words = !quiet && showEdgeWords(layout, data.edges.length, emphasised);
+    const down = (col.get(e.target)?.y ?? 0) > (col.get(e.source)?.y ?? 0);
     return {
       data: {
         id: e.id,
         source: e.source,
         target: e.target,
         label: words ? (s.relLabel[e.rel] ?? e.rel.toLowerCase().replace(/_/g, ' ')) : '',
-        color: hot ? SHARED_LINE : DANGER.has(e.rel) ? DANGER_LINE : PLAIN_LINE,
-        width: hot ? 5 : DANGER.has(e.rel) ? 3.5 : 2.5,
-        arc: same ? (col.get(e.source)?.w ?? 100) / 2 + 34 : 0,
+        color: emphasised ? CLASH_PINK : PLAIN_LINE,
+        width: hot ? 5 : DANGER.has(e.rel) ? 4 : 2.8,
+        arc: same ? wideGapFor(layout.width) * (down ? -1 : 1) : 0,
       },
-      classes: same ? 'arc' : '',
+      classes: same ? 'arc' : to > from ? 'forward' : 'back',
     };
   });
 }
 
-export function buildElements(data: SubgraphData, layout: MapLayout, s: MapStrings, tags: Map<string, string>, shared: Set<string>) {
+export function buildElements(
+  data: SubgraphData,
+  layout: MapLayout,
+  s: MapStrings,
+  tags: Map<string, string>,
+  shared: Set<string>
+) {
   return [...nodeElements(data, layout, tags, shared), ...edgeElements(data, layout, s, shared)];
 }
 
 export function buildStyle(layout: MapLayout): cytoscape.StylesheetStyle[] {
+  const pillStyle = {
+    label: 'data(label)',
+    'text-valign': 'center',
+    'text-halign': 'center',
+    'text-wrap': 'wrap',
+    'text-max-width': '1000px',
+    'line-height': 1.25,
+    'font-family': '"MC Text", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    'font-size': `${layout.font}px`,
+    'font-weight': 700,
+    color: 'data(fg)',
+    'background-color': 'data(bg)',
+    'border-color': 'data(border)',
+    'border-width': 2,
+    shape: 'data(shape)' as cytoscape.Css.NodeShape,
+    'corner-radius': '24px',
+    width: 'data(w)',
+    height: 'data(h)',
+  } as unknown as cytoscape.Css.Node;
+
   return [
-    {
-      selector: 'node',
-      style: {
-        label: 'data(label)',
-        'text-valign': 'center',
-        'text-halign': 'center',
-        'text-wrap': 'wrap',
-        'text-max-width': '400px',
-        'line-height': 1.25,
-        'font-family': 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-        'font-size': `${layout.font}px`,
-        'font-weight': 700,
-        color: '#ffffff',
-        'background-color': 'data(bg)',
-        'border-color': 'data(border)',
-        'border-width': 2,
-        shape: 'data(shape)' as cytoscape.Css.NodeShape,
-        width: 'data(w)',
-        height: 'data(h)',
-      },
-    },
-    { selector: 'node.shared', style: { 'border-color': SHARED_BORDER, 'border-width': 6 } },
+    { selector: 'node', style: pillStyle },
+    { selector: 'node.shared', style: { 'border-color': SHARED_BORDER, 'border-width': 3 } },
     {
       selector: 'edge',
       style: {
@@ -106,23 +140,33 @@ export function buildStyle(layout: MapLayout): cytoscape.StylesheetStyle[] {
         'line-color': 'data(color)',
         'target-arrow-color': 'data(color)',
         'target-arrow-shape': 'triangle',
-        'arrow-scale': 1.3,
+        'arrow-scale': 1.2,
         'curve-style': 'bezier',
         label: 'data(label)',
-        'font-family': 'system-ui, -apple-system, "Segoe UI", sans-serif',
-        'font-size': '13px',
-        'font-weight': 700,
-        color: '#1e293b',
+        'font-family': '"MC Text", system-ui, -apple-system, sans-serif',
+        'font-size': '14px',
+        'font-weight': 600,
+        color: '#DCECEB',
         'text-wrap': 'wrap',
-        'text-max-width': '104px',
-        'text-background-color': '#ffffff',
-        'text-background-opacity': 0.95,
-        'text-background-padding': '3px',
+        'text-max-width': `${wideGapFor(layout.width) - 10}px`,
+        'text-background-color': '#07393E',
+        'text-background-opacity': 0.92,
+        'text-background-padding': '4px',
       },
     },
+    // Lines leave and enter at the sides, so their words sit in the gap and never under a box.
+    { selector: 'edge.forward', style: { 'source-endpoint': '90deg', 'target-endpoint': '270deg' } },
+    { selector: 'edge.back', style: { 'source-endpoint': '270deg', 'target-endpoint': '90deg' } },
     {
       selector: 'edge.arc',
-      style: { 'curve-style': 'unbundled-bezier', 'control-point-distances': 'data(arc)' as unknown as number[], 'control-point-weights': [0.5] },
+      style: {
+        'curve-style': 'unbundled-bezier',
+        'control-point-distances': 'data(arc)' as unknown as number[],
+        'control-point-weights': [0.5],
+        'text-margin-x': 44,
+        'source-endpoint': '90deg',
+        'target-endpoint': '90deg',
+      },
     },
   ];
 }
@@ -134,8 +178,11 @@ export async function drawMap(
   layout: MapLayout,
   onTapNode: (id: string) => void
 ): Promise<cytoscape.Core> {
+  if (typeof document !== 'undefined' && document.fonts?.ready) {
+    await document.fonts.ready.catch(() => undefined);
+  }
   const { default: create } = await import('cytoscape');
-  el.style.height = `${layout.height}px`;
+  el.style.height = `${Math.max(layout.height, 260)}px`;
   const cy = create({
     container: el,
     elements,

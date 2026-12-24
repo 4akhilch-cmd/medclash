@@ -17,7 +17,7 @@ export interface TimeSlotDef {
 
 export const TIMETABLE_SLOTS: readonly TimeSlotDef[] = [
   { key: 'empty_stomach', label: 'Morning (empty stomach, 06:30)', hour: 6.5, foodsPresent: [] },
-  { key: 'breakfast', label: 'Breakfast / Chai (08:30)', hour: 8.5, foodsPresent: ['dairy', 'caffeine'] },
+  { key: 'breakfast', label: 'Breakfast / Chai (08:30)', hour: 8.5, foodsPresent: ['caffeine'] },
   { key: 'lunch', label: 'Lunch (13:00)', hour: 13.0, foodsPresent: ['dairy'] },
   { key: 'evening', label: 'Evening (18:00)', hour: 18.0, foodsPresent: ['caffeine'] },
   { key: 'bedtime', label: 'Bedtime (22:00)', hour: 22.0, foodsPresent: [] },

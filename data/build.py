@@ -132,6 +132,7 @@ def generate_cypher_statements(country: str = "in") -> list[str]:
     contains = _read_pack_csv(country, "contains.csv")
     enzymes = _read_csv("enzymes.csv")
     foods = _read_csv("foods.csv")
+    meals = [m for m in _read_csv("meals.csv") if m["country"] in (country, "both")]
     classes = _read_csv("classes.csv")
     conditions = _read_csv("conditions.csv")
     interactions = _read_csv("interactions.csv")
@@ -140,6 +141,12 @@ def generate_cypher_statements(country: str = "in") -> list[str]:
     )
     spacing_rows = _read_csv("spacing.csv") if (CURATED_DIR / "spacing.csv").exists() else []
     household = _read_pack_csv(country, "household.csv")
+    # Vitamins, minerals and herbs: a shared nutrient is normal, so these never raise a duplicate clash by
+    # themselves; queries/nutrient_total.cypher adds them up against the adult upper limit instead.
+    supplements = {
+        r["key"]: r
+        for r in (_read_csv("supplements.csv") if (CURATED_DIR / "supplements.csv").exists() else [])
+    }
 
     # 0a. Declarative Graph Type schema (Relate 1.6.0 ISO GQL)
     # Applied BEFORE UNIQUE constraints because ALTER CURRENT GRAPH TYPE SET resets existing constraints.
@@ -149,6 +156,7 @@ def generate_cypher_statements(country: str = "in") -> list[str]:
         "(:Ingredient => {key :: STRING NOT NULL, name :: STRING NOT NULL}), "
         "(:Enzyme => {name :: STRING NOT NULL}), "
         "(:Food => {key :: STRING NOT NULL, name :: STRING NOT NULL}), "
+        "(:Meal => {key :: STRING NOT NULL, name :: STRING NOT NULL}), "
         "(:DrugClass => {name :: STRING NOT NULL}), "
         "(:Condition => {name :: STRING NOT NULL}), "
         "(:Person => {name :: STRING NOT NULL}), "
@@ -156,6 +164,7 @@ def generate_cypher_statements(country: str = "in") -> list[str]:
         "()-[:METABOLIZED_BY => {evidence_level :: STRING NOT NULL, source :: STRING NOT NULL}]->(:Enzyme =>), "
         "()-[:INHIBITS => {strength :: STRING NOT NULL, evidence_level :: STRING NOT NULL, source :: STRING NOT NULL}]->(:Enzyme =>), "
         "()-[:INDUCES => {strength :: STRING NOT NULL, evidence_level :: STRING NOT NULL, source :: STRING NOT NULL}]->(:Enzyme =>), "
+        "(:Meal =>)-[:HAS =>]->(:Food =>), "
         "(:Ingredient =>)-[:IN_CLASS =>]->(:DrugClass =>), "
         "(:DrugClass =>)-[:USED_FOR =>]->(:Condition =>), "
         "()-[:INTERACTS_WITH => {severity :: STRING NOT NULL, evidence_level :: STRING NOT NULL, source :: STRING NOT NULL}]->(:Ingredient =>), "
@@ -198,6 +207,13 @@ def generate_cypher_statements(country: str = "in") -> list[str]:
         excl_part = f"excluded_from_swaps: {'true' if excluded else 'false'}, "
         if reason:
             excl_part += f"exclusion_reason: {_cypher_str(reason)}, "
+        supp = supplements.get(row["key"])
+        excl_part += f"supplement: {'true' if supp else 'false'}, "
+        if supp:
+            excl_part += f"display_unit: {_cypher_str(supp['display_unit'].strip())}, "
+            note = (supp.get("limit_note") or "").strip()
+            if note:
+                excl_part += f"limit_note: {_cypher_str(note)}, "
         stmts.append(
             f"CREATE (:Ingredient {{key: {_cypher_str(row['key'])}, "
             f"name: {_cypher_str(row['name'])}, "
@@ -215,6 +231,18 @@ def generate_cypher_statements(country: str = "in") -> list[str]:
         stmts.append(
             f"CREATE (:Food {{key: {_cypher_str(row['key'])}, name: {_cypher_str(row['name'])}}});"
         )
+
+    # 4b. Meals and drinks people name ("palak paneer"), linked to the foods that define them
+    for row in sorted(meals, key=lambda r: r["key"]):
+        props = ", ".join(
+            f"{k}: {_cypher_str(row[k])}" for k in ("key", "name", "name_hi", "name_te", "search_words")
+        )
+        stmts.append(f"CREATE (:Meal {{{props}}});")
+        for food_key in filter(None, row["food_keys"].split(";")):
+            stmts.append(
+                f"MATCH (m:Meal {{key: {_cypher_str(row['key'])}}}), (f:Food {{key: {_cypher_str(food_key)}}}) "
+                "CREATE (m)-[:HAS]->(f);"
+            )
 
     # 5. DrugClasses & Conditions (deduplicated, sorted)
     drug_classes = sorted(
@@ -239,11 +267,15 @@ def generate_cypher_statements(country: str = "in") -> list[str]:
     # 7. CONTAINS relationships
     for row in sorted(contains, key=lambda r: (r["brand_key"], r["ingredient_key"])):
         mg_raw = row["mg"].strip()
-        mg_val = float(mg_raw) if "." in mg_raw else int(mg_raw)
+        # A supplement strength we could not confirm stays unknown (no mg property), never zero.
+        mg_props = ""
+        if mg_raw:
+            mg_val = float(mg_raw) if "." in mg_raw else int(mg_raw)
+            mg_props = f" {{mg: {mg_val}}}"
         stmts.append(
             f"MATCH (b:Brand {{key: {_cypher_str(row['brand_key'])}}}), "
             f"(i:Ingredient {{key: {_cypher_str(row['ingredient_key'])}}}) "
-            f"CREATE (b)-[:CONTAINS {{mg: {mg_val}}}]->(i);"
+            f"CREATE (b)-[:CONTAINS{mg_props}]->(i);"
         )
 
     # 8. IN_CLASS relationships
@@ -358,9 +390,10 @@ def generate_cypher_statements(country: str = "in") -> list[str]:
 
 def collect_stats(db: relate.Database) -> dict:
     """Query exact node and relationship counts per label/type from the built DB."""
-    labels = ["Brand", "Ingredient", "Enzyme", "Food", "DrugClass", "Condition", "Person"]
+    labels = ["Brand", "Ingredient", "Enzyme", "Food", "Meal", "DrugClass", "Condition", "Person"]
     rels = [
         "CONTAINS",
+        "HAS",
         "METABOLIZED_BY",
         "INHIBITS",
         "INDUCES",

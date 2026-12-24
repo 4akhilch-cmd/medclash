@@ -5,6 +5,12 @@
   "functions": {
     "api/second-opinion.ts": {
       "maxDuration": 40
+    },
+    "api/read-photo.ts": {
+      "maxDuration": 40
+    },
+    "api/read-dish.ts": {
+      "maxDuration": 40
     }
   },
   "headers": [

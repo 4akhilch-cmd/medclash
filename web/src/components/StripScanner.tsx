@@ -1,9 +1,9 @@
 // Trigger button and modal host for the on-device read-twice medicine strip scanner.
+import { Camera } from '@phosphor-icons/react';
 import { useState, useSyncExternalStore } from 'react';
-import { Camera } from 'lucide-react';
 import type { Lang } from '../i18n';
+import { LOOK_STRINGS } from '../i18n/look';
 import { resolveScanLang, SCAN_STRINGS } from '../i18n/scan';
-import '../styles/scan.css';
 import type { BrandSummary, CountryCode } from '../types';
 import type { MedClashWorkerClient } from '../workerClient';
 import { ScanModal } from './ScanModal';
@@ -82,24 +82,25 @@ export function StripScanner({
   db,
   selectedKeys,
   onAddBrands,
-  strings = DEFAULT_SCANNER_STRINGS,
   country = 'in',
   lang: propLang,
 }: StripScannerProps) {
   const [open, setOpen] = useState(false);
   const activeLang = useActiveScanLang(propLang);
   const copy = SCAN_STRINGS[activeLang];
+  const label = LOOK_STRINGS[activeLang].addPhoto;
 
   return (
     <>
       <button
         type="button"
-        className="scan-strip-trigger"
+        className="mc-add-btn"
+        aria-label={label}
         onClick={() => setOpen(true)}
         data-testid="scan-strip-btn"
       >
-        <Camera size={15} aria-hidden="true" />
-        <span>{strings.scanBtn}</span>
+        <Camera size={20} weight="duotone" aria-hidden="true" />
+        <span className="mc-add-btn-text">{label}</span>
       </button>
 
       {open && (
@@ -107,6 +108,7 @@ export function StripScanner({
           db={db}
           selectedKeys={selectedKeys}
           country={country}
+          lang={activeLang}
           copy={copy}
           onAddBrands={onAddBrands}
           onClose={() => setOpen(false)}

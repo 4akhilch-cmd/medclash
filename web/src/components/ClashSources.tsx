@@ -1,5 +1,5 @@
 // Source links for a clash card, one per distinct source.
-import { ExternalLink } from 'lucide-react';
+import { ArrowSquareOut } from '@phosphor-icons/react';
 import type { UiStrings } from '../i18n';
 import type { ClashCardStrings } from '../i18n/clashCard';
 
@@ -24,7 +24,7 @@ export function SourceItem({ source, s }: { source: string; s: ClashCardStrings 
   return (
     <a href={source} target="_blank" rel="noopener noreferrer" className="source-link">
       {formatSourceTitle(source, s.sourceTitles)}
-      <ExternalLink size={13} aria-hidden="true" />
+      <ArrowSquareOut size={14} weight="duotone" aria-hidden="true" />
     </a>
   );
 }

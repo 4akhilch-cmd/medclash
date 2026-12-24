@@ -7,7 +7,7 @@ import { build } from 'vite';
 
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(webDir, 'dist');
-const FUNCTION = 'second-opinion';
+const FUNCTIONS = ['second-opinion', 'read-photo', 'read-dish'];
 
 function fail(message) {
   console.error(message);
@@ -21,26 +21,26 @@ function deployConfig() {
     buildCommand: '',
     outputDirectory: '.',
     framework: null,
-    functions: { [`api/${FUNCTION}.js`]: source.functions[`api/${FUNCTION}.ts`] },
+    functions: Object.fromEntries(FUNCTIONS.map((f) => [`api/${f}.js`, source.functions[`api/${f}.ts`]])),
     headers: source.headers,
     rewrites: source.rewrites,
   };
 }
 
-/** One dependency-free ES module, so the host has no TypeScript or import paths to resolve. */
-async function bundleFunction(target) {
+/** One dependency-free ES module per function, so the host has no TypeScript or import paths to resolve. */
+async function bundleFunction(target, name) {
   await build({
     configFile: false,
     root: webDir,
     logLevel: 'warn',
     publicDir: false,
     build: {
-      ssr: path.join(webDir, 'api', `${FUNCTION}.ts`),
+      ssr: path.join(webDir, 'api', `${name}.ts`),
       outDir: path.join(target, 'api'),
       emptyOutDir: false,
       target: 'node22',
       minify: false,
-      rollupOptions: { output: { entryFileNames: `${FUNCTION}.js` } },
+      rollupOptions: { output: { entryFileNames: `${name}.js` } },
     },
   });
 }
@@ -52,7 +52,7 @@ if (!fs.existsSync(path.join(distDir, 'index.html'))) fail('dist/ is missing. Ru
 if (fs.existsSync(target) && fs.readdirSync(target).length > 0) fail(`${target} is not empty. Choose a new folder.`);
 
 fs.cpSync(distDir, target, { recursive: true });
-await bundleFunction(target);
+for (const name of FUNCTIONS) await bundleFunction(target, name);
 const writeJson = (name, value) => fs.writeFileSync(path.join(target, name), `${JSON.stringify(value, null, 2)}\n`);
 writeJson('vercel.json', deployConfig());
 writeJson('package.json', { name: 'medclash-deploy', private: true, type: 'module' });

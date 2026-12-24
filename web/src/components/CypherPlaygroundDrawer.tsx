@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  Activity,
-  AlertCircle,
   Cpu,
   Play,
+  Pulse,
   ShieldCheck,
   Terminal,
+  WarningCircle,
   X,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { STRINGS, type Lang } from '../i18n';
 import { trigramVector } from '../trigram';
 import type {
@@ -17,6 +17,7 @@ import type {
   PlaygroundResult,
 } from '../types';
 import type { MedClashWorkerClient } from '../workerClient';
+import '../look/judge.css';
 
 interface CypherPlaygroundDrawerProps {
   db: MedClashWorkerClient;
@@ -40,9 +41,82 @@ function renderPlanLines(node: PlaygroundPlanNode | undefined, depth = 0, out: s
   return out;
 }
 
+function PlaygroundOutput({ result }: { result: PlaygroundResult }) {
+  const planLines = result.planRoot ? renderPlanLines(result.planRoot) : [];
+  if (result.error) {
+    return (
+      <div className="playground-output" data-testid="playground-output">
+        <div className="pg-error" role="alert">
+          <WarningCircle size={18} weight="duotone" aria-hidden="true" />
+          <span>{result.error}</span>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="playground-output" data-testid="playground-output">
+      <div className="playground-telemetry">
+        <span className="pg-metric"><strong>Mode:</strong> {result.mode}</span>
+        <span className="pg-metric"><strong>Elapsed:</strong> {result.elapsedMs.toFixed(2)} ms</span>
+        <span className="pg-metric"><strong>Parse:</strong> {result.parseMs.toFixed(2)} ms</span>
+        <span className="pg-metric"><strong>Plan:</strong> {result.planMs.toFixed(2)} ms</span>
+        <span className="pg-metric"><strong>Execute:</strong> {result.executeMs.toFixed(2)} ms</span>
+        <span className="pg-metric"><strong>Rows:</strong> {result.rows.length}</span>
+      </div>
+
+      {(planLines.length > 0 || result.operators.length > 0) && (
+        <div className="playground-plan-box" data-testid="playground-plan">
+          <div className="playground-subhead">
+            Relate query plan {result.operators.length > 0 ? `(${result.operators.join(' · ')})` : ''}
+          </div>
+          {planLines.length > 0 && (
+            <pre className="playground-plan-pre" tabIndex={0}>
+              {planLines.join('\n')}
+            </pre>
+          )}
+        </div>
+      )}
+
+      {result.columns.length > 0 && result.rows.length > 0 && (
+        <div className="playground-table-wrap" tabIndex={0} role="region" aria-label="Query result rows">
+          <table className="playground-table">
+            <thead>
+              <tr>
+                {result.columns.map((col) => (
+                  <th key={col}>{col}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {result.rows.map((row, rIdx) => (
+                <tr key={rIdx}>
+                  {result.columns.map((col) => {
+                    const val = row[col];
+                    const text =
+                      val === null || val === undefined
+                        ? '—'
+                        : typeof val === 'object'
+                          ? JSON.stringify(val)
+                          : String(val);
+                    return (
+                      <td key={col}>
+                        <code>{text.length > 160 ? `${text.slice(0, 159)}…` : text}</code>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /**
  * In-browser Read-Only Cypher Playground Drawer backed directly by Relate WASM.
- * Mirrors relatedb.ai/playground with preloaded named queries and Run / EXPLAIN / PROFILE.
+ * Preloaded with named MedClash queries and Run / Explain / Profile.
  */
 export function CypherPlaygroundDrawer({
   db,
@@ -61,29 +135,26 @@ export function CypherPlaygroundDrawer({
   const [result, setResult] = useState<PlaygroundResult | null>(null);
   const [parseError, setParseError] = useState<string | null>(null);
 
-  const buildDefaultParams = useCallback((presetId: string): Record<string, unknown> => {
-    const brands =
-      selectedBrandKeys.length > 0 ? selectedBrandKeys : ['ecosprin75', 'voveran50', 'telma40'];
-    const foods = selectedFoodKeys;
-    if (presetId === 'find_brand_hybrid') {
-      return { query: 'Dolo 650', vec: trigramVector('Dolo 650'), limit: 5 };
-    }
-    if (presetId === 'timetable') {
-      const person = activePerson && activePerson !== 'Custom' ? activePerson : '';
-      return { person, brands: person ? [] : brands };
-    }
-    if (presetId === 'safer_swap') {
-      return {
-        target: brands[0] ?? 'voveran50',
-        others: brands.slice(1),
-        foods,
-      };
-    }
-    if (presetId === 'duplicate_ingredient') {
-      return { brands };
-    }
-    return { brands, foods };
-  }, [selectedBrandKeys, selectedFoodKeys, activePerson]);
+  const buildDefaultParams = useCallback(
+    (presetId: string): Record<string, unknown> => {
+      const brands =
+        selectedBrandKeys.length > 0 ? selectedBrandKeys : ['ecosprin75', 'voveran50', 'telma40'];
+      const foods = selectedFoodKeys;
+      if (presetId === 'find_brand_hybrid') {
+        return { query: 'Dolo 650', vec: trigramVector('Dolo 650'), limit: 5 };
+      }
+      if (presetId === 'timetable') {
+        const person = activePerson && activePerson !== 'Custom' ? activePerson : '';
+        return { person, brands: person ? [] : brands };
+      }
+      if (presetId === 'safer_swap') {
+        return { target: brands[0] ?? 'voveran50', others: brands.slice(1), foods };
+      }
+      if (presetId === 'duplicate_ingredient') return { brands };
+      return { brands, foods };
+    },
+    [selectedBrandKeys, selectedFoodKeys, activePerson]
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -136,14 +207,11 @@ export function CypherPlaygroundDrawer({
 
     setBusy(true);
     try {
-      const res = await db.runReadOnlyPlayground(cypher, parsedParams, mode);
-      setResult(res);
+      setResult(await db.runReadOnlyPlayground(cypher, parsedParams, mode));
     } finally {
       setBusy(false);
     }
   };
-
-  const planLines = result?.planRoot ? renderPlanLines(result.planRoot) : [];
 
   return (
     <>
@@ -153,7 +221,7 @@ export function CypherPlaygroundDrawer({
         data-testid="cypher-playground-btn"
         onClick={() => setOpen(true)}
       >
-        <Terminal size={13} aria-hidden="true" />
+        <Terminal size={16} weight="duotone" aria-hidden="true" />
         {t.cypherPlayground}
       </button>
 
@@ -168,192 +236,120 @@ export function CypherPlaygroundDrawer({
           }}
         >
           <div className="playground-modal" data-testid="cypher-playground-modal">
-            <div className="scanner-modal-header">
+            <div className="pg-modal-header">
               <div>
-                <h2 id="cypher-playground-title" className="scanner-title">
-                  <Terminal size={18} aria-hidden="true" />
-                  Relate WASM Cypher Playground (Read-Only)
+                <h2 id="cypher-playground-title" className="pg-modal-title">
+                  <Terminal size={22} weight="duotone" aria-hidden="true" />
+                  Relate WASM Cypher Playground (read-only)
                 </h2>
-                <p className="scanner-subtitle">
+                <p className="pg-modal-sub">
                   Run, <code>EXPLAIN</code>, or <code>PROFILE</code> any read-only Cypher 25 query
                   directly against the live in-browser Relate WebAssembly graph.
                 </p>
               </div>
               <button
                 type="button"
-                className="modal-close-btn"
+                className="doc-modal-close"
                 onClick={() => setOpen(false)}
                 aria-label="Close Cypher Playground"
               >
-                <X size={18} aria-hidden="true" />
+                <X size={20} weight="duotone" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="playground-presets" role="group" aria-label="Named MedClash queries">
-              {presets.map((p) => (
+            <div className="pg-modal-body">
+              <div className="playground-presets" role="group" aria-label="Named MedClash queries">
+                {presets.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className={`playground-preset-btn ${activePresetId === p.id ? 'is-active' : ''}`}
+                    data-testid={`playground-preset-${p.id}`}
+                    onClick={() => handleSelectPreset(p)}
+                    title={p.description}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="playground-editors">
+                <div className="playground-field">
+                  <label htmlFor="playground-cypher-input" className="playground-label">
+                    Cypher query
+                    <span className="readonly-badge">
+                      <ShieldCheck size={14} weight="duotone" aria-hidden="true" /> Read-only enforced
+                    </span>
+                  </label>
+                  <textarea
+                    id="playground-cypher-input"
+                    className="playground-textarea"
+                    data-testid="playground-cypher-input"
+                    rows={7}
+                    value={cypher}
+                    onChange={(e) => setCypher(e.target.value)}
+                    spellCheck={false}
+                  />
+                </div>
+
+                <div className="playground-field">
+                  <label htmlFor="playground-params-input" className="playground-label">
+                    Parameters (JSON)
+                  </label>
+                  <textarea
+                    id="playground-params-input"
+                    className="playground-textarea"
+                    data-testid="playground-params-input"
+                    rows={4}
+                    value={paramsText}
+                    onChange={(e) => setParamsText(e.target.value)}
+                    spellCheck={false}
+                  />
+                </div>
+              </div>
+
+              <div className="playground-actions">
                 <button
-                  key={p.id}
                   type="button"
-                  className={`playground-preset-btn ${activePresetId === p.id ? 'is-active' : ''}`}
-                  data-testid={`playground-preset-${p.id}`}
-                  onClick={() => handleSelectPreset(p)}
-                  title={p.description}
+                  className="pg-action-btn pg-action-btn-primary"
+                  data-testid="playground-run-btn"
+                  disabled={busy}
+                  onClick={() => void handleExecute('run')}
                 >
-                  {p.label}
+                  <Play size={16} weight="duotone" aria-hidden="true" />
+                  Run
                 </button>
-              ))}
+                <button
+                  type="button"
+                  className="pg-action-btn"
+                  data-testid="playground-explain-btn"
+                  disabled={busy}
+                  onClick={() => void handleExecute('explain')}
+                >
+                  <Cpu size={16} weight="duotone" aria-hidden="true" />
+                  Explain
+                </button>
+                <button
+                  type="button"
+                  className="pg-action-btn"
+                  data-testid="playground-profile-btn"
+                  disabled={busy}
+                  onClick={() => void handleExecute('profile')}
+                >
+                  <Pulse size={16} weight="duotone" aria-hidden="true" />
+                  Profile
+                </button>
+              </div>
+
+              {parseError && (
+                <div className="pg-error" role="alert">
+                  <WarningCircle size={18} weight="duotone" aria-hidden="true" />
+                  <span>{parseError}</span>
+                </div>
+              )}
+
+              {result && <PlaygroundOutput result={result} />}
             </div>
-
-            <div className="playground-editors">
-              <div className="playground-field">
-                <label htmlFor="playground-cypher-input" className="playground-label">
-                  Cypher Query <span className="readonly-badge"><ShieldCheck size={12} aria-hidden="true" /> Read-only enforced</span>
-                </label>
-                <textarea
-                  id="playground-cypher-input"
-                  className="playground-textarea"
-                  data-testid="playground-cypher-input"
-                  rows={7}
-                  value={cypher}
-                  onChange={(e) => setCypher(e.target.value)}
-                  spellCheck={false}
-                />
-              </div>
-
-              <div className="playground-field playground-params-field">
-                <label htmlFor="playground-params-input" className="playground-label">
-                  Parameters (JSON)
-                </label>
-                <textarea
-                  id="playground-params-input"
-                  className="playground-textarea playground-params-ta"
-                  data-testid="playground-params-input"
-                  rows={4}
-                  value={paramsText}
-                  onChange={(e) => setParamsText(e.target.value)}
-                  spellCheck={false}
-                />
-              </div>
-            </div>
-
-            <div className="playground-actions">
-              <button
-                type="button"
-                className="scanner-primary-btn"
-                data-testid="playground-run-btn"
-                disabled={busy}
-                onClick={() => void handleExecute('run')}
-              >
-                <Play size={14} aria-hidden="true" />
-                Run
-              </button>
-              <button
-                type="button"
-                className="scanner-secondary-btn"
-                data-testid="playground-explain-btn"
-                disabled={busy}
-                onClick={() => void handleExecute('explain')}
-              >
-                <Cpu size={14} aria-hidden="true" />
-                EXPLAIN
-              </button>
-              <button
-                type="button"
-                className="scanner-secondary-btn"
-                data-testid="playground-profile-btn"
-                disabled={busy}
-                onClick={() => void handleExecute('profile')}
-              >
-                <Activity size={14} aria-hidden="true" />
-                PROFILE
-              </button>
-            </div>
-
-            {parseError && (
-              <div className="scanner-error" role="alert">
-                {parseError}
-              </div>
-            )}
-
-            {result && (
-              <div className="playground-output" data-testid="playground-output">
-                {result.error ? (
-                  <div className="scanner-error" role="alert">
-                    <AlertCircle size={14} aria-hidden="true" /> {result.error}
-                  </div>
-                ) : (
-                  <>
-                    <div className="playground-telemetry">
-                      <span className="pg-metric">
-                        <strong>Mode:</strong> {result.mode.toUpperCase()}
-                      </span>
-                      <span className="pg-metric">
-                        <strong>Elapsed:</strong> {result.elapsedMs.toFixed(2)} ms
-                      </span>
-                      <span className="pg-metric">
-                        <strong>Parse:</strong> {result.parseMs.toFixed(2)} ms
-                      </span>
-                      <span className="pg-metric">
-                        <strong>Plan:</strong> {result.planMs.toFixed(2)} ms
-                      </span>
-                      <span className="pg-metric">
-                        <strong>Execute:</strong> {result.executeMs.toFixed(2)} ms
-                      </span>
-                      <span className="pg-metric">
-                        <strong>Rows:</strong> {result.rows.length}
-                      </span>
-                    </div>
-
-                    {(planLines.length > 0 || result.operators.length > 0) && (
-                      <div className="playground-plan-box" data-testid="playground-plan">
-                        <div className="playground-subhead">
-                          Relate Query Plan {result.operators.length > 0 ? `(${result.operators.join(' → ')})` : ''}
-                        </div>
-                        {planLines.length > 0 && (
-                          <pre className="playground-plan-pre" tabIndex={0}>
-                            {planLines.join('\n')}
-                          </pre>
-                        )}
-                      </div>
-                    )}
-
-                    {result.columns.length > 0 && result.rows.length > 0 && (
-                      <div className="playground-table-wrap" tabIndex={0} role="region" aria-label="Query result rows">
-                        <table className="sheet-table playground-table">
-                          <thead>
-                            <tr>
-                              {result.columns.map((col) => (
-                                <th key={col}>{col}</th>
-                              ))}
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {result.rows.map((row, rIdx) => (
-                              <tr key={rIdx}>
-                                {result.columns.map((col) => {
-                                  const val = row[col];
-                                  const text =
-                                    val === null || val === undefined
-                                      ? '—'
-                                      : typeof val === 'object'
-                                        ? JSON.stringify(val)
-                                        : String(val);
-                                  return (
-                                    <td key={col}>
-                                      <code>{text.length > 160 ? `${text.slice(0, 159)}…` : text}</code>
-                                    </td>
-                                  );
-                                })}
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            )}
           </div>
         </div>
       )}

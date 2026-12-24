@@ -21,7 +21,7 @@ Different medicine brands often hide the same active ingredient or interact thro
 
 ## Why it matters
 
-Tylenol Extra Strength and NyQuil Severe Cold & Flu both contain acetaminophen. The warning is in the small print, and it only helps if you know both products contain it. The [FDA says](https://www.fda.gov/drugs/safe-use-over-counter-pain-relievers-and-fever-reducers/acetaminophen) not to use more than one acetaminophen product at a time. CDC researchers estimated [78,414 US emergency visits a year](https://pubmed.ncbi.nlm.nih.gov/21565648/) (2006-07) for acetaminophen overdoses not related to drug abuse; most were self-harm, and about 17%, roughly 13,000 a year, were medicine-taking mistakes. In India one ingredient hides behind many brands (**77 of the 1,026** Indian brands in our data contain paracetamol): at our sample family's doses, **Dolo 650** + **Sinarest** add up to **4,100 mg/day** against the [4,000 mg/day FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information).
+Tylenol Extra Strength and NyQuil Severe Cold & Flu both contain acetaminophen. The warning is in the small print, and it only helps if you know both products contain it. The [FDA says](https://www.fda.gov/drugs/safe-use-over-counter-pain-relievers-and-fever-reducers/acetaminophen) not to use more than one acetaminophen product at a time. CDC researchers estimated [78,414 US emergency visits a year](https://pubmed.ncbi.nlm.nih.gov/21565648/) (2006-07) for acetaminophen overdoses not related to drug abuse; most were self-harm, and about 17%, roughly 13,000 a year, were medicine-taking mistakes. In India one ingredient hides behind many brands (**77 of the 1,056** Indian brands in our data contain paracetamol): at our sample family's doses, **Dolo 650** + **Sinarest** add up to **4,100 mg/day** against the [4,000 mg/day FDA adult limit](https://www.fda.gov/drugs/information-drug-class/acetaminophen-information).
 
 <sub>On the 4,000 mg ceiling: it is the FDA maximum on OTC labels for healthy adults. Some manufacturers label 3,000-3,250 mg/day, and lower limits apply with liver disease or regular alcohol use. MedClash flags the 4,000 mg ceiling and still shows the daily total, so a stricter limit can be checked by eye.</sub>
 
@@ -34,15 +34,20 @@ Tylenol Extra Strength and NyQuil Severe Cold & Flu both contain acetaminophen. 
 python eval/blind_check.py
 ```
 
+- **Geriatric specialists' list (`python eval/older_adults_check.py`):** the American Geriatrics Society 2023 Beers Criteria name medicine pairs older adults should avoid. Expanded to the medicines we hold, that is 60 pairs. Our first check found **44**; after adding the 16 missing ones, each read in an FDA label, the graph finds **60 of 60**. A coverage check, not a blind score, and not reviewed or endorsed by the Society ([details](data/AUDIT.md)).
 - **Own 40-case ablation set (`eval/RESULTS.md`) & fuzzy names:** MedClash graph **40/40** (development set used while building rules) vs flat drug-pair table **9/40**; Gemini alone **27 strict / 35 lenient**. Typo, spoken, Hindi and Telugu names: **14/15**.
-- **Medicine strip scanner (real photos first; tuned on these sets, not held-out — full table in [`docs/OCR.md`](docs/OCR.md)):**
-  - **38 openly licensed real photos** (`data/strips/open/`, mostly European/US generic packs outside the Indian brand catalogue, 11 unreadable bare pills/non-Latin/warning-only): two-reading app engine gets **0** wrong auto-verifications, **0** exact Indian-catalogue Verified, **21/38 (55.3%)** *Please confirm* with the right medicine or ingredient in the 3 choices, **2/38 (5.3%)** *Please confirm* without it, **15/38 (39.5%)** *Can't read* (median 3.7 s). Legacy single-reading matcher: **23/38 (60.5%)**.
-  - **96 synthetic strips** (rendered test strips, not real packs): **37** Verified right, **0** Verified wrong, **55** Please confirm, **4** Can't read (median 1.4 s). **8 in-app synthetic samples**: **6** Verified right, **2** glare samples held in Please confirm, **0** wrong.
+- **Vitamins and supplements add up too.** A shared vitamin is normal, so it raises no red card. MedClash adds the same nutrient across every product and compares it with the adult upper limit, for example 5,200 IU of vitamin D against 4,000 IU ([`queries/nutrient_total.cypher`](queries/nutrient_total.cypher), [sources](data/curated/SUPPLEMENT-SOURCES.md)).
+- **Meals people name, and any other dish.** Type "palak paneer" and the graph walks from the meal to the food to the medicine: Palak paneer has leafy greens, which clash with warfarin in Warf 5. The graph knows 251 dishes and drinks. For any other dish, press one button: Gemini picks which of our food groups it has, you confirm, and the graph does the check ([`web/api/_lib/dish.ts`](web/api/_lib/dish.ts)). AI cannot add a warning of its own. A meal without one is shown as "no food warning in our data", never as harmless.
+- **AI photo reading & private on-device strip scanner:**
+  - **AI photo reading:** copies medicine names from one photo of several packs or a written list using Google Gemini, then matches each name on your device against the medicine graph; uncertain names are never pre-selected and nothing is added until you press Add. Photos sent for AI reading go to Google Gemini and are not stored by MedClash.
+  - **Private on-device strip scanner (real photos first; tuned on these sets, not held-out — full table in [`docs/OCR.md`](docs/OCR.md)):**
+    - **38 openly licensed real photos** (`data/strips/open/`, mostly European/US generic packs outside the Indian brand catalogue, 11 unreadable bare pills/non-Latin/warning-only): two-reading app engine gets **0** wrong auto-verifications, **0** exact Indian-catalogue Verified, **21/38 (55.3%)** *Please confirm* with the right medicine or ingredient in the 3 choices, **2/38 (5.3%)** *Please confirm* without it, **15/38 (39.5%)** *Can't read* (median 3.7 s). Legacy single-reading matcher: **23/38 (60.5%)**.
+    - **96 synthetic strips** (rendered test strips, not real packs): **37** Verified right, **0** Verified wrong, **55** Please confirm, **4** Can't read (median 1.4 s). **8 in-app synthetic samples**: **6** Verified right, **2** glare samples held in Please confirm, **0** wrong.
 - **What it cannot check, it says.** Every pair of medicines is marked *clash*, *no clash in our data*, or *not enough data: ask a pharmacist*.
 
 ## Try it in 10 seconds
 
-**Live app (zero install; medicine checks and strip scanning run on your device via Relate WASM):** **[medclash.vercel.app](https://medclash.vercel.app)**
+**Live app (zero install; medicine checks run on your device via Relate WASM, with private on-device or optional AI photo reading):** **[medclash.vercel.app](https://medclash.vercel.app)**
 
 **One click to a clash:** [US Mom: Tylenol + NyQuil, 4,300 mg/day](https://medclash.vercel.app/#country=us&person=Mom) · [India Mom: Dolo 650 + Sinarest, 4,100 mg/day](https://medclash.vercel.app/#country=in&person=Mom)
 
@@ -57,7 +62,7 @@ cd web && npm install && npm run dev                   # browser app
 
 ## How it works
 
-![Your list and photos are checked by a graph on your device; on click, only medicine and food names go to Gemini, and its findings are matched to the graph](docs/img/architecture.png)
+![Checking runs on your device; photos stay on your device with the private reader; choosing AI photo reading or AI second opinion sends that photo or list to Google Gemini without MedClash storing it](docs/img/architecture.png)
 
 ```mermaid
 flowchart LR
@@ -70,7 +75,7 @@ flowchart LR
     P["Person<br/>Mom, Grandpa"] -->|TAKES| B
 ```
 
-Every graph warning is a path through this graph. Curated interaction, enzyme and spacing edges link to their regulatory source (FDA/DailyMed, NIH, or EMA/UK EMC/CDSCO for non-US drugs); AI-only findings are labelled *AI only, not verified in our data*. Two country packs (India: 1,233 nodes, 1,945 relationships; US: 848 nodes, 1,289 relationships) share one ingredient/enzyme/interaction layer, and the browser app, CLI and caregiver agent share the named queries in `queries/`. The agent never writes free-form Cypher and never calls any medicine "safe": with no path, it says "no clash found in our data".
+Every graph warning is a path through this graph. Curated interaction, enzyme and spacing edges link to their regulatory source (FDA/DailyMed, NIH, or EMA/UK EMC/CDSCO for non-US drugs); AI-only findings are labelled *AI only, not verified in our data*. Two country packs (India: 1,518 nodes, 2,264 relationships; US: 1,036 nodes, 1,623 relationships) share one ingredient/enzyme/interaction layer, and the browser app, CLI and caregiver agent share the named queries in `queries/`. The agent never writes free-form Cypher and never calls any medicine "safe": with no path, it says "no clash found in our data".
 
 ## The graph engine (Relate by Neo4j)
 
@@ -107,12 +112,12 @@ Every row, with the command to see it live: [`docs/RELATE.md`](docs/RELATE.md).
 
 ## Disclosure
 
-MedClash uses open data. Checking medicines and reading photos happen on your device; no account or key is needed. Two things can leave your device, and only when you use them: the **AI second opinion** sends only the medicine and food names (no names, ages, doses or photos) to Google Gemini through our server function, and **voice search** uses your browser's speech service. In the command-line tool, the optional `--gemini` phrasing mode sends only the already-computed evidence payload (never free-form Cypher) to the Gemini API when you supply your own key. The `relate-db==1.6.0` package is pinned in `requirements.txt` and `pyproject.toml`.
+MedClash uses open data. Checking runs on your device, and no account or key is needed. Photos stay on your device with the private reader; if you choose **AI photo reading**, that photo goes to Google Gemini, and MedClash does not store it. Two other features can leave your device only when you use them: the **AI second opinion** sends only the medicine and food names (no names, ages, doses or photos) to Google Gemini through our server function, and **voice search** uses your browser's speech service. In the command-line tool, the optional `--gemini` phrasing mode sends only the already-computed evidence payload (never free-form Cypher) to the Gemini API when you supply your own key. The `relate-db==1.6.0` package is pinned in `requirements.txt` and `pyproject.toml`.
 
 ## Clinical scope, limitations, and biggest remaining gaps
 
 - **What it checks:** duplicate ingredients (with daily totals at household doses), two medicines from the same drug class, enzyme (CYP) paths, direct interactions, food interactions and dose spacing. It is not a diagnosis tool and does not judge whether a medicine is right for a person.
-- **Coverage (biggest remaining gap):** 1,026 Indian and 641 US brands mapped to 113 ingredients, with 226 interaction edges (205 drug-drug and 21 food-drug) and 14 spacing edges. All 14 blind-set graph misses involve brands not yet in our graph, and 17 of 113 ingredients remain uncovered ("not enough data"). A name that matches no brand, or matches several products, is reported as **not checked**, never as "no clash".
+- **Coverage (biggest remaining gap):** 1,056 Indian and 678 US brands mapped to 139 ingredients, with 285 interaction edges (248 between medicines or supplements, 37 with food) and 25 spacing edges. All 14 blind-set graph misses involve brands not yet in our graph, and 17 of 139 ingredients remain uncovered ("not enough data"). A name that matches no brand, or matches several products, is reported as **not checked**, never as "no clash".
 - **No pharmacist review yet:** sources are FDA drug labels (DailyMed), FDA safety communications, NIH pages, and EMA/UK EMC/CDSCO for non-US drugs (see [`data/AUDIT.md`](data/AUDIT.md)), but the dataset has not yet been reviewed by a licensed pharmacist.
 - **Adult label doses only:** no children's dosing, no kidney or liver dose adjustment, no pregnancy or breastfeeding guidance, no allergies.
 - **High-risk cabinets get no swap suggestions:** with a blood thinner, an ACE inhibitor or ARB plus a diuretic, lithium, methotrexate or digoxin, MedClash says "Ask a pharmacist before changing anything in this cabinet" ([`queries/high_risk_cabinet.cypher`](queries/high_risk_cabinet.cypher)).
@@ -126,4 +131,4 @@ MedClash uses open data. Checking medicines and reading photos happen on your de
 
 ---
 
-AI coding assistants: **Google Antigravity** and **Claude Code**. App technologies: **Google Gemini** (optional AI second opinion and CLI `--gemini` phrasing) and **Relate by Neo4j** (embedded graph database). First built for the Relate by Neo4j hackathon (first commit 9 Dec 2026) and extended since. Licensed under the [MIT License](LICENSE).
+AI coding assistants: **Google Antigravity** and **Claude Code**. App technologies: **Google Gemini** (optional AI second opinion, optional AI photo reading, and CLI `--gemini` phrasing) and **Relate by Neo4j** (embedded graph database). First built for the Relate by Neo4j hackathon (first commit 9 Dec 2026) and extended since. Licensed under the [MIT License](LICENSE).

@@ -129,72 +129,7 @@ pre {
   flex-direction: column;
 }
 
-.disclaimer-banner {
-  background: #0f172a;
-  color: #e2e8f0;
-  font-size: 0.82rem;
-  padding: 0.55rem 1.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  text-align: center;
-}
-
-.disclaimer-banner svg {
-  color: #fbbf24;
-  flex-shrink: 0;
-}
-
-.app-header {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 20;
-}
-
-.header-inner {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0.85rem 1.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.brand-mark {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.logo-badge {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--teal-700), var(--teal-600));
-  color: #ffffff;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.25);
-}
-
-.app-title {
-  margin: 0;
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-
-.app-subtitle {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
+/* Old top banner & header CSS removed — replaced by web/src/look/frame.css */
 
 .engine-telemetry {
   display: flex;
@@ -272,47 +207,7 @@ pre {
   gap: 0.45rem;
 }
 
-.household-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.42rem 0.75rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-muted);
-  color: var(--text-secondary);
-  font-size: 0.83rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.household-btn:hover {
-  border-color: var(--teal-600);
-  color: var(--teal-800);
-}
-
-.household-btn.is-active {
-  background: var(--teal-700);
-  border-color: var(--teal-700);
-  color: #ffffff;
-}
-
-.person-age {
-  font-size: 0.72rem;
-  opacity: 0.95;
-}
-
-.person-count {
-  font-size: 0.7rem;
-  background: rgba(15, 23, 42, 0.1);
-  padding: 0.05rem 0.4rem;
-  border-radius: 999px;
-}
-
-.household-btn.is-active .person-count {
-  background: rgba(255, 255, 255, 0.22);
-}
+/* Old .household-btn CSS removed — replaced by web/src/look/warnings.css */
 
 .divider {
   height: 1px;
@@ -921,15 +816,7 @@ pre {
   color: var(--text-secondary);
 }
 
-.no-clash-card {
-  border-color: #a7f3d0;
-  background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 48%);
-}
-
-.no-clash-icon {
-  color: var(--emerald-600);
-  margin-bottom: 0.4rem;
-}
+/* Old green .no-clash-card CSS removed — replaced by web/src/look/warnings.css */
 
 .no-clash-note {
   font-size: 0.8rem !important;
@@ -3911,10 +3798,7 @@ details[open] > summary .disclosure-chevron {
   gap: 0.85rem;
 }
 
-.mobile-clash-bar,
-.mobile-clash-jump-pill {
-  display: none;
-}
+/* Old .mobile-clash-bar removed — replaced by v2 mobile Warnings hero */
 
 /* Ensure closed <details> contents have display:none (not just content-visibility:hidden) */
 details:not([open]) > :not(summary) {

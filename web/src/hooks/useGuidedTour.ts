@@ -77,10 +77,9 @@ export function useGuidedTour(
       setTourStep('done');
       persistTourDone();
       waitForElement('#first-clash-card', () => {
-        openDetails('#first-clash-card details.clash-why');
+        openDetails('.clashes-list details.clash-why');
         openDetails('details[data-testid="pair-matrix"]');
         onTriggerSecondOpinion?.();
-        // The AI answer grows the page above the card, so scroll once it has settled.
         window.setTimeout(() => scrollToSelector('#first-clash-card', 'start'), 700);
       });
     });

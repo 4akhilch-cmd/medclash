@@ -1,23 +1,24 @@
 // Shown when a typed medicine is not in our data: says so, and offers a lookup on the FDA's public labels.
+import { ArrowSquareOut, MagnifyingGlass } from '@phosphor-icons/react';
 import { useState } from 'react';
-import { ExternalLink, Search } from 'lucide-react';
 import type { Lang } from '../i18n';
 import { UNKNOWN_MEDICINE_STRINGS } from '../i18n/unknownMedicine';
 import { lookupLabel, sameIngredient, type LabelFound, type LabelResult } from '../labelLookup';
 import type { MedClashWorkerClient } from '../workerClient';
-import '../styles/unknown-medicine.css';
 
 interface UnknownMedicineProps {
   readonly name: string;
   readonly db: MedClashWorkerClient;
   readonly selectedKeys: string[];
   readonly lang: Lang;
-  /** FDA labels cover US medicines only. */
   readonly canLookUp: boolean;
 }
 
 type Shared = ReturnType<typeof sameIngredient>;
-type LookupState = { state: 'idle' | 'looking' } | Exclude<LabelResult, { state: 'found' }> | { state: 'found'; label: LabelFound; shared: Shared };
+type LookupState =
+  | { state: 'idle' | 'looking' }
+  | Exclude<LabelResult, { state: 'found' }>
+  | { state: 'found'; label: LabelFound; shared: Shared };
 
 export function UnknownMedicine({ name, db, selectedKeys, lang, canLookUp }: UnknownMedicineProps) {
   const s = UNKNOWN_MEDICINE_STRINGS[lang];
@@ -37,8 +38,13 @@ export function UnknownMedicine({ name, db, selectedKeys, lang, canLookUp }: Unk
       <p>{s.body}</p>
       {canLookUp && lookup.state !== 'found' && (
         <>
-          <button type="button" className="btn-secondary" onClick={() => void lookUp()} disabled={lookup.state === 'looking'}>
-            <Search size={15} aria-hidden="true" /> {s.lookUp}
+          <button
+            type="button"
+            className="mc-btn mc-btn-secondary"
+            onClick={() => void lookUp()}
+            disabled={lookup.state === 'looking'}
+          >
+            <MagnifyingGlass size={16} weight="duotone" aria-hidden="true" /> {s.lookUp}
           </button>
           <p className="unknown-medicine-note">{s.privacy}</p>
         </>
@@ -62,8 +68,8 @@ function FoundLabel({ label, shared, lang }: { readonly label: LabelFound; reado
         <p key={h.brand} className="unknown-medicine-shared">{s.shared(h.ingredient, h.brand)}</p>
       ))}
       {shared.length === 0 && <p>{s.noShared}</p>}
-      <a href={label.url} target="_blank" rel="noopener noreferrer">
-        {s.readLabel} <ExternalLink size={13} aria-hidden="true" />
+      <a href={label.url} target="_blank" rel="noopener noreferrer" className="source-link">
+        {s.readLabel} <ArrowSquareOut size={14} weight="duotone" aria-hidden="true" />
       </a>
     </>
   );

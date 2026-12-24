@@ -218,11 +218,16 @@ try {
   await page.waitForSelector('.explorer-canvas', { timeout: 15000 });
   await assertNoSeriousViolations(page, 'Graph Explorer');
   await page.locator('#tab-explorer').focus();
-  await page.keyboard.press('Home');
-  console.log('  ✓ Keyboard navigation (skip link + ArrowRight/Home tabs + Daily Schedule + Graph Explorer) passed');
+  await page.keyboard.press('ArrowRight');
+  const doctorSelected = await page.locator('#tab-doctor').getAttribute('aria-selected');
+  if (doctorSelected !== 'true') {
+    throw new Error('Expected third ArrowRight on view tablist to activate For the doctor tab');
+  }
+  await page.waitForSelector('[data-testid="print-sheet-btn"]', { timeout: 10000 });
+  console.log('  ✓ Keyboard navigation (skip link + ArrowRight across all 4 tabs + Daily Schedule + Graph Explorer + Doctor) passed');
 
   // 3. Unified Share / Doctor Sheet Modal (Doctor Visit Sheet + A4 PDF + Share PNG Card tab)
-  await page.locator('[data-testid="doctor-sheet-btn"]').click();
+
   await page.waitForSelector('#doctor-visit-sheet-printable', { timeout: 10000 });
   await assertNoSeriousViolations(page, 'Doctor Visit Sheet Modal');
   await page.emulateMedia({ media: 'print' });
@@ -241,6 +246,8 @@ try {
   }
   await assertNoSeriousViolations(page, 'Share PNG Card Tab');
   await page.keyboard.press('Escape');
+  await page.locator('#tab-doctor').focus();
+  await page.keyboard.press('Home');
   console.log('  ✓ Unified Share / Doctor Sheet modal (Doctor tab + PNG tab) passed');
 
   // 4. Strip Scanner modal
@@ -283,7 +290,8 @@ try {
   await page.locator('[data-testid="dev-export-summary"]').click();
   console.log('  ✓ Hindi localization check passed (0 leaked English UI controls)');
 
-  // 8. Elder / Large-Text Mode + Voice Search graceful fallback
+  // 8. Elder / Large-Text Mode (inside header Settings menu) + Voice Search graceful fallback
+  await page.locator('[data-testid="settings-toggle"]').click();
   await page.locator('[data-testid="elder-mode-toggle"]').click({ force: true });
   const hasElderClass = await page.evaluate(() =>
     document.documentElement.classList.contains('elder-mode')
@@ -291,6 +299,7 @@ try {
   if (!hasElderClass) {
     throw new Error('Expected Elder/Large-Text mode to set html.elder-mode class');
   }
+  await page.locator('[data-testid="settings-toggle"]').click();
   await assertNoSeriousViolations(page, 'Elder / Large-Text Mode');
   // Simulate a browser lacking Web Speech API (e.g., Firefox / Safari / restricted WebView)
   await page.evaluate(() => {
@@ -303,7 +312,9 @@ try {
   if (!voiceText?.toLowerCase().includes('not supported')) {
     throw new Error(`Expected voice fallback message when Web Speech API is absent, got "${voiceText}"`);
   }
+  await page.locator('[data-testid="settings-toggle"]').click();
   await page.locator('[data-testid="elder-mode-toggle"]').click({ force: true });
+  await page.locator('[data-testid="settings-toggle"]').click();
   console.log('  ✓ Elder / Large-Text Mode + Voice Input fallback passed');
 
   // Locale default: en-IN opens the India pack
@@ -317,30 +328,36 @@ try {
   await inCtx.close();
   console.log('  ✓ en-IN locale defaults to India pack');
 
-  // 9. Mobile 390x844 fold & sticky "N clashes ↓" pill check
+  // 9. Mobile 390x844: warning visible without scrolling + bottom dock + 0px horizontal overflow
   const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const mobilePage = await mobileCtx.newPage();
   await mobilePage.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
   await mobilePage.waitForSelector('#first-clash-card', { timeout: 25000 });
   const mobileMetrics = await mobilePage.evaluate(() => {
-    const pill = document.querySelector('[data-testid="mobile-clash-jump-pill"]');
-    const rect = pill?.getBoundingClientRect();
+    const hero = document.querySelector('#first-clash-card');
+    const heading = hero?.querySelector('h1');
+    const rect = heading?.getBoundingClientRect() ?? hero?.getBoundingClientRect();
+    const dock = document.querySelector('.mc-tabs');
+    const dockRect = dock?.getBoundingClientRect();
     return {
-      pillVisible: Boolean(rect && rect.width > 0 && rect.height > 0 && rect.bottom <= 844),
-      pillText: pill?.textContent?.trim() ?? '',
+      warningVisibleAboveFold: Boolean(rect && rect.top >= 0 && rect.bottom <= 844 && rect.height > 0),
+      headingText: heading?.textContent?.trim() ?? '',
+      dockVisible: Boolean(dockRect && dockRect.bottom <= 844 && dockRect.height >= 44),
       overflowPx: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
     };
   });
-  if (!mobileMetrics.pillVisible || !mobileMetrics.pillText.includes('clash')) {
-    throw new Error(`Expected visible mobile sticky clash pill on 390x844, got ${JSON.stringify(mobileMetrics)}`);
+  if (!mobileMetrics.warningVisibleAboveFold || mobileMetrics.headingText.length < 10) {
+    throw new Error(`Expected warning headline visible without scrolling on 390x844, got ${JSON.stringify(mobileMetrics)}`);
+  }
+  if (!mobileMetrics.dockVisible) {
+    throw new Error(`Expected fixed bottom navigation dock visible on 390x844, got ${JSON.stringify(mobileMetrics)}`);
   }
   if (mobileMetrics.overflowPx > 1) {
     throw new Error(`Mobile 390x844 horizontal overflow detected: ${mobileMetrics.overflowPx}px`);
   }
-  await mobilePage.locator('[data-testid="mobile-clash-jump-pill"]').click();
   await assertNoSeriousViolations(mobilePage, 'Mobile 390x844');
   await mobileCtx.close();
-  console.log(`  ✓ Mobile 390x844 sticky "${mobileMetrics.pillText}" pill + 0px overflow passed`);
+  console.log(`  ✓ Mobile 390x844 warning above fold ("${mobileMetrics.headingText}") + bottom dock + 0px overflow passed`);
 
   // 9. Judge Mode (?judge=1) + 1-click live demos
   await page.goto(`${BASE_URL}/?judge=1`, { waitUntil: 'domcontentloaded' });

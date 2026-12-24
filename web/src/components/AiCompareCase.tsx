@@ -1,5 +1,5 @@
 // One blind-test case: what Gemini answered alone, what the graph found, and a live run button when in graph.
-import { Bot, GitBranch } from 'lucide-react';
+import { GitBranch, Robot } from '@phosphor-icons/react';
 import type { AiCompareStrings } from '../i18n/aiCompare';
 import type { BlindCaseKind, LlmCase } from '../llmBaseline';
 
@@ -34,7 +34,8 @@ export function AiCompareCase({ c, kind, s, onTry }: AiCompareCaseProps) {
       </div>
       <h4 className="avg-case-title">{[...c.brands, ...c.foods].join(' + ')}</h4>
       <p className="avg-llm">
-        <Bot size={14} aria-hidden="true" /> <strong>{s.aiAnswer}</strong> {verdictText(c.llm_verdict, s)}
+        <Robot size={18} weight="duotone" aria-hidden="true" /> <strong>{s.aiAnswer}</strong>{' '}
+        {verdictText(c.llm_verdict, s)}
         {c.llm_types.length > 0 && ` (${formatList(c.llm_types)})`}
       </p>
       {c.llm_explanation && (
@@ -43,7 +44,8 @@ export function AiCompareCase({ c, kind, s, onTry }: AiCompareCaseProps) {
         </blockquote>
       )}
       <p className="avg-truth">
-        <GitBranch size={14} aria-hidden="true" /> <strong>{s.graphAnswer}</strong> {graphSummary}
+        <GitBranch size={18} weight="duotone" aria-hidden="true" /> <strong>{s.graphAnswer}</strong>{' '}
+        {graphSummary}
       </p>
       {canRunLocally ? (
         <button type="button" className="avg-try" onClick={onTry} data-testid={`avg-try-${c.id}`}>

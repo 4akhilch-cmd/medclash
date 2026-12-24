@@ -1,5 +1,5 @@
 // Engine timing and plan for one clash query. Shown only in "Under the hood" view.
-import { Cpu } from 'lucide-react';
+import { Cpu } from '@phosphor-icons/react';
 import type { QueryTelemetry } from '../types';
 
 const TIMINGS: ReadonlyArray<[label: string, key: 'elapsedMs' | 'parseMs' | 'planMs' | 'executeMs']> = [
@@ -14,7 +14,7 @@ export function ClashTelemetry({ telemetry }: { telemetry: QueryTelemetry }) {
   return (
     <details className="engine-pill-details">
       <summary className="engine-pill-btn" data-testid="under-the-hood-pill" title="Query timings and plan operators">
-        <Cpu size={12} aria-hidden="true" />
+        <Cpu size={14} weight="duotone" aria-hidden="true" />
         <span>
           {telemetry.elapsedMs.toFixed(1)} ms{firstOperator ? ` · ${firstOperator}` : ''}
         </span>

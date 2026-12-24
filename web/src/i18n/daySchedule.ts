@@ -12,6 +12,15 @@ export interface DayScheduleStrings {
   noDoses: string;
   overnight: string;
   overnightDose: (brand: string, units: number) => string;
+  // Added at end for MC-LOOK-B clean merge
+  calmHeading: (person: string | null) => string;
+  overHeadingNight: (subject: string) => string;
+  overHeadingSlot: (subject: string, slot: string) => string;
+  addsUpNote: (ingredient: string, limit: string) => string;
+  soFarShort: string;
+  overnightTime: string;
+  emptySlotText: string;
+  calmNote: string;
 }
 
 export const DAY_SCHEDULE_STRINGS: Record<Lang, DayScheduleStrings> = {
@@ -29,6 +38,15 @@ export const DAY_SCHEDULE_STRINGS: Record<Lang, DayScheduleStrings> = {
     noDoses: 'Each medicine is shown once, because no doses were entered. Follow your prescription for how often to take it.',
     overnight: 'Overnight',
     overnightDose: (brand, n) => `${brand}: ${n} more during the night, counted in the day total.`,
+    calmHeading: (person) => (person ? `${person}'s day plan` : 'Your day plan'),
+    overHeadingNight: (subject) => `${subject} goes over the limit during the night`,
+    overHeadingSlot: (subject, slot) => `${subject} goes over the limit at ${slot}`,
+    addsUpNote: (ing, limit) =>
+      `This is what the listed doses add up to, not a plan to follow. The adult limit for ${ing} is ${limit} mg a day. Ask a pharmacist first.`,
+    soFarShort: 'So far',
+    overnightTime: '02:00',
+    emptySlotText: 'Nothing scheduled',
+    calmNote: 'Suggested times to respect spacing rules. Ask a pharmacist before following this plan.',
   },
   hi: {
     overTitle: (ing, slot) => `${ing} बड़ों की सीमा से ज़्यादा हो जाती है, समय: ${slot}`,
@@ -44,6 +62,15 @@ export const DAY_SCHEDULE_STRINGS: Record<Lang, DayScheduleStrings> = {
     noDoses: 'हर दवा एक ही बार दिखाई गई है, क्योंकि खुराक दर्ज नहीं है। कितनी बार लेनी है, इसके लिए डॉक्टर का पर्चा देखें।',
     overnight: 'रात में',
     overnightDose: (brand, n) => `${brand}: रात में ${n} और, दिन के कुल में गिनी गई है।`,
+    calmHeading: (person) => (person ? `${person} की दिन की योजना` : 'दिन की योजना'),
+    overHeadingNight: (subject) => `${subject} रात में सीमा से ज़्यादा ले रही हैं`,
+    overHeadingSlot: (subject, slot) => `${subject} की खुराक ${slot} पर सीमा से ज़्यादा हो जाती है`,
+    addsUpNote: (ing, limit) =>
+      `यह लिखी गई खुराकों का जोड़ है, अपनाने की योजना नहीं। ${ing} की बड़ों की सीमा दिन में ${limit} mg है। पहले फार्मासिस्ट से पूछें।`,
+    soFarShort: 'अब तक',
+    overnightTime: '02:00',
+    emptySlotText: 'कोई दवा नहीं',
+    calmNote: 'दवाओं के बीच ज़रूरी अंतर रखने के लिए सुझाए गए समय। इस योजना को अपनाने से पहले फार्मासिस्ट से पूछें।',
   },
   te: {
     overTitle: (ing, slot) => `${ing} పెద్దల పరిమితిని దాటే సమయం: ${slot}`,
@@ -59,6 +86,15 @@ export const DAY_SCHEDULE_STRINGS: Record<Lang, DayScheduleStrings> = {
     noDoses: 'మోతాదులు నమోదు చేయలేదు కాబట్టి ప్రతి మందును ఒక్కసారే చూపాం. ఎన్నిసార్లు తీసుకోవాలో డాక్టర్ రాసిన చీటీ చూడండి.',
     overnight: 'రాత్రి మధ్యలో',
     overnightDose: (brand, n) => `${brand}: రాత్రి మరో ${n}, రోజు మొత్తంలో లెక్కించాం.`,
+    calmHeading: (person) => (person ? `${person} రోజువారీ ప్రణాళిక` : 'రోజువారీ ప్రణాళిక'),
+    overHeadingNight: (subject) => `${subject} రాత్రి సమయంలో పరిమితిని దాటుతున్నారు`,
+    overHeadingSlot: (subject, slot) => `${subject} మోతాదు ${slot} వద్ద పరిమితిని దాటుతుంది`,
+    addsUpNote: (ing, limit) =>
+      `ఇది నమోదు చేసిన మోతాదుల మొత్తం, పాటించాల్సిన ప్రణాళిక కాదు. ${ing} పెద్దల పరిమితి రోజుకు ${limit} mg. ముందుగా ఫార్మసిస్ట్‌ను అడగండి.`,
+    soFarShort: 'ఇప్పటివరకు',
+    overnightTime: '02:00',
+    emptySlotText: 'ఏమీ లేదు',
+    calmNote: 'మందుల మధ్య అవసరమైన వ్యవధిని పాటించడానికి సూచించిన సమయాలు. ఈ ప్రణాళికను పాటించే ముందు ఫార్మసిస్ట్‌ను అడగండి.',
   },
 };
 

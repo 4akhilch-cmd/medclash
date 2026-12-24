@@ -9,7 +9,7 @@ const india = bootNodeDb(wasm, undefined, 'in');
 const anyClose = (db: typeof us, q: string) => db.findCloseBrands(q, 8).length > 0;
 
 describe('a medicine we do not have is never offered as another one', () => {
-  it.each(['Ozempic', 'Zzyxal', 'Trulicity', 'vitamin c', 'Prednisone', 'Nitrostat'])('%s has no close name', (q) => {
+  it.each(['Ozempic', 'Zzyxal', 'Trulicity', 'Humira', 'Prednisone', 'Nitrostat'])('%s has no close name', (q) => {
     expect(anyClose(us, q)).toBe(false);
   });
 

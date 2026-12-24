@@ -28,4 +28,9 @@ describe("US Mom's day", () => {
     expect(computeDayTotals(day)[0]).toMatchObject({ totalMg: 4300, limitMg: 4000, overAt: 'overnight' });
     expect(dayScheduleWarnings(day, 'en')[0]).toContain('Overnight');
   });
+
+  it('places Synthroid in the morning empty-stomach slot when spacing rules allow it', () => {
+    expect(slotsOf('Synthroid')).toEqual(['empty_stomach']);
+    expect(slotsOf('Tums')).toEqual(['lunch']);
+  });
 });

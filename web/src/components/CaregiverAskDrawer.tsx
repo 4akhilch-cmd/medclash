@@ -1,20 +1,22 @@
-import { useEffect, useState } from 'react';
+// Ask-a-question caregiver drawer restyled in the new MedClash look with Phosphor duotone icons.
 import {
-  AlertOctagon,
-  HelpCircle,
-  CheckCircle2,
-  MessageSquare,
-  Send,
-  ShieldAlert,
-  Sparkles,
+  ChatCircleDots,
+  CheckCircle,
+  PaperPlaneRight,
+  Question,
+  ShieldWarning,
+  Sparkle,
+  WarningOctagon,
   X,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
+import { useEffect, useState } from 'react';
 import type { CaregiverAnswer } from '../caregiverAsk';
 import { STRINGS, type Lang } from '../i18n';
 import { CLASH_CARD_STRINGS } from '../i18n/clashCard';
 import type { CountryCode } from '../types';
-import { TripleRiskCard } from './TripleRiskCard';
+import { BrainLoadCard } from './CabinetLoadCard';
 import { SourceItem } from './ClashSources';
+import { TripleRiskCard } from './TripleRiskCard';
 
 interface CaregiverAskDrawerProps {
   onAsk: (question: string) => Promise<CaregiverAnswer>;
@@ -72,7 +74,8 @@ const ASK_COPY: Record<
     alreadyThere: 'Already in this cabinet:',
     notChecked: 'Not in our data, so not checked. Ask a pharmacist about:',
     pairGaps: 'Not enough data on these pairs, so ask a pharmacist:',
-    outsideScope: 'This only checks medicines against each other. It does not check pregnancy, age, allergies, illness or dose size. Ask a doctor or pharmacist before taking anything.',
+    outsideScope:
+      'This only checks medicines against each other. It does not check pregnancy, age, allergies, illness or dose size. Ask a doctor or pharmacist before taking anything.',
   },
   hi: {
     title: 'केयरगिवर सहायक से पूछें',
@@ -89,7 +92,8 @@ const ASK_COPY: Record<
     alreadyThere: 'इस सूची में पहले से मौजूद:',
     notChecked: 'हमारे डेटा में नहीं है, इसलिए जाँच नहीं हुई। फार्मासिस्ट से पूछें:',
     pairGaps: 'इन जोड़ियों के लिए डेटा कम है, फार्मासिस्ट से पूछें:',
-    outsideScope: 'यह सिर्फ़ दवाइयों की आपस में जाँच करता है। गर्भावस्था, उम्र, एलर्जी, बीमारी या खुराक की मात्रा की जाँच नहीं करता। कुछ भी लेने से पहले डॉक्टर या फार्मासिस्ट से पूछें।',
+    outsideScope:
+      'यह सिर्फ़ दवाइयों की आपस में जाँच करता है। गर्भावस्था, उम्र, एलर्जी, बीमारी या खुराक की मात्रा की जाँच नहीं करता। कुछ भी लेने से पहले डॉक्टर या फार्मासिस्ट से पूछें।',
   },
   te: {
     title: 'కేర్‌గివర్ సహాయకుడిని అడగండి',
@@ -106,11 +110,11 @@ const ASK_COPY: Record<
     alreadyThere: 'ఈ జాబితాలో ముందే ఉన్నవి:',
     notChecked: 'మా డేటాలో లేదు, కాబట్టి తనిఖీ కాలేదు. ఫార్మసిస్ట్‌ను అడగండి:',
     pairGaps: 'ఈ జంటలకు తగినంత డేటా లేదు, ఫార్మసిస్ట్‌ను అడగండి:',
-    outsideScope: 'ఇది మందులను ఒకదానితో ఒకటి మాత్రమే తనిఖీ చేస్తుంది. గర్భం, వయస్సు, అలెర్జీలు, అనారోగ్యం లేదా మోతాదును తనిఖీ చేయదు. ఏదైనా తీసుకునే ముందు డాక్టర్ లేదా ఫార్మసిస్ట్‌ను అడగండి.',
+    outsideScope:
+      'ఇది మందులను ఒకదానితో ఒకటి మాత్రమే తనిఖీ చేస్తుంది. గర్భం, వయస్సు, అలెర్జీలు, అనారోగ్యం లేదా మోతాదును తనిఖీ చేయదు. ఏదైనా తీసుకునే ముందు డాక్టర్ లేదా ఫార్మసిస్ట్‌ను అడగండి.',
   },
 };
 
-/** A green tick would be falsely calm when part of the question was not checked. */
 function isIncomplete(a: CaregiverAnswer): boolean {
   const missing = (a.notChecked?.length ?? 0) + (a.pairGaps?.length ?? 0);
   return a.verdict === 'NOT_FOUND' || Boolean(a.outsideScope) || missing > 0;
@@ -126,7 +130,6 @@ export function CaregiverAskDrawer({
   const cardStrings = CLASH_CARD_STRINGS[lang];
   const copy = ASK_COPY[lang];
   const examples = EXAMPLE_PROMPTS[country];
-  /** The two sample sentences inside the copy, in the brands this country knows. */
   const localBrands = (text: string) =>
     country === 'us' ? text.replace('Brufen', 'Advil').replace('Crocin Cold & Flu', 'DayQuil Severe') : text;
   const [open, setOpen] = useState(false);
@@ -157,17 +160,17 @@ export function CaregiverAskDrawer({
     <>
       <button
         type="button"
-        className="ask-assistant-trigger"
+        className="mc-ask-pill"
         data-testid="ask-assistant-btn"
         onClick={() => setOpen(true)}
       >
-        <MessageSquare size={15} aria-hidden="true" />
+        <ChatCircleDots size={18} weight="duotone" aria-hidden="true" />
         <span>{t.askCaregiverBtn}</span>
       </button>
 
       {open && (
         <div
-          className="modal-backdrop"
+          className="modal-backdrop mc-modal-backdrop"
           role="dialog"
           aria-modal="true"
           aria-labelledby="caregiver-ask-title"
@@ -175,11 +178,11 @@ export function CaregiverAskDrawer({
             if (e.target === e.currentTarget) setOpen(false);
           }}
         >
-          <div className="ask-drawer-modal">
+          <div className="ask-drawer-modal mc-modal">
             <div className="scanner-modal-header">
               <div>
-                <h2 id="caregiver-ask-title" className="scanner-title">
-                  <Sparkles size={18} />
+                <h2 id="caregiver-ask-title" className="scanner-title mc-modal-title">
+                  <Sparkle size={22} weight="duotone" aria-hidden="true" />
                   {copy.title}
                 </h2>
                 <p className="scanner-subtitle">{copy.subtitle}</p>
@@ -190,7 +193,7 @@ export function CaregiverAskDrawer({
                 onClick={() => setOpen(false)}
                 aria-label={copy.closeLabel}
               >
-                <X size={18} />
+                <X size={20} weight="duotone" aria-hidden="true" />
               </button>
             </div>
 
@@ -198,7 +201,7 @@ export function CaregiverAskDrawer({
               className="ask-form"
               onSubmit={(e) => {
                 e.preventDefault();
-                runQuestion(input);
+                void runQuestion(input);
               }}
             >
               <input
@@ -216,7 +219,7 @@ export function CaregiverAskDrawer({
                 data-testid="ask-assistant-submit"
                 disabled={!input.trim()}
               >
-                <Send size={15} />
+                <PaperPlaneRight size={16} weight="duotone" aria-hidden="true" />
                 {copy.askBtn}
               </button>
             </form>
@@ -226,9 +229,9 @@ export function CaregiverAskDrawer({
                 <button
                   key={ex}
                   type="button"
-                  className="demo-pill"
+                  className="mc-demo-pill"
                   data-testid={`ask-example-${idx}`}
-                  onClick={() => runQuestion(ex)}
+                  onClick={() => void runQuestion(ex)}
                 >
                   {ex}
                 </button>
@@ -252,11 +255,11 @@ export function CaregiverAskDrawer({
                     <div className="ask-q-label">Q: {item.question}</div>
                     <div className="ask-verdict-row">
                       {item.answer.verdict === 'CLASH_FOUND' ? (
-                        <AlertOctagon size={16} className="verdict-icon-clash" />
+                        <WarningOctagon size={18} weight="duotone" className="verdict-icon-clash" aria-hidden="true" />
                       ) : isIncomplete(item.answer) ? (
-                        <HelpCircle size={16} aria-hidden="true" />
+                        <Question size={18} weight="duotone" aria-hidden="true" />
                       ) : (
-                        <CheckCircle2 size={16} className="verdict-icon-ok" />
+                        <CheckCircle size={18} weight="duotone" className="verdict-icon-ok" aria-hidden="true" />
                       )}
                       <strong>{item.answer.headline}</strong>
                     </div>
@@ -269,6 +272,10 @@ export function CaregiverAskDrawer({
 
                     {item.answer.triple && (
                       <TripleRiskCard risk={item.answer.triple} sourceLabel={t.sourceLabel} lang={lang} />
+                    )}
+
+                    {item.answer.brain && (
+                      <BrainLoadCard load={item.answer.brain} sourceLabel={t.sourceLabel} lang={lang} />
                     )}
 
                     {item.answer.outsideScope && (
@@ -322,7 +329,7 @@ export function CaregiverAskDrawer({
                     )}
 
                     <div className="ask-disclaimer">
-                      <ShieldAlert size={13} />
+                      <ShieldWarning size={15} weight="duotone" aria-hidden="true" />
                       <span>{item.answer.disclaimer}</span>
                     </div>
                   </article>

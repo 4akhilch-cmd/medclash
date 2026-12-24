@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import unicodedata
 
-ABBREVIATIONS: dict[str, str] = {"xs": "extra strength"}
+ABBREVIATIONS: dict[str, str] = {"xs": "extra strength", "vit": "vitamin"}
 
 _UNITS = {
     "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,

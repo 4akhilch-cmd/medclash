@@ -8,7 +8,9 @@ import {
   applyDoseOverridesToTimetable,
   type DoseMap,
 } from '../doseOverrides';
-import type { BrandSummary, CountryCode, FoodItem, PersonItem, TimetableResult } from '../types';
+import { applyDoseOverridesToNutrients } from '../nutrientTotals';
+import { allFoodKeys, nameMealsInClashes } from '../meals';
+import type { BrandSummary, CountryCode, FoodItem, MealItem, PersonItem, TimetableResult } from '../types';
 import type { CheckCabinetResult } from '../workerClient';
 import type { BootEvent } from './useEngineBoot';
 
@@ -44,7 +46,16 @@ export function useCabinetState() {
   const [rawTimetable, setRawTimetable] = useState<TimetableResult | null>(null);
   const [activePerson, setActivePerson] = useState<string>('Mom');
   const [selectedBrandKeys, setSelectedBrandKeys] = useState<string[]>([]);
-  const [selectedFoodKeys, setSelectedFoodKeys] = useState<string[]>([]);
+  const [tickedFoodKeys, setTickedFoodKeys] = useState<string[]>([]);
+  const [meals, setMeals] = useState<MealItem[]>([]);
+  const [selectedMeals, setSelectedMeals] = useState<MealItem[]>([]);
+  const selectedFoodKeys = useMemo(() => allFoodKeys(tickedFoodKeys, selectedMeals), [tickedFoodKeys, selectedMeals]);
+  const selectedMealKeys = useMemo(() => selectedMeals.map((m) => m.key), [selectedMeals]);
+  /** Replaces the foods of the cabinet; meals belong to the cabinet that was replaced. */
+  const setSelectedFoodKeys = useCallback((keys: string[]) => {
+    setTickedFoodKeys(keys);
+    setSelectedMeals([]);
+  }, []);
   const [dosesByKey, setDosesByKey] = useState<DoseMap>({});
   const [lastSwapDiff, setLastSwapDiff] = useState<SwapDiff | null>(null);
   const lastCheckedSigRef = useRef<string>('');
@@ -53,10 +64,15 @@ export function useCabinetState() {
   const brandByKey = useMemo(() => new Map(allBrands.map((b) => [b.key, b])), [allBrands]);
 
   const checkResult = useMemo<CheckCabinetResult>(() => {
-    if (rawCheckResult.clashes.length === 0) return rawCheckResult;
-    const clashes = applyDoseOverridesToClashes(rawCheckResult.clashes, brandByKey, dosesByKey);
-    return { ...rawCheckResult, clashes };
-  }, [rawCheckResult, brandByKey, dosesByKey]);
+    const dosed =
+      rawCheckResult.clashes.length > 0
+        ? applyDoseOverridesToClashes(rawCheckResult.clashes, brandByKey, dosesByKey)
+        : rawCheckResult.clashes;
+    const clashes = nameMealsInClashes(dosed, selectedMeals, foods);
+    const nutrients = applyDoseOverridesToNutrients(rawCheckResult.nutrients, dosesByKey);
+    if (clashes === rawCheckResult.clashes && nutrients === rawCheckResult.nutrients) return rawCheckResult;
+    return { ...rawCheckResult, clashes, nutrients };
+  }, [rawCheckResult, brandByKey, dosesByKey, selectedMeals, foods]);
 
   const timetable = useMemo(
     () => applyDoseOverridesToTimetable(rawTimetable, dosesByKey),
@@ -86,6 +102,7 @@ export function useCabinetState() {
   const applyBoot = useCallback((e: BootEvent) => {
     const { boot, hash } = e;
     setFoods(boot.foods);
+    setMeals(boot.meals);
     setPeople(boot.people);
     if (hash) {
       setAllBrands(hash.brandsList);
@@ -179,7 +196,15 @@ export function useCabinetState() {
 
   const toggleFood = useCallback((key: string) => {
     setLastSwapDiff(null);
-    setSelectedFoodKeys((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
+    const on = selectedFoodKeys.includes(key);
+    setTickedFoodKeys((prev) => (on ? prev.filter((k) => k !== key) : [...prev, key]));
+    // A food that came with a meal can only go away with that meal.
+    if (on) setSelectedMeals((prev) => prev.filter((m) => !m.foodKeys.includes(key)));
+  }, [selectedFoodKeys]);
+
+  const toggleMeal = useCallback((meal: MealItem) => {
+    setLastSwapDiff(null);
+    setSelectedMeals((prev) => (prev.some((m) => m.key === meal.key) ? prev.filter((m) => m.key !== meal.key) : [...prev, meal]));
   }, []);
 
   const clearCabinet = useCallback(() => {
@@ -207,7 +232,7 @@ export function useCabinetState() {
   }, [lastSwapDiff]);
 
   return {
-    allBrands, setAllBrands, foods, setFoods, people, setPeople, country, setCountry,
+    allBrands, setAllBrands, foods, setFoods, meals, setMeals, selectedMeals, selectedMealKeys, toggleMeal, people, setPeople, country, setCountry,
     checkResult, recordCheck, setFailedFor,
     status: checkStatus(
       selectedBrandKeys.length,

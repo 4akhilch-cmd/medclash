@@ -1,5 +1,5 @@
-// One reconciled finding: state chip, the items, the AI's reason and, when proved, links to the graph cards.
-import { Bot, GitBranch, ShieldCheck, type LucideIcon } from 'lucide-react';
+// One reconciled AI finding: clearly marks what the graph proved, what it could not verify, and what the AI missed.
+import { CheckCircle, Graph, WarningCircle } from '@phosphor-icons/react';
 import { localizeClash, type Lang } from '../i18n';
 import type { SecondOpinionStrings } from '../i18n/secondOpinion';
 import type { Finding, FindingState } from '../secondOpinionReconcile';
@@ -9,14 +9,27 @@ interface SecondOpinionFindingProps {
   finding: Finding;
   s: SecondOpinionStrings;
   lang: Lang;
-  /** Language the model wrote its reasons in; it differs from the UI for recorded answers. */
   reasonLang: Lang;
   onShowClash: (clash: ClashItem) => void;
 }
 
-const ICONS: Record<FindingState, LucideIcon> = { confirmed: ShieldCheck, ai_only: Bot, graph_only: GitBranch };
+function StateIcon({ state }: { state: FindingState }) {
+  if (state === 'confirmed') return <CheckCircle size={17} weight="duotone" aria-hidden="true" />;
+  if (state === 'ai_only') return <WarningCircle size={17} weight="duotone" aria-hidden="true" />;
+  return <Graph size={17} weight="duotone" aria-hidden="true" />;
+}
 
-function GraphProof({ clash, s, lang, onShow }: { clash: ClashItem; s: SecondOpinionStrings; lang: Lang; onShow: () => void }) {
+function GraphProof({
+  clash,
+  s,
+  lang,
+  onShow,
+}: {
+  clash: ClashItem;
+  s: SecondOpinionStrings;
+  lang: Lang;
+  onShow: () => void;
+}) {
   const { title } = localizeClash(clash, lang);
   return (
     <p className="so-line">
@@ -28,15 +41,20 @@ function GraphProof({ clash, s, lang, onShow }: { clash: ClashItem; s: SecondOpi
   );
 }
 
-export function SecondOpinionFinding({ finding, s, lang, reasonLang, onShowClash }: SecondOpinionFindingProps) {
+export function SecondOpinionFinding({
+  finding,
+  s,
+  lang,
+  reasonLang,
+  onShowClash,
+}: SecondOpinionFindingProps) {
   const { state, items, concerns, clashes, otherGraphReason } = finding;
-  const Icon = ICONS[state];
   const { chip, note } = s.states[state];
   return (
     <li className={`so-finding so-${state}`} data-testid={`so-finding-${state}`}>
       <div className="so-finding-head">
         <span className="so-chip">
-          <Icon size={14} aria-hidden="true" />
+          <StateIcon state={state} />
           {chip}
         </span>
         <strong className="so-items">{items.join(' + ')}</strong>

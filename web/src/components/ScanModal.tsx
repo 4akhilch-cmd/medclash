@@ -1,23 +1,31 @@
-// Dialog body for the read-twice strip scanner: manages the warm OCR reader, results, and clash summary.
-import { useEffect, useRef, useState } from 'react';
-import { Camera, Loader2, ShieldCheck, X } from 'lucide-react';
+// Dialog body for the strip scanner: AI photo reading or private on-device read-twice OCR.
+import { Camera, ShieldCheck, Sparkle, SpinnerGap, WarningCircle, X } from '@phosphor-icons/react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Lang } from '../i18n';
+import { PHOTO_AI_STRINGS, type PhotoAiStrings } from '../i18n/photoAi';
 import type { ScanStrings } from '../i18n/scan';
 import type { SampleStrip } from '../ocr';
 import { createBrowserStripReader } from '../ocrBrowser';
 import type { ScanStage, StripReader } from '../ocrReader';
 import { runTwoPassScan, type ScanOutcome } from '../ocrRun';
 import type { ScannedMedicine } from '../ocrVerdict';
+import { matchPhotoNames, preparePhoto, readPhoto } from '../photoAi';
 import type { BrandSummary, CountryCode } from '../types';
 import type { MedClashWorkerClient } from '../workerClient';
+import { PhotoAiResults, type PhotoAiResult } from './PhotoAiResults';
 import { ScanAddedBanner, type AddedSummary } from './ScanAddedBanner';
 import { ScanCaptureBar } from './ScanCaptureBar';
 import { ScanResultsView } from './ScanResultsView';
 import { ScanSampleGrid } from './ScanSampleGrid';
+import '../styles/scan.css';
+
+type ScanMode = 'ai' | 'device';
 
 interface ScanModalProps {
   db: MedClashWorkerClient;
   selectedKeys: string[];
   country: CountryCode;
+  lang: Lang;
   copy: ScanStrings;
   onAddBrands: (brands: BrandSummary[]) => void;
   onClose: () => void;
@@ -27,7 +35,6 @@ function initialPicks(medicines: ScannedMedicine[], selectedKeys: string[]): Rec
   const map: Record<string, BrandSummary | null> = {};
   for (const med of medicines) {
     const top = med.options[0];
-    // Only Verified medicines start selected; Please confirm items require an explicit tap.
     map[med.id] = med.state === 'verified' && top && !selectedKeys.includes(top.key) ? top : null;
   }
   return map;
@@ -49,54 +56,216 @@ function uniqueNewBrands(
   return [...new Map(list.map((b) => [b.key, b])).values()];
 }
 
-export function ScanModal({ db, selectedKeys, country, copy, onAddBrands, onClose }: ScanModalProps) {
+function useOnlineState(onGoOffline?: () => void): boolean {
+  const [online, setOnline] = useState(() =>
+    typeof navigator === 'undefined' ? true : navigator.onLine !== false
+  );
+  useEffect(() => {
+    const onOnline = () => setOnline(true);
+    const onOffline = () => {
+      setOnline(false);
+      onGoOffline?.();
+    };
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, [onGoOffline]);
+  return online;
+}
+
+function ScanModePicker({
+  mode,
+  online,
+  aiCopy,
+  onChange,
+}: {
+  mode: ScanMode;
+  online: boolean;
+  aiCopy: PhotoAiStrings;
+  onChange: (next: ScanMode) => void;
+}) {
+  return (
+    <div className="photo-mode-group" role="radiogroup" aria-label={aiCopy.modeLabel}>
+      <label className={`photo-mode-option${mode === 'ai' ? ' is-selected' : ''}${!online ? ' is-disabled' : ''}`}>
+        <input
+          type="radio"
+          name="scan-reader-mode"
+          value="ai"
+          data-testid="scan-mode-ai"
+          checked={mode === 'ai'}
+          disabled={!online}
+          onChange={() => onChange('ai')}
+        />
+        <Sparkle size={20} weight="duotone" className="photo-mode-icon" aria-hidden="true" />
+        <span className="photo-mode-text">
+          <strong>{aiCopy.modeAi}</strong>
+          <span>{aiCopy.modeAiHint}</span>
+        </span>
+      </label>
+
+      <label className={`photo-mode-option${mode === 'device' ? ' is-selected' : ''}`}>
+        <input
+          type="radio"
+          name="scan-reader-mode"
+          value="device"
+          data-testid="scan-mode-device"
+          checked={mode === 'device'}
+          onChange={() => onChange('device')}
+        />
+        <ShieldCheck size={20} weight="duotone" className="photo-mode-icon" aria-hidden="true" />
+        <span className="photo-mode-text">
+          <strong>{aiCopy.modeDevice}</strong>
+          <span>{aiCopy.modeDeviceHint}</span>
+        </span>
+      </label>
+    </div>
+  );
+}
+
+export function ScanModal({ db, selectedKeys, country, lang, copy, onAddBrands, onClose }: ScanModalProps) {
   const [stage, setStage] = useState<ScanStage | null>(null);
   const [outcome, setOutcome] = useState<ScanOutcome | null>(null);
   const [pickedById, setPickedById] = useState<Record<string, BrandSummary | null>>({});
+  const [aiReading, setAiReading] = useState(false);
+  const [aiResult, setAiResult] = useState<(PhotoAiResult & { seq: number }) | null>(null);
+  const [aiFailedPhoto, setAiFailedPhoto] = useState<string | null>(null);
   const [added, setAdded] = useState<AddedSummary | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
   const readerRef = useRef<StripReader<string> | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const seqRef = useRef(0);
+  const modalRef = useRef<HTMLDivElement | null>(null);
+
+  const cancelPendingAi = useCallback(() => {
+    seqRef.current += 1;
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setAiReading(false);
+  }, []);
+
+  const online = useOnlineState(cancelPendingAi);
+  const [chosenMode, setChosenMode] = useState<ScanMode>(() => (online ? 'ai' : 'device'));
+  const mode: ScanMode = online ? chosenMode : 'device';
+  const aiCopy = PHOTO_AI_STRINGS[lang];
+
+  const handleClose = useCallback(() => {
+    cancelPendingAi();
+    onClose();
+  }, [cancelPendingAi, onClose]);
+
+  const handleCloseRef = useRef(handleClose);
+  useEffect(() => {
+    handleCloseRef.current = handleClose;
+  }, [handleClose]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') handleCloseRef.current();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
+      seqRef.current += 1;
+      abortRef.current?.abort();
+      abortRef.current = null;
       const active = readerRef.current;
       readerRef.current = null;
       if (active) void active.close();
     };
-  }, [onClose]);
+  }, []);
 
-  const runScan = async (sourceUrl: string) => {
+  const handleModeChange = (next: ScanMode) => {
+    if (next === 'ai' && !online) return;
+    cancelPendingAi();
+    setChosenMode(next);
+    setOutcome(null);
+    setAiResult(null);
+    setPickedById({});
+    setErrorMsg(null);
+    setAiFailedPhoto(null);
+  };
+
+  const runDeviceScan = async (sourceUrl: string) => {
+    cancelPendingAi();
+    const seq = seqRef.current;
     setErrorMsg(null);
     setAdded(null);
     setOutcome(null);
+    setAiResult(null);
+    setAiFailedPhoto(null);
     setPickedById({});
     setStage('engine');
     try {
       if (!readerRef.current) readerRef.current = await createBrowserStripReader();
       const result = await runTwoPassScan({ db, reader: readerRef.current, sourceUrl, onStage: setStage });
+      if (seq !== seqRef.current) return;
       setOutcome(result);
       setPickedById(initialPicks(result.medicines, selectedKeys));
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : String(err));
+      if (seq === seqRef.current) setErrorMsg(err instanceof Error ? err.message : String(err));
     } finally {
-      setStage(null);
+      if (seq === seqRef.current) setStage(null);
     }
   };
 
-  const handleConfirmAdd = async () => {
-    const toAdd = uniqueNewBrands(pickedById, selectedKeys);
-    if (toAdd.length === 0) return;
-    onAddBrands(toAdd);
-    const names = toAdd.map((b) => b.name).join(', ');
+  const runAiScan = async (sourceUrl: string) => {
+    cancelPendingAi();
+    const seq = seqRef.current;
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setErrorMsg(null);
+    setAdded(null);
     setOutcome(null);
+    setAiResult(null);
+    setAiFailedPhoto(null);
+    setPickedById({});
+    setAiReading(true);
+    try {
+      const request = await preparePhoto(sourceUrl, country);
+      if (controller.signal.aborted || seq !== seqRef.current) return;
+      const res = await readPhoto(request, { signal: controller.signal });
+      if (controller.signal.aborted || seq !== seqRef.current) return;
+      if (!res.ok) {
+        setAiFailedPhoto(sourceUrl);
+        return;
+      }
+      const allBrands = await db.getAllBrands();
+      if (controller.signal.aborted || seq !== seqRef.current) return;
+      const searchFn = async (q: string, limit = 6) => (await db.searchBrands(q, limit)).results;
+      const lines = await matchPhotoNames(res.reading.medicines, searchFn, allBrands);
+      if (controller.signal.aborted || seq !== seqRef.current) return;
+      setAiResult({ seq, photoUrl: sourceUrl, reading: res.reading, lines });
+    } catch {
+      if (!controller.signal.aborted && seq === seqRef.current) setAiFailedPhoto(sourceUrl);
+    } finally {
+      if (seq === seqRef.current) {
+        abortRef.current = null;
+        setAiReading(false);
+      }
+    }
+  };
+
+  const handlePhoto = (sourceUrl: string) => {
+    if (mode === 'ai') void runAiScan(sourceUrl);
+    else void runDeviceScan(sourceUrl);
+  };
+
+  const addPickedBrands = async (toAdd: BrandSummary[]) => {
+    const fresh = toAdd.filter((b) => !selectedKeys.includes(b.key));
+    const unique = [...new Map(fresh.map((b) => [b.key, b])).values()];
+    if (unique.length === 0) return;
+    onAddBrands(unique);
+    const names = unique.map((b) => b.name).join(', ');
+    setOutcome(null);
+    setAiResult(null);
+    setAiFailedPhoto(null);
     setPickedById({});
     setAdded({ names, checking: true, totalClashes: 0, majorClashes: 0 });
-    const nextKeys = [...new Set([...selectedKeys, ...toAdd.map((b) => b.key)])];
+    const nextKeys = [...new Set([...selectedKeys, ...unique.map((b) => b.key)])];
     try {
       const res = await db.checkCabinet(nextKeys, []);
       const major = res.clashes.filter((c) => c.severity === 'major').length;
@@ -107,37 +276,40 @@ export function ScanModal({ db, selectedKeys, country, copy, onAddBrands, onClos
   };
 
   const handleTypeInstead = () => {
-    onClose();
+    handleClose();
     requestAnimationFrame(() => document.getElementById('brand-search-input')?.focus());
   };
 
   const progress = stage ? stageProgress(stage, copy) : null;
-  const hasOutcome = Boolean(outcome && stage === null);
-  const modalRef = useRef<HTMLDivElement | null>(null);
+  const busy = stage !== null || aiReading;
+  const hasDeviceOutcome = Boolean(outcome && stage === null);
+  const hasAnyOutcome = hasDeviceOutcome || Boolean(aiResult && !aiReading);
 
   useEffect(() => {
-    if (hasOutcome) modalRef.current?.scrollTo({ top: 0 });
-  }, [hasOutcome, outcome]);
+    if (hasAnyOutcome) modalRef.current?.scrollTo({ top: 0 });
+  }, [hasAnyOutcome, outcome, aiResult]);
 
   return (
     <div
-      className="modal-backdrop"
+      className="modal-backdrop mc-modal-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="strip-scanner-title"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) handleClose();
       }}
     >
-      <div ref={modalRef} className={`scanner-modal${hasOutcome ? ' has-outcome' : ''}`}>
+      <div ref={modalRef} className={`scanner-modal mc-modal${hasAnyOutcome ? ' has-outcome' : ''}`}>
         <div className="scanner-modal-header">
           <div>
-            <div className="scan-privacy-pill" data-testid="scan-privacy-pill">
-              <ShieldCheck size={13} aria-hidden="true" />
-              <span>{copy.privacyBadge}</span>
-            </div>
-            <h2 id="strip-scanner-title" className="scanner-title">
-              <Camera size={18} aria-hidden="true" />
+            {mode === 'device' && (
+              <div className="scan-privacy-pill" data-testid="scan-privacy-pill">
+                <ShieldCheck size={15} weight="duotone" aria-hidden="true" />
+                <span>{copy.privacyBadge}</span>
+              </div>
+            )}
+            <h2 id="strip-scanner-title" className="scanner-title mc-modal-title">
+              <Camera size={22} weight="duotone" aria-hidden="true" />
               {copy.modalTitle}
             </h2>
             <p className="scanner-subtitle">{copy.modalSubtitle}</p>
@@ -145,28 +317,60 @@ export function ScanModal({ db, selectedKeys, country, copy, onAddBrands, onClos
           <button
             type="button"
             className="modal-close-btn"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label={copy.closeLabel}
           >
-            <X size={18} aria-hidden="true" />
+            <X size={20} weight="duotone" aria-hidden="true" />
           </button>
         </div>
+
+        <ScanModePicker mode={mode} online={online} aiCopy={aiCopy} onChange={handleModeChange} />
 
         {added && (
           <ScanAddedBanner
             summary={added}
             copy={copy}
             onScanAnother={() => setAdded(null)}
-            onDone={onClose}
+            onDone={handleClose}
           />
         )}
 
         {errorMsg && <div className="scanner-error">{errorMsg}</div>}
 
+        {aiFailedPhoto && (
+          <div className="photo-ai-failed" role="alert" data-testid="photo-ai-failed">
+            <p>
+              <WarningCircle size={18} weight="duotone" aria-hidden="true" />
+              <span>{aiCopy.failed}</span>
+            </p>
+            <button
+              type="button"
+              className="scanner-secondary-btn"
+              data-testid="photo-ai-fallback-device"
+              onClick={() => {
+                setChosenMode('device');
+                void runDeviceScan(aiFailedPhoto);
+              }}
+            >
+              <ShieldCheck size={17} weight="duotone" aria-hidden="true" />
+              <span>{aiCopy.tryDevice}</span>
+            </button>
+          </div>
+        )}
+
+        {aiReading && (
+          <div className="scanner-progress-box" role="status" data-testid="photo-ai-reading">
+            <div className="scanner-progress-row">
+              <SpinnerGap size={18} weight="duotone" className="spin-icon" aria-hidden="true" />
+              <span>{aiCopy.reading}</span>
+            </div>
+          </div>
+        )}
+
         {progress && (
           <div className="scanner-progress-box" role="status">
             <div className="scanner-progress-row">
-              <Loader2 size={15} className="spin-icon" aria-hidden="true" />
+              <SpinnerGap size={18} weight="duotone" className="spin-icon" aria-hidden="true" />
               <span>{progress.label}</span>
             </div>
             <div className="progress-track">
@@ -175,7 +379,18 @@ export function ScanModal({ db, selectedKeys, country, copy, onAddBrands, onClos
           </div>
         )}
 
-        {hasOutcome && outcome && (
+        {aiResult && !aiReading && (
+          <PhotoAiResults
+            key={aiResult.seq}
+            result={aiResult}
+            selectedKeys={selectedKeys}
+            db={db}
+            lang={lang}
+            onAdd={(brands) => void addPickedBrands(brands)}
+          />
+        )}
+
+        {hasDeviceOutcome && outcome && (
           <ScanResultsView
             outcome={outcome}
             pickedById={pickedById}
@@ -183,23 +398,29 @@ export function ScanModal({ db, selectedKeys, country, copy, onAddBrands, onClos
             db={db}
             copy={copy}
             onPick={(id, brand) => setPickedById((prev) => ({ ...prev, [id]: brand }))}
-            onConfirmAdd={() => void handleConfirmAdd()}
+            onConfirmAdd={() => void addPickedBrands(uniqueNewBrands(pickedById, selectedKeys))}
             onTypeInstead={handleTypeInstead}
           />
         )}
 
+        {mode === 'ai' && (
+          <p className="photo-ai-consent" data-testid="photo-ai-consent">
+            {aiCopy.consent}
+          </p>
+        )}
+
         <ScanCaptureBar
-          busy={stage !== null}
+          busy={busy}
           copy={copy}
-          onImageReady={(url) => void runScan(url)}
+          onImageReady={handlePhoto}
           onError={setErrorMsg}
         />
 
         <ScanSampleGrid
           country={country}
-          busy={stage !== null}
+          busy={busy}
           copy={copy}
-          onSelect={(sample: SampleStrip) => void runScan(sample.imageUrl)}
+          onSelect={(sample: SampleStrip) => handlePhoto(sample.imageUrl)}
         />
       </div>
     </div>

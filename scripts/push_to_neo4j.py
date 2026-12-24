@@ -41,7 +41,7 @@ NODE_EXPORTS: list[tuple[str, str, str]] = [
         "Ingredient",
         "key",
         "MATCH (n:Ingredient) RETURN n.key AS key, n.name AS name, "
-        "n.max_daily_mg AS max_daily_mg, n.source AS source, coalesce(n.excluded_from_swaps, false) AS excluded_from_swaps, n.exclusion_reason AS exclusion_reason ORDER BY n.key",
+        "n.max_daily_mg AS max_daily_mg, n.supplement AS supplement, n.display_unit AS display_unit, n.limit_note AS limit_note, n.source AS source, coalesce(n.excluded_from_swaps, false) AS excluded_from_swaps, n.exclusion_reason AS exclusion_reason ORDER BY n.key",
     ),
     (
         "Enzyme",
@@ -52,6 +52,12 @@ NODE_EXPORTS: list[tuple[str, str, str]] = [
         "Food",
         "key",
         "MATCH (n:Food) RETURN n.key AS key, n.name AS name ORDER BY n.key",
+    ),
+    (
+        "Meal",
+        "key",
+        "MATCH (n:Meal) RETURN n.key AS key, n.name AS name, n.name_hi AS name_hi, n.name_te AS name_te, "
+        "n.search_words AS search_words ORDER BY n.key",
     ),
     (
         "DrugClass",
@@ -176,6 +182,13 @@ REL_EXPORTS: list[tuple[str, str, str]] = [
         "SET r.hours = row.hours, r.reason = row.reason, r.source = row.source, r.evidence_level = row.evidence_level",
     ),
     (
+        "HAS",
+        "MATCH (m:Meal)-[r:HAS]->(f:Food) RETURN m.key AS src, f.key AS dst ORDER BY m.key, f.key",
+        "UNWIND $rows AS row "
+        "MATCH (m:Meal {key: row.src}), (f:Food {key: row.dst}) "
+        "MERGE (m)-[r:HAS]->(f)",
+    ),
+    (
         "TAKES",
         "MATCH (p:Person)-[r:TAKES]->(b:Brand) "
         "RETURN p.name AS src, b.key AS dst, r.dose AS dose, r.doses_per_day AS doses_per_day, r.since AS since "
@@ -192,6 +205,7 @@ NEO4J_CONSTRAINTS: list[str] = [
     "CREATE CONSTRAINT ingredient_key_unique IF NOT EXISTS FOR (i:Ingredient) REQUIRE i.key IS UNIQUE",
     "CREATE CONSTRAINT enzyme_name_unique IF NOT EXISTS FOR (e:Enzyme) REQUIRE e.name IS UNIQUE",
     "CREATE CONSTRAINT food_key_unique IF NOT EXISTS FOR (f:Food) REQUIRE f.key IS UNIQUE",
+    "CREATE CONSTRAINT meal_key_unique IF NOT EXISTS FOR (m:Meal) REQUIRE m.key IS UNIQUE",
     "CREATE CONSTRAINT drugclass_name_unique IF NOT EXISTS FOR (c:DrugClass) REQUIRE c.name IS UNIQUE",
     "CREATE CONSTRAINT condition_name_unique IF NOT EXISTS FOR (c:Condition) REQUIRE c.name IS UNIQUE",
     "CREATE CONSTRAINT person_name_unique IF NOT EXISTS FOR (p:Person) REQUIRE p.name IS UNIQUE",

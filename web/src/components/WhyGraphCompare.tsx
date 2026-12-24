@@ -1,7 +1,8 @@
-import { CheckCircle2, GitBranch, Sparkles, Table2, XCircle } from 'lucide-react';
+import { CheckCircle, GitBranch, Sparkle, Table, XCircle } from '@phosphor-icons/react';
 import { formatPathText } from '../doctorSheet';
 import { localizeClash, STRINGS, type Lang } from '../i18n';
 import type { ClashItem, SaferSwapItem } from '../types';
+import '../look/why.css';
 
 interface WhyGraphCompareProps {
   clashes: ClashItem[];
@@ -12,15 +13,15 @@ interface WhyGraphCompareProps {
 
 const FLAT_TABLE_MISS_REASONS: Record<string, string> = {
   duplicate_ingredient:
-    'Brand-alias blind: flat pairwise drug tables do not unpack Indian brand names into shared active ingredients or sum daily mg.',
+    'Brand-alias blind: flat pairwise drug tables do not unpack brand names into shared active ingredients or sum daily mg.',
   same_class:
-    'Requires a 4-hop Brand → Ingredient → DrugClass ← Ingredient ← Brand traversal across two different generics.',
+    'Requires a 4-hop Brand to Ingredient to DrugClass traversal across two different generics.',
   enzyme_clash:
     'Requires a 3–4 hop CYP enzyme substrate vs inhibitor/inducer path across drugs and foods.',
   blocked_escape:
-    'Multi-drug clearance trap: requires checking all() CYP enzymes across the entire cabinet simultaneously.',
+    'Multi-drug clearance trap: requires checking all CYP enzymes across the entire cabinet simultaneously.',
   food_interaction:
-    'Flat drug-drug tables omit Indian diet items (palak, curd/dairy, chai/coffee, grapefruit).',
+    'Flat drug-drug tables omit diet items (leafy greens, dairy, caffeine, grapefruit).',
   spacing:
     'Flat clash tables do not model SPACE_APART hour gaps between doses and meals.',
 };
@@ -46,31 +47,30 @@ export function WhyGraphCompare({ clashes, swaps, elapsedMs, lang }: WhyGraphCom
       <div className="why-graph-banner">
         <div>
           <h2 className="why-graph-title">
-            <GitBranch size={17} aria-hidden="true" />
-            Why a Graph? Live Comparison on This Cabinet
+            <GitBranch size={24} weight="duotone" aria-hidden="true" />
+            Why a graph? Live comparison on this cabinet
           </h2>
           <p className="why-graph-sub">
             Same medicines evaluated live: a flat 1-hop pairwise drug table catches{' '}
             <strong>{flatCaughtCount}</strong> of <strong>{totalGraphFindings}</strong> graph findings
-            and misses <strong>{flatMissedCount}</strong> multi-hop paths &amp; verified swaps.
+            and misses <strong>{flatMissedCount}</strong> multi-hop paths and verified swaps.
           </p>
         </div>
         <div className="why-graph-score-pills">
           <span className="wg-pill wg-pill-flat">
-            Flat table: {flatCaughtCount} / {clashes.length} clashes · 0 swaps
+            Flat table: {flatCaughtCount} of {clashes.length} clashes · 0 swaps
           </span>
           <span className="wg-pill wg-pill-relate">
-            Relate graph: {clashes.length} / {clashes.length} clashes · {swaps.length} swaps ({elapsedMs} ms)
+            Relate graph: {clashes.length} of {clashes.length} clashes · {swaps.length} swaps ({elapsedMs} ms)
           </span>
         </div>
       </div>
 
       <div className="why-graph-grid">
-        {/* Left: Flat Pairwise Drug-Drug Table */}
         <div className="why-graph-col why-graph-col-flat">
           <div className="why-graph-col-head">
-            <Table2 size={15} aria-hidden="true" />
-            <h3>Flat Pairwise Drug-Drug Table (1-hop only)</h3>
+            <Table size={20} weight="duotone" aria-hidden="true" />
+            <h3>Flat pairwise drug table (1-hop only)</h3>
           </div>
 
           {clashes.length === 0 && swaps.length === 0 ? (
@@ -82,7 +82,7 @@ export function WhyGraphCompare({ clashes, swaps, elapsedMs, lang }: WhyGraphCom
                 return (
                   <li key={c.id} className="wg-item wg-item-caught">
                     <div className="wg-item-head">
-                      <CheckCircle2 size={14} aria-hidden="true" />
+                      <CheckCircle size={18} weight="duotone" aria-hidden="true" />
                       <span className="wg-tag wg-tag-ok">Caught (1-hop pair)</span>
                       <strong>{loc.title}</strong>
                     </div>
@@ -95,8 +95,8 @@ export function WhyGraphCompare({ clashes, swaps, elapsedMs, lang }: WhyGraphCom
                 return (
                   <li key={c.id} className="wg-item wg-item-missed">
                     <div className="wg-item-head">
-                      <XCircle size={14} aria-hidden="true" />
-                      <span className="wg-tag wg-tag-miss">MISSED by flat table</span>
+                      <XCircle size={18} weight="duotone" aria-hidden="true" />
+                      <span className="wg-tag wg-tag-miss">Missed by flat table</span>
                       <strong>{loc.title}</strong>
                     </div>
                     <p className="wg-miss-reason">
@@ -110,8 +110,8 @@ export function WhyGraphCompare({ clashes, swaps, elapsedMs, lang }: WhyGraphCom
               {swaps.length > 0 && (
                 <li className="wg-item wg-item-missed">
                   <div className="wg-item-head">
-                    <XCircle size={14} aria-hidden="true" />
-                    <span className="wg-tag wg-tag-miss">MISSED by flat table</span>
+                    <XCircle size={18} weight="duotone" aria-hidden="true" />
+                    <span className="wg-tag wg-tag-miss">Missed by flat table</span>
                     <strong>
                       {swaps.length} graph-checked swap idea{swaps.length === 1 ? '' : 's'}
                     </strong>
@@ -126,10 +126,9 @@ export function WhyGraphCompare({ clashes, swaps, elapsedMs, lang }: WhyGraphCom
           )}
         </div>
 
-        {/* Right: Relate Multi-Hop Graph */}
         <div className="why-graph-col why-graph-col-relate">
           <div className="why-graph-col-head">
-            <GitBranch size={15} aria-hidden="true" />
+            <GitBranch size={20} weight="duotone" aria-hidden="true" />
             <h3>Multi-hop medicine graph (2–4 hops)</h3>
           </div>
 
@@ -143,7 +142,7 @@ export function WhyGraphCompare({ clashes, swaps, elapsedMs, lang }: WhyGraphCom
                 return (
                   <li key={c.id} className="wg-item wg-item-proved">
                     <div className="wg-item-head">
-                      <CheckCircle2 size={14} aria-hidden="true" />
+                      <CheckCircle size={18} weight="duotone" aria-hidden="true" />
                       <span className="wg-tag wg-tag-relate">
                         {hops}-hop · {t.clashTypes[c.type]}
                       </span>
@@ -159,10 +158,10 @@ export function WhyGraphCompare({ clashes, swaps, elapsedMs, lang }: WhyGraphCom
               {swaps.map((s) => (
                 <li key={`${s.forBrandKey}-${s.swapBrandKey}`} className="wg-item wg-item-swap">
                   <div className="wg-item-head">
-                    <Sparkles size={14} aria-hidden="true" />
+                    <Sparkle size={18} weight="duotone" aria-hidden="true" />
                     <span className="wg-tag wg-tag-swap">Graph-checked swap</span>
                     <strong>
-                      {s.forBrand} → {s.swapBrand} ({s.ingredient})
+                      {s.forBrand} to {s.swapBrand} ({s.ingredient})
                     </strong>
                   </div>
                 </li>

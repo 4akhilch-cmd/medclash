@@ -1,6 +1,6 @@
 # Read-Twice Medicine Strip Scanner (`docs/OCR.md`)
 
-MedClash reads medicine strips and boxes **on your device** using self-hosted Tesseract.js (`web/public/tessdata/eng.traineddata.gz`) and the local Relate WASM knowledge graph. No photo leaves the user's device, and scanning makes zero third-party network requests.
+Checking runs on your device. Photos stay on your device with the **private reader**, which uses self-hosted Tesseract.js (`web/public/tessdata/eng.traineddata.gz`) and the local Relate WASM knowledge graph with zero third-party network requests. If you choose **AI reading** in the scanner window, that photo goes to Google Gemini to copy the medicine names, MedClash does not store it, and matching and clash checking still run on your device.
 
 ## How the read-twice rule works
 

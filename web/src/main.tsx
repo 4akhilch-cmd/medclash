@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { detectDefaultCountry } from './country';
 import { bootWorkerClient } from './workerClient';
+import './look/tokens.css';
 import './styles.css';
 
 // Start loading Relate WASM and the active country pack immediately instead of waiting for React mount.

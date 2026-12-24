@@ -19,27 +19,36 @@ export function isSameOrigin(request: Request): boolean {
   }
 }
 
-async function readBounded(request: Request): Promise<string | null> {
-  if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES || !request.body) return null;
+async function readBounded(request: Request, maxBytes: number): Promise<string | null> {
+  if (Number(request.headers.get('content-length') ?? 0) > maxBytes || !request.body) return null;
   const decoder = new TextDecoder();
   let bytes = 0;
   let text = '';
   for await (const chunk of request.body as unknown as AsyncIterable<Uint8Array>) {
     bytes += chunk.byteLength;
-    if (bytes > MAX_BODY_BYTES) return null;
+    if (bytes > maxBytes) return null;
     text += decoder.decode(chunk, { stream: true });
   }
   return text + decoder.decode();
 }
 
-export async function readRequest(request: Request): Promise<OpinionRequest | null> {
+/** Reads a JSON body of limited size and checks it with `parse`; anything unexpected gives null. */
+export async function readJson<T>(
+  request: Request,
+  maxBytes: number,
+  parse: (json: unknown) => T | null
+): Promise<T | null> {
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) return null;
   try {
-    const text = await readBounded(request);
-    return text === null ? null : parseRequest(JSON.parse(text));
+    const text = await readBounded(request, maxBytes);
+    return text === null ? null : parse(JSON.parse(text));
   } catch {
     return null;
   }
+}
+
+export function readRequest(request: Request): Promise<OpinionRequest | null> {
+  return readJson(request, MAX_BODY_BYTES, parseRequest);
 }
 
 export function clientIp(request: Request): string {

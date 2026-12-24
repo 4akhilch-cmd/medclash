@@ -53,6 +53,8 @@ export interface ClashItem {
   spacingHours?: number;
   /** Optional plain-English dose-spacing advice */
   spacingAdvice?: string;
+  /** The chosen meals that bring in the food of this clash (Meal -[:HAS]-> Food). */
+  meals?: MealItem[];
 }
 
 export type TimetableSlotKey =
@@ -186,6 +188,14 @@ export interface IngredientBrandGroup {
 export interface FoodItem {
   key: string;
   name: string;
+}
+
+/** A dish or drink people name ("palak paneer") and the foods that define it. */
+export interface MealItem {
+  key: string;
+  names: { en: string; hi: string; te: string };
+  searchWords: string;
+  foodKeys: string[];
 }
 
 export interface PersonItem {

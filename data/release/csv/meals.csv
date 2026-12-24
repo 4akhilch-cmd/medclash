@@ -1,0 +1,252 @@
+key,name,name_hi,name_te,country,search_words,food_keys
+palakpaneer,Palak paneer,पालक पनीर,పాలక్ పనీర్,in,spinach cottage cheese,leafygreens;dairy;highpotassium
+dalpalak,Dal palak,दाल पालक,పాలకూర పప్పు,in,spinach lentils palakura pappu,leafygreens
+sarsonkasaag,Sarson ka saag,सरसों का साग,సర్సోం కా సాగ్,in,mustard greens,leafygreens
+methiparatha,Methi paratha,मेथी पराठा,మెంతి పరాఠా,in,fenugreek thepla,leafygreens
+lassi,Lassi,लस्सी,లస్సీ,in,yogurt drink sweet,dairy
+chaas,Chaas (buttermilk),छाछ,మజ్జిగ,in,majjiga mattha butter milk,dairy
+curdrice,Curd rice,दही चावल,పెరుగన్నం,in,perugu annam dahi thayir sadam,dairy
+raita,Raita,रायता,రైతా,in,curd dahi,dairy
+paneerbuttermasala,Paneer butter masala,पनीर बटर मसाला,పనీర్ బటర్ మసాలా,in,makhani,dairy
+paneertikka,Paneer tikka,पनीर टिक्का,పనీర్ టిక్కా,in,,dairy
+kheer,Kheer (payasam),खीर,పాయసం,in,payasam milk pudding,dairy
+kadhi,Kadhi,कढ़ी,మజ్జిగ పులుసు,in,majjiga pulusu curd,dairy
+haldidoodh,Haldi milk,हल्दी दूध,పసుపు పాలు,in,turmeric doodh golden,dairy
+masalachai,Masala chai,मसाला चाय,మసాలా చాయ్,in,tea milk,caffeine;dairy
+filtercoffee,Filter coffee,फ़िल्टर कॉफ़ी,ఫిల్టర్ కాఫీ,in,milk kaapi,caffeine;dairy
+soyacurry,Soya chunks curry,सोया चंक्स करी,మీల్ మేకర్ కూర,in,meal maker nutrela soy,soyfoods
+idlisambar,Idli sambar,इडली सांभर,ఇడ్లీ సాంబార్,in,,
+plaindosa,Plain dosa,सादा डोसा,ప్లెయిన్ దోశ,in,,
+steamedrice,Rice,चावल,అన్నం,both,chawal annam steamed,
+roti,Roti,रोटी,రోటీ,in,chapati phulka,
+wheyshake,Whey protein shake,व्हे प्रोटीन शेक,వే ప్రోటీన్ షేక్,both,protein powder,dairy
+oatmeal,Oats (oatmeal),ओट्स,ఓట్స్,both,porridge bran,highfibre
+honey,Honey,शहद,తేనె,both,shahad tene,
+cocoa,Hot cocoa with milk,दूध वाला कोको,పాలతో కోకో,both,chocolate drink,caffeine;dairy
+wine,Wine,वाइन,వైన్,both,red white,alcohol
+beer,Beer,बीयर,బీర్,both,,alcohol
+whisky,Whisky,व्हिस्की,విస్కీ,both,whiskey rum vodka,alcohol
+energydrink,Energy drink,एनर्जी ड्रिंक,ఎనర్జీ డ్రింక్,both,,caffeine
+spinachsalad,Spinach salad,पालक सलाद,పాలకూర సలాడ్,us,,leafygreens;highpotassium
+kalesmoothie,Kale smoothie,केल स्मूदी,కేల్ స్మూతీ,us,green,leafygreens
+macandcheese,Mac and cheese,मैक एंड चीज़,మ్యాక్ అండ్ చీజ్,us,macaroni,dairy
+cheesepizza,Cheese pizza,चीज़ पिज़्ज़ा,చీజ్ పిజ్జా,both,,dairy
+yogurtparfait,Yogurt parfait,योगर्ट पारफ़े,యోగర్ట్ పర్ఫే,us,greek,dairy
+cerealmilk,Cereal with milk,दूध के साथ सीरियल,పాలతో సీరియల్,both,corn flakes,dairy
+latte,Latte,लाते,లాటే,us,cappuccino coffee milk,caffeine;dairy
+blackcoffee,Black coffee,ब्लैक कॉफ़ी,బ్లాక్ కాఫీ,both,espresso americano,caffeine
+milkshake,Milkshake,मिल्कशेक,మిల్క్‌షేక్,both,,dairy
+tofustirfry,Tofu stir-fry,टोफू स्टर-फ्राई,టోఫు స్టిర్ ఫ్రై,both,soy bean curd,soyfoods
+edamame,Edamame,एडामेमे,ఎడమామే,us,soybeans,soyfoods
+grapefruit,Grapefruit,चकोतरा,గ్రేప్‌ఫ్రూట్,both,fruit,grapefruitjuice
+aloopalak,Aloo palak,आलू पालक,ఆలూ పాలక్,in,spinach potato,leafygreens
+palakpakora,Palak pakora,पालक पकोड़ा,పాలకూర పకోడి,in,spinach fritters bhajiya,leafygreens
+palakparatha,Palak paratha,पालक पराठा,పాలక్ పరాఠా,in,spinach,leafygreens
+methithepla,Methi thepla,मेथी थेपला,మెంతి థెప్లా,in,gujarati fenugreek,leafygreens
+aloomethi,Aloo methi,आलू मेथी,ఆలూ మెంతి,in,fenugreek potato,leafygreens
+methimalaimatar,Methi malai matar,मेथी मलाई मटर,మేథీ మలై మటర్,in,fenugreek cream peas,leafygreens;dairy
+gongurapachadi,Gongura pachadi,गोंगुरा चटनी,గోంగూర పచ్చడి,in,sorrel chutney pulicha keerai,leafygreens
+gonguramutton,Gongura mutton,गोंगुरा मटन,గోంగూర మటన్,in,sorrel lamb,leafygreens
+thotakurafry,Thotakura fry,चौलाई की सब्ज़ी,తోటకూర వేపుడు,in,amaranth chaulai cheera thoran,leafygreens
+saag,Saag,साग,ఆకుకూర కూర,in,greens curry aakukoora keerai,leafygreens
+moringaleavescurry,Moringa leaves curry,सहजन के पत्तों की सब्ज़ी,మునగాకు కూర,in,drumstick munagaku murungai,leafygreens
+hariyalichicken,Hariyali chicken,हरियाली चिकन,హరియాలీ చికెన్,in,green,leafygreens
+milk,Milk,दूध,పాలు,both,doodh paalu glass,dairy
+curd,Curd (yogurt),दही,పెరుగు,both,dahi perugu yoghurt,dairy
+paneer,Paneer,पनीर,పనీర్,in,cottage cheese,dairy
+paneerbhurji,Paneer bhurji,पनीर भुर्जी,పనీర్ భుర్జీ,in,scrambled,dairy
+matarpaneer,Matar paneer,मटर पनीर,మటర్ పనీర్,in,peas mutter,dairy
+shahipaneer,Shahi paneer,शाही पनीर,షాహీ పనీర్,in,,dairy
+kadaipaneer,Kadai paneer,कढ़ाई पनीर,కడాయి పనీర్,in,karahi,dairy
+chillipaneer,Chilli paneer,चिली पनीर,చిల్లీ పనీర్,in,indo chinese,dairy
+paneerparatha,Paneer paratha,पनीर पराठा,పనీర్ పరాఠా,in,,dairy
+malaikofta,Malai kofta,मलाई कोफ्ता,మలై కోఫ్తా,in,cream paneer balls,dairy
+butterchicken,Butter chicken,बटर चिकन,బటర్ చికెన్,both,murgh makhani,dairy
+dalmakhani,Dal makhani,दाल मखनी,దాల్ మఖనీ,in,black lentils cream,dairy
+dahivada,Dahi vada,दही वड़ा,పెరుగు వడ,in,bhalla perugu vada thayir,dairy
+dahipuri,Dahi puri,दही पूरी,దహీ పూరీ,in,chaat,dairy
+mangolassi,Mango lassi,मैंगो लस्सी,మామిడి లస్సీ,both,aam,dairy
+badammilk,Badam milk,बादाम दूध,బాదం పాలు,in,almond milkshake,dairy
+thandai,Thandai,ठंडाई,తండాయ్,in,holi milk,dairy
+falooda,Falooda,फालूदा,ఫలూదా,in,rose milk vermicelli,dairy
+rasgulla,Rasgulla,रसगुल्ला,రసగుల్లా,in,roshogolla,dairy
+rasmalai,Rasmalai,रसमलाई,రస్ మలై,in,,dairy
+gulabjamun,Gulab jamun,गुलाब जामुन,గులాబ్ జామూన్,in,khoya mawa,dairy
+peda,Peda,पेड़ा,పేడా,in,doodh palakova,dairy
+milkbarfi,Milk barfi,दूध की बर्फी,పాల బర్ఫీ,in,burfi khoya,dairy
+kalakand,Kalakand,कलाकंद,కలాకండ్,in,,dairy
+rabri,Rabri,रबड़ी,రబ్డీ,in,rabdi,dairy
+shrikhand,Shrikhand,श्रीखंड,శ్రీఖండ్,in,hung curd,dairy
+mishtidoi,Mishti doi,मिष्टी दोई,మిష్టి దోయి,in,sweet curd bengali,dairy
+kulfi,Kulfi,कुल्फी,కుల్ఫీ,in,,dairy
+gajarhalwa,Gajar halwa,गाजर का हलवा,క్యారెట్ హల్వా,in,carrot,dairy
+semiyapayasam,Semiya payasam,सेवई की खीर,సేమియా పాయసం,in,vermicelli kheer seviyan,dairy
+doublekameetha,Double ka meetha,डबल का मीठा,డబుల్ కా మీఠా,in,hyderabadi bread pudding shahi tukda,dairy
+qubanikameetha,Qubani ka meetha,खुबानी का मीठा,ఖుబానీ కా మీఠా,in,apricot hyderabadi,highpotassium
+icecream,Ice cream,आइसक्रीम,ఐస్ క్రీమ్,both,sundae,dairy
+breadandbutter,Bread and butter,ब्रेड और मक्खन,బ్రెడ్ మరియు వెన్న,both,toast makhan,
+teawithmilk,Tea with milk,दूध वाली चाय,పాల టీ,both,chai,caffeine;dairy
+iranichai,Irani chai,ईरानी चाय,ఇరానీ చాయ్,in,hyderabadi tea,caffeine;dairy
+gingertea,Ginger tea,अदरक वाली चाय,అల్లం టీ,in,adrak chai,caffeine;dairy
+blacktea,Black tea,काली चाय,బ్లాక్ టీ,both,lemon tea,caffeine
+greentea,Green tea,ग्रीन टी,గ్రీన్ టీ,both,matcha,caffeine
+icedtea,Iced tea,आइस्ड टी,ఐస్డ్ టీ,both,cold,caffeine
+kashmirikahwa,Kashmiri kahwa,कश्मीरी कहवा,కాశ్మీరీ కహ్వా,in,green tea saffron,caffeine
+milkcoffee,Milk coffee,दूध वाली कॉफ़ी,పాల కాఫీ,both,nescafe instant,caffeine;dairy
+coldcoffee,Cold coffee,कोल्ड कॉफ़ी,కోల్డ్ కాఫీ,both,frappe iced,caffeine;dairy
+cola,Cola,कोला,కోలా,both,coke pepsi thums up soft drink,caffeine
+decafcoffee,Decaf coffee,डिकैफ़ कॉफ़ी,డీకాఫ్ కాఫీ,both,,
+darkchocolate,Dark chocolate,डार्क चॉकलेट,డార్క్ చాక్లెట్,both,cocoa bar,caffeine
+milkchocolate,Milk chocolate,मिल्क चॉकलेट,మిల్క్ చాక్లెట్,both,dairy milk bar,dairy
+tofu,Tofu,टोफू,టోఫు,both,bean curd soya paneer,soyfoods
+soymilk,Soy milk,सोया दूध,సోయా పాలు,both,soya,soyfoods
+soyakeema,Soya keema,सोया कीमा,సోయా కీమా,in,meal maker mince,soyfoods
+tofuscramble,Tofu scramble,टोफू भुर्जी,టోఫు భుర్జీ,both,,soyfoods
+misosoup,Miso soup,मिसो सूप,మిసో సూప్,both,japanese tofu,soyfoods
+tempeh,Tempeh,टेम्पे,టెంపే,us,soy,soyfoods
+soyburger,Soy burger,सोया बर्गर,సోయా బర్గర్,us,veggie burger,soyfoods
+masalaoats,Masala oats,मसाला ओट्स,మసాలా ఓట్స్,in,saffola,highfibre
+oatswithmilk,Oats with milk,दूध वाले ओट्स,పాలతో ఓట్స్,both,oatmeal porridge,highfibre;dairy
+overnightoats,Overnight oats,ओवरनाइट ओट्स,ఓవర్‌నైట్ ఓట్స్,both,yogurt,highfibre;dairy
+daliya,Daliya,दलिया,గోధుమ రవ్వ ఉప్మా,in,broken wheat dalia,highfibre
+muesliwithmilk,Muesli with milk,दूध के साथ म्यूसली,పాలతో ముయెస్లీ,both,granola,highfibre;dairy
+branflakeswithmilk,Bran flakes with milk,दूध के साथ ब्रान फ्लेक्स,పాలతో బ్రాన్ ఫ్లేక్స్,both,cereal,highfibre;dairy
+isabgol,Isabgol (psyllium husk),इसबगोल,ఇసబ్గోల్,both,fibre husk sat metamucil,highfibre
+chiapudding,Chia pudding,चिया पुडिंग,చియా పుడ్డింగ్,both,seeds,highfibre
+banana,Banana,केला,అరటిపండు,both,kela,highpotassium
+bananashake,Banana shake,बनाना शेक,బనానా షేక్,both,kela milk smoothie,highpotassium;dairy
+coconutwater,Coconut water,नारियल पानी,కొబ్బరి నీళ్లు,both,nariyal tender,highpotassium
+orangejuice,Orange juice,संतरे का रस,ఆరెంజ్ జ్యూస్,both,santra narangi,fruitjuice;highpotassium
+mosambijuice,Mosambi juice,मौसंबी का रस,బత్తాయి రసం,in,sweet lime,fruitjuice
+applejuice,Apple juice,सेब का रस,ఆపిల్ జ్యూస్,both,,fruitjuice
+mixedfruitjuice,Mixed fruit juice,मिक्स फ्रूट जूस,మిక్స్డ్ ఫ్రూట్ జ్యూస్,both,real tropicana,fruitjuice
+raisins,Raisins,किशमिश,ఎండు ద్రాక్ష,both,kishmish,highpotassium
+prunes,Prunes,सूखा आलूबुखारा,ప్రూన్స్,both,dried plums,highpotassium
+avocadotoast,Avocado toast,एवोकाडो टोस्ट,అవకాడో టోస్ట్,both,,highpotassium
+lowsodiumsalt,Low-sodium salt,कम सोडियम वाला नमक,తక్కువ సోడియం ఉప్పు,both,tata salt lite potassium lona nosalt substitute,potassiumsalt
+grapefruitjuice,Grapefruit juice,चकोतरे का रस,గ్రేప్‌ఫ్రూట్ జ్యూస్,both,,grapefruitjuice
+rum,Rum,रम,రమ్,both,old monk,alcohol
+vodka,Vodka,वोदका,వోడ్కా,both,,alcohol
+ginandtonic,Gin and tonic,जिन और टॉनिक,జిన్ అండ్ టానిక్,both,,alcohol
+cocktail,Cocktail,कॉकटेल,కాక్‌టెయిల్,both,margarita mojito,alcohol
+toddy,Toddy,ताड़ी,కల్లు,in,kallu palm wine tadi,alcohol
+feni,Feni,फेनी,ఫెని,in,goa cashew,alcohol
+chickenbiryani,Chicken biryani,चिकन बिरयानी,చికెన్ బిర్యానీ,both,hyderabadi dum,
+muttonbiryani,Mutton biryani,मटन बिरयानी,మటన్ బిర్యానీ,in,hyderabadi dum,
+vegbiryani,Veg biryani,वेज बिरयानी,వెజ్ బిర్యానీ,in,pulao,
+eggbiryani,Egg biryani,अंडा बिरयानी,గుడ్డు బిర్యానీ,in,anda,
+haleem,Haleem,हलीम,హలీమ్,in,hyderabadi ramzan,
+jeerarice,Jeera rice,जीरा राइस,జీరా రైస్,in,cumin,
+lemonrice,Lemon rice,नींबू चावल,పులిహోర,in,pulihora nimmakaya chitranna,
+tomatorice,Tomato rice,टमाटर चावल,టమాటా రైస్,in,,
+bisibelebath,Bisi bele bath,बिसी बेले भात,బిసిబేళ బాత్,in,karnataka sambar rice,
+khichdi,Khichdi,खिचड़ी,కిచిడీ,in,dal rice khichuri,
+pongal,Pongal,पोंगल,పొంగల్,in,ven katte,
+upma,Upma,उपमा,ఉప్మా,in,rava uppittu,
+poha,Poha,पोहा,అటుకుల ఉప్మా,in,flattened rice atukulu aval,
+masaladosa,Masala dosa,मसाला डोसा,మసాలా దోశ,in,dosai potato,
+pesarattu,Pesarattu,पेसरट्टू,పెసరట్టు,in,moong dosa,
+ravadosa,Rava dosa,रवा डोसा,రవ్వ దోశ,in,,
+uttapam,Uttapam,उत्तपम,ఊతప్పం,in,onion,
+idli,Idli,इडली,ఇడ్లీ,in,idly,
+meduvada,Medu vada,मेदु वड़ा,గారెలు,in,vadai garelu,
+puribhaji,Puri bhaji,पूरी भाजी,పూరీ కూర,in,poori aloo,
+alooparatha,Aloo paratha,आलू पराठा,ఆలూ పరాఠా,in,potato,
+plainparatha,Plain paratha,सादा पराठा,సాదా పరాఠా,in,parotta,
+naan,Naan,नान,నాన్,both,garlic butter tandoori,
+bajraroti,Bajra roti,बाजरे की रोटी,సజ్జ రొట్టె,in,millet,
+jowarroti,Jowar roti,ज्वार की रोटी,జొన్న రొట్టె,in,jonna bhakri,
+ragimudde,Ragi mudde,रागी मुद्दे,రాగి సంగటి,in,finger millet sangati ball,
+daltadka,Dal tadka,दाल तड़का,పప్పు,in,lentils pappu toor,
+dalchawal,Dal chawal,दाल चावल,పప్పన్నం,in,rice lentils pappu annam,
+sambar,Sambar,सांभर,సాంబార్,in,,
+rasam,Rasam,रसम,రసం,in,charu,
+rajmachawal,Rajma chawal,राजमा चावल,రాజ్మా చావల్,in,kidney beans rice,
+cholebhature,Chole bhature,छोले भटूरे,ఛోలే భటూరే,in,chickpea chana,
+chanamasala,Chana masala,चना मसाला,చనా మసాలా,both,chickpea chole,
+aloogobi,Aloo gobi,आलू गोभी,ఆలూ గోబీ,in,cauliflower potato,
+bhindifry,Bhindi fry,भिंडी फ्राई,బెండకాయ వేపుడు,in,okra bendakaya lady finger,
+bainganbharta,Baingan bharta,बैंगन भरता,వంకాయ బర్తా,in,eggplant brinjal,
+guttivankaya,Gutti vankaya,भरवां बैंगन,గుత్తి వంకాయ,in,stuffed brinjal bagara baingan,
+mixedvegetablecurry,Mixed vegetable curry,मिक्स वेज सब्ज़ी,మిక్స్డ్ వెజ్ కూర,in,sabzi,
+karela,Karela,करेला,కాకరకాయ,in,bitter gourd kakarakaya,
+chickencurry,Chicken curry,चिकन करी,కోడి కూర,both,kodi koora murgh,
+chicken65,Chicken 65,चिकन 65,చికెన్ 65,in,fried,
+tandoorichicken,Tandoori chicken,तंदूरी चिकन,తందూరీ చికెన్,both,,
+chickentikkamasala,Chicken tikka masala,चिकन टिक्का मसाला,చికెన్ టిక్కా మసాలా,both,,dairy
+muttoncurry,Mutton curry,मटन करी,మటన్ కూర,in,rogan josh lamb,
+kebab,Kebab,कबाब,కబాబ్,both,seekh shami,
+fishcurry,Fish curry,मछली करी,చేపల పులుసు,both,chepala pulusu machli,
+prawncurry,Prawn curry,झींगा करी,రొయ్యల కూర,in,shrimp royyala,
+eggcurry,Egg curry,अंडा करी,గుడ్డు కూర,in,anda,
+omelette,Omelette,ऑमलेट,ఆమ్లెట్,both,egg omelet,
+boiledeggs,Boiled eggs,उबले अंडे,ఉడికించిన గుడ్లు,both,anda,
+pavbhaji,Pav bhaji,पाव भाजी,పావ్ భాజీ,in,mumbai,
+vadapav,Vada pav,वड़ा पाव,వడా పావ్,in,mumbai,
+samosa,Samosa,समोसा,సమోసా,both,,
+panipuri,Pani puri,पानी पूरी,పానీ పూరీ,in,golgappa puchka,
+bhelpuri,Bhel puri,भेल पूरी,భేల్ పూరీ,in,chaat,
+mirchibajji,Mirchi bajji,मिर्ची भज्जी,మిర్చి బజ్జీ,in,bhajiya,
+pakora,Pakora,पकोड़ा,పకోడీ,in,onion bhajiya,
+dhokla,Dhokla,ढोकला,ఢోక్లా,in,khaman gujarati,
+momos,Momos,मोमोज़,మోమోలు,in,dumplings,
+magginoodles,Maggi noodles,मैगी नूडल्स,మ్యాగీ నూడుల్స్,in,instant ramen,
+hakkanoodles,Hakka noodles,हक्का नूडल्स,హక్కా నూడుల్స్,in,chow mein,
+friedrice,Fried rice,फ्राइड राइस,ఫ్రైడ్ రైస్,both,veg egg,
+gobimanchurian,Gobi manchurian,गोभी मंचूरियन,గోబీ మంచూరియా,in,cauliflower,
+jalebi,Jalebi,जलेबी,జిలేబీ,in,,
+laddu,Laddu,लड्डू,లడ్డూ,in,ladoo besan boondi,
+halwa,Halwa,हलवा,హల్వా,in,suji sheera kesari,
+mysorepak,Mysore pak,मैसूर पाक,మైసూర్ పాక్,in,,
+pootharekulu,Pootharekulu,पूतरेकुलु,పూతరేకులు,in,paper sweet andhra,
+mangopickle,Mango pickle,आम का अचार,ఆవకాయ,in,avakaya achar,
+coconutchutney,Coconut chutney,नारियल चटनी,కొబ్బరి చట్నీ,in,,
+papad,Papad,पापड़,అప్పడం,in,appadam,
+nimbupani,Nimbu pani,नींबू पानी,నిమ్మరసం,in,lemonade shikanji lime,
+sugarcanejuice,Sugarcane juice,गन्ने का रस,చెరకు రసం,in,ganna,
+jaggery,Jaggery,गुड़,బెల్లం,in,gur bellam,
+mango,Mango,आम,మామిడి పండు,both,aam,
+apple,Apple,सेब,ఆపిల్,both,seb,
+papaya,Papaya,पपीता,బొప్పాయి,both,,
+guava,Guava,अमरूद,జామకాయ,both,peru,
+watermelon,Watermelon,तरबूज,పుచ్చకాయ,both,,
+pomegranate,Pomegranate,अनार,దానిమ్మ,both,anar,
+dates,Dates,खजूर,ఖర్జూరం,both,khajur,highpotassium
+almonds,Almonds,बादाम,బాదం,both,nuts badam,
+peanuts,Peanuts,मूंगफली,వేరుశెనగలు,both,palli groundnut,
+peanutbuttersandwich,Peanut butter sandwich,पीनट बटर सैंडविच,పీనట్ బటర్ శాండ్‌విచ్,both,jelly pbj,
+sproutssalad,Sprouts salad,अंकुरित सलाद,మొలకల సలాడ్,in,moong,
+vegetablesandwich,Vegetable sandwich,वेज सैंडविच,వెజ్ శాండ్‌విచ్,both,,
+cheesesandwich,Cheese sandwich,चीज़ सैंडविच,చీజ్ శాండ్‌విచ్,both,grilled cheese toast,dairy
+burger,Burger,बर्गर,బర్గర్,both,hamburger,
+cheeseburger,Cheeseburger,चीज़बर्गर,చీజ్‌బర్గర్,both,hamburger,dairy
+frenchfries,French fries,फ्रेंच फ्राइज़,ఫ్రెంచ్ ఫ్రైస్,both,chips,highpotassium
+pastawithtomatosauce,Pasta with tomato sauce,टमाटर सॉस पास्ता,టమాటా సాస్ పాస్తా,both,spaghetti marinara,
+whitesaucepasta,White sauce pasta,व्हाइट सॉस पास्ता,వైట్ సాస్ పాస్తా,both,alfredo,dairy
+lasagna,Lasagna,लज़ान्या,లసాన్యా,us,,dairy
+chickensoup,Chicken soup,चिकन सूप,చికెన్ సూప్,both,noodle,
+tomatosoup,Tomato soup,टमाटर सूप,టమాటా సూప్,both,,
+collardgreens,Collard greens,कोलार्ड ग्रीन्स,కొల్లార్డ్ గ్రీన్స్,us,southern,leafygreens
+caesarsalad,Caesar salad,सीज़र सलाद,సీజర్ సలాడ్,us,romaine,leafygreens
+greensmoothie,Green smoothie,ग्रीन स्मूदी,గ్రీన్ స్మూతీ,both,spinach kale,leafygreens
+creamedspinach,Creamed spinach,क्रीम वाला पालक,క్రీమ్డ్ స్పినాచ్,us,,leafygreens;dairy;highpotassium
+spinachomelette,Spinach omelette,पालक ऑमलेट,పాలకూర ఆమ్లెట్,both,egg florentine,leafygreens
+turkeysandwich,Turkey sandwich,टर्की सैंडविच,టర్కీ శాండ్‌విచ్,us,deli,
+tacos,Tacos,टाको,టాకోస్,us,mexican beef,
+burrito,Burrito,बरीटो,బురిటో,us,mexican beans,
+quesadilla,Quesadilla,केसाडिया,కేసడియా,us,cheese mexican,dairy
+pancakes,Pancakes,पैनकेक,పాన్‌కేక్‌లు,us,syrup waffles,
+bagelwithcreamcheese,Bagel with cream cheese,क्रीम चीज़ बेगल,క్రీమ్ చీజ్ బేగల్,us,,dairy
+scrambledeggs,Scrambled eggs,अंडा भुर्जी,ఎగ్ భుర్జీ,both,anda bhurji,
+baconandeggs,Bacon and eggs,बेकन और अंडे,బేకన్ మరియు గుడ్లు,us,breakfast,
+hotdog,Hot dog,हॉट डॉग,హాట్ డాగ్,us,,
+friedchicken,Fried chicken,फ्राइड चिकन,ఫ్రైడ్ చికెన్,both,kfc,
+steak,Steak,स्टेक,స్టేక్,us,beef,
+grilledsalmon,Grilled salmon,ग्रिल्ड सैल्मन,గ్రిల్డ్ సాల్మన్,us,fish,
+sushi,Sushi,सुशी,సుషీ,both,japanese,
+clamchowder,Clam chowder,क्लैम चाउडर,క్లామ్ చౌడర్,us,soup,dairy
+chili,Chili,चिली (बीन्स),చిల్లీ (బీన్స్),us,con carne beans,
+bakedpotato,Baked potato,बेक्ड आलू,బేక్డ్ పొటాటో,us,,highpotassium
+greekyogurt,Greek yogurt,ग्रीक योगर्ट,గ్రీక్ యోగర్ట్,both,curd,dairy
+eggnog,Eggnog,एगनॉग,ఎగ్‌నాగ్,us,christmas,dairy
+almondmilk,Almond milk,बादाम का दूध (बिना डेयरी),ఆల్మండ్ మిల్క్,us,plant,

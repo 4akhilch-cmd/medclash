@@ -1,71 +1,94 @@
-// Hero strip: headline, tagline, the headline benchmark result and the "Try 3-step demo" button.
-import { Play } from 'lucide-react';
-import type { UiStrings } from '../i18n';
+// Lower Warnings strip: one-line promise, AI + graph score pill, 3-step demo button, and quiet food/question links.
+import { ChartBar, Play } from '@phosphor-icons/react';
+import type { ReactNode } from 'react';
+import type { Lang, UiStrings } from '../i18n';
+import { LOOK_STRINGS } from '../i18n/look';
 
 const RESULTS_URL = 'https://github.com/4akhilch-cmd/medclash/blob/main/eval/LLM-BASELINE.md';
 
 interface HeroStripProps {
   t: UiStrings;
+  lang?: Lang;
   showDemoButton: boolean;
   onStartTour: () => void;
-  /** True once the recorded benchmark has loaded; the pill then opens the comparison instead of linking out. */
   hasBenchmark?: boolean;
   benchmarkScore?: string;
   compareOpen?: boolean;
   onToggleCompare?: () => void;
+  quietLinks?: ReactNode;
 }
 
-function ProofContent({ score, detail }: { score: string; detail: string }) {
-  return (
+function HeroProof({
+  t,
+  lang = 'en',
+  hasBenchmark,
+  benchmarkScore,
+  compareOpen,
+  onToggleCompare,
+}: Omit<HeroStripProps, 'showDemoButton' | 'onStartTour' | 'quietLinks'>) {
+  const score = benchmarkScore ?? t.heroProofScore;
+  const label = LOOK_STRINGS[lang].proofScoreLabel(score);
+  const content = (
     <>
-      <strong className="hero-proof-score">{score}</strong>
-      <span className="hero-proof-detail">{detail}</span>
+      <ChartBar size={16} weight="duotone" aria-hidden="true" />
+      <span className="mc-proof-score">{label}</span>
+      <span className="sr-only"> — {t.heroProofDetail}</span>
     </>
   );
-}
-
-function HeroProof({ t, hasBenchmark, benchmarkScore, compareOpen, onToggleCompare }: Omit<HeroStripProps, 'showDemoButton' | 'onStartTour'>) {
-  const score = benchmarkScore ?? t.heroProofScore;
   if (hasBenchmark && onToggleCompare) {
     return (
       <button
         type="button"
-        className="hero-proof"
+        className={`mc-intro-pill${compareOpen ? ' is-active' : ''}`}
         data-testid="ai-vs-graph-btn"
         aria-expanded={Boolean(compareOpen)}
         onClick={onToggleCompare}
       >
-        <ProofContent score={score} detail={t.heroProofDetail} />
+        {content}
       </button>
     );
   }
   return (
-    <a className="hero-proof" data-testid="hero-proof" href={RESULTS_URL} target="_blank" rel="noopener noreferrer">
-      <ProofContent score={score} detail={t.heroProofDetail} />
+    <a
+      className="mc-intro-pill"
+      data-testid="hero-proof"
+      href={RESULTS_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {content}
     </a>
   );
 }
 
-export function HeroStrip({ t, showDemoButton, onStartTour, ...proof }: HeroStripProps) {
+export function HeroStrip({ t, showDemoButton, onStartTour, quietLinks, ...proof }: HeroStripProps) {
   return (
-    <section className="hero-strip" aria-label="Introduction">
-      <div className="hero-inner">
-        <div className="hero-copy">
-          <h1 className="hero-headline" data-testid="hero-headline">{t.heroHeadline}</h1>
-          <p className="hero-tagline" data-testid="hero-tagline">
+    <section className="mc-intro-strip" aria-label="Introduction">
+      <div className="mc-intro-main">
+        <p className="mc-intro-copy">
+          <strong className="mc-intro-headline" data-testid="hero-headline">
+            {t.heroHeadline}
+          </strong>{' '}
+          <span className="mc-intro-tagline" data-testid="hero-tagline">
             {t.heroTagline}
-          </p>
-        </div>
-        <div className="hero-actions">
+          </span>
+        </p>
+        <div className="mc-intro-actions">
           <HeroProof t={t} {...proof} />
           {showDemoButton && (
-            <button type="button" className="hero-demo-btn" data-testid="try-demo-btn" onClick={onStartTour}>
-              <Play size={14} aria-hidden="true" />
+            <button
+              type="button"
+              className="mc-intro-demo"
+              data-testid="try-demo-btn"
+              onClick={onStartTour}
+            >
+              <Play size={15} weight="duotone" aria-hidden="true" />
               <span>{t.tryDemoBtn}</span>
             </button>
           )}
         </div>
       </div>
+      {quietLinks && <div className="mc-intro-quiet">{quietLinks}</div>}
     </section>
   );
 }

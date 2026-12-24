@@ -3,6 +3,7 @@
 // Example: { "brands": ["dolo650", "sinarest", "pan40"], "person": "Mom" }
 MATCH (b1:Brand)-[c1:CONTAINS]->(ing:Ingredient)<-[c2:CONTAINS]-(b2:Brand)
 WHERE b1.key IN $brands AND b2.key IN $brands AND b1.key < b2.key
+  AND NOT coalesce(ing.supplement, false)
 OPTIONAL MATCH (p1:Person)-[t1:TAKES]->(b1)
 WHERE $person IS NOT NULL AND $person <> '' AND toLower(p1.name) = toLower($person)
 OPTIONAL MATCH (p2:Person)-[t2:TAKES]->(b2)

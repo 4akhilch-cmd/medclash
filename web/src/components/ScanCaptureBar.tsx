@@ -1,6 +1,6 @@
 // Photo upload, laptop webcam capture, and glare tip controls inside the strip scanner.
+import { Camera, UploadSimple, VideoCamera } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Upload, Video } from 'lucide-react';
 import type { ScanStrings } from '../i18n/scan';
 
 interface ScanCaptureBarProps {
@@ -74,7 +74,6 @@ export function ScanCaptureBar({ busy, copy, onImageReady, onError }: ScanCaptur
           ref={fileInputRef}
           type="file"
           accept="image/*"
-          capture="environment"
           aria-label={copy.uploadPhoto}
           className="sr-only-input"
           onChange={handleFileChange}
@@ -85,7 +84,7 @@ export function ScanCaptureBar({ busy, copy, onImageReady, onError }: ScanCaptur
           disabled={busy}
           onClick={() => fileInputRef.current?.click()}
         >
-          <Upload size={15} aria-hidden="true" />
+          <UploadSimple size={17} weight="duotone" aria-hidden="true" />
           {copy.uploadPhoto}
         </button>
         <button
@@ -94,7 +93,7 @@ export function ScanCaptureBar({ busy, copy, onImageReady, onError }: ScanCaptur
           disabled={busy}
           onClick={cameraActive ? stopCamera : () => void handleStartCamera()}
         >
-          <Video size={15} aria-hidden="true" />
+          <VideoCamera size={17} weight="duotone" aria-hidden="true" />
           {cameraActive ? copy.stopWebcam : copy.useWebcam}
         </button>
       </div>
@@ -109,7 +108,7 @@ export function ScanCaptureBar({ busy, copy, onImageReady, onError }: ScanCaptur
             className="scanner-primary-btn webcam-capture-btn"
             onClick={handleCaptureFrame}
           >
-            <Camera size={15} aria-hidden="true" />
+            <Camera size={17} weight="duotone" aria-hidden="true" />
             {copy.capturePhoto}
           </button>
         </div>

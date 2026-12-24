@@ -7,7 +7,7 @@
  * - Devanagari and Telugu letters -> a simple Latin phonetic spelling.
  */
 
-const ABBREVIATIONS: Record<string, string> = { xs: 'extra strength' };
+const ABBREVIATIONS: Record<string, string> = { xs: 'extra strength', vit: 'vitamin' };
 
 const UNITS: Record<string, number> = {
   zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,

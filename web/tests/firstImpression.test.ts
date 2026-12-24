@@ -10,35 +10,23 @@ import { SAMPLE_TOUR_STRINGS } from '../src/i18n/sampleTour';
 import { getSecondOpinion, OPINION_URL } from '../src/secondOpinionClient';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const css = fs.readFileSync(path.resolve(__dirname, '../src/styles.css'), 'utf-8');
-const jumpSrc = fs.readFileSync(path.resolve(__dirname, '../src/components/MobileClashJump.tsx'), 'utf-8');
+const warningsCss = fs.readFileSync(path.resolve(__dirname, '../src/look/warnings.css'), 'utf-8');
+const frameCss = fs.readFileSync(path.resolve(__dirname, '../src/look/frame.css'), 'utf-8');
 const wasmBytes = fs.readFileSync(path.resolve(__dirname, '../node_modules/@relate/relate-wasm/relate_bg.wasm'));
 
-describe('Phone 390x844 first screen ordering (UP2 item 2)', () => {
-  it('places the clash list ahead of the second-opinion panel and summary bar on small screens', () => {
-    const mobileBlock = css.slice(css.indexOf('/* UP2 Phone 390x844 first screen'));
-    expect(mobileBlock).toContain('@media (max-width: 767px)');
-    const clashesOrder = Number(mobileBlock.match(/#panel-checker > \.clashes-list[\s\S]*?order:\s*(\d+)/)?.[1]);
-    const soOrder = Number(mobileBlock.match(/#panel-checker > \.so-panel[\s\S]*?order:\s*(\d+)/)?.[1]);
-    const summaryOrder = Number(mobileBlock.match(/#panel-checker > \.results-summary-bar[\s\S]*?order:\s*(\d+)/)?.[1]);
-    expect(clashesOrder).toBeGreaterThan(0);
-    expect(clashesOrder).toBeLessThan(soOrder);
-    expect(clashesOrder).toBeLessThan(summaryOrder);
+describe('Phone 390x844 first screen ordering (v2 approved look)', () => {
+  it('places the main warning hero ahead of the shelf wall on phones (<= 700px)', () => {
+    const mobileBlock = warningsCss.slice(warningsCss.indexOf('@media (max-width: 700px)'));
+    expect(mobileBlock).toContain('.mc-say');
+    const sayOrder = Number(mobileBlock.match(/\.mc-say\s*\{[\s\S]*?order:\s*(-?\d+)/)?.[1]);
+    expect(sayOrder).toBeLessThan(0);
   });
 
-  it('moves the Share with doctor button below the active panel on small screens', () => {
-    const mobileBlock = css.slice(css.indexOf('/* UP2 Phone 390x844 first screen'));
-    const tabsOrder = Number(mobileBlock.match(/\.view-tabs\s*\{[\s\S]*?order:\s*(\d+)/)?.[1]);
-    const panelOrder = Number(mobileBlock.match(/#panel-checker,[\s\S]*?order:\s*(\d+)/)?.[1]);
-    const actionsOrder = Number(mobileBlock.match(/\.view-tabs-actions\s*\{[\s\S]*?order:\s*(\d+)/)?.[1]);
-    expect(tabsOrder).toBeLessThan(panelOrder);
-    expect(panelOrder).toBeLessThan(actionsOrder);
-  });
-
-  it('keeps MobileClashJump visible until the first clash card scrolls into the upper third', () => {
-    const reached = Number(jumpSrc.match(/const REACHED_AT = ([0-9.]+)/)?.[1]);
-    expect(reached).toBeGreaterThan(0);
-    expect(reached).toBeLessThanOrEqual(0.4);
+  it('pins the 4-tab bar to the bottom on phones and reserves bottom padding so nothing is covered', () => {
+    const mobileFrame = frameCss.slice(frameCss.indexOf('@media (max-width: 700px)'));
+    expect(mobileFrame).toMatch(/\.mc-nav\s*\{[\s\S]*?position:\s*fixed/);
+    const padBottom = Number(mobileFrame.match(/\.mc-page\s*\{[\s\S]*?padding:\s*0\s+16px\s+(\d+)px/)?.[1]);
+    expect(padBottom).toBeGreaterThanOrEqual(100);
   });
 });
 

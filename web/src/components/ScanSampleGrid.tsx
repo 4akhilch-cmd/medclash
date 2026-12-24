@@ -1,5 +1,5 @@
 // One-tap synthetic sample strips, clearly labelled as sample images (including a glare confirm strip).
-import { Image as ImageIcon } from 'lucide-react';
+import { Image as ImageIcon } from '@phosphor-icons/react';
 import type { ScanStrings } from '../i18n/scan';
 import { SAMPLE_STRIPS_BY_COUNTRY, type SampleStrip } from '../ocr';
 import type { CountryCode } from '../types';
@@ -16,7 +16,7 @@ export function ScanSampleGrid({ country, busy, copy, onSelect }: ScanSampleGrid
   return (
     <div className="samples-block">
       <span className="samples-label">
-        <ImageIcon size={13} aria-hidden="true" />
+        <ImageIcon size={14} weight="duotone" aria-hidden="true" />
         {copy.samplesHeading}
       </span>
       <div className="scan-samples-grid">

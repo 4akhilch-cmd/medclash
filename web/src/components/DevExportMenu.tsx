@@ -1,5 +1,13 @@
 // "More options" menu: share link, Cypher download, Cypher playground, clear cabinet, reset demo.
-import { Check, ChevronDown, Download, Link2, RotateCcw, SlidersHorizontal, Trash2 } from 'lucide-react';
+import {
+  ArrowCounterClockwise,
+  CaretDown,
+  Check,
+  DownloadSimple,
+  Link,
+  SlidersHorizontal,
+  Trash,
+} from '@phosphor-icons/react';
 import { Suspense } from 'react';
 import type { StorageMode } from '../appTypes';
 import type { Lang, UiStrings } from '../i18n';
@@ -27,9 +35,9 @@ export function DevExportMenu(p: DevExportMenuProps) {
   return (
     <details className="dev-export-menu" data-testid="dev-export-menu">
       <summary className="dev-export-summary" data-testid="dev-export-summary">
-        <SlidersHorizontal size={13} aria-hidden="true" />
+        <SlidersHorizontal size={15} weight="duotone" aria-hidden="true" />
         <span>{t.devExportMenu}</span>
-        <ChevronDown size={14} className="disclosure-chevron" aria-hidden="true" />
+        <CaretDown size={14} weight="duotone" className="disclosure-chevron" aria-hidden="true" />
       </summary>
       <div className="cabinet-utility-row">
         <button
@@ -39,18 +47,22 @@ export function DevExportMenu(p: DevExportMenuProps) {
           disabled={p.selectedBrandKeys.length === 0}
           onClick={p.onShare}
         >
-          {p.linkCopied ? <Check size={13} aria-hidden="true" /> : <Link2 size={13} aria-hidden="true" />}
+          {p.linkCopied ? (
+            <Check size={14} weight="duotone" aria-hidden="true" />
+          ) : (
+            <Link size={14} weight="duotone" aria-hidden="true" />
+          )}
           {p.linkCopied ? t.linkCopied : t.shareCabinetLink}
         </button>
         {p.selectedBrandKeys.length > 0 && (
           <button type="button" className="utility-chip-btn" data-testid="clear-cabinet-btn" onClick={p.onClear}>
-            <Trash2 size={13} aria-hidden="true" />
+            <Trash size={14} weight="duotone" aria-hidden="true" />
             {t.clearAll}
           </button>
         )}
         {p.storageMode === 'opfs' && (
           <button type="button" className="utility-chip-btn" data-testid="reset-demo-btn" onClick={p.onResetDemo}>
-            <RotateCcw size={13} aria-hidden="true" />
+            <ArrowCounterClockwise size={14} weight="duotone" aria-hidden="true" />
             {t.resetDemo}
           </button>
         )}
@@ -62,7 +74,7 @@ export function DevExportMenu(p: DevExportMenuProps) {
           disabled={!db}
           onClick={p.onDownloadCypher}
         >
-          <Download size={13} aria-hidden="true" />
+          <DownloadSimple size={14} weight="duotone" aria-hidden="true" />
           {t.downloadCypher}
         </button>
         {db && (

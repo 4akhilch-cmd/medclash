@@ -61,16 +61,20 @@ describe('Medicine map layout', () => {
     expect(layoutMap(db.getCabinetSubgraph(['dolo650'], []), 350).font).toBeGreaterThanOrEqual(12);
   });
 
-  it('breaks a word that is wider than its box instead of spilling out', () => {
+  it('wraps only at spaces and never splits a word in the middle', () => {
     const lines = wrapText('Chlorpheniramine maleate', 80, 13);
-    expect(lines.length).toBeGreaterThan(1);
-    expect(lines.every((l) => l.length <= Math.floor(80 / (13 * 0.58)))).toBe(true);
+    expect(lines).toEqual(['Chlorpheniramine', 'maleate']);
   });
 
-  it('never breaks a word in the middle at phone width for the sample cabinets', () => {
-    for (const [, brands, foods] of CABINETS) {
-      for (const width of [360, 364, 390]) {
-        const data = db.getCabinetSubgraph(brands, foods);
+  it('never breaks a word in the middle on desktop or phone for India and US sample cabinets', () => {
+    const usDb = bootNodeDb(wasm, undefined, 'us');
+    const sets: [typeof db, string[], string[]][] = [
+      ...CABINETS.map(([, b, f]): [typeof db, string[], string[]] => [db, b, f]),
+      [usDb, ['tylenolextrastrength500', 'nyquilseverecoldflu', 'synthroid50', 'tumsregularstrength500'], []],
+    ];
+    for (const [packDb, brands, foods] of sets) {
+      for (const width of [350, 360, 390, 640, 760]) {
+        const data = packDb.getCabinetSubgraph(brands, foods);
         const layout = layoutMap(data, width);
         for (const p of layout.placed) {
           const name = data.nodes.find((n) => n.id === p.id)!.name;

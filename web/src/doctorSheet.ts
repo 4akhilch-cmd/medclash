@@ -1,4 +1,11 @@
+import { BRAIN_SOURCE, type BrainLoad } from './brainLoad';
 import { ingredientsText } from './strength';
+import { BRAIN_LOAD_STRINGS } from './i18n/brainLoad';
+import { NUTRIENT_STRINGS } from './i18n/nutrients';
+import { formatNutrientAmount, type NutrientTotals } from './nutrientTotals';
+import type { DoseMap } from './doseOverrides';
+import { parseDoseFact } from './doseFacts';
+import { foodLabelForCountry, localizeFoodTextForCountry, LOOK_STRINGS } from './i18n/look';
 import { TRIPLE_RISK_STRINGS } from './i18n/tripleRisk';
 import { TRIPLE_SOURCES, type TripleRisk } from './tripleRisk';
 import type { SwapRefusal } from './clinicalSafety';
@@ -64,7 +71,11 @@ export interface DoctorSheetData {
   swaps: SaferSwapItem[];
   swapRefusal?: SwapRefusal | null;
   triple?: TripleRisk | null;
+  brain?: BrainLoad | null;
+  nutrients?: NutrientTotals;
   timetable?: TimetableResult | null;
+  /** Tablets a day by medicine key, as set on the shelf. */
+  doses?: DoseMap;
   lang: Lang;
   country?: CountryCode;
 }
@@ -107,12 +118,46 @@ function tripleLines(data: DoctorSheetData): string[] {
   return ['', `*${s.sheetHeading}*`, ...members, s.body, `${s.todoLabel} ${s.todo}`, ...TRIPLE_SOURCES.map((x) => x.url)];
 }
 
+function nutrientLines(data: DoctorSheetData): string[] {
+  const over = data.nutrients?.over ?? [];
+  if (over.length === 0) return [];
+  const s = NUTRIENT_STRINGS[data.lang];
+  const rows = over.map((n) => {
+    const show = (mg: number) => formatNutrientAmount(mg, n.displayUnit, n.ingredientKey);
+    const line = n.basis === 'daily' ? s.perDay : s.oneOfEach;
+    return `• ${s.overTitle(n.ingredient)}. ${line(show(n.totalMg), show(n.limitMg))} ${s.from}: ${n.products.map((p) => p.brand).join(' + ')}`;
+  });
+  return ['', `*${s.heading}*`, ...rows, s.advice];
+}
+
+function brainLines(data: DoctorSheetData): string[] {
+  if (!data.brain) return [];
+  const s = BRAIN_LOAD_STRINGS[data.lang];
+  const members = data.brain.members.map((m) => `• ${m.brand} (${m.ingredient})`);
+  return ['', `*${s.sheetHeading}*`, ...members, s.body, `${s.todoLabel} ${s.todo}`, BRAIN_SOURCE.url];
+}
+
 function gapLines(data: DoctorSheetData): string[] {
   const gaps = uncheckedPairs(data.brands, data.clashes, data.swapRefusal ?? null);
   if (gaps.length === 0) return [];
   const s = COVERAGE_STRINGS[data.lang];
   const pairs = gaps.map((g) => `• ${g.a.name} + ${g.b.name} (${pairDetail(g, s)})`);
   return ['', `*${s.sheetHeading} (${gaps.length}):*`, s.sheetIntro, ...pairs];
+}
+
+/** "6 a day", or a plain note that nobody entered a dose. */
+export function doseWords(dose: number | null | undefined, lang: Lang): string {
+  const s = LOOK_STRINGS[lang];
+  return typeof dose === 'number' ? s.dosePerDayShort(dose) : s.sheetDoseMissing;
+}
+
+/** " 4,300 mg a day. Adult limit: 4,000 mg a day." for a duplicate with known doses, else nothing. */
+export function dailyTotalWords(clash: ClashItem, lang: Lang): string {
+  const fact = parseDoseFact(clash);
+  if (fact?.kind !== 'daily') return '';
+  const s = CLASH_CARD_STRINGS[lang];
+  const mg = (n: number) => n.toLocaleString('en-US');
+  return ` ${s.perDay(mg(fact.totalMg))}. ${s.adultLimit(mg(fact.limitMg))}.`;
 }
 
 /**
@@ -133,27 +178,35 @@ export function buildWhatsAppSummary(data: DoctorSheetData): string {
   } else {
     for (const b of data.brands) {
       const ings = ingredientsText(b.ingredients);
-      lines.push(`• ${b.name}${ings ? ` (${ings})` : ''}`);
+      lines.push(`• ${b.name}${ings ? ` (${ings})` : ''}: ${doseWords(data.doses?.[b.key], data.lang)}`);
     }
   }
 
   if (data.foods.length > 0) {
+    const foodNames = data.foods.map((f) =>
+      foodLabelForCountry(f.key, f.name, data.lang, country, t.foodLabels)
+    );
     lines.push('');
-    lines.push(`*${t.sheetFoodsHeading}:* ${data.foods.map((f) => f.name).join(', ')}`);
+    lines.push(`*${t.sheetFoodsHeading}:* ${foodNames.join(', ')}`);
   }
 
   lines.push(...tripleLines(data));
+  lines.push(...brainLines(data));
+  lines.push(...nutrientLines(data));
 
   lines.push('');
-  lines.push(`*${t.sheetClashesHeading} (${data.clashes.length}):*`);
+  const overCount = data.nutrients?.over.length ?? 0;
+  lines.push(`*${t.sheetClashesHeading} (${data.clashes.length + overCount}):*`);
   if (data.clashes.length === 0) {
-    lines.push(`• ${t.sheetNoClashes}`);
+    lines.push(`• ${overCount > 0 ? NUTRIENT_STRINGS[data.lang].noOtherClash : t.sheetNoClashes}`);
   } else {
     data.clashes.forEach((c, idx) => {
       const loc = localizeClash(c, data.lang);
       const badge = c.severity === 'major' ? t.majorClashBadge : t.moderateClashBadge;
-      lines.push(`${idx + 1}. [${badge}] ${loc.title}`);
-      lines.push(`   ${t.sheetPathLabel}: ${formatPathText(c.path)}`);
+      const title = localizeFoodTextForCountry(loc.title, data.lang, country);
+      const pathText = localizeFoodTextForCountry(formatPathText(c.path), data.lang, country);
+      lines.push(`${idx + 1}. [${badge}] ${title}${dailyTotalWords(c, data.lang)}`);
+      lines.push(`   ${t.sheetPathLabel}: ${pathText}`);
       lines.push(`   ${t.sourceLabel} ${c.source}`);
     });
   }
@@ -167,7 +220,7 @@ export function buildWhatsAppSummary(data: DoctorSheetData): string {
     lines.push('');
     lines.push(`*${t.sheetTimingNotesHeading}:*`);
     for (const tn of timingNotes) {
-      lines.push(`• ${tn.spacingAdvice ?? tn.detail}`);
+      lines.push(`• ${localizeFoodTextForCountry(tn.spacingAdvice ?? tn.detail, data.lang, country)}`);
     }
   }
 

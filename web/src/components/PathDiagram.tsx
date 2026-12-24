@@ -1,13 +1,13 @@
-// "Why this clash" diagram: medicines and ingredients joined by plain-word arrows.
+// "Why this clash" diagram: medicines and ingredients joined by plain-word links.
 // Lays out in a row when there is room and stacks vertically when there is not, so it never scrolls sideways.
-import { ArrowRight, Play, Square } from 'lucide-react';
+import { ArrowRight, Play, Stop } from '@phosphor-icons/react';
 import { Fragment, useMemo } from 'react';
 import { useStepPlayback } from '../hooks/useStepPlayback';
 import type { Lang } from '../i18n';
 import { CLASH_CARD_STRINGS, type ClashCardStrings } from '../i18n/clashCard';
 import { buildPathModel, linkEnds, type PathLink, type PathModel } from '../pathModel';
 import type { PathNodeStep, PathStep, Severity } from '../types';
-import '../styles/path-diagram.css';
+import '../look/why.css';
 
 interface PathDiagramProps {
   path: PathStep[];
@@ -40,7 +40,7 @@ function DiagramLink({ link, verb, lit }: { link: PathLink; verb: string; lit: b
       <span className="pd-verb">{verb}</span>
       <code className="pd-rel hood-only">{link.rel}</code>
       <span className="pd-arrow">
-        <ArrowRight size={16} />
+        <ArrowRight size={16} weight="duotone" aria-hidden="true" />
       </span>
     </div>
   );
@@ -70,8 +70,18 @@ export function PathDiagram({ path, severity, lang = 'en' }: PathDiagramProps) {
       </div>
       {total > 0 && (
         <div className="pd-toolbar">
-          <button type="button" className="pd-play" data-testid="play-path-btn" aria-pressed={playing} onClick={toggle}>
-            {playing ? <Square size={12} aria-hidden="true" /> : <Play size={12} aria-hidden="true" />}
+          <button
+            type="button"
+            className="pd-play"
+            data-testid="play-path-btn"
+            aria-pressed={playing}
+            onClick={toggle}
+          >
+            {playing ? (
+              <Stop size={15} weight="duotone" aria-hidden="true" />
+            ) : (
+              <Play size={15} weight="duotone" aria-hidden="true" />
+            )}
             {playing ? s.stopSteps : s.playSteps}
           </button>
           {playing && (

@@ -21,7 +21,8 @@ export interface GeminiDeps {
 }
 
 export type OpinionOutcome = { ok: true; opinion: SecondOpinion } | { ok: false; code: OpinionErrorCode };
-type Attempt = SecondOpinion | 'next' | 'bad_key';
+export type ChainOutcome<T> = { ok: true; value: T } | { ok: false; code: OpinionErrorCode };
+type Attempt<T> = { value: T } | 'next' | 'bad_key';
 
 function requestBody(req: OpinionRequest): string {
   return JSON.stringify({
@@ -45,15 +46,16 @@ async function isBadKey(res: Response): Promise<boolean> {
   return res.status === 400 && (await res.text()).includes('API_KEY_INVALID');
 }
 
-interface Call {
+interface Call<T> {
   model: string;
   timeoutMs: number;
   body: string;
   apiKey: string;
   fetcher: typeof fetch;
+  parse: (json: unknown, model: string) => T | null;
 }
 
-async function attempt({ model, timeoutMs, body, apiKey, fetcher }: Call): Promise<Attempt> {
+async function attempt<T>({ model, timeoutMs, body, apiKey, fetcher, parse }: Call<T>): Promise<Attempt<T>> {
   try {
     const res = await fetcher(`${API_ROOT}/${model}:generateContent`, {
       method: 'POST',
@@ -62,27 +64,37 @@ async function attempt({ model, timeoutMs, body, apiKey, fetcher }: Call): Promi
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!res.ok) {
-      console.warn(`second-opinion: ${model} returned HTTP ${res.status}`);
+      console.warn(`gemini: ${model} returned HTTP ${res.status}`);
       return (await isBadKey(res)) ? 'bad_key' : 'next';
     }
-    return parseOpinion(JSON.parse(answerText((await res.json()) as GeminiAnswer)), model) ?? 'next';
+    const value = parse(JSON.parse(answerText((await res.json()) as GeminiAnswer)), model);
+    return value === null ? 'next' : { value };
   } catch {
-    console.warn(`second-opinion: ${model} timed out or returned an invalid answer`);
+    console.warn(`gemini: ${model} timed out or returned an invalid answer`);
     return 'next';
   }
 }
 
-export async function askGemini(req: OpinionRequest, deps: GeminiDeps): Promise<OpinionOutcome> {
+/** Sends one request body down the model chain until an answer passes `parse`. */
+export async function runChain<T>(
+  body: string,
+  parse: (json: unknown, model: string) => T | null,
+  deps: GeminiDeps
+): Promise<ChainOutcome<T>> {
   const { apiKey, fetcher = fetch, now = Date.now } = deps;
   if (!apiKey) return { ok: false, code: 'not_configured' };
-  const body = requestBody(req);
   const deadline = now() + TOTAL_BUDGET_MS;
   for (const { id, timeoutMs } of MODEL_CHAIN) {
     const left = deadline - now();
     if (left < MIN_ATTEMPT_MS) break;
-    const result = await attempt({ model: id, timeoutMs: Math.min(timeoutMs, left), body, apiKey, fetcher });
+    const result = await attempt({ model: id, timeoutMs: Math.min(timeoutMs, left), body, apiKey, fetcher, parse });
     if (result === 'bad_key') return { ok: false, code: 'not_configured' };
-    if (result !== 'next') return { ok: true, opinion: result };
+    if (result !== 'next') return { ok: true, value: result.value };
   }
   return { ok: false, code: 'busy' };
+}
+
+export async function askGemini(req: OpinionRequest, deps: GeminiDeps): Promise<OpinionOutcome> {
+  const outcome = await runChain(requestBody(req), parseOpinion, deps);
+  return outcome.ok ? { ok: true, opinion: outcome.value } : outcome;
 }

@@ -1,3 +1,4 @@
+import type { BrainLoad } from './brainLoad';
 import { swapRefusalText, type SwapRefusal } from './clinicalSafety';
 import { formatPathText } from './doctorSheet';
 import { buildPairMatrix } from './pairMatrix';
@@ -13,7 +14,14 @@ export interface CaregiverDbLike {
     brandKeys: string[],
     foodKeys: string[],
     person?: string
-  ): { clashes: ClashItem[]; swaps: SaferSwapItem[]; swapRefusal?: SwapRefusal | null; triple?: TripleRisk | null; elapsedMs: number };
+  ): {
+    clashes: ClashItem[];
+    swaps: SaferSwapItem[];
+    swapRefusal?: SwapRefusal | null;
+    triple?: TripleRisk | null;
+    brain?: BrainLoad | null;
+    elapsedMs: number;
+  };
   getBrandsByKeys(keys: string[]): BrandSummary[];
   recordPersonTakes(
     personName: string,
@@ -50,6 +58,8 @@ export interface CaregiverAnswer {
   swaps: { forBrand: string; swapBrand: string; ingredient: string; condition: string }[];
   /** Painkiller + blood pressure medicine + water pill in the checked list. */
   triple?: TripleRisk | null;
+  /** Three or more brain-acting medicines in the checked list. */
+  brain?: BrainLoad | null;
   /** Set instead of swaps for a high-risk cabinet (queries/high_risk_cabinet.cypher). */
   swapRefusal?: string;
   elapsedMs: number;
@@ -160,7 +170,9 @@ function extractPhrases(question: string, person: string | null, foods: FoodItem
   // so embedded Latin Indian brand names like "Dolo 650" extract cleanly.
   let cleaned = question
     .replace(/[^\x20-\x7E]+/g, ' ')
-    .replace(/[?!.,;()]/g, ' ');
+    .replace(/(?<!\d)\.(?!\d)/g, ' ')
+    .replace(/[?!;()]/g, ' ')
+    .replace(/,/g, ' and ');
   if (person) {
     cleaned = cleaned.replace(new RegExp(`\\b${person}(?:'s)?\\b`, 'gi'), ' ');
   }
@@ -325,6 +337,7 @@ export function askCaregiverInBrowser(question: string, db: CaregiverDbLike): Ca
         condition: s.condition,
       })),
       triple: check.triple,
+      brain: check.brain,
       swapRefusal: refusalNote(check),
       elapsedMs: check.elapsedMs,
       disclaimer: DISCLAIMER,
@@ -427,6 +440,7 @@ export function askCaregiverInBrowser(question: string, db: CaregiverDbLike): Ca
       condition: s.condition,
     })),
     triple: check.triple,
+    brain: check.brain,
     swapRefusal: refusalNote(check),
     elapsedMs: check.elapsedMs,
     disclaimer: DISCLAIMER,

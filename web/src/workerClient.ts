@@ -1,5 +1,8 @@
 import wasmUrl from '@relate/relate-wasm/relate_bg.wasm?url';
 import type { TripleRisk } from './tripleRisk';
+import type { BrainLoad } from './brainLoad';
+import type { NutrientTotals } from './nutrientTotals';
+import type { DoseMap } from './doseOverrides';
 import type { BootStage } from './bootPreview';
 import type { SwapRefusal } from './clinicalSafety';
 import type { GuardrailProof } from './db';
@@ -10,6 +13,7 @@ import type {
   ClashItem,
   CountryCode,
   FoodItem,
+  MealItem,
   GraphStats,
   NamedQueryPreset,
   PersonItem,
@@ -25,6 +29,8 @@ export interface CheckCabinetResult {
   swaps: SaferSwapItem[];
   swapRefusal?: SwapRefusal | null;
   triple?: TripleRisk | null;
+  brain?: BrainLoad | null;
+  nutrients?: NutrientTotals;
   elapsedMs: number;
 }
 
@@ -32,6 +38,7 @@ export interface BootPayload {
   country: CountryCode;
   stats: GraphStats;
   foods: FoodItem[];
+  meals: MealItem[];
   people: PersonItem[];
   initialPerson: string;
   initialBrandKeys: string[];
@@ -57,7 +64,7 @@ export interface MedClashWorkerClient {
   findCloseBrands(query: string, limit?: number): Promise<BrandSummary[]>;
   listPeople(): Promise<PersonItem[]>;
   proveGuardrails(): Promise<GuardrailProof>;
-  checkCabinet(brandKeys: string[], foodKeys: string[], person?: string): Promise<CheckCabinetResult>;
+  checkCabinet(brandKeys: string[], foodKeys: string[], person?: string, dosesByKey?: DoseMap): Promise<CheckCabinetResult>;
   buildDailyTimetable(personName: string, brandKeys: string[]): Promise<TimetableResult>;
   getNamedQueryPresets(): Promise<NamedQueryPreset[]>;
   runReadOnlyPlayground(
@@ -65,7 +72,7 @@ export interface MedClashWorkerClient {
     params?: Record<string, unknown>,
     mode?: PlaygroundMode
   ): Promise<PlaygroundResult>;
-  getCabinetSubgraph(brandKeys: string[], foodKeys: string[]): Promise<SubgraphData>;
+  getCabinetSubgraph(brandKeys: string[], foodKeys: string[], mealKeys?: string[]): Promise<SubgraphData>;
   expandNodeNeighbours(label: string, name: string): Promise<SubgraphData>;
   extractOcrBrands(ocrText: string, maxMatches?: number): Promise<OcrBrandMatch[]>;
   askCaregiver(question: string): Promise<CaregiverAnswer>;
@@ -190,15 +197,15 @@ export function bootWorkerClient(
       searchBrands: (query, limit = 8) => call<SearchBrandsResult>('searchBrands', query, limit),
       listPeople: () => call<PersonItem[]>('listPeople'),
       proveGuardrails: () => call<GuardrailProof>('proveGuardrails'),
-      checkCabinet: (brandKeys, foodKeys, person) =>
-        call<CheckCabinetResult>('checkCabinet', brandKeys, foodKeys, person),
+      checkCabinet: (brandKeys, foodKeys, person, dosesByKey) =>
+        call<CheckCabinetResult>('checkCabinet', brandKeys, foodKeys, person, dosesByKey),
       buildDailyTimetable: (personName, brandKeys) =>
         call<TimetableResult>('buildDailyTimetable', personName, brandKeys),
       getNamedQueryPresets: () => call<NamedQueryPreset[]>('getNamedQueryPresets'),
       runReadOnlyPlayground: (cypher, params = {}, mode = 'run') =>
         call<PlaygroundResult>('runReadOnlyPlayground', cypher, params, mode),
-      getCabinetSubgraph: (brandKeys, foodKeys) =>
-        call<SubgraphData>('getCabinetSubgraph', brandKeys, foodKeys),
+      getCabinetSubgraph: (brandKeys, foodKeys, mealKeys) =>
+        call<SubgraphData>('getCabinetSubgraph', brandKeys, foodKeys, mealKeys),
       expandNodeNeighbours: (label, name) =>
         call<SubgraphData>('expandNodeNeighbours', label, name),
       extractOcrBrands: (ocrText, maxMatches = 5) =>

@@ -1,6 +1,6 @@
 // 30-second sample case walkthrough card: double dose -> AI vs graph -> visible path -> what could not be checked.
+import { CheckCircle, Graph, Play, Question, Sparkle, X } from '@phosphor-icons/react';
 import { useEffect } from 'react';
-import { ArrowRight, CheckCircle2, GitBranch, HelpCircle, Play, Sparkles, X } from 'lucide-react';
 import type { Lang } from '../i18n';
 import { SAMPLE_TOUR_STRINGS, type SampleTourStrings } from '../i18n/sampleTour';
 
@@ -57,7 +57,7 @@ function TourStepper({
           >
             <button type="button" className="tour-step-btn" onClick={() => onSetStep(item.id)} disabled={!ready}>
               <span className="tour-step-num" aria-hidden="true">
-                {isDone ? <CheckCircle2 size={13} /> : item.num}
+                {isDone ? <CheckCircle size={14} weight="duotone" /> : item.num}
               </span>
               <span>{s[item.key]}</span>
             </button>
@@ -94,7 +94,6 @@ function StepAction({
       <button type="button" className="tour-cta-btn" data-testid={testId} disabled={disabled} onClick={onClick}>
         {icon}
         <span>{cta}</span>
-        <ArrowRight size={14} aria-hidden="true" />
       </button>
     </>
   );
@@ -115,12 +114,12 @@ function StepDone({ p, s }: { p: GuidedTourProps; s: SampleTourStrings }) {
             data-testid="tour-jump-unchecked-btn"
             onClick={p.onJumpUnchecked}
           >
-            <HelpCircle size={14} aria-hidden="true" />
+            <Question size={16} weight="duotone" aria-hidden="true" />
             <span>{s.step4JumpUnchecked}</span>
           </button>
         )}
         <button type="button" className="tour-cta-btn tour-cta-done" data-testid="tour-done-btn" onClick={p.onFinish}>
-          <CheckCircle2 size={15} aria-hidden="true" />
+          <CheckCircle size={16} weight="duotone" aria-hidden="true" />
           <span>{s.step4DoneCta}</span>
         </button>
       </div>
@@ -138,7 +137,7 @@ function TourBody(p: GuidedTourProps & { s: SampleTourStrings }) {
         cta={ready ? s.step1Cta : s.loadingEngine}
         testId="tour-step-1-cta"
         disabled={!ready || !hasGrandpa}
-        icon={<Play size={14} aria-hidden="true" />}
+        icon={<Play size={16} weight="duotone" aria-hidden="true" />}
         onClick={p.onStep1SelectGrandpa}
       />
     );
@@ -151,7 +150,7 @@ function TourBody(p: GuidedTourProps & { s: SampleTourStrings }) {
         cta={s.step2Cta}
         testId="tour-step-2-cta"
         disabled={!ready || clashCount === 0}
-        icon={<Sparkles size={14} aria-hidden="true" />}
+        icon={<Sparkle size={16} weight="duotone" aria-hidden="true" />}
         onClick={p.onStep2InspectClash}
       />
     );
@@ -164,7 +163,7 @@ function TourBody(p: GuidedTourProps & { s: SampleTourStrings }) {
         cta={s.step3Cta}
         testId="tour-step-3-cta"
         disabled={!ready}
-        icon={<GitBranch size={14} aria-hidden="true" />}
+        icon={<Graph size={16} weight="duotone" aria-hidden="true" />}
         onClick={p.onStep3ApplySwap}
       />
     );
@@ -192,7 +191,7 @@ export function GuidedTour(props: GuidedTourProps) {
       <div className="tour-top-row">
         <div className="tour-badge-group">
           <span className="tour-pill">
-            <Sparkles size={13} aria-hidden="true" />
+            <Sparkle size={15} weight="duotone" aria-hidden="true" />
             {s.badge}
           </span>
           <TourStepper step={step} ready={ready} s={s} onSetStep={onSetStep} />
@@ -200,7 +199,7 @@ export function GuidedTour(props: GuidedTourProps) {
 
         <button type="button" className="tour-skip-btn" data-testid="tour-skip-btn" onClick={onSkip}>
           <span>{s.exitBtn}</span>
-          <X size={14} aria-hidden="true" />
+          <X size={15} weight="duotone" aria-hidden="true" />
         </button>
       </div>
 

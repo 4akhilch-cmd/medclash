@@ -1,0 +1,27 @@
+key,name,display_unit,limit_note,source
+vitamina,Vitamin A (Preformed Retinol),mcg,"Applies to preformed vitamin A (retinol and retinyl esters) only, not beta-carotene.",https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html
+vitaminb1,Vitamin B1 (Thiamin),mg,No adult upper limit published.,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html
+vitaminb2,Vitamin B2 (Riboflavin),mg,No adult upper limit published.,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html
+vitaminb3,Vitamin B3 (Niacin),mg,"Applies only to synthetic forms (nicotinic acid and niacinamide) from supplements and fortified foods.",https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html
+vitaminb6,Vitamin B6,mg,Adult Tolerable Upper Intake Level from food and supplements combined.,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html
+folicacid,Folic Acid,mcg,"Applies only to synthetic folic acid from supplements and fortified foods, not food folate.",https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html
+vitaminb12,Vitamin B12,mcg,No adult upper limit published.,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html
+vitaminc,Vitamin C,mg,Adult Tolerable Upper Intake Level from food and supplements combined.,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html
+vitamind3,Vitamin D3,mcg,"100 mcg (4,000 IU) per day for adults from food and supplements combined.",https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html
+vitamine,Vitamin E,mg,"Applies only to supplemental alpha-tocopherol from supplements and fortified foods.",https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html
+vitamink,Vitamin K,mcg,No adult upper limit published.,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html
+biotin,Biotin,mcg,No adult upper limit published.,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html
+iron,Iron,mg,Adult Tolerable Upper Intake Level from food and supplements combined.,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html
+zinc,Zinc,mg,Adult Tolerable Upper Intake Level from food and supplements combined.,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html
+magnesium,Magnesium,mg,"Applies only to supplemental or pharmacological magnesium, not food and water.",https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html
+selenium,Selenium,mcg,Adult Tolerable Upper Intake Level from food and supplements combined.,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html
+copper,Copper,mg,Adult Tolerable Upper Intake Level from food and supplements combined.,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html
+iodine,Iodine,mcg,Adult Tolerable Upper Intake Level from food and supplements combined.,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html
+omega3,Omega-3 (EPA+DHA),mg,No adult upper limit published.,https://www.nccih.nih.gov/health/omega3-supplements-what-you-need-to-know
+ashwagandha,Ashwagandha,mg,No adult upper limit published.,https://www.nccih.nih.gov/health/ashwagandha
+curcumin,Curcumin,mg,No adult upper limit published.,https://www.nccih.nih.gov/health/turmeric
+ginkgo,Ginkgo Biloba,mg,No adult upper limit published.,https://www.nccih.nih.gov/health/ginkgo
+stjohnswort,St John's Wort,mg,No adult upper limit published.,https://www.nccih.nih.gov/health/st-johns-wort-and-depression-in-depth
+boron,Boron,mg,Adult Tolerable Upper Intake Level from food and supplements combined.,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html
+creatine,Creatine,mg,No adult upper limit published.,https://medlineplus.gov/druginfo/natural/873.html
+shilajit,Shilajit,mg,No adult upper limit published.,https://pubmed.ncbi.nlm.nih.gov/38393486/

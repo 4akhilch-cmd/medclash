@@ -15,6 +15,9 @@ import { normalizeBrandKey, trigramVector } from './trigram';
 import { normaliseQuery } from './nameNormalise';
 import { batchSeedStatements, splitBrandVectors } from './seedBatch';
 import { buildTripleRisk, type TripleRisk } from './tripleRisk';
+import { buildBrainLoad, type BrainLoad } from './brainLoad';
+import { buildNutrientTotals, EMPTY_NUTRIENT_TOTALS, type NutrientTotals } from './nutrientTotals';
+import type { DoseMap } from './doseOverrides';
 import { buildSwapRefusal, type SwapRefusal } from './clinicalSafety';
 import { KNOWN_INGREDIENTS_CYPHER, tagCoverage } from './coverageQuery';
 import type {
@@ -22,6 +25,7 @@ import type {
   ClashItem,
   CountryCode,
   FoodItem,
+  MealItem,
   GraphStats,
   IngredientBrandGroup,
   NamedQueryPreset,
@@ -300,8 +304,36 @@ export class MedClashDb {
 
   /** Search results that really resemble the typed name; empty when we do not have the medicine. */
   public findCloseBrands(query: string, limit = 8): BrandSummary[] {
+    if (/^multi[\s-]?vit/i.test(query.trim())) return this.multivitamins(limit);
     const close = this.searchBrands(query, limit).results.filter((b) => isCloseName(query, b));
     return close.length > 0 ? close : closestByName(query, this.getAllBrands(), limit);
+  }
+
+  /** No pack is called "multivitamin", so a typed one lists the packs with four or more vitamins. */
+  private multivitamins(limit: number): BrandSummary[] {
+    const vitamins = (b: BrandSummary) => b.ingredients.filter((i) => /vitamin|folic/i.test(i.name)).length;
+    return this.getAllBrands().filter((b) => vitamins(b) >= 4).slice(0, limit);
+  }
+
+  public listMeals(): MealItem[] {
+    const res = this.run(
+      `MATCH (m:Meal) OPTIONAL MATCH (m)-[:HAS]->(f:Food)
+       RETURN m.key AS key, m.name AS en, m.name_hi AS hi, m.name_te AS te, m.search_words AS words, f.key AS food
+       ORDER BY m.name, f.key`
+    );
+    const meals = new Map<string, MealItem>();
+    for (const r of res.rows) {
+      const key = String(r.key);
+      const meal = meals.get(key) ?? {
+        key,
+        names: { en: String(r.en), hi: String(r.hi), te: String(r.te) },
+        searchWords: String(r.words ?? ''),
+        foodKeys: [],
+      };
+      if (r.food) meal.foodKeys.push(String(r.food));
+      meals.set(key, meal);
+    }
+    return Array.from(meals.values());
   }
 
   public listFoods(): FoodItem[] {
@@ -372,15 +404,16 @@ export class MedClashDb {
   public checkCabinet(
     brandKeys: string[],
     foodKeys: string[],
-    person?: string
-  ): { clashes: ClashItem[]; swaps: SaferSwapItem[]; swapRefusal: SwapRefusal | null; triple: TripleRisk | null; elapsedMs: number } {
+    person?: string,
+    dosesByKey?: DoseMap
+  ): { clashes: ClashItem[]; swaps: SaferSwapItem[]; swapRefusal: SwapRefusal | null; triple: TripleRisk | null; brain: BrainLoad | null; nutrients: NutrientTotals; elapsedMs: number } {
     const t0 = performance.now();
     const uniqueBrands = Array.from(new Set(brandKeys.filter(Boolean)));
     const uniqueFoods = Array.from(new Set(foodKeys.filter(Boolean)));
     const personParam = person && person.trim().toLowerCase() !== 'custom' ? person.trim() : '';
 
     if (uniqueBrands.length === 0) {
-      return { clashes: [], swaps: [], swapRefusal: null, triple: null, elapsedMs: 0 };
+      return { clashes: [], swaps: [], swapRefusal: null, triple: null, brain: null, nutrients: EMPTY_NUTRIENT_TOTALS, elapsedMs: 0 };
     }
 
     const clashes: ClashItem[] = [];
@@ -841,8 +874,17 @@ export class MedClashDb {
       swaps: swaps.slice(0, 6),
       swapRefusal,
       triple: this.tripleRisk(uniqueBrands),
+      brain: this.brainLoad(uniqueBrands),
+      nutrients: this.nutrientTotals(uniqueBrands, personParam, dosesByKey),
       elapsedMs: Math.round((performance.now() - t0) * 10) / 10,
     };
+  }
+
+  /** queries/nutrient_total.cypher: sum each shared supplement nutrient across all cabinet products against the adult upper limit. */
+  public nutrientTotals(brandKeys: string[], person = '', dosesByKey?: DoseMap): NutrientTotals {
+    const { cypher } = this.getQuery('nutrient_total');
+    if (!cypher || brandKeys.length === 0) return EMPTY_NUTRIENT_TOTALS;
+    return buildNutrientTotals(this.run(cypher, { brands: brandKeys, person }).rows, dosesByKey);
   }
 
   /** queries/high_risk_cabinet.cypher: a cabinet with a blood thinner, ACEi/ARB + diuretic, lithium, methotrexate or digoxin gets no swaps. */
@@ -857,6 +899,13 @@ export class MedClashDb {
     const { cypher } = this.getQuery('triple_risk');
     if (!cypher || brandKeys.length === 0) return null;
     return buildTripleRisk(this.run(cypher, { brands: brandKeys }).rows);
+  }
+
+  /** queries/brain_load.cypher: three or more different medicines that act on the brain. */
+  public brainLoad(brandKeys: string[]): BrainLoad | null {
+    const { cypher } = this.getQuery('brain_load');
+    if (!cypher || brandKeys.length === 0) return null;
+    return buildBrainLoad(this.run(cypher, { brands: brandKeys }).rows);
   }
 
   public getNamedQueryPresets(): NamedQueryPreset[] {
@@ -1043,7 +1092,7 @@ export class MedClashDb {
     );
   }
 
-  public getCabinetSubgraph(brandKeys: string[], foodKeys: string[]): SubgraphData {
+  public getCabinetSubgraph(brandKeys: string[], foodKeys: string[], mealKeys: string[] = []): SubgraphData {
     const nodeMap = new Map<string, SubgraphData['nodes'][number]>();
     const edgeMap = new Map<string, SubgraphData['edges'][number]>();
 
@@ -1124,6 +1173,25 @@ export class MedClashDb {
         const eId = addNode('Enzyme', String(r.ename));
         addEdge(fId, eId, String(r.rel), { strength: r.strength });
       }
+
+      const foodIng = this.run(
+        `MATCH (b:Brand)-[:CONTAINS]->(i:Ingredient)-[r:INTERACTS_WITH|SPACE_APART]-(f:Food)
+         WHERE b.key IN $brands AND f.key IN $foods
+         RETURN DISTINCT f.name AS fname, type(r) AS rel, i.name AS iname`,
+        { brands: brandKeys, foods: foodKeys }
+      );
+      for (const r of foodIng.rows) {
+        addEdge(addNode('Food', String(r.fname)), addNode('Ingredient', String(r.iname)), String(r.rel));
+      }
+
+      const mealFoods = this.run(
+        `MATCH (m:Meal)-[:HAS]->(f:Food) WHERE m.key IN $meals RETURN m.key AS mkey, m.name AS mname, f.name AS fname`,
+        { meals: mealKeys }
+      );
+      for (const r of mealFoods.rows) {
+        const food = `Food:${String(r.fname)}`;
+        if (nodeMap.has(food)) addEdge(addNode('Meal', String(r.mname), { key: r.mkey }), food, 'HAS');
+      }
     }
 
     return {
@@ -1133,7 +1201,7 @@ export class MedClashDb {
   }
 
   public expandNodeNeighbours(label: string, name: string): SubgraphData {
-    const allowedLabels = new Set(['Brand', 'Ingredient', 'Enzyme', 'Food', 'DrugClass', 'Condition', 'Person']);
+    const allowedLabels = new Set(['Brand', 'Ingredient', 'Enzyme', 'Food', 'Meal', 'DrugClass', 'Condition', 'Person']);
     if (!allowedLabels.has(label)) return { nodes: [], edges: [] };
 
     const res = this.run(

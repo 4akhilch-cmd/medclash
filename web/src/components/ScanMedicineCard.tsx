@@ -1,9 +1,9 @@
 // Displays one found medicine: Verified (with cropped ink) or Please confirm (top 3 tappable choices).
-import { ingredientsText } from '../strength';
+import { ArrowsClockwise, Check, CheckCircle, Plus, WarningCircle } from '@phosphor-icons/react';
 import { useState } from 'react';
-import { AlertTriangle, Check, CheckCircle2, Plus, RefreshCw } from 'lucide-react';
 import type { ScanStrings } from '../i18n/scan';
 import type { ScannedMedicine } from '../ocrVerdict';
+import { ingredientsText } from '../strength';
 import type { BrandSummary } from '../types';
 import type { MedClashWorkerClient } from '../workerClient';
 import { ScanBrandPicker } from './ScanBrandPicker';
@@ -60,7 +60,11 @@ function VerifiedBody({
           onClick={onToggle}
         >
           <span className="ocr-chip-check">
-            {already || picked ? <Check size={13} aria-hidden="true" /> : <Plus size={13} aria-hidden="true" />}
+            {already || picked ? (
+              <Check size={14} weight="duotone" aria-hidden="true" />
+            ) : (
+              <Plus size={14} weight="duotone" aria-hidden="true" />
+            )}
           </span>
           <span className="scan-med-name">{brand.name}</span>
           {already && <span className="ocr-already-tag">{copy.alreadyInCabinet}</span>}
@@ -101,7 +105,7 @@ function ConfirmChoices({
             onClick={() => onPick(isPicked ? null : opt)}
           >
             <span className="scan-choice-title">
-              {isPicked && <Check size={13} aria-hidden="true" />}
+              {isPicked && <Check size={14} weight="duotone" aria-hidden="true" />}
               {opt.name}
             </span>
             <span className="scan-choice-sub">
@@ -143,7 +147,11 @@ export function ScanMedicineCard({
     >
       <div className="scan-med-head">
         <span className={`scan-verdict-badge ${isVerified ? 'is-verified' : 'is-confirm'}`}>
-          {isVerified ? <CheckCircle2 size={13} aria-hidden="true" /> : <AlertTriangle size={13} aria-hidden="true" />}
+          {isVerified ? (
+            <CheckCircle size={15} weight="duotone" aria-hidden="true" />
+          ) : (
+            <WarningCircle size={15} weight="duotone" aria-hidden="true" />
+          )}
           {isVerified ? copy.badgeVerified : copy.badgeConfirm}
         </span>
         <button
@@ -151,7 +159,7 @@ export function ScanMedicineCard({
           className="ocr-change-btn"
           onClick={() => setSearching((v) => !v)}
         >
-          <RefreshCw size={12} aria-hidden="true" />
+          <ArrowsClockwise size={14} weight="duotone" aria-hidden="true" />
           {searching ? copy.hideChangeBtn : isVerified ? copy.changeMatchBtn : copy.otherBrandBtn}
         </button>
       </div>

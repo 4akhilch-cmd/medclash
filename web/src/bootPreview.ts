@@ -23,9 +23,9 @@ function stubBrands(names: readonly string[]) {
 const IN_PACK: PreviewPack = {
   defaultPerson: 'Mom',
   people: [
-    { name: 'Grandpa', age: 72, brands: stubBrands(['Ecosprin 75', 'Glycomet 500', 'Lasix 40', 'Telma 40', 'Voveran 50']) },
-    { name: 'Dad', age: 67, brands: stubBrands(['Atorva 10', 'Clopilet 75', 'Omez 20']) },
     { name: 'Mom', age: 64, brands: stubBrands(['Dolo 650', 'Pan 40', 'Sinarest']) },
+    { name: 'Dad', age: 67, brands: stubBrands(['Atorva 10', 'Clopilet 75', 'Omez 20']) },
+    { name: 'Grandpa', age: 72, brands: stubBrands(['Ecosprin 75', 'Glycomet 500', 'Lasix 40', 'Telma 40', 'Voveran 50']) },
   ],
   brandNames: ['Dolo 650', 'Pan 40', 'Sinarest'],
   pairNames: ['Dolo 650', 'Sinarest'],
@@ -35,15 +35,15 @@ const US_PACK: PreviewPack = {
   defaultPerson: 'Mom',
   people: [
     {
-      name: 'Grandpa',
-      age: 72,
-      brands: stubBrands(['Bayer Low Dose Aspirin 81', 'Lasix 40', 'Lipitor 20', 'Plavix 75', 'Prilosec OTC 20']),
-    },
-    { name: 'Dad', age: 49, brands: stubBrands(['Advil 200', 'Glucophage 500', 'Micardis 40']) },
-    {
       name: 'Mom',
       age: 46,
       brands: stubBrands(['Tylenol Extra Strength 500', 'NyQuil Severe Cold & Flu', 'Synthroid 50', 'Tums Regular Strength 500']),
+    },
+    { name: 'Dad', age: 49, brands: stubBrands(['Advil 200', 'Glucophage 500', 'Micardis 40']) },
+    {
+      name: 'Grandpa',
+      age: 72,
+      brands: stubBrands(['Bayer Low Dose Aspirin 81', 'Lasix 40', 'Lipitor 20', 'Plavix 75', 'Prilosec OTC 20']),
     },
   ],
   brandNames: ['Tylenol Extra Strength 500', 'NyQuil Severe Cold & Flu', 'Synthroid 50', 'Tums Regular Strength 500'],

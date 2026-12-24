@@ -74,6 +74,32 @@ describe('WhatsApp PNG Share Card model & Round 5 hero copy', () => {
     expect(model.filename).toBe('medclash-grandpa-summary.png');
   });
 
+  it('includes brain-medicine warning row on the picture card and localizes US food labels', () => {
+    const model = buildShareCardModel({
+      personName: 'Grandpa',
+      dateStr: '23 Dec 2026',
+      brands: SAMPLE_BRANDS,
+      foods: [{ key: 'dairy', name: 'Milk curd & dairy (calcium)' }],
+      clashes: [],
+      brain: {
+        members: [
+          { brand: 'Alprax 0.25', brandKey: 'alprax0.25', ingredient: 'Alprazolam' },
+          { brand: 'Pregaba 75', brandKey: 'pregaba75', ingredient: 'Pregabalin' },
+          { brand: 'Ultracet', brandKey: 'ultracet', ingredient: 'Tramadol' },
+        ],
+      },
+      lang: 'en',
+      country: 'us',
+    });
+    expect(model.clashes).toHaveLength(1);
+    expect(model.clashes[0]).toMatchObject({
+      severity: 'major',
+      badge: 'Fall warning',
+      title: 'Alprax 0.25 + Pregaba 75 + Ultracet',
+    });
+    expect(model.foodsLine).toBe('Dairy (milk, yogurt, cheese)');
+  });
+
   it('includes the exact hero tagline in English', () => {
     expect(STRINGS.en.heroTagline).toBe(
       'Get an AI second opinion, then see what the medicine graph can prove.'

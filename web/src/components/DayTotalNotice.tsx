@@ -1,8 +1,9 @@
-import { AlertOctagon, Info } from 'lucide-react';
-import { dayTimeLabel, unplacedText, type DayTotal } from '../dayTotals';
+import { Info, WarningOctagon } from '@phosphor-icons/react';
+import { dayTimeLabel, unplacedText, type DayTotal, type DayTime } from '../dayTotals';
 import type { Lang } from '../i18n';
 import { DAY_SCHEDULE_STRINGS } from '../i18n/daySchedule';
-import type { CountryCode, TimetableResult, TimetableSlotKey } from '../types';
+import type { CountryCode, TimetableResult } from '../types';
+import { AnimatedMg } from './AnimatedMg';
 
 const mg = (n: number) => n.toLocaleString('en-US');
 
@@ -15,48 +16,71 @@ export function DayTotalNotice({ timetable, totals, lang, country = 'in' }: {
 }) {
   const s = DAY_SCHEDULE_STRINGS[lang];
   const placements = Object.values(timetable.slots).flat();
+  const nonOvernight = (timetable.unplacedDoses ?? []).filter((u) => !u.overnight);
   const notes = [
     ...totals.filter((d) => !d.overAt).map((d) => s.withinDetail(d.ingredient, mg(d.totalMg), mg(d.limitMg))),
-    ...(timetable.unplacedDoses ?? []).map((u) => unplacedText(u, lang)),
+    ...nonOvernight.map((u) => unplacedText(u, lang)),
     ...(placements.some((p) => p.dosesPerDay === null) ? [s.noDoses] : []),
   ];
+  const overList = totals.filter((d) => d.overAt);
+  if (overList.length === 0 && notes.length === 0) return null;
+
   return (
-    <>
-      {totals.map((d) => d.overAt && (
-        <div key={d.ingredient} className="timetable-conflict-box" role="alert" data-testid="day-over-limit">
-          <div className="timetable-conflict-head">
-            <AlertOctagon size={18} aria-hidden="true" />
-            <h3>{s.overTitle(d.ingredient, dayTimeLabel(d.overAt, lang, country))}</h3>
+    <div className="day-notices">
+      {overList.map((d) => (
+        <div key={d.ingredient} className="day-over-alert" role="alert" data-testid="day-over-limit">
+          <div className="day-alert-head">
+            <WarningOctagon size={22} weight="duotone" aria-hidden="true" />
+            <h3>{s.overTitle(d.ingredient, dayTimeLabel(d.overAt!, lang, country))}</h3>
           </div>
-          <p className="day-total-text">{s.overDetail(mg(d.totalMg), mg(d.limitMg))}</p>
+          <p className="day-alert-body">{s.overDetail(mg(d.totalMg), mg(d.limitMg))}</p>
         </div>
       ))}
       {notes.map((note) => (
-        <p key={note} className="day-total-note">
-          <Info size={15} aria-hidden="true" />
+        <p key={note} className="day-note-line">
+          <Info size={20} weight="duotone" aria-hidden="true" />
           <span>{note}</span>
         </p>
       ))}
-    </>
+    </div>
   );
 }
 
-/** Running amount of each shared ingredient after one slot, with a bar against the adult limit. */
+/** Running amount of each shared ingredient after one slot (or overnight). */
 export function SlotRunningTotal({ slot, totals, lang }: {
-  readonly slot: TimetableSlotKey;
+  readonly slot: DayTime;
   readonly totals: readonly DayTotal[];
   readonly lang: Lang;
 }) {
   const s = DAY_SCHEDULE_STRINGS[lang];
-  return totals.map((d) => {
-    const running = d.runningMg[slot];
-    if (running === undefined) return null;
-    const over = running > d.limitMg;
-    return (
-      <div key={d.ingredient} className={`slot-total ${over ? 'is-over' : ''}`} data-testid={`slot-total-${slot}`}>
-        <span>{s.soFar(d.ingredient, mg(running))}{over ? `, ${s.overHere}` : ''}</span>
-        <progress className="slot-total-bar" value={Math.min(running, d.limitMg)} max={d.limitMg} aria-hidden="true" />
-      </div>
-    );
-  });
+  const entries = totals
+    .map((d) => {
+      const running = slot === 'overnight' ? d.totalMg : d.runningMg[slot];
+      return running === undefined ? null : { d, running };
+    })
+    .filter((x): x is { d: DayTotal; running: number } => x !== null);
+
+  if (entries.length === 0) return null;
+
+  return (
+    <div className="day-slot-run">
+      {entries.map(({ d, running }) => {
+        const over = running > d.limitMg;
+        const label = totals.length > 1 ? `${d.ingredient} · ${s.soFarShort}` : s.soFarShort;
+        return (
+          <div
+            key={d.ingredient}
+            className={`day-run-entry ${over ? 'is-over' : ''}`}
+            data-testid={`slot-total-${slot}`}
+          >
+            <span className="day-run-label">{label}</span>
+            <strong className="day-run-value">
+              <AnimatedMg value={running} />
+            </strong>
+            {over && <span className="day-run-over-tag">{s.overHere}</span>}
+          </div>
+        );
+      })}
+    </div>
+  );
 }

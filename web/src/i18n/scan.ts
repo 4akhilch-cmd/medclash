@@ -53,10 +53,10 @@ export interface ScanStrings {
 
 export const SCAN_STRINGS: Record<Lang, ScanStrings> = {
   en: {
-    privacyBadge: 'On-device only · No photo leaves your device',
+    privacyBadge: 'Private reader · Photos stay on your device',
     modalTitle: 'Scan a medicine strip or box',
     modalSubtitle:
-      'Reads every photo twice on your device (contrast pass + glare pass). Only medicines where both readings agree are marked Verified.',
+      'Checking runs on your device. Photos stay on your device with the private reader; if you choose AI reading, that photo goes to Google Gemini and MedClash does not store it.',
     uploadPhoto: 'Take photo / upload image',
     useWebcam: 'Use laptop webcam',
     capturePhoto: 'Capture & scan',
@@ -114,10 +114,10 @@ export const SCAN_STRINGS: Record<Lang, ScanStrings> = {
     medicalNote: 'Information only, not medical advice.',
   },
   hi: {
-    privacyBadge: 'केवल डिवाइस पर · कोई फ़ोटो बाहर नहीं जाती',
+    privacyBadge: 'निजी तरीका · फ़ोटो आपके डिवाइस पर ही रहती है',
     modalTitle: 'दवा का पत्ता या डिब्बा स्कैन करें',
     modalSubtitle:
-      'हर फ़ोटो को आपके डिवाइस पर दो बार पढ़ता है (कंट्रास्ट + चमक पास)। दोनों रीडिंग सहमत होने पर ही "सत्यापित" दिखता है।',
+      'जाँच आपके डिवाइस पर चलती है। निजी तरीके से फ़ोटो आपके डिवाइस पर ही रहती है; AI से पढ़वाने पर फ़ोटो Google Gemini को जाती है और MedClash इसे नहीं रखता।',
     uploadPhoto: 'फ़ोटो लें / इमेज अपलोड करें',
     useWebcam: 'लैपटॉप वेबकैम उपयोग करें',
     capturePhoto: 'कैप्चर और स्कैन करें',
@@ -174,10 +174,10 @@ export const SCAN_STRINGS: Record<Lang, ScanStrings> = {
     medicalNote: 'केवल जानकारी के लिए, चिकित्सकीय सलाह नहीं।',
   },
   te: {
-    privacyBadge: 'పరికరంలో మాత్రమే · ఏ ఫోటో బయటకు వెళ్లదు',
+    privacyBadge: 'ప్రైవేట్ పద్ధతి · ఫోటో మీ పరికరంలోనే ఉంటుంది',
     modalTitle: 'మందు స్ట్రిప్ లేదా బాక్స్ స్కాన్ చేయండి',
     modalSubtitle:
-      'ప్రతి ఫోటోను మీ పరికరంలోనే రెండుసార్లు చదువుతుంది (కాంట్రాస్ట్ + గ్లేర్ పాస్). రెండు రీడింగ్‌లు ఏకీభవిస్తేనే "ధృవీకరించబడింది" అని చూపుతుంది.',
+      'తనిఖీ మీ పరికరంలోనే నడుస్తుంది. ప్రైవేట్ పద్ధతిలో ఫోటోలు మీ పరికరంలోనే ఉంటాయి; AI చదవడం ఎంచుకుంటే ఆ ఫోటో Google Geminiకి వెళ్తుంది, MedClash దాన్ని నిల్వ చేయదు.',
     uploadPhoto: 'ఫోటో తీయండి / ఇమేజ్ అప్‌లోడ్ చేయండి',
     useWebcam: 'ల్యాప్‌టాప్ వెబ్‌క్యామ్ వాడండి',
     capturePhoto: 'క్యాప్చర్ & స్కాన్',
