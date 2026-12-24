@@ -264,7 +264,7 @@
   color: var(--ink);
 }
 
-.avg-llm,
+p.avg-llm,
 .avg-truth {
   margin: 6px 0;
   display: flex;

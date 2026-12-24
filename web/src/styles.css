@@ -4355,7 +4355,7 @@ button.hero-proof {
   color: #0f172a;
 }
 
-.avg-llm,
+p.avg-llm,
 .avg-truth {
   margin: 0.2rem 0;
   font-size: 0.85rem;

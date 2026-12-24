@@ -8,15 +8,15 @@ export function SheetGapsSection({ gaps, lang }: { gaps: PairCell[]; lang: Lang 
   const s = COVERAGE_STRINGS[lang];
   if (gaps.length === 0) return null;
   return (
-    <section className="sheet-section" data-testid="sheet-coverage-gaps">
-      <h3>
+    <section className="doc-section" data-testid="sheet-coverage-gaps">
+      <h3 className="doc-section-head">
         {s.sheetHeading} ({gaps.length})
       </h3>
-      <p>{s.sheetIntro}</p>
-      <ul className="sheet-questions-list">
+      <p className="doc-clash-summary">{s.sheetIntro}</p>
+      <ul className="doc-list">
         {gaps.map((g) => (
           <li key={`${g.a.key}+${g.b.key}`}>
-            <span className="sheet-checkbox" aria-hidden="true">☐</span>
+            <span aria-hidden="true">☐</span>
             <span>
               {g.a.name} + {g.b.name} ({pairDetail(g, s)})
             </span>

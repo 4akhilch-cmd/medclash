@@ -368,6 +368,15 @@ try {
   await page.waitForSelector('[data-testid="why-graph-panel"]', { timeout: 10000 });
   console.log('  ✓ Judge Mode (?judge=1) + 1-click live demo passed');
 
+  // Blind test panel: every score row must draw its bar (Gemini's once collapsed to nothing)
+  await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
+  await page.locator('[data-testid="ai-vs-graph-btn"]').click({ timeout: 25000 });
+  await page.waitForSelector('[data-testid="ai-vs-graph-panel"]', { timeout: 10000 });
+  const bars = await page.locator('.avg-fill').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
+  if (bars.length < 6 || bars.some((w) => w < 40)) throw new Error(`Blind test bars missing: ${JSON.stringify(bars)}`);
+  await assertNoSeriousViolations(page, 'Blind test panel');
+  console.log(`  ✓ Blind test panel draws all ${bars.length} bars`);
+
   // 10. Installable PWA + 100% Offline reload proof
   await page.goto(BASE_URL, { waitUntil: 'networkidle' });
   await page.evaluate(async () => {
