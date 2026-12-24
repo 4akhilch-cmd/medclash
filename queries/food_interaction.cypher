@@ -1,4 +1,4 @@
-// Purpose: Find direct Indian diet / food-to-ingredient interactions (Food -[:INTERACTS_WITH]-> Ingredient) such as leafy greens with warfarin, alcohol with paracetamol/metformin, dairy with quinolones, and chai/coffee with ciprofloxacin.
+// Purpose: Find direct food-to-ingredient interactions (Food -[:INTERACTS_WITH]-> Ingredient) such as leafy greens with warfarin, alcohol with paracetamol/metformin, dairy with quinolones, and tea/coffee with ciprofloxacin.
 // Params: $brands (list of brand keys), $foods (list of food keys)
 // Example: { "brands": ["warf5", "ciplox500"], "foods": ["leafygreens", "dairy", "caffeine"] }
 MATCH (b1:Brand)-[:CONTAINS]->(i1:Ingredient)<-[r:INTERACTS_WITH]-(f:Food)

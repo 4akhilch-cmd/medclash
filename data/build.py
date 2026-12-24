@@ -228,8 +228,9 @@ def generate_cypher_statements(country: str = "in") -> list[str]:
 
     # 4. Foods
     for row in sorted(foods, key=lambda r: r["key"]):
+        food_name = (row.get("name_us") if country == "us" else "") or row["name"]
         stmts.append(
-            f"CREATE (:Food {{key: {_cypher_str(row['key'])}, name: {_cypher_str(row['name'])}}});"
+            f"CREATE (:Food {{key: {_cypher_str(row['key'])}, name: {_cypher_str(food_name)}}});"
         )
 
     # 4b. Meals and drinks people name ("palak paneer"), linked to the foods that define them

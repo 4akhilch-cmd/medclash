@@ -34,11 +34,11 @@
   "artifacts": {
     "medclash-india-graph.rl": {
       "bytes": 1847296,
-      "sha256": "c5a940fddf0b966bf8370cca9201de15532420c4075da2745635e03e9cb6c0c8"
+      "sha256": "532a315c1548aac14c269f91ec8ee6850112f24f8eea7768025b48e4c5e81425"
     },
     "medclash-india-graph.cypher": {
-      "bytes": 997171,
-      "sha256": "b00bd369a2d70c3da903ed492a9fa2e2c086759e12990dd3d9531f72037be2d9"
+      "bytes": 997179,
+      "sha256": "4cdf55af193a5adcff4915a951a12253f48248241d9c1c2984b6fbdee2def3b5"
     }
   },
   "csv_files": {
@@ -69,13 +69,13 @@
     },
     "food_interactions.csv": {
       "rows": 37,
-      "bytes": 8835,
-      "sha256": "f0ca463374df095298b138600ef46b4961cf269204bdaa33fdecb11fb9bb998d"
+      "bytes": 8840,
+      "sha256": "8f79f05ea2e02940c89792ab94900fbbb1ff75f34508c59eab2e283625af2fe1"
     },
     "foods.csv": {
       "rows": 12,
-      "bytes": 452,
-      "sha256": "97950084152547da14d0115cd5196bf9b7b6d36abbc4574be0b994875e8eb878"
+      "bytes": 674,
+      "sha256": "139c58cd87c736c1471504d060e1854d17516d1657e0ce35fd81549d89551539"
     },
     "household.csv": {
       "rows": 11,
@@ -99,8 +99,8 @@
     },
     "spacing.csv": {
       "rows": 25,
-      "bytes": 7253,
-      "sha256": "c8c2d193313f12d80f85ccc5f66682c9101020ca0138ab1d37bbc9045009bac5"
+      "bytes": 7262,
+      "sha256": "9c50b1e7ebeb807d0180b775636079ea37d744db923178ac21fbeaee36e44bd9"
     },
     "supplements.csv": {
       "rows": 26,

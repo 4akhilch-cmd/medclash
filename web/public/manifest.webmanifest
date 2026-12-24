@@ -1,7 +1,7 @@
 {
   "name": "MedClash — Medicine Cabinet Clash Checker",
   "short_name": "MedClash",
-  "description": "See hidden drug clashes across Indian brand medicines as visual Relate WebAssembly graph paths. Checks keep working offline after the first visit.",
+  "description": "See hidden drug clashes across US and Indian medicines as visual Relate WebAssembly graph paths. Checks keep working offline after the first visit.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

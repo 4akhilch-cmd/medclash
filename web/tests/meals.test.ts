@@ -17,6 +17,13 @@ const check = (db: MedClashDb, brand: string, meals: MealItem[]) =>
   nameMealsInClashes(db.checkCabinet([brand], allFoodKeys([], meals)).clashes, meals, db.listFoods());
 
 describe('meals', () => {
+  it('US food names and advice use words a US reader knows', () => {
+    const foods = us.listFoods();
+    const texts = foods.map((f) => f.name).join(' ') + JSON.stringify(us.checkCabinet(['jantoven5', 'synthroid50'], foods.map((f) => f.key)));
+    expect(texts).toContain('Leafy greens (spinach / kale)');
+    expect(texts).not.toMatch(/\b(palak|methi|curd|paneer|chai)\b/i);
+  });
+
   it('finds a meal by any of its names, in three languages', () => {
     const meals = india.listMeals();
     for (const q of ['palak pan', 'पालक पनीर', 'పాలక్']) {

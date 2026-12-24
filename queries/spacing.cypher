@@ -1,4 +1,4 @@
-// Purpose: Find clinically cited dose-spacing requirements (SPACE_APART {hours, reason, source}) between cabinet medicines or between a medicine and an Indian diet item.
+// Purpose: Find clinically cited dose-spacing requirements (SPACE_APART {hours, reason, source}) between cabinet medicines or between a medicine and a food or drink.
 // Params: $brands (list of brand keys), $foods (list of food keys)
 // Example: { "brands": ["thyronorm50", "omez20"], "foods": ["dairy", "caffeine"] }
 MATCH (b1:Brand)-[:CONTAINS]->(i1:Ingredient)-[s:SPACE_APART]-(i2:Ingredient)<-[:CONTAINS]-(b2:Brand)

@@ -1,13 +1,13 @@
-key,name
-grapefruitjuice,Grapefruit juice
-alcohol,Alcohol
-stjohnswort,St John's wort
-tobaccosmoke,Tobacco smoke
-dairy,Milk curd & dairy (calcium)
-leafygreens,Leafy greens (palak / spinach / methi)
-caffeine,Chai / coffee (caffeine)
-soyfoods,Soy foods (tofu / soya chunks)
-highfibre,High-fibre food (oats / bran)
-potassiumsalt,Low-sodium salt (potassium)
-highpotassium,Potassium-rich food (banana / coconut water)
-fruitjuice,Fruit juice (orange / apple)
+key,name,name_us
+grapefruitjuice,Grapefruit juice,
+alcohol,Alcohol,
+stjohnswort,St John's wort,
+tobaccosmoke,Tobacco smoke,
+dairy,Milk curd & dairy (calcium),Dairy (milk / yogurt / cheese)
+leafygreens,Leafy greens (palak / spinach / methi),Leafy greens (spinach / kale)
+caffeine,Chai / coffee (caffeine),Coffee / tea (caffeine)
+soyfoods,Soy foods (tofu / soya chunks),Soy foods (tofu / edamame)
+highfibre,High-fibre food (oats / bran),High-fiber food (oats / bran)
+potassiumsalt,Low-sodium salt (potassium),Salt substitute (potassium)
+highpotassium,Potassium-rich food (banana / coconut water),Potassium-rich food (banana / avocado)
+fruitjuice,Fruit juice (orange / apple),
