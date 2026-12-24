@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { askGemini, MODEL_CHAIN } from '../api/_lib/gemini';
+import { askGemini, HEDGE_MS, MODEL_CHAIN } from '../api/_lib/gemini';
 import { createRateLimiter, isSameOrigin, MAX_BODY_BYTES, readRequest } from '../api/_lib/guard';
 import { responseSchema, systemPrompt } from '../api/_lib/prompt';
 import { parseOpinion, parseRequest, type OpinionRequest } from '../api/_lib/schema';
@@ -119,6 +119,23 @@ describe('Gemini chain', () => {
     const failing = vi.fn(async () => new Response('', { status: 429 }));
     expect(await askGemini(valid, { apiKey: 'k', fetcher: failing })).toEqual({ ok: false, code: 'busy' });
     expect(failing).toHaveBeenCalledTimes(MODEL_CHAIN.length);
+  });
+
+  it('does not wait for a slow model: the next one starts, wins, and the slow call is cancelled', async () => {
+    vi.useFakeTimers();
+    let slowSignal: AbortSignal | null | undefined;
+    const fetcher = vi.fn<typeof fetch>((url, init) => {
+      if (!String(url).includes(MODEL_CHAIN[0].id)) return Promise.resolve(geminiReply(answer));
+      slowSignal = init?.signal;
+      return new Promise<Response>(() => undefined);
+    });
+    const pending = askGemini(valid, { apiKey: 'k', fetcher });
+    await vi.advanceTimersByTimeAsync(HEDGE_MS);
+    const result = await pending;
+    vi.useRealTimers();
+    expect(result.ok && result.opinion.model).toBe(MODEL_CHAIN[1].id);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(slowSignal?.aborted).toBe(true);
   });
 
   it('stops at once on a refused key, and when the time budget is spent', async () => {
