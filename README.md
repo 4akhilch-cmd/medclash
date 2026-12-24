@@ -4,7 +4,7 @@ Different medicine brands often hide the same active ingredient or interact thro
 
 **[▶ Try it live: medclash.vercel.app](https://medclash.vercel.app)** (no install, no account) · **[Demo video](https://youtu.be/afncut5KQ5E)** · **[3-minute judge path](JUDGES.md)**
 
-> **AI proposes, the graph proves.** MedClash checks a family's medicines on your device against a Relate knowledge graph, and when you click **Get an AI second opinion**, Google Gemini reviews the same list and every AI finding is matched against the graph: *confirmed by both*, *AI only, not verified*, or *graph only*.
+> **AI proposes, the graph proves.** MedClash checks a family's medicines on your device against a Relate knowledge graph, and when you click **Ask AI to check**, Google Gemini reviews the same list and every AI finding is matched against the graph: *confirmed by both*, *AI only, not verified*, or *graph only*.
 
 | | Blind set (40 cases) | Own set (40 cases) |
 |---|---:|---:|
@@ -15,7 +15,7 @@ Different medicine brands often hide the same active ingredient or interact thro
 
 **Limits:** 0 false alarms on 6 blind clean controls (0/10 overall). Gemini beat our graph on the blind set because all 14 graph misses include a brand not yet in our catalogue; 11 of 31 blind clashes caught by AI + graph are *AI only, not verified*. Our own 40 cases were used while building the rules (not an independent score). The benchmark ran `gemini-3.1-flash-lite` once; the live app tries `gemini-3.5-flash-lite` first. Data has not been reviewed by a licensed pharmacist ([`eval/LLM-BASELINE.md`](eval/LLM-BASELINE.md)).
 
-![MedClash: the Tylenol + NyQuil double dose, the AI second opinion, a three-medicine kidney warning and the daily schedule](docs/img/hero.gif)
+![MedClash: the Tylenol + NyQuil double dose, the AI second opinion, the proof on the map, a food clash, a three-medicine kidney warning and the day plan](docs/img/hero.gif)
 
 > **Information only, not medical advice. Check with your doctor or pharmacist.**
 
