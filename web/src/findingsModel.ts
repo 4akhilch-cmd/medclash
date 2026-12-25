@@ -118,6 +118,10 @@ function hindiDuplicateHeading(person: string): string {
   return male ? `${name} एक ही दवा दो बार ले रहे हैं` : `${name} एक ही दवा दो बार ले रही हैं`;
 }
 
+function isFoodOnlyClash(lead: ClashItem, food: string | undefined): boolean {
+  return lead.type === 'food_interaction' || (Boolean(food) && lead.brandKeys.length <= 1 && lead.type !== 'spacing');
+}
+
 function clashHeadline(
   lead: ClashItem,
   activePerson: string,
@@ -131,7 +135,7 @@ function clashHeadline(
     return lang === 'hi' ? hindiDuplicateHeading(activePerson) : s.heroDuplicateNamed(personLabel);
   }
   const food = localizedFood(lead, lang, country);
-  if (lead.type === 'food_interaction' || (food && lead.brandKeys.length <= 1 && lead.type !== 'spacing')) {
+  if (isFoodOnlyClash(lead, food)) {
     return s.heroFoodClash(food ?? '', lead.brands[0] ?? '');
   }
   if (lead.type === 'spacing' && lead.brands.length >= 2) {

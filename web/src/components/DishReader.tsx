@@ -15,6 +15,18 @@ interface DishReaderProps {
   readonly onAdd: (meal: MealItem) => void;
 }
 
+function dishStatusText(
+  outcome: DishOutcome | null,
+  hasReading: boolean,
+  dish: string,
+  foods: string | undefined,
+  s: (typeof MEAL_STRINGS)[Lang]
+): string | null {
+  if (hasReading) return foods ? s.dishHas(dish, foods) : s.dishNone(dish);
+  if (!outcome) return null;
+  return outcome.ok ? s.dishUnknown(dish) : s.dishFailed;
+}
+
 export function DishReader({ dish, lang, country, onAdd }: DishReaderProps) {
   const s = MEAL_STRINGS[lang];
   const [asking, setAsking] = useState(false);
@@ -29,6 +41,7 @@ export function DishReader({ dish, lang, country, onAdd }: DishReaderProps) {
   const reading = outcome?.ok && outcome.reading.known ? outcome.reading : null;
   const labels = STRINGS[lang].foodLabels;
   const foods = reading?.foods.map((k) => foodLabelForCountry(k, k, lang, country, labels)).join(', ');
+  const statusText = dishStatusText(outcome, Boolean(reading), dish, foods, s);
 
   return (
     <div className="mc-dish" data-testid="dish-reader">
@@ -40,11 +53,7 @@ export function DishReader({ dish, lang, country, onAdd }: DishReaderProps) {
           <p className="unknown-medicine-note">{s.dishPrivacy}</p>
         </>
       )}
-      <div role="status">
-        {outcome && !outcome.ok && <p>{s.dishFailed}</p>}
-        {outcome?.ok && !reading && <p>{s.dishUnknown(dish)}</p>}
-        {reading && <p>{foods ? s.dishHas(dish, foods) : s.dishNone(dish)}</p>}
-      </div>
+      <div role="status">{statusText && <p>{statusText}</p>}</div>
       {reading && (
         <button type="button" className="mc-btn mc-btn-primary" onClick={() => onAdd(mealFromAi(dish, reading))}>
           <Plus size={16} weight="bold" aria-hidden="true" /> {s.addDish(dish)}

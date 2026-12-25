@@ -78,7 +78,7 @@ export function useHouseholdActions(
       }
       return answer;
     },
-    [db, opfsBridge]
+    [db, opfsBridge, country]
   );
 
   return { linkCopied, shareLink, downloadCypher, householdMutated, resetDemo, askCaregiver };

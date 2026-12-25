@@ -132,14 +132,14 @@ export function useCabinetState() {
     setDosesByKey(dosesFromPerson(initPerson));
     recordCheck(boot.initialCheck, lastCheckedSigRef.current);
     setRawTimetable(boot.initialTimetable);
-  }, [recordCheck]);
+  }, [recordCheck, setSelectedFoodKeys]);
 
   const loadPerson = useCallback((person: PersonItem) => {
     setActivePerson(person.name);
     setSelectedBrandKeys(person.brands.map((b) => b.key));
     setSelectedFoodKeys([]);
     setDosesByKey(dosesFromPerson(person));
-  }, []);
+  }, [setSelectedFoodKeys]);
 
   const selectPerson = useCallback(
     (personName: string) => {
@@ -155,7 +155,7 @@ export function useCabinetState() {
       const person = people.find((p) => p.name === personName);
       if (person) loadPerson(person);
     },
-    [people, loadPerson]
+    [people, loadPerson, setSelectedFoodKeys]
   );
 
   const markCustom = useCallback(() => {
@@ -248,7 +248,7 @@ export function useCabinetState() {
     setSelectedFoodKeys([]);
     setDosesByKey({});
     setFailedBrands([]);
-  }, []);
+  }, [setSelectedFoodKeys]);
 
   const loadDemoCabinet = useCallback((brandKey: string, foodKey: string) => {
     setActivePerson('Custom');
@@ -256,7 +256,7 @@ export function useCabinetState() {
     setSelectedFoodKeys([foodKey]);
     setDosesByKey({});
     setFailedBrands([]);
-  }, []);
+  }, [setSelectedFoodKeys]);
 
   const undoSwap = useCallback(() => {
     if (!lastSwapDiff) return;
