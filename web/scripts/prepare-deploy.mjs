@@ -7,7 +7,7 @@ import { build } from 'vite';
 
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(webDir, 'dist');
-const FUNCTIONS = ['second-opinion', 'read-photo', 'read-dish'];
+const FUNCTIONS = ['second-opinion', 'read-photo', 'read-dish', 'read-note'];
 
 function fail(message) {
   console.error(message);

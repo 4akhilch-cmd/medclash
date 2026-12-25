@@ -176,6 +176,22 @@ export function useCabinetState() {
     [markCustom]
   );
 
+  /** Medicines read from a note. A sample family member's cabinet is replaced, the person's own list is added to. */
+  const addFromNote = useCallback(
+    (brands: BrandSummary[], doses: DoseMap) => {
+      const sample = activePerson !== 'Custom';
+      setLastSwapDiff(null);
+      setActivePerson('Custom');
+      setSelectedBrandKeys((prev) => [...new Set([...(sample ? [] : prev), ...brands.map((b) => b.key)])]);
+      setDosesByKey((prev) => ({ ...(sample ? {} : prev), ...doses }));
+      if (sample) {
+        setTickedFoodKeys([]);
+        setSelectedMeals([]);
+      }
+    },
+    [activePerson]
+  );
+
   const removeBrand = useCallback(
     (key: string) => {
       markCustom();
@@ -245,7 +261,7 @@ export function useCabinetState() {
     dosesByKey, setDosesByKey, setBrandDose,
     lastSwapDiff, setLastSwapDiff, lastCheckedSigRef, lastTimetableSigRef,
     brandByKey, clashingBrandKeys, majorCount, moderateCount, selectedBrandsList, selectedFoodsList,
-    applyBoot, loadPerson, selectPerson, addBrand, addBrands, removeBrand, toggleFood, clearCabinet,
+    applyBoot, loadPerson, selectPerson, addBrand, addBrands, addFromNote, removeBrand, toggleFood, clearCabinet,
     loadDemoCabinet, undoSwap,
   };
 }

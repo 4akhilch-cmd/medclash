@@ -52,7 +52,7 @@ interface ResultsPanelProps {
   tourAskNonce?: number;
   searchSeed?: string;
   householdActions: CabinetPanelActions;
-  renderIntroRow?: (quietLinks: ReactNode) => ReactNode;
+  renderIntroRow?: (quietLinks: ReactNode, onTryNote?: () => void) => ReactNode;
   onSelectTab: (tab: ResultsTab) => void;
   onToggleWhyGraph: (open: boolean) => void;
   onApplySwap: (oldKey: string, newKey: string) => void;
@@ -88,7 +88,8 @@ function WarningsAddBar({
   db,
   cabinet,
   searchSeed,
-}: Pick<ResultsPanelProps, 't' | 'lang' | 'db' | 'cabinet' | 'searchSeed'>) {
+  sampleNonce,
+}: Pick<ResultsPanelProps, 't' | 'lang' | 'db' | 'cabinet' | 'searchSeed'> & { sampleNonce: number }) {
   if (!db) {
     return (
       <div className="mc-add-bar mc-add-boot" role="status">
@@ -128,6 +129,9 @@ function WarningsAddBar({
           lang={lang}
           country={cabinet.country}
           onAddBrands={cabinet.addBrands}
+          sampleNonce={sampleNonce}
+          replacesSample={cabinet.activePerson !== 'Custom'}
+          onAddNote={cabinet.addFromNote}
         />
       }
     />
@@ -208,6 +212,7 @@ function WarningsPanel(p: ResultsPanelProps) {
     [checkResult.clashes, checkResult.triple, checkResult.brain]
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [sampleNonce, setSampleNonce] = useState(0);
   const activeFinding = useMemo(
     () => findings.find((f) => f.id === selectedId) ?? findings[0] ?? null,
     [findings, selectedId]
@@ -279,7 +284,7 @@ function WarningsPanel(p: ResultsPanelProps) {
         />
       </div>
 
-      <WarningsAddBar t={t} lang={lang} db={db} cabinet={cabinet} searchSeed={p.searchSeed} />
+      <WarningsAddBar t={t} lang={lang} db={db} cabinet={cabinet} searchSeed={p.searchSeed} sampleNonce={sampleNonce} />
 
       {p.renderIntroRow?.(
         <div className="mc-foods-row">
@@ -304,7 +309,8 @@ function WarningsPanel(p: ResultsPanelProps) {
               />
             </Suspense>
           )}
-        </div>
+        </div>,
+        db ? () => setSampleNonce((n) => n + 1) : undefined
       )}
 
       <div className="mc-below-fold">

@@ -340,3 +340,13 @@ A check of about 130 household US medicine names found 61 missing, among them Oz
 - **Older adults check:** the same geriatric list, expanded to the new medicines, is 105 pairs. It first found 101; the four gaps (cyclobenzaprine with other drying medicines) were added, so it finds 105.
 - **Blind set:** unchanged (Gemini 36, graph 26, together 37, no false alarms). The blind file was not used to choose what to add.
 - **Limits:** no pharmacist has reviewed these rows. Severity is our reading of the label. New medicines are never offered as swaps.
+
+## 38 more US medicines, found by the note test (25 Dec 2026)
+
+We wrote 24 invented hospital notes to test AI note reading. Matching their medicines to our US list showed gaps (buspirone, hydroxyzine, melatonin), so we compared the list with about 145 commonly prescribed US medicines and added 38 ingredients and 106 US brands.
+
+- **Method:** as above. A script searched the FDA label of one medicine for the other or its class, and one label sentence per rule was read. Two proposed rules were removed (verapamil with dabigatran, sulfamethoxazole with glipizide) because the label text did not support them.
+- **Result:** 513 new medicine pairs and 12 food rows. One pair (dicyclomine with hydroxyzine) rests on the dicyclomine label's general warning about other drying medicines.
+- **Older adults check:** now 182 pairs. It first found 167; the 15 gaps, all pairs of drying medicines, were added.
+- **Blind set:** unchanged (Gemini 36, graph 26, together 37, no false alarms).
+- **Limits:** no pharmacist has reviewed these rows. Melatonin and coenzyme Q10 have no interaction rows, so the app says "not enough data" for them.

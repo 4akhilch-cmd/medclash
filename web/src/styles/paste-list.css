@@ -282,3 +282,43 @@
     min-height: 44px;
   }
 }
+
+.note-found {
+  margin: 0.4rem 0 0;
+}
+
+.note-stopped {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+}
+
+.note-stopped ul {
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note-stopped li {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-start;
+}
+
+.note-stopped svg {
+  flex: none;
+  margin-top: 0.2rem;
+}
+
+.note-add-bar {
+  position: sticky;
+  z-index: 1;
+  bottom: -24px;
+  margin-bottom: -4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.6rem 0 26px;
+  background: var(--paper);
+}

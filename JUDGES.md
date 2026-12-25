@@ -20,7 +20,8 @@
 4. **The proof (about 30 s).** Press **See why** on any warning, or the **Why** tab: the map shows each medicine, what it contains and where two paths meet. Tap any item to follow it. On India **Dad**, **See this swap** tries an alternative that passed the `NOT EXISTS` query.
 5. **AI second opinion (about 30 s).** Click **Ask AI to check**. Google Gemini reviews the same list on its own (sending only medicine and food names), and each finding is marked *confirmed by both*, *AI only, not verified* or *graph only*. If Gemini is busy, a recorded real answer is shown and labelled. Blind set of 40: Gemini alone (`gemini-3.1-flash-lite`, one run) **36**, our graph alone **26**, together **37**, **0/6** false alarms on clean controls ([`eval/LLM-BASELINE.md`](eval/LLM-BASELINE.md); live app tries `gemini-3.5-flash-lite` first). Under the warnings, open the line that counts the pairs to see which ones we could not check.
 6. **Food, vitamins and photos (about 30 s).** Type `creamed spinach` or `oatmeal` in the search box: the graph walks from the meal to the food to the medicine (251 meals and drinks). For a dish we do not list, Gemini says what it usually has, you add it, and the graph does the check.
-7. **Playground & scanner (about 30 s).** Open **More options > Cypher Playground** and run a read-only query; writes (`CREATE`, `MERGE`, GQL `INSERT`, ...) are rejected by Relate's own `db.classify` before execution. The photo scanner offers **AI photo reading** (sends that photo to Google Gemini, not stored by MedClash, and matches names on your device) alongside the **private on-device** read-twice strip scanner (Tesseract.js), which keeps photos on your device and has 0 wrong auto-verifications across 38 real Wikimedia photos (21 *Please confirm* with right medicine/ingredient in choices, 2 without, 15 *Can't read*) and 96 synthetic strips (37 Verified right, 0 wrong, 55 *Please confirm*, 4 *Can't read*); see [`docs/OCR.md`](docs/OCR.md).
+7. **A hospital note (about 30 s).** On the first screen press **Try a hospital note**. Gemini copies the medicines, counts and what was stopped; code checks each one really is in the note; you add them and the graph finds the clash. Score on 24 unseen notes: [`eval/notes/`](eval/notes/).
+8. **Playground & scanner (about 30 s).** Open **More options > Cypher Playground** and run a read-only query; writes (`CREATE`, `MERGE`, GQL `INSERT`, ...) are rejected by Relate's own `db.classify` before execution. The photo scanner offers **AI photo reading** (sends that photo to Google Gemini, not stored by MedClash, and matches names on your device) alongside the **private on-device** read-twice strip scanner (Tesseract.js), which keeps photos on your device and has 0 wrong auto-verifications across 38 real Wikimedia photos (21 *Please confirm* with right medicine/ingredient in choices, 2 without, 15 *Can't read*) and 96 synthetic strips (37 Verified right, 0 wrong, 55 *Please confirm*, 4 *Can't read*); see [`docs/OCR.md`](docs/OCR.md).
 
 ---
 
@@ -42,7 +43,7 @@ pytest tests -q                                     # data, graph and query test
 pytest agent/tests -q                               # agent tests
 cd web && npm install && npm run build && npx vitest run   # Vitest
 node tests/a11y.mjs && node tests/no-false-clear.mjs && node tests/offline.mjs   # Playwright browser checks
-python eval/older_adults_check.py                   # pairs geriatric specialists say to avoid: 105/105 (first check: 44 of 60)
+python eval/older_adults_check.py                   # pairs geriatric specialists say to avoid: 182/182 (first check: 44 of 60)
 python eval/benchmark.py                            # own 40-case dev set: 40/40 vs flat table 9/40
 ```
 

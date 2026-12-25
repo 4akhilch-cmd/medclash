@@ -18,6 +18,9 @@ export interface PasteLineResult {
 const MAX_LINES = 200;
 const LEADING_BULLET_RE = /^\s*(?:\d+[.)]\s*|[-*•·–—]+\s*)+/;
 const LEADING_FORM_RE = /^(?:tab(?:let)?s?|cap(?:sule)?s?|syp|syrup|inj(?:ection)?|drop(?:s)?|rx|t|c)\.?\s+/i;
+const LEADING_VERB_RE = /^(?:please\s+)?(?:start(?:ed)?|begin|continue|keep|take|taking)\s+(?:taking\s+)?/i;
+/** A line that says not to take something is never ticked for the person. */
+const STOP_LINE_RE = /\b(?:stop(?:ped)?|hold|avoid|discontinued?|do not|don't|allerg(?:y|ic|ies))\b/i;
 const TRAILING_DOSE_RE =
   /\s+(?:\d-\d-\d(?:-\d)?|od|bd|tds|qid|hs|sos|prn|stat|once\s+daily|twice\s+daily|thrice\s+daily|daily|after\s+\w+|before\s+\w+|with\s+\w+|at\s+bedtime|for\s+\d+\s+\w+).*$/i;
 
@@ -34,6 +37,7 @@ export function splitPastedLines(rawText: string): string[] {
 export function cleanPastedEntry(raw: string): string {
   let s = raw.trim();
   s = s.replace(LEADING_BULLET_RE, '');
+  s = s.replace(LEADING_VERB_RE, '');
   s = s.replace(LEADING_FORM_RE, '');
   s = s.replace(/\s*\([^)]*\)/g, ' ');
   s = s.replace(TRAILING_DOSE_RE, '');
@@ -95,7 +99,7 @@ export async function matchPastedList(
 
     const exact = key.length >= 2 ? exactByKey.get(key) : undefined;
     if (exact) {
-      results.push({ id: `paste-${i}`, raw, cleaned, state: 'matched', matched: exact, choices: [exact] });
+      results.push({ id: `paste-${i}`, raw, cleaned, state: STOP_LINE_RE.test(raw) ? 'confirm' : 'matched', matched: exact, choices: [exact] });
       continue;
     }
 

@@ -3,7 +3,7 @@
 // Example: { "brands": ["ultracet", "alprax0.25", "pregaba75"] }
 // Counts different ingredients, so two boxes of one medicine count once. One row per medicine that counts; no rows below three.
 WITH $brands AS cab,
-  ['Anticonvulsant', 'Gabapentinoid', 'SSRI', 'Tricyclic Antidepressant', 'Benzodiazepine', 'Opioid Analgesic', 'Muscle Relaxant', 'SNRI', 'NDRI Antidepressant', 'Serotonin Modulator', 'Antipsychotic', 'Sleep Medicine'] AS kinds
+  ['Anticonvulsant', 'Gabapentinoid', 'SSRI', 'Tricyclic Antidepressant', 'Benzodiazepine', 'Opioid Analgesic', 'Muscle Relaxant', 'SNRI', 'Tetracyclic Antidepressant', 'NDRI Antidepressant', 'Serotonin Modulator', 'Antipsychotic', 'Sleep Medicine'] AS kinds
 MATCH (b:Brand)-[:CONTAINS]->(i:Ingredient)-[:IN_CLASS]->(c:DrugClass)
 WHERE b.key IN cab AND c.name IN kinds
 WITH cab, kinds, count(DISTINCT i.key) AS different

@@ -129,13 +129,14 @@ export function App() {
           tourAskNonce={tourAskNonce}
           searchSeed={judge.judgeSearchSeed}
           householdActions={household}
-          renderIntroRow={(quietLinks) => (
+          renderIntroRow={(quietLinks, onTryNote) => (
             <>
               <HeroStrip
                 t={t}
                 lang={lang}
                 showDemoButton={!tour.tourOpen}
                 onStartTour={tour.start}
+                onTryNote={onTryNote}
                 hasBenchmark={baseline !== null}
                 benchmarkScore={
                   baseline?.suites.blind_v2?.hybrid ? scoreText(baseline.suites.blind_v2.hybrid) : undefined

@@ -4,7 +4,7 @@ import { normaliseQuery } from './nameNormalise';
 import { normalizeBrandKey } from './trigram';
 import type { BrandSummary } from './types';
 
-const CLOSE_ENOUGH = 0.6;
+const CLOSE_ENOUGH = 0.63;
 const CLOSE_INGREDIENT = 0.75;
 /** Stricter when the vector search did not agree. */
 const CLOSE_ALONE = 0.65;

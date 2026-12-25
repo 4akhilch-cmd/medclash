@@ -1,0 +1,259 @@
+{
+ "site": "https://medclash.vercel.app",
+ "runAt": "2026-12-24T19:01:11.102Z",
+ "totals": {
+  "notes": 24,
+  "take": 51,
+  "found": 51,
+  "missed": 0,
+  "extra": 0,
+  "stopped": 24,
+  "stoppedLeftOut": 24,
+  "stoppedAdded": 0,
+  "doses": 51,
+  "dosesRight": 51,
+  "failed": 0
+ },
+ "cases": [
+  {
+   "id": "n01",
+   "ms": 3128,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n02",
+   "ms": 1533,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n03",
+   "ms": 1478,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n04",
+   "ms": 1478,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n05",
+   "ms": 1937,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n06",
+   "ms": 2592,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n07",
+   "ms": 1730,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n08",
+   "ms": 1572,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n09",
+   "ms": 1798,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n10",
+   "ms": 2071,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n11",
+   "ms": 22700,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n12",
+   "ms": 1739,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n13",
+   "ms": 1554,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n14",
+   "ms": 1722,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n15",
+   "ms": 1846,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n16",
+   "ms": 1496,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n17",
+   "ms": 2344,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n18",
+   "ms": 1433,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n19",
+   "ms": 23454,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n20",
+   "ms": 1589,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n21",
+   "ms": 1722,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n22",
+   "ms": 4014,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n23",
+   "ms": 1321,
+   "model": "gemini-3.5-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  },
+  {
+   "id": "n24",
+   "ms": 5806,
+   "model": "gemini-3.1-flash-lite",
+   "rejected": 0,
+   "missed": [],
+   "extra": [],
+   "stoppedAdded": [],
+   "wrongDose": []
+  }
+ ]
+}

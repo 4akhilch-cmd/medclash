@@ -17,23 +17,25 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-ACE_ARB = ["enalapril", "lisinopril", "losartan", "olmesartan", "ramipril", "telmisartan", "valsartan"]
+ACE_ARB = ["benazepril", "enalapril", "lisinopril", "ramipril"]
+ACE_ARB += ["candesartan", "irbesartan", "losartan", "olmesartan", "telmisartan", "valsartan"]
 OPIOIDS = ["codeine", "hydrocodone", "morphine", "oxycodone", "tramadol"]
-BENZOS = ["alprazolam", "clonazepam", "diazepam", "lorazepam"]
+BENZOS = ["alprazolam", "clonazepam", "diazepam", "lorazepam", "temazepam"]
 STEROIDS = ["methylprednisolone", "prednisone"]
 NSAIDS = ["aspirin", "celecoxib", "diclofenac", "ibuprofen", "meloxicam", "naproxen"]
 DRYING = ["amitriptyline", "chlorpheniramine", "cyclobenzaprine", "dicyclomine", "diphenhydramine", "doxylamine"]
+DRYING += ["hydroxyzine", "meclizine", "nortriptyline", "oxybutynin"]
 WARFARIN = ["amiodarone", "ciprofloxacin", "clarithromycin", "sulfamethoxazole"]
 WARFARIN += ["citalopram", "escitalopram", "fluoxetine", "paroxetine", "sertraline"]
 
 ROWS = {
-    "Two of: ACE inhibitor, ARB, potassium-sparing water pill": list(combinations([*ACE_ARB, "spironolactone"], 2)),
+    "Two of: ACE inhibitor, ARB, potassium-sparing water pill": list(combinations([*ACE_ARB, "spironolactone", "triamterene"], 2)),
     "Opioid + benzodiazepine": list(product(OPIOIDS, BENZOS)),
     "Steroid tablets + NSAID": list(product(STEROIDS, NSAIDS)),
     "Opioid + gabapentin or pregabalin": list(product(OPIOIDS, ["gabapentin", "pregabalin"])),
     "Two strongly drying (anticholinergic) medicines": list(combinations(DRYING, 2)),
     "Lithium + ACE inhibitor or ARB": list(product(["lithium"], ACE_ARB)),
-    "Lithium + loop water pill": list(product(["lithium"], ["furosemide", "torasemide"])),
+    "Lithium + loop water pill": list(product(["lithium"], ["bumetanide", "furosemide", "torasemide"])),
     "Phenytoin + sulfamethoxazole-trimethoprim": [("phenytoin", "sulfamethoxazole")],
     "Theophylline + ciprofloxacin": [("theophylline", "ciprofloxacin")],
     "Warfarin + listed heart, antibiotic and SSRI medicines": list(product(["warfarin"], WARFARIN)),

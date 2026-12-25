@@ -52,6 +52,21 @@ try {
   await page.getByTestId('country-select').selectOption('in');
   await cardHas('4,100 mg');
   console.log('PASS: daily totals survive a country switch');
+
+  // The example hospital note, all the way: read (recorded answer here, no server), add, and the warfarin clash shows.
+  for (const [country, major] of [['us', 'Warfarin'], ['in', 'Warf']]) {
+    const visit = await browser.newPage({ locale: 'en-US' });
+    const errors = [];
+    visit.on('pageerror', (e) => errors.push(e.message));
+    await visit.goto(`http://127.0.0.1:${PORT}/?country=${country}`);
+    await visit.locator('#first-clash-card').waitFor({ timeout: 30_000 });
+    await visit.getByTestId('try-note-btn').click();
+    await visit.getByTestId('note-add').click({ timeout: 45_000 });
+    await visit.waitForFunction((t) => document.querySelector('#first-clash-card')?.textContent.includes(t), major, { timeout: 20_000 });
+    if (errors.length > 0) throw new Error(`note reading broke the page: ${errors[0]}`);
+    console.log(`PASS: ${country} note becomes a checked cabinet:`, (await visit.locator('.mc-hero-heading').first().innerText()).replace(/\s+/g, ' '));
+    await visit.close();
+  }
 } finally {
   await browser.close();
   server.kill();

@@ -12,7 +12,7 @@ export const MODEL_CHAIN = [
 export const TOTAL_BUDGET_MS = 30_000;
 const MIN_ATTEMPT_MS = 3_000;
 /** A model that has not answered by now gets company: the next one starts too, and the first good answer wins. */
-export const HEDGE_MS = 4_000;
+export const HEDGE_MS = 2_500;
 const API_ROOT = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 export interface GeminiDeps {

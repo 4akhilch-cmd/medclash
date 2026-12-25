@@ -1,8 +1,9 @@
 // Lower Warnings strip: one-line promise, AI + graph score pill, 3-step demo button, and quiet food/question links.
-import { ChartBar, Play } from '@phosphor-icons/react';
+import { ChartBar, ClipboardText, Play } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import type { Lang, UiStrings } from '../i18n';
 import { LOOK_STRINGS } from '../i18n/look';
+import { NOTE_AI_STRINGS } from '../i18n/noteAi';
 
 const RESULTS_URL = 'https://github.com/4akhilch-cmd/medclash/blob/main/eval/LLM-BASELINE.md';
 
@@ -11,6 +12,7 @@ interface HeroStripProps {
   lang?: Lang;
   showDemoButton: boolean;
   onStartTour: () => void;
+  onTryNote?: () => void;
   hasBenchmark?: boolean;
   benchmarkScore?: string;
   compareOpen?: boolean;
@@ -25,7 +27,7 @@ function HeroProof({
   benchmarkScore,
   compareOpen,
   onToggleCompare,
-}: Omit<HeroStripProps, 'showDemoButton' | 'onStartTour' | 'quietLinks'>) {
+}: Omit<HeroStripProps, 'showDemoButton' | 'onStartTour' | 'onTryNote' | 'quietLinks'>) {
   const score = benchmarkScore ?? t.heroProofScore;
   const label = LOOK_STRINGS[lang].proofScoreLabel(score);
   const content = (
@@ -61,7 +63,7 @@ function HeroProof({
   );
 }
 
-export function HeroStrip({ t, showDemoButton, onStartTour, quietLinks, ...proof }: HeroStripProps) {
+export function HeroStrip({ t, showDemoButton, onStartTour, onTryNote, quietLinks, ...proof }: HeroStripProps) {
   return (
     <section className="mc-intro-strip" aria-label="Introduction">
       <div className="mc-intro-main">
@@ -74,6 +76,12 @@ export function HeroStrip({ t, showDemoButton, onStartTour, quietLinks, ...proof
           </span>
         </p>
         <div className="mc-intro-actions">
+          {onTryNote && (
+            <button type="button" className="mc-intro-demo" data-testid="try-note-btn" onClick={onTryNote}>
+              <ClipboardText size={15} weight="duotone" aria-hidden="true" />
+              <span>{NOTE_AI_STRINGS[proof.lang ?? 'en'].tryChip}</span>
+            </button>
+          )}
           <HeroProof t={t} {...proof} />
           {showDemoButton && (
             <button
