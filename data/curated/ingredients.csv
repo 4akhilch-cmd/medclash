@@ -1,238 +1,238 @@
-key,name,max_daily_mg,source,excluded_from_swaps,exclusion_reason
-paracetamol,Paracetamol,4000,https://www.fda.gov/drugs/information-drug-class/acetaminophen-information,false,
-ibuprofen,Ibuprofen,1200,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ibuprofen,false,
-diclofenac,Diclofenac,150,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diclofenac,false,
-aceclofenac,Aceclofenac,200,https://www.medicines.org.uk/emc/search?q=aceclofenac,false,
-naproxen,Naproxen,1250,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=naproxen,false,
-mefenamicacid,Mefenamic Acid,1500,https://www.medicines.org.uk/emc/search?q=mefenamic+acid,false,
-nimesulide,Nimesulide,200,https://www.ema.europa.eu/en/medicines/human/referrals/nimesulide,true,Hepatotoxicity restrictions and pediatric ban (EMA / CDSCO); excluded from automated swap suggestions.
-etoricoxib,Etoricoxib,120,https://www.medicines.org.uk/emc/search?q=etoricoxib,false,
-aspirin,Aspirin,4000,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=aspirin,false,
-clopidogrel,Clopidogrel,75,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=clopidogrel,false,
-warfarin,Warfarin,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=warfarin,true,Narrow therapeutic index anticoagulant requiring INR monitoring; excluded from automated swap suggestions.
-apixaban,Apixaban,20,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=apixaban,true,Anticoagulant; specialist-managed; excluded from automated swap suggestions.
-rivaroxaban,Rivaroxaban,30,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rivaroxaban,true,Anticoagulant; specialist-managed; excluded from automated swap suggestions.
-chlorpheniramine,Chlorpheniramine,24,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=chlorpheniramine,false,
-phenylephrine,Phenylephrine,60,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=phenylephrine,false,
-cetirizine,Cetirizine,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cetirizine,false,
-levocetirizine,Levocetirizine,5,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levocetirizine,false,
-fexofenadine,Fexofenadine,180,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fexofenadine,false,
-montelukast,Montelukast,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=montelukast,false,
-caffeine,Caffeine,400,https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much,false,
-omeprazole,Omeprazole,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=omeprazole,false,
-pantoprazole,Pantoprazole,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pantoprazole,false,
-rabeprazole,Rabeprazole,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rabeprazole,false,
-esomeprazole,Esomeprazole,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=esomeprazole,false,
-famotidine,Famotidine,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=famotidine,false,
-domperidone,Domperidone,30,https://www.ema.europa.eu/en/medicines/human/referrals/domperidone-containing-medicines,true,EMA/MHRA QT-prolongation and arrhythmia restriction; excluded from automated swap suggestions.
-atorvastatin,Atorvastatin,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=atorvastatin,false,
-rosuvastatin,Rosuvastatin,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rosuvastatin,false,
-simvastatin,Simvastatin,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=simvastatin,false,
-telmisartan,Telmisartan,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=telmisartan,false,
-losartan,Losartan,100,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=losartan,false,
-olmesartan,Olmesartan,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=olmesartan,false,
-ramipril,Ramipril,20,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ramipril,false,
-enalapril,Enalapril,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=enalapril,false,
-amlodipine,Amlodipine,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amlodipine,false,
-cilnidipine,Cilnidipine,20,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,
-metoprolol,Metoprolol,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=metoprolol,false,
-atenolol,Atenolol,100,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=atenolol,false,
-bisoprolol,Bisoprolol,20,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=bisoprolol,false,
-hydrochlorothiazide,Hydrochlorothiazide,50,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=hydrochlorothiazide,false,
-chlorthalidone,Chlorthalidone,100,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=chlorthalidone,false,
-furosemide,Furosemide,600,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=furosemide,false,
-torasemide,Torasemide,200,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=torsemide,false,
-metformin,Metformin,2550,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=metformin,false,
-glimepiride,Glimepiride,8,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=glimepiride,false,
-gliclazide,Gliclazide,320,https://www.medicines.org.uk/emc/search?q=gliclazide,false,
-sitagliptin,Sitagliptin,100,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sitagliptin,false,
-vildagliptin,Vildagliptin,100,https://www.ema.europa.eu/en/medicines/human/EPAR/galvus,false,
-teneligliptin,Teneligliptin,40,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,
-dapagliflozin,Dapagliflozin,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=dapagliflozin,false,
-empagliflozin,Empagliflozin,25,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=empagliflozin,false,
-levothyroxine,Levothyroxine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levothyroxine,true,Narrow therapeutic index; brand/dose changes need TSH monitoring; excluded from automated swap suggestions.
-azithromycin,Azithromycin,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=azithromycin,false,
-clarithromycin,Clarithromycin,1000,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=clarithromycin,false,
-amoxycillin,Amoxycillin,3000,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amoxicillin,false,
-clavulanicacid,Clavulanic Acid,375,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amoxicillin+clavulanate,false,
-ciprofloxacin,Ciprofloxacin,1500,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ciprofloxacin,false,
-levofloxacin,Levofloxacin,750,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levofloxacin,true,Schedule H1 antibiotic in India (prescription-only; antimicrobial-resistance control); excluded from automated swap suggestions.
-ofloxacin,Ofloxacin,800,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ofloxacin,false,
-cefixime,Cefixime,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cefixime,true,Schedule H1 antibiotic in India (prescription-only; antimicrobial-resistance control); excluded from automated swap suggestions.
-fluconazole,Fluconazole,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fluconazole,false,
-fluoxetine,Fluoxetine,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fluoxetine,false,
-escitalopram,Escitalopram,20,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=escitalopram,false,
-sertraline,Sertraline,200,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sertraline,false,
-diphenhydramine,Diphenhydramine,300,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diphenhydramine,false,
-dicyclomine,Dicyclomine,160,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=dicyclomine,false,
-ranitidine,Ranitidine,300,https://www.medicines.org.uk/emc/search?q=ranitidine,true,Withdrawn by US FDA (April 2020 NDMA impurity) and removed from Indian NLEM 2022; excluded from swap suggestions.
-propyphenazone,Propyphenazone,,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,
-spironolactone,Spironolactone,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=spironolactone,false,
-tamsulosin,Tamsulosin,0.8,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tamsulosin,false,
-pregabalin,Pregabalin,600,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pregabalin,false,
-gabapentin,Gabapentin,3600,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=gabapentin,false,
-tramadol,Tramadol,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tramadol,true,Opioid analgesic (Schedule H1 / FDA Boxed Warning for respiratory depression and dependence); excluded from automated swap suggestions.
-amitriptyline,Amitriptyline,150,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amitriptyline,true,Strong anticholinergic tricyclic antidepressant (AGS Beers Criteria avoid in adults 65+); excluded from automated swap suggestions.
-alprazolam,Alprazolam,4,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=alprazolam,true,Benzodiazepine (Schedule H1 / FDA Boxed Warning with opioids); excluded from automated swap suggestions.
-allopurinol,Allopurinol,800,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=allopurinol,false,
-digoxin,Digoxin,0.5,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=digoxin,true,Narrow therapeutic index cardiac glycoside requiring clinician titration; excluded from automated swap suggestions.
-isosorbidemononitrate,Isosorbide Mononitrate,240,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=isosorbide+mononitrate,false,
-pioglitazone,Pioglitazone,45,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pioglitazone,true,FDA Boxed Warning for congestive heart failure; excluded from automated swap suggestions.
-calciumcarbonate,Calcium Carbonate,2500,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=calcium+carbonate,false,
-dextromethorphan,Dextromethorphan,120,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=dextromethorphan,false,
-loratadine,Loratadine,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=loratadine,false,
-ticagrelor,Ticagrelor,180,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ticagrelor,false,
-amiodarone,Amiodarone,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amiodarone,true,Narrow therapeutic index; specialist-initiated only; excluded from automated swap suggestions.
-sildenafil,Sildenafil,100,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sildenafil,true,Prescription-only; contraindicated with nitrates; excluded from automated swap suggestions.
-methotrexate,Methotrexate,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=methotrexate,true,Narrow therapeutic index; specialist-initiated only; excluded from automated swap suggestions.
-lithium,Lithium,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lithium,true,Narrow therapeutic index; specialist-initiated only; excluded from automated swap suggestions.
-rifampicin,Rifampicin,600,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rifampin,true,Antitubercular drug (Schedule H1 in India); specialist-prescribed and a strong enzyme inducer; excluded from automated swap suggestions.
-carbamazepine,Carbamazepine,1200,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=carbamazepine,true,Narrow therapeutic index; specialist-managed antiepileptic (strong enzyme inducer); excluded from automated swap suggestions.
-colchicine,Colchicine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=colchicine,true,Narrow therapeutic margin (fatal toxicity reported with interacting drugs); excluded from automated swap suggestions.
-phenytoin,Phenytoin,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=phenytoin,true,Narrow therapeutic index; specialist-managed antiepileptic; excluded from automated swap suggestions.
-azathioprine,Azathioprine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=azathioprine,true,Narrow therapeutic index; specialist-initiated only; excluded from automated swap suggestions.
-ornidazole,Ornidazole,,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,
-tinidazole,Tinidazole,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tinidazole,false,
-metronidazole,Metronidazole,4000,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=metronidazole,false,
-thiocolchicoside,Thiocolchicoside,,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,true,EMA-restricted muscle relaxant (genotoxicity concerns; short-course and dose-limited use only); excluded from automated swap suggestions.
-levosulpiride,Levosulpiride,,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,
-itopride,Itopride,,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,
-cefpodoxime,Cefpodoxime,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cefpodoxime,true,Schedule H1 antibiotic in India (prescription-only; antimicrobial-resistance control); excluded from automated swap suggestions.
-cefuroxime,Cefuroxime,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cefuroxime,false,
-doxycycline,Doxycycline,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=doxycycline,false,
-sulfamethoxazole,Sulfamethoxazole,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sulfamethoxazole+trimethoprim,false,
-trimethoprim,Trimethoprim,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sulfamethoxazole+trimethoprim,false,
-theophylline,Theophylline,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=theophylline,true,Narrow therapeutic index; specialist-initiated only; excluded from automated swap suggestions.
-guaifenesin,Guaifenesin,2400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=guaifenesin,false,
-pseudoephedrine,Pseudoephedrine,240,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pseudoephedrine,false,
-doxylamine,Doxylamine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=doxylamine,false,
-bismuthsubsalicylate,Bismuth subsalicylate,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pepto-bismol,false,
-lisinopril,Lisinopril,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lisinopril,false,
-meloxicam,Meloxicam,15,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=meloxicam,false,
-oxycodone,Oxycodone,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=oxycodone,true,"Opioid analgesic (Schedule II / FDA Boxed Warning for addiction, abuse and respiratory depression); excluded from automated swap suggestions."
-hydrocodone,Hydrocodone,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=hydrocodone,true,"Opioid analgesic (Schedule II / FDA Boxed Warning for addiction, abuse and respiratory depression); excluded from automated swap suggestions."
-codeine,Codeine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=codeine,true,"Opioid analgesic (Schedule II / FDA Boxed Warning for addiction, abuse and respiratory depression); excluded from automated swap suggestions."
-vitamina,Vitamin A (Preformed Retinol),3,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,
-vitaminb1,Vitamin B1 (Thiamin),,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,
-vitaminb2,Vitamin B2 (Riboflavin),,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,
-vitaminb3,Vitamin B3 (Niacin),35,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,
-vitaminb6,Vitamin B6,100,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,
-folicacid,Folic Acid,1,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,
-vitaminb12,Vitamin B12,,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,
-vitaminc,Vitamin C,2000,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,
-vitamind3,Vitamin D3,0.1,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,
-vitamine,Vitamin E,1000,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,
-vitamink,Vitamin K,,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,
-biotin,Biotin,,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,
-iron,Iron,45,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html,false,
-zinc,Zinc,40,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html,false,
-magnesium,Magnesium,350,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html,false,
-selenium,Selenium,0.4,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html,false,
-copper,Copper,10,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html,false,
-iodine,Iodine,1.1,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html,false,
-omega3,Omega-3 (EPA+DHA),,https://www.nccih.nih.gov/health/omega3-supplements-what-you-need-to-know,false,
-ashwagandha,Ashwagandha,,https://www.nccih.nih.gov/health/ashwagandha,false,
-curcumin,Curcumin,,https://www.nccih.nih.gov/health/turmeric,false,
-ginkgo,Ginkgo Biloba,,https://www.nccih.nih.gov/health/ginkgo,false,
-stjohnswort,St John's Wort,,https://www.nccih.nih.gov/health/st-johns-wort-and-depression-in-depth,false,
-boron,Boron,20,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html,false,
-creatine,Creatine,,https://medlineplus.gov/druginfo/natural/873.html,false,
-shilajit,Shilajit,,https://pubmed.ncbi.nlm.nih.gov/38393486/,false,
-semaglutide,Semaglutide,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=979e4df4-0597-48ea-b51c-0f699fa6d166,true,Not offered as a swap: a doctor or pharmacist should choose it.
-tirzepatide,Tirzepatide,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=487cd7e7-434c-4925-99fa-aa80b1cc776b,true,Not offered as a swap: a doctor or pharmacist should choose it.
-dulaglutide,Dulaglutide,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a4716d0-9c9c-4bc3-a8f1-6784599aae89,true,Not offered as a swap: a doctor or pharmacist should choose it.
-liraglutide,Liraglutide,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0ede083e-ace7-41a0-94ff-ebeaa0e63896,true,Not offered as a swap: a doctor or pharmacist should choose it.
-insulinglargine,Insulin glargine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ae27bb66-5dbe-4f01-a89e-f4fa7cb09c99,true,Not offered as a swap: a doctor or pharmacist should choose it.
-insulinlispro,Insulin lispro,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c8ecbd7a-0e22-4fc7-a503-faa58c1b6f3f,true,Not offered as a swap: a doctor or pharmacist should choose it.
-dabigatran,Dabigatran,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3c24e235-218b-438e-9456-42c18ff01913,true,Not offered as a swap: a doctor or pharmacist should choose it.
-ezetimibe,Ezetimibe,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=109a22f4-a7cb-96c6-e063-6394a90ad7f6,true,Not offered as a swap: a doctor or pharmacist should choose it.
-valsartan,Valsartan,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04b3c573-4ef7-5cf6-e063-6294a90a2c5f,true,Not offered as a swap: a doctor or pharmacist should choose it.
-carvedilol,Carvedilol,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0bfea06d-7abe-407a-80a4-d15d373569f7,true,Not offered as a swap: a doctor or pharmacist should choose it.
-prednisone,Prednisone,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0062fcc7-aa08-4990-9d33-d798725907f1,true,Not offered as a swap: a doctor or pharmacist should choose it.
-methylprednisolone,Methylprednisolone,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=39d5270b-d957-4821-93d6-501b7b9f02d4,true,Not offered as a swap: a doctor or pharmacist should choose it.
-paroxetine,Paroxetine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a8a58c7-5008-4c65-ae0e-e4ee809b1807,true,Not offered as a swap: a doctor or pharmacist should choose it.
-citalopram,Citalopram,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0867140e-a483-4bf7-8326-4a9730cc9d9d,true,Not offered as a swap: a doctor or pharmacist should choose it.
-duloxetine,Duloxetine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00628e5e-4c5b-2573-e063-6294a90a0e3b,true,Not offered as a swap: a doctor or pharmacist should choose it.
-venlafaxine,Venlafaxine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0c9511a2-c581-44cd-bf38-a751fcc658e4,true,Not offered as a swap: a doctor or pharmacist should choose it.
-bupropion,Bupropion,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0574b84d-075f-410f-a8eb-86901e307ea2,true,Not offered as a swap: a doctor or pharmacist should choose it.
-trazodone,Trazodone,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04a676ee-358e-484d-9de4-a9a88d908ba8,true,Not offered as a swap: a doctor or pharmacist should choose it.
-lorazepam,Lorazepam,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0681c8db-ff09-4258-a5e0-76a26b0ea0af,true,Not offered as a swap: a doctor or pharmacist should choose it.
-clonazepam,Clonazepam,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=017534e6-49ff-45f3-b88f-2f34cf0cf8fd,true,Not offered as a swap: a doctor or pharmacist should choose it.
-diazepam,Diazepam,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1632f040-3b2c-43da-a42f-f2baf5ec778a,true,Not offered as a swap: a doctor or pharmacist should choose it.
-zolpidem,Zolpidem,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=028bf425-7a72-464d-a242-aa5deee1ac23,true,Not offered as a swap: a doctor or pharmacist should choose it.
-amphetamine,Amphetamine (mixed salts),,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=09a109a6-6cfc-4f20-a958-90f0fe386bf5,true,Not offered as a swap: a doctor or pharmacist should choose it.
-lisdexamfetamine,Lisdexamfetamine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=18a97c88-0f72-4b02-be0d-4d093886cca5,true,Not offered as a swap: a doctor or pharmacist should choose it.
-methylphenidate,Methylphenidate,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=18024571-4505-6d51-e063-6294a90a1972,true,Not offered as a swap: a doctor or pharmacist should choose it.
-quetiapine,Quetiapine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04cd529c-198b-5b85-e063-6294a90a4684,true,Not offered as a swap: a doctor or pharmacist should choose it.
-aripiprazole,Aripiprazole,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0cf6655e-d59a-4ebd-9698-195cad2adbd5,true,Not offered as a swap: a doctor or pharmacist should choose it.
-lamotrigine,Lamotrigine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0833d3df-2df1-4abd-abe0-7fb2c0253c80,true,Not offered as a swap: a doctor or pharmacist should choose it.
-topiramate,Topiramate,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=035bf713-1642-4215-83ec-0ed07c29f92c,true,Not offered as a swap: a doctor or pharmacist should choose it.
-levetiracetam,Levetiracetam,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=08e1bfea-7f3f-42d9-823d-f75080e664ff,true,Not offered as a swap: a doctor or pharmacist should choose it.
-valproate,Valproate (divalproex),,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0822300b-68c0-4e70-b1ba-8eb42cf373f7,true,Not offered as a swap: a doctor or pharmacist should choose it.
-celecoxib,Celecoxib,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0ad14a4e-2f05-4ce7-93d1-1cb7e4d8f7d0,true,Not offered as a swap: a doctor or pharmacist should choose it.
-fluticasone,Fluticasone (inhaled),,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=27a9b531-f0fd-44ee-b197-ac4b7d64b30c,true,Not offered as a swap: a doctor or pharmacist should choose it.
-fluticasonenasal,Fluticasone (nose spray),,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fluticasone,true,Not offered as a swap: a doctor or pharmacist should choose it.
-albuterol,Albuterol,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=081b7bbb-6692-4512-b135-863b73bf30a5,true,Not offered as a swap: a doctor or pharmacist should choose it.
-salmeterol,Salmeterol,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=12d9728e-6b5c-4aee-bfb0-745e542ed2e4,true,Not offered as a swap: a doctor or pharmacist should choose it.
-budesonide,Budesonide (inhaled),,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=10ea5d87-6ed0-4fa5-a37b-2043c8560bc0,true,Not offered as a swap: a doctor or pharmacist should choose it.
-formoterol,Formoterol,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=52f45e18-463e-4ce3-8ccd-c0260473e6b5,true,Not offered as a swap: a doctor or pharmacist should choose it.
-tiotropium,Tiotropium,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7b656b14-fcaa-2741-f6f0-e0be48971c02,true,Not offered as a swap: a doctor or pharmacist should choose it.
-loperamide,Loperamide,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01da76d0-1979-4c45-9d39-c72ae4e4ffe2,true,Not offered as a swap: a doctor or pharmacist should choose it.
-polyethyleneglycol,Polyethylene glycol 3350,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=polyethylene+glycol+3350,true,Not offered as a swap: a doctor or pharmacist should choose it.
-cephalexin,Cephalexin,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a24b6e5-6f13-44b4-93f4-47c86945cad2,true,Not offered as a swap: a doctor or pharmacist should choose it.
-tadalafil,Tadalafil,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=05640a4d-afb7-42ae-a5bb-77dbc8412356,true,Not offered as a swap: a doctor or pharmacist should choose it.
-finasteride,Finasteride,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00e934bb-c15b-490a-a852-839689a1231a,true,Not offered as a swap: a doctor or pharmacist should choose it.
-estradiol,Estradiol,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=170ec388-d399-4543-8743-208394b38904,true,Not offered as a swap: a doctor or pharmacist should choose it.
-ethinylestradiol,Ethinyl estradiol,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=065f33e4-b587-4e66-b896-ca9ab7b7c876,true,Not offered as a swap: a doctor or pharmacist should choose it.
-drospirenone,Drospirenone,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=065f33e4-b587-4e66-b896-ca9ab7b7c876,true,Not offered as a swap: a doctor or pharmacist should choose it.
-hydroxychloroquine,Hydroxychloroquine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04139607-f7c0-4fe1-a210-ffa5af347d56,true,Not offered as a swap: a doctor or pharmacist should choose it.
-sumatriptan,Sumatriptan,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=16b7e44d-afa0-4177-80ef-c3ae9a78a4e1,true,Not offered as a swap: a doctor or pharmacist should choose it.
-ondansetron,Ondansetron,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=08db5ce7-4dcf-4581-a0bf-f405cc22b48d,true,Not offered as a swap: a doctor or pharmacist should choose it.
-nirmatrelvir,Nirmatrelvir,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=nirmatrelvir,true,Not offered as a swap: a doctor or pharmacist should choose it.
-ritonavir,Ritonavir,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8a99d6d6-fd9e-45bb-b1bf-48c7f761232a,true,Not offered as a swap: a doctor or pharmacist should choose it.
-oseltamivir,Oseltamivir,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=oseltamivir,true,Not offered as a swap: a doctor or pharmacist should choose it.
-valacyclovir,Valacyclovir,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=valacyclovir,true,Not offered as a swap: a doctor or pharmacist should choose it.
-isotretinoin,Isotretinoin,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0114567b-3bac-490d-b9eb-03a6c5d90935,true,Not offered as a swap: a doctor or pharmacist should choose it.
-cyclobenzaprine,Cyclobenzaprine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=014dd648-5b84-4d1d-80fc-a467e2d741ef,true,Not offered as a swap: a doctor or pharmacist should choose it.
-nitroglycerin,Nitroglycerin,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=041f127e-5166-4484-bc1a-0a373d1187ae,true,Not offered as a swap: a doctor or pharmacist should choose it.
-morphine,Morphine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=19c7d9cc-6ce2-4c5c-8c3f-c24fd3342804,true,Not offered as a swap: a doctor or pharmacist should choose it.
-potassiumchloride,Potassium chloride,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=018fc687-1fba-202e-e063-6294a90a5c9a,true,Not offered as a swap: a doctor or pharmacist should choose it.
-tizanidine,Tizanidine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=03fa03a6-fd05-4f17-872a-3c123330935d,true,Not offered as a swap: a doctor or pharmacist should choose it.
-hydroxyzine,Hydroxyzine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=09092888-0c18-501d-e063-6294a90aad67,true,Not offered as a swap: a doctor or pharmacist should choose it.
-buspirone,Buspirone,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=07a789a9-c9e8-4737-a56d-7d5405fe8100,true,Not offered as a swap: a doctor or pharmacist should choose it.
-glipizide,Glipizide,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=03151cb5-d32b-4484-8f2a-8c5d24c7f6f1,true,Not offered as a swap: a doctor or pharmacist should choose it.
-pravastatin,Pravastatin,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=095ac6fd-fdfb-4207-b15d-8e93bee378c3,true,Not offered as a swap: a doctor or pharmacist should choose it.
-lovastatin,Lovastatin,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=027bd594-6a0a-4e6d-bd3c-4f33fdb4166a,true,Not offered as a swap: a doctor or pharmacist should choose it.
-clonidine,Clonidine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00c6d67a-bb11-4884-9eeb-4e1b8701a08b,true,Not offered as a swap: a doctor or pharmacist should choose it.
-propranolol,Propranolol,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=062a1734-00d1-4871-8e7e-450b0ff5864c,true,Not offered as a swap: a doctor or pharmacist should choose it.
-labetalol,Labetalol,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0db22a64-1863-4188-850b-273ea746e327,true,Not offered as a swap: a doctor or pharmacist should choose it.
-nebivolol,Nebivolol,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=126de78c-fb3d-4a53-9aaf-f2dfe1ac2a2f,true,Not offered as a swap: a doctor or pharmacist should choose it.
-hydralazine,Hydralazine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0c7f9bd0-6c0a-4521-b77a-3582faa96874,true,Not offered as a swap: a doctor or pharmacist should choose it.
-benazepril,Benazepril,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01a3c9f6-41aa-47a7-8c56-5462c6b54416,true,Not offered as a swap: a doctor or pharmacist should choose it.
-irbesartan,Irbesartan,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=14d85774-2d74-4300-b4bb-c2836db4d5bd,true,Not offered as a swap: a doctor or pharmacist should choose it.
-candesartan,Candesartan,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0f2b2fa3-249b-4756-a3f1-3223a004d9cb,true,Not offered as a swap: a doctor or pharmacist should choose it.
-triamterene,Triamterene,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=189ad040-07e9-42a5-854c-67633367da74,true,Not offered as a swap: a doctor or pharmacist should choose it.
-bumetanide,Bumetanide,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=06745425-e7e7-4413-b9ff-22b121f0ea9a,true,Not offered as a swap: a doctor or pharmacist should choose it.
-diltiazem,Diltiazem,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0e9b4421-bc43-4a77-b49b-e3f53d1e0f01,true,Not offered as a swap: a doctor or pharmacist should choose it.
-verapamil,Verapamil,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=18f6d349-8c5c-4443-ac65-16bf6619ecdc,true,Not offered as a swap: a doctor or pharmacist should choose it.
-nifedipine,Nifedipine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1c857df2-9cce-40de-95c3-b1274ed1e1bc,true,Not offered as a swap: a doctor or pharmacist should choose it.
-baclofen,Baclofen,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00c6c924-ddfd-4a75-afd7-f6561ff9abbc,true,Not offered as a swap: a doctor or pharmacist should choose it.
-methocarbamol,Methocarbamol,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=069045f1-d699-41d0-b674-cdb71cd5fbd0,true,Not offered as a swap: a doctor or pharmacist should choose it.
-mirtazapine,Mirtazapine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1e0006b6-9405-95a7-e063-6294a90aa277,true,Not offered as a swap: a doctor or pharmacist should choose it.
-nortriptyline,Nortriptyline,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=09a54dbd-6bde-3083-e063-6394a90a5297,true,Not offered as a swap: a doctor or pharmacist should choose it.
-desvenlafaxine,Desvenlafaxine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2dce1542-ead5-1b24-e063-6294a90a6df0,true,Not offered as a swap: a doctor or pharmacist should choose it.
-temazepam,Temazepam,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0e752dda-f00f-4123-b59f-aa911b897a5a,true,Not offered as a swap: a doctor or pharmacist should choose it.
-risperidone,Risperidone,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=095630bd-a77e-434e-94ee-f13da445d8f2,true,Not offered as a swap: a doctor or pharmacist should choose it.
-olanzapine,Olanzapine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=028aa88e-fa50-7aa8-cc0b-97c0c9a0357c,true,Not offered as a swap: a doctor or pharmacist should choose it.
-meclizine,Meclizine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1079db3f-d8ad-4c25-aa91-8ac8054ee4f2,true,Not offered as a swap: a doctor or pharmacist should choose it.
-donepezil,Donepezil,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=12a755c5-1ad9-43d1-832a-eb2ff17bd693,true,Not offered as a swap: a doctor or pharmacist should choose it.
-memantine,Memantine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0c7fd6ab-2ce5-4110-b6e6-9103c8da0765,true,Not offered as a swap: a doctor or pharmacist should choose it.
-oxybutynin,Oxybutynin,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=02ff3be7-fc5c-4b91-8c67-ecdf6e19c42a,true,Not offered as a swap: a doctor or pharmacist should choose it.
-fenofibrate,Fenofibrate,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=085109a6-f006-44f0-a170-980d8899a365,true,Not offered as a swap: a doctor or pharmacist should choose it.
-nitrofurantoin,Nitrofurantoin,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=11e700aa-66f9-4939-8a6b-a23240ae1a0b,true,Not offered as a swap: a doctor or pharmacist should choose it.
-atomoxetine,Atomoxetine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0782204e-56a3-4439-9fb8-194da9487049,true,Not offered as a swap: a doctor or pharmacist should choose it.
-modafinil,Modafinil,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0391f182-1958-9fef-a944-53b229ce99e7,true,Not offered as a swap: a doctor or pharmacist should choose it.
-methimazole,Methimazole,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=141a91d5-b56e-06d6-e063-6394a90a11ba,true,Not offered as a swap: a doctor or pharmacist should choose it.
-melatonin,Melatonin,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=melatonin,true,Not offered as a swap: a doctor or pharmacist should choose it.
-coenzymeq10,Coenzyme Q10,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=coenzyme+q10,true,Not offered as a swap: a doctor or pharmacist should choose it.
-alendronate,Alendronate,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=09765234-01bc-40f7-b9bb-c167056f3909,true,Not offered as a swap: a doctor or pharmacist should choose it.
+key,name,max_daily_mg,source,excluded_from_swaps,exclusion_reason,prodrug,prodrug_source
+paracetamol,Paracetamol,4000,https://www.fda.gov/drugs/information-drug-class/acetaminophen-information,false,,false,
+ibuprofen,Ibuprofen,1200,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ibuprofen,false,,false,
+diclofenac,Diclofenac,150,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diclofenac,false,,false,
+aceclofenac,Aceclofenac,200,https://www.medicines.org.uk/emc/search?q=aceclofenac,false,,false,
+naproxen,Naproxen,1250,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=naproxen,false,,false,
+mefenamicacid,Mefenamic Acid,1500,https://www.medicines.org.uk/emc/search?q=mefenamic+acid,false,,false,
+nimesulide,Nimesulide,200,https://www.ema.europa.eu/en/medicines/human/referrals/nimesulide,true,Hepatotoxicity restrictions and pediatric ban (EMA / CDSCO); excluded from automated swap suggestions.,false,
+etoricoxib,Etoricoxib,120,https://www.medicines.org.uk/emc/search?q=etoricoxib,false,,false,
+aspirin,Aspirin,4000,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=aspirin,false,,false,
+clopidogrel,Clopidogrel,75,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=clopidogrel,false,,true,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=de8b0b67-eb25-4684-83b5-7ad785314227
+warfarin,Warfarin,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=warfarin,true,Narrow therapeutic index anticoagulant requiring INR monitoring; excluded from automated swap suggestions.,false,
+apixaban,Apixaban,20,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=apixaban,true,Anticoagulant; specialist-managed; excluded from automated swap suggestions.,false,
+rivaroxaban,Rivaroxaban,30,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rivaroxaban,true,Anticoagulant; specialist-managed; excluded from automated swap suggestions.,false,
+chlorpheniramine,Chlorpheniramine,24,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=chlorpheniramine,false,,false,
+phenylephrine,Phenylephrine,60,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=phenylephrine,false,,false,
+cetirizine,Cetirizine,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cetirizine,false,,false,
+levocetirizine,Levocetirizine,5,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levocetirizine,false,,false,
+fexofenadine,Fexofenadine,180,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fexofenadine,false,,false,
+montelukast,Montelukast,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=montelukast,false,,false,
+caffeine,Caffeine,400,https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much,false,,false,
+omeprazole,Omeprazole,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=omeprazole,false,,false,
+pantoprazole,Pantoprazole,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pantoprazole,false,,false,
+rabeprazole,Rabeprazole,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rabeprazole,false,,false,
+esomeprazole,Esomeprazole,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=esomeprazole,false,,false,
+famotidine,Famotidine,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=famotidine,false,,false,
+domperidone,Domperidone,30,https://www.ema.europa.eu/en/medicines/human/referrals/domperidone-containing-medicines,true,EMA/MHRA QT-prolongation and arrhythmia restriction; excluded from automated swap suggestions.,false,
+atorvastatin,Atorvastatin,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=atorvastatin,false,,false,
+rosuvastatin,Rosuvastatin,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rosuvastatin,false,,false,
+simvastatin,Simvastatin,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=simvastatin,false,,false,
+telmisartan,Telmisartan,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=telmisartan,false,,false,
+losartan,Losartan,100,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=losartan,false,,false,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=021cd76a-b093-4704-8410-5e7d01e20a54
+olmesartan,Olmesartan,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=olmesartan,false,,true,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04f0107b-4194-4412-9ebb-3219da5a9ac9
+ramipril,Ramipril,20,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ramipril,false,,true,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01da05d8-e72e-4208-bf92-a5cd929f15ab
+enalapril,Enalapril,40,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=enalapril,false,,true,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=074fe718-88d8-365c-e063-6394a90a299d
+amlodipine,Amlodipine,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amlodipine,false,,false,
+cilnidipine,Cilnidipine,20,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,,false,
+metoprolol,Metoprolol,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=metoprolol,false,,false,
+atenolol,Atenolol,100,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=atenolol,false,,false,
+bisoprolol,Bisoprolol,20,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=bisoprolol,false,,false,
+hydrochlorothiazide,Hydrochlorothiazide,50,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=hydrochlorothiazide,false,,false,
+chlorthalidone,Chlorthalidone,100,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=chlorthalidone,false,,false,
+furosemide,Furosemide,600,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=furosemide,false,,false,
+torasemide,Torasemide,200,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=torsemide,false,,false,
+metformin,Metformin,2550,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=metformin,false,,false,
+glimepiride,Glimepiride,8,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=glimepiride,false,,false,
+gliclazide,Gliclazide,320,https://www.medicines.org.uk/emc/search?q=gliclazide,false,,false,
+sitagliptin,Sitagliptin,100,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sitagliptin,false,,false,
+vildagliptin,Vildagliptin,100,https://www.ema.europa.eu/en/medicines/human/EPAR/galvus,false,,false,
+teneligliptin,Teneligliptin,40,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,,false,
+dapagliflozin,Dapagliflozin,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=dapagliflozin,false,,false,
+empagliflozin,Empagliflozin,25,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=empagliflozin,false,,false,
+levothyroxine,Levothyroxine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levothyroxine,true,Narrow therapeutic index; brand/dose changes need TSH monitoring; excluded from automated swap suggestions.,false,
+azithromycin,Azithromycin,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=azithromycin,false,,false,
+clarithromycin,Clarithromycin,1000,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=clarithromycin,false,,false,
+amoxycillin,Amoxycillin,3000,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amoxicillin,false,,false,
+clavulanicacid,Clavulanic Acid,375,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amoxicillin+clavulanate,false,,false,
+ciprofloxacin,Ciprofloxacin,1500,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ciprofloxacin,false,,false,
+levofloxacin,Levofloxacin,750,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=levofloxacin,true,Schedule H1 antibiotic in India (prescription-only; antimicrobial-resistance control); excluded from automated swap suggestions.,false,
+ofloxacin,Ofloxacin,800,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ofloxacin,false,,false,
+cefixime,Cefixime,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cefixime,true,Schedule H1 antibiotic in India (prescription-only; antimicrobial-resistance control); excluded from automated swap suggestions.,false,
+fluconazole,Fluconazole,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fluconazole,false,,false,
+fluoxetine,Fluoxetine,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fluoxetine,false,,false,
+escitalopram,Escitalopram,20,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=escitalopram,false,,false,
+sertraline,Sertraline,200,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sertraline,false,,false,
+diphenhydramine,Diphenhydramine,300,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=diphenhydramine,false,,false,
+dicyclomine,Dicyclomine,160,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=dicyclomine,false,,false,
+ranitidine,Ranitidine,300,https://www.medicines.org.uk/emc/search?q=ranitidine,true,Withdrawn by US FDA (April 2020 NDMA impurity) and removed from Indian NLEM 2022; excluded from swap suggestions.,false,
+propyphenazone,Propyphenazone,,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,,false,
+spironolactone,Spironolactone,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=spironolactone,false,,false,
+tamsulosin,Tamsulosin,0.8,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tamsulosin,false,,false,
+pregabalin,Pregabalin,600,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pregabalin,false,,false,
+gabapentin,Gabapentin,3600,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=gabapentin,false,,false,
+tramadol,Tramadol,400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tramadol,true,Opioid analgesic (Schedule H1 / FDA Boxed Warning for respiratory depression and dependence); excluded from automated swap suggestions.,true,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=004de5a4-80f8-4040-a6ea-be5e99352a36
+amitriptyline,Amitriptyline,150,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amitriptyline,true,Strong anticholinergic tricyclic antidepressant (AGS Beers Criteria avoid in adults 65+); excluded from automated swap suggestions.,false,
+alprazolam,Alprazolam,4,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=alprazolam,true,Benzodiazepine (Schedule H1 / FDA Boxed Warning with opioids); excluded from automated swap suggestions.,false,
+allopurinol,Allopurinol,800,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=allopurinol,false,,false,
+digoxin,Digoxin,0.5,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=digoxin,true,Narrow therapeutic index cardiac glycoside requiring clinician titration; excluded from automated swap suggestions.,false,
+isosorbidemononitrate,Isosorbide Mononitrate,240,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=isosorbide+mononitrate,false,,false,
+pioglitazone,Pioglitazone,45,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pioglitazone,true,FDA Boxed Warning for congestive heart failure; excluded from automated swap suggestions.,false,
+calciumcarbonate,Calcium Carbonate,2500,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=calcium+carbonate,false,,false,
+dextromethorphan,Dextromethorphan,120,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=dextromethorphan,false,,false,
+loratadine,Loratadine,10,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=loratadine,false,,false,
+ticagrelor,Ticagrelor,180,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ticagrelor,false,,false,
+amiodarone,Amiodarone,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=amiodarone,true,Narrow therapeutic index; specialist-initiated only; excluded from automated swap suggestions.,false,
+sildenafil,Sildenafil,100,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sildenafil,true,Prescription-only; contraindicated with nitrates; excluded from automated swap suggestions.,false,
+methotrexate,Methotrexate,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=methotrexate,true,Narrow therapeutic index; specialist-initiated only; excluded from automated swap suggestions.,false,
+lithium,Lithium,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lithium,true,Narrow therapeutic index; specialist-initiated only; excluded from automated swap suggestions.,false,
+rifampicin,Rifampicin,600,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=rifampin,true,Antitubercular drug (Schedule H1 in India); specialist-prescribed and a strong enzyme inducer; excluded from automated swap suggestions.,false,
+carbamazepine,Carbamazepine,1200,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=carbamazepine,true,Narrow therapeutic index; specialist-managed antiepileptic (strong enzyme inducer); excluded from automated swap suggestions.,false,
+colchicine,Colchicine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=colchicine,true,Narrow therapeutic margin (fatal toxicity reported with interacting drugs); excluded from automated swap suggestions.,false,
+phenytoin,Phenytoin,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=phenytoin,true,Narrow therapeutic index; specialist-managed antiepileptic; excluded from automated swap suggestions.,false,
+azathioprine,Azathioprine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=azathioprine,true,Narrow therapeutic index; specialist-initiated only; excluded from automated swap suggestions.,true,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=azathioprine
+ornidazole,Ornidazole,,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,,false,
+tinidazole,Tinidazole,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=tinidazole,false,,false,
+metronidazole,Metronidazole,4000,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=metronidazole,false,,false,
+thiocolchicoside,Thiocolchicoside,,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,true,EMA-restricted muscle relaxant (genotoxicity concerns; short-course and dose-limited use only); excluded from automated swap suggestions.,false,
+levosulpiride,Levosulpiride,,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,,false,
+itopride,Itopride,,https://cdsco.gov.in/opencms/opencms/en/Drugs/New-Drugs/,false,,false,
+cefpodoxime,Cefpodoxime,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cefpodoxime,true,Schedule H1 antibiotic in India (prescription-only; antimicrobial-resistance control); excluded from automated swap suggestions.,false,
+cefuroxime,Cefuroxime,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=cefuroxime,false,,false,
+doxycycline,Doxycycline,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=doxycycline,false,,false,
+sulfamethoxazole,Sulfamethoxazole,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sulfamethoxazole+trimethoprim,false,,false,
+trimethoprim,Trimethoprim,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=sulfamethoxazole+trimethoprim,false,,false,
+theophylline,Theophylline,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=theophylline,true,Narrow therapeutic index; specialist-initiated only; excluded from automated swap suggestions.,false,
+guaifenesin,Guaifenesin,2400,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=guaifenesin,false,,false,
+pseudoephedrine,Pseudoephedrine,240,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pseudoephedrine,false,,false,
+doxylamine,Doxylamine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=doxylamine,false,,false,
+bismuthsubsalicylate,Bismuth subsalicylate,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=pepto-bismol,false,,false,
+lisinopril,Lisinopril,80,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=lisinopril,false,,false,
+meloxicam,Meloxicam,15,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=meloxicam,false,,false,
+oxycodone,Oxycodone,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=oxycodone,true,"Opioid analgesic (Schedule II / FDA Boxed Warning for addiction, abuse and respiratory depression); excluded from automated swap suggestions.",false,
+hydrocodone,Hydrocodone,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=hydrocodone,true,"Opioid analgesic (Schedule II / FDA Boxed Warning for addiction, abuse and respiratory depression); excluded from automated swap suggestions.",false,
+codeine,Codeine,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=codeine,true,"Opioid analgesic (Schedule II / FDA Boxed Warning for addiction, abuse and respiratory depression); excluded from automated swap suggestions.",true,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=codeine
+vitamina,Vitamin A (Preformed Retinol),3,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,,false,
+vitaminb1,Vitamin B1 (Thiamin),,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,,false,
+vitaminb2,Vitamin B2 (Riboflavin),,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,,false,
+vitaminb3,Vitamin B3 (Niacin),35,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,,false,
+vitaminb6,Vitamin B6,100,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,,false,
+folicacid,Folic Acid,1,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,,false,
+vitaminb12,Vitamin B12,,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,,false,
+vitaminc,Vitamin C,2000,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,,false,
+vitamind3,Vitamin D3,0.1,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,,false,
+vitamine,Vitamin E,1000,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,,false,
+vitamink,Vitamin K,,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,,false,
+biotin,Biotin,,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html,false,,false,
+iron,Iron,45,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html,false,,false,
+zinc,Zinc,40,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html,false,,false,
+magnesium,Magnesium,350,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html,false,,false,
+selenium,Selenium,0.4,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html,false,,false,
+copper,Copper,10,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html,false,,false,
+iodine,Iodine,1.1,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html,false,,false,
+omega3,Omega-3 (EPA+DHA),,https://www.nccih.nih.gov/health/omega3-supplements-what-you-need-to-know,false,,false,
+ashwagandha,Ashwagandha,,https://www.nccih.nih.gov/health/ashwagandha,false,,false,
+curcumin,Curcumin,,https://www.nccih.nih.gov/health/turmeric,false,,false,
+ginkgo,Ginkgo Biloba,,https://www.nccih.nih.gov/health/ginkgo,false,,false,
+stjohnswort,St John's Wort,,https://www.nccih.nih.gov/health/st-johns-wort-and-depression-in-depth,false,,false,
+boron,Boron,20,https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html,false,,false,
+creatine,Creatine,,https://medlineplus.gov/druginfo/natural/873.html,false,,false,
+shilajit,Shilajit,,https://pubmed.ncbi.nlm.nih.gov/38393486/,false,,false,
+semaglutide,Semaglutide,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=979e4df4-0597-48ea-b51c-0f699fa6d166,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+tirzepatide,Tirzepatide,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=487cd7e7-434c-4925-99fa-aa80b1cc776b,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+dulaglutide,Dulaglutide,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a4716d0-9c9c-4bc3-a8f1-6784599aae89,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+liraglutide,Liraglutide,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0ede083e-ace7-41a0-94ff-ebeaa0e63896,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+insulinglargine,Insulin glargine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ae27bb66-5dbe-4f01-a89e-f4fa7cb09c99,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+insulinlispro,Insulin lispro,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c8ecbd7a-0e22-4fc7-a503-faa58c1b6f3f,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+dabigatran,Dabigatran,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3c24e235-218b-438e-9456-42c18ff01913,true,Not offered as a swap: a doctor or pharmacist should choose it.,true,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3c24e235-218b-438e-9456-42c18ff01913
+ezetimibe,Ezetimibe,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=109a22f4-a7cb-96c6-e063-6394a90ad7f6,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+valsartan,Valsartan,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04b3c573-4ef7-5cf6-e063-6294a90a2c5f,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+carvedilol,Carvedilol,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0bfea06d-7abe-407a-80a4-d15d373569f7,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+prednisone,Prednisone,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0062fcc7-aa08-4990-9d33-d798725907f1,true,Not offered as a swap: a doctor or pharmacist should choose it.,true,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0062fcc7-aa08-4990-9d33-d798725907f1
+methylprednisolone,Methylprednisolone,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=39d5270b-d957-4821-93d6-501b7b9f02d4,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+paroxetine,Paroxetine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a8a58c7-5008-4c65-ae0e-e4ee809b1807,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+citalopram,Citalopram,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0867140e-a483-4bf7-8326-4a9730cc9d9d,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+duloxetine,Duloxetine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00628e5e-4c5b-2573-e063-6294a90a0e3b,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+venlafaxine,Venlafaxine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0c9511a2-c581-44cd-bf38-a751fcc658e4,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+bupropion,Bupropion,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0574b84d-075f-410f-a8eb-86901e307ea2,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+trazodone,Trazodone,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04a676ee-358e-484d-9de4-a9a88d908ba8,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+lorazepam,Lorazepam,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0681c8db-ff09-4258-a5e0-76a26b0ea0af,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+clonazepam,Clonazepam,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=017534e6-49ff-45f3-b88f-2f34cf0cf8fd,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+diazepam,Diazepam,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1632f040-3b2c-43da-a42f-f2baf5ec778a,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+zolpidem,Zolpidem,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=028bf425-7a72-464d-a242-aa5deee1ac23,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+amphetamine,Amphetamine (mixed salts),,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=09a109a6-6cfc-4f20-a958-90f0fe386bf5,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+lisdexamfetamine,Lisdexamfetamine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=18a97c88-0f72-4b02-be0d-4d093886cca5,true,Not offered as a swap: a doctor or pharmacist should choose it.,true,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=18a97c88-0f72-4b02-be0d-4d093886cca5
+methylphenidate,Methylphenidate,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=18024571-4505-6d51-e063-6294a90a1972,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+quetiapine,Quetiapine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04cd529c-198b-5b85-e063-6294a90a4684,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+aripiprazole,Aripiprazole,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0cf6655e-d59a-4ebd-9698-195cad2adbd5,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+lamotrigine,Lamotrigine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0833d3df-2df1-4abd-abe0-7fb2c0253c80,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+topiramate,Topiramate,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=035bf713-1642-4215-83ec-0ed07c29f92c,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+levetiracetam,Levetiracetam,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=08e1bfea-7f3f-42d9-823d-f75080e664ff,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+valproate,Valproate (divalproex),,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0822300b-68c0-4e70-b1ba-8eb42cf373f7,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+celecoxib,Celecoxib,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0ad14a4e-2f05-4ce7-93d1-1cb7e4d8f7d0,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+fluticasone,Fluticasone (inhaled),,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=27a9b531-f0fd-44ee-b197-ac4b7d64b30c,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+fluticasonenasal,Fluticasone (nose spray),,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fluticasone,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+albuterol,Albuterol,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=081b7bbb-6692-4512-b135-863b73bf30a5,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+salmeterol,Salmeterol,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=12d9728e-6b5c-4aee-bfb0-745e542ed2e4,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+budesonide,Budesonide (inhaled),,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=10ea5d87-6ed0-4fa5-a37b-2043c8560bc0,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+formoterol,Formoterol,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=52f45e18-463e-4ce3-8ccd-c0260473e6b5,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+tiotropium,Tiotropium,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7b656b14-fcaa-2741-f6f0-e0be48971c02,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+loperamide,Loperamide,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01da76d0-1979-4c45-9d39-c72ae4e4ffe2,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+polyethyleneglycol,Polyethylene glycol 3350,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=polyethylene+glycol+3350,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+cephalexin,Cephalexin,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a24b6e5-6f13-44b4-93f4-47c86945cad2,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+tadalafil,Tadalafil,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=05640a4d-afb7-42ae-a5bb-77dbc8412356,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+finasteride,Finasteride,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00e934bb-c15b-490a-a852-839689a1231a,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+estradiol,Estradiol,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=170ec388-d399-4543-8743-208394b38904,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+ethinylestradiol,Ethinyl estradiol,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=065f33e4-b587-4e66-b896-ca9ab7b7c876,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+drospirenone,Drospirenone,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=065f33e4-b587-4e66-b896-ca9ab7b7c876,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+hydroxychloroquine,Hydroxychloroquine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04139607-f7c0-4fe1-a210-ffa5af347d56,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+sumatriptan,Sumatriptan,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=16b7e44d-afa0-4177-80ef-c3ae9a78a4e1,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+ondansetron,Ondansetron,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=08db5ce7-4dcf-4581-a0bf-f405cc22b48d,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+nirmatrelvir,Nirmatrelvir,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=nirmatrelvir,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+ritonavir,Ritonavir,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8a99d6d6-fd9e-45bb-b1bf-48c7f761232a,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+oseltamivir,Oseltamivir,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=oseltamivir,true,Not offered as a swap: a doctor or pharmacist should choose it.,true,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=oseltamivir
+valacyclovir,Valacyclovir,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=valacyclovir,true,Not offered as a swap: a doctor or pharmacist should choose it.,true,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=valacyclovir
+isotretinoin,Isotretinoin,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0114567b-3bac-490d-b9eb-03a6c5d90935,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+cyclobenzaprine,Cyclobenzaprine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=014dd648-5b84-4d1d-80fc-a467e2d741ef,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+nitroglycerin,Nitroglycerin,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=041f127e-5166-4484-bc1a-0a373d1187ae,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+morphine,Morphine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=19c7d9cc-6ce2-4c5c-8c3f-c24fd3342804,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+potassiumchloride,Potassium chloride,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=018fc687-1fba-202e-e063-6294a90a5c9a,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+tizanidine,Tizanidine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=03fa03a6-fd05-4f17-872a-3c123330935d,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+hydroxyzine,Hydroxyzine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=09092888-0c18-501d-e063-6294a90aad67,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+buspirone,Buspirone,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=07a789a9-c9e8-4737-a56d-7d5405fe8100,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+glipizide,Glipizide,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=03151cb5-d32b-4484-8f2a-8c5d24c7f6f1,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+pravastatin,Pravastatin,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=095ac6fd-fdfb-4207-b15d-8e93bee378c3,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+lovastatin,Lovastatin,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=027bd594-6a0a-4e6d-bd3c-4f33fdb4166a,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+clonidine,Clonidine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00c6d67a-bb11-4884-9eeb-4e1b8701a08b,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+propranolol,Propranolol,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=062a1734-00d1-4871-8e7e-450b0ff5864c,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+labetalol,Labetalol,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0db22a64-1863-4188-850b-273ea746e327,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+nebivolol,Nebivolol,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=126de78c-fb3d-4a53-9aaf-f2dfe1ac2a2f,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+hydralazine,Hydralazine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0c7f9bd0-6c0a-4521-b77a-3582faa96874,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+benazepril,Benazepril,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01a3c9f6-41aa-47a7-8c56-5462c6b54416,true,Not offered as a swap: a doctor or pharmacist should choose it.,true,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01a3c9f6-41aa-47a7-8c56-5462c6b54416
+irbesartan,Irbesartan,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=14d85774-2d74-4300-b4bb-c2836db4d5bd,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+candesartan,Candesartan,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0f2b2fa3-249b-4756-a3f1-3223a004d9cb,true,Not offered as a swap: a doctor or pharmacist should choose it.,true,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0f2b2fa3-249b-4756-a3f1-3223a004d9cb
+triamterene,Triamterene,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=189ad040-07e9-42a5-854c-67633367da74,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+bumetanide,Bumetanide,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=06745425-e7e7-4413-b9ff-22b121f0ea9a,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+diltiazem,Diltiazem,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0e9b4421-bc43-4a77-b49b-e3f53d1e0f01,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+verapamil,Verapamil,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=18f6d349-8c5c-4443-ac65-16bf6619ecdc,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+nifedipine,Nifedipine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1c857df2-9cce-40de-95c3-b1274ed1e1bc,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+baclofen,Baclofen,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00c6c924-ddfd-4a75-afd7-f6561ff9abbc,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+methocarbamol,Methocarbamol,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=069045f1-d699-41d0-b674-cdb71cd5fbd0,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+mirtazapine,Mirtazapine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1e0006b6-9405-95a7-e063-6294a90aa277,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+nortriptyline,Nortriptyline,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=09a54dbd-6bde-3083-e063-6394a90a5297,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+desvenlafaxine,Desvenlafaxine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2dce1542-ead5-1b24-e063-6294a90a6df0,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+temazepam,Temazepam,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0e752dda-f00f-4123-b59f-aa911b897a5a,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+risperidone,Risperidone,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=095630bd-a77e-434e-94ee-f13da445d8f2,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+olanzapine,Olanzapine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=028aa88e-fa50-7aa8-cc0b-97c0c9a0357c,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+meclizine,Meclizine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1079db3f-d8ad-4c25-aa91-8ac8054ee4f2,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+donepezil,Donepezil,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=12a755c5-1ad9-43d1-832a-eb2ff17bd693,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+memantine,Memantine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0c7fd6ab-2ce5-4110-b6e6-9103c8da0765,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+oxybutynin,Oxybutynin,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=02ff3be7-fc5c-4b91-8c67-ecdf6e19c42a,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+fenofibrate,Fenofibrate,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=085109a6-f006-44f0-a170-980d8899a365,true,Not offered as a swap: a doctor or pharmacist should choose it.,true,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=085109a6-f006-44f0-a170-980d8899a365
+nitrofurantoin,Nitrofurantoin,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=11e700aa-66f9-4939-8a6b-a23240ae1a0b,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+atomoxetine,Atomoxetine,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0782204e-56a3-4439-9fb8-194da9487049,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+modafinil,Modafinil,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0391f182-1958-9fef-a944-53b229ce99e7,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+methimazole,Methimazole,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=141a91d5-b56e-06d6-e063-6394a90a11ba,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+melatonin,Melatonin,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=melatonin,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+coenzymeq10,Coenzyme Q10,,https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=coenzyme+q10,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,
+alendronate,Alendronate,,https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=09765234-01bc-40f7-b9bb-c167056f3909,true,Not offered as a swap: a doctor or pharmacist should choose it.,false,

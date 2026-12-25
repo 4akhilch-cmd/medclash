@@ -12,11 +12,11 @@ We tested that, on the AI inside the app. Asked about one small case at a time, 
 
 | On 10 full shelves (39 known clashes) | Clashes found | Shelves with every clash found |
 |---|---:|---:|
-| The app's AI alone (`gemini-3.5-flash-lite`, 3 runs) | 32-35 | 6 of 10 |
+| The app's AI alone (`gemini-3.5-flash-lite`, 3 runs) | 25-27 | 6 of 10 |
 | MedClash graph alone | 30 | 3 of 10 |
-| **AI + graph together** | **37-38** | **9 of 10** |
+| **AI + graph together** | **35-36** | **9 of 10** |
 
-One the AI left out in all three runs is **Zanaflex with Cipro**, a pair the [FDA label](https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020397) says never to combine. The graph found it. They fail on different cases, which is why MedClash runs both: **AI proposes, the graph proves.**
+One the AI left out in all three runs is **Xanax with Percocet**, a pair the FDA puts a [boxed warning](https://www.fda.gov/drugs/drug-safety-and-availability/fda-drug-safety-communication-fda-warns-about-serious-risks-and-death-when-combining-opioid-pain) on, because together they can stop you breathing. The graph found it. They fail on different cases, which is why MedClash runs both: **AI proposes, the graph proves.**
 
 ```bash
 python eval/cabinet_check.py     # scores all three from the saved runs; no key, no network
@@ -36,7 +36,7 @@ Tylenol Extra Strength and NyQuil Severe Cold & Flu both contain acetaminophen. 
 
 ## Proof & benchmarks
 
-- **Full shelves (`eval/blind_v3_cabinets.jsonl`, 10 shelves, 39 known clashes, 3 runs):** the app's AI **32-35**, graph alone **30**, together **37-38**; `python eval/cabinet_check.py`.
+- **Full shelves (`eval/blind_v3_cabinets.jsonl`, 10 shelves, 39 known clashes, 3 runs):** the app's AI **25-27**, graph alone **30**, together **35-36**; `python eval/cabinet_check.py`.
 - **Single cases (`eval/blind_v3.jsonl`, 60 cases written without reading our data):** the app's AI **59/60**, graph alone **40/60**, **0 false alarms on 18 clean pairs**. Every graph miss is a medicine it does not hold, and it says so instead of guessing.
 - **Medicines it knows:** about 2,000 checked by hand, plus **6,584 US products** from the openFDA NDC directory and **121,606 Indian products** from a public list, added only when every active ingredient is already in the graph (`python data/extended_index.py`).
 - **Earlier blind set (`eval/heldout_v2.jsonl`, 40 cases, written without reading our data):** Gemini alone **36/40**, MedClash graph alone **26/40** (up from 20, 23, 24 as general coverage grew), AI + graph **37/40**, **0/6** false alarms on clean controls. All 14 remaining graph misses include a brand not yet in our graph.

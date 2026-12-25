@@ -23,12 +23,13 @@ import {
 } from '../llmBaseline';
 import '../look/judge.css';
 import { SHELF_TEST_STRINGS } from '../i18n/shelfTest';
+import { useScrollIntoView } from '../useScrollIntoView';
 import { AiCompareCase } from './AiCompareCase';
 import { ShelfTest } from './ShelfTest';
 
 interface AiVsGraphPanelProps {
   country?: CountryCode;
-  data: LlmBaseline;
+  data: LlmBaseline | null;
   lang: Lang;
   onTryCase: (c: LlmCase) => void;
   onClose: () => void;
@@ -112,15 +113,69 @@ function BlindCaseBrowser({
   );
 }
 
-export function AiVsGraphPanel({ data, lang, country, onTryCase, onClose }: AiVsGraphPanelProps) {
-  const s = AI_COMPARE_STRINGS[lang];
+
+function EarlierTests({
+  data,
+  s,
+  country,
+  onTryCase,
+}: {
+  readonly data: LlmBaseline;
+  readonly s: AiCompareStrings;
+  readonly country?: CountryCode;
+  readonly onTryCase: (c: LlmCase) => void;
+}) {
   const { ablation, blind_v2: blind } = data.suites;
   const blindRows = blind ? rowsForSuite(blind, s) : [];
   const ownRows = rowsForSuite(ablation, s, data.hybrid);
   const showcase = blindShowcaseCases(data, country);
+  return (
+    <>
+        {blind && (
+        <div className="avg-suite-block" data-testid="avg-blind-section">
+          <h3 className="avg-section-heading">{s.blindHeading(blind.total)}</h3>
+          <p className="avg-sub">{s.blindIntro(blind.total, data.models.join(', '))}</p>
+          <ul className="avg-scores">
+            {blindRows.map((row) => (
+              <ScoreRow key={row.tone} row={row} s={s} testPrefix="avg-blind-row" />
+            ))}
+          </ul>
+          {blind.negatives !== undefined && blind.false_alarms !== undefined && (
+            <p className="avg-controls-note" data-testid="avg-blind-controls">
+              {s.blindControlsNote(blind.false_alarms, blind.negatives)}
+            </p>
+          )}
+          <div className="avg-honest-note" data-testid="avg-why-pair">
+            <strong>{s.whyPairTitle}:</strong> {s.whyPairBody}
+          </div>
+          <div className="avg-honest-note" data-testid="avg-live-run">
+            <strong>{s.liveTitle}:</strong> {s.liveBody}
+          </div>
+        </div>
+      )}
+
+      <BlindCaseBrowser cases={showcase} s={s} onTryCase={onTryCase} />
+
+      <div className="avg-own-block" data-testid="avg-own-section">
+        <h3 className="avg-section-heading">{s.ownHeading(ablation.total)}</h3>
+        <p className="avg-sub">{s.ownNote}</p>
+        <ul className="avg-scores">
+          {ownRows.map((row) => (
+            <ScoreRow key={row.tone} row={row} s={s} testPrefix="avg-own-row" />
+          ))}
+        </ul>
+      </div>
+    </>
+  );
+}
+
+export function AiVsGraphPanel({ data, lang, country, onTryCase, onClose }: AiVsGraphPanelProps) {
+  const s = AI_COMPARE_STRINGS[lang];
+  const panelRef = useScrollIntoView();
 
   return (
     <section
+      ref={panelRef}
       className="avg-container"
       aria-labelledby="avg-title"
       data-testid="ai-vs-graph-panel"
@@ -136,43 +191,12 @@ export function AiVsGraphPanel({ data, lang, country, onTryCase, onClose }: AiVs
 
         <ShelfTest lang={lang} />
 
+        {data && (
         <details className="avg-earlier" data-testid="avg-earlier">
         <summary>{SHELF_TEST_STRINGS[lang].earlier}</summary>
-        {blind && (
-          <div className="avg-suite-block" data-testid="avg-blind-section">
-            <h3 className="avg-section-heading">{s.blindHeading(blind.total)}</h3>
-            <p className="avg-sub">{s.blindIntro(blind.total, data.models.join(', '))}</p>
-            <ul className="avg-scores">
-              {blindRows.map((row) => (
-                <ScoreRow key={row.tone} row={row} s={s} testPrefix="avg-blind-row" />
-              ))}
-            </ul>
-            {blind.negatives !== undefined && blind.false_alarms !== undefined && (
-              <p className="avg-controls-note" data-testid="avg-blind-controls">
-                {s.blindControlsNote(blind.false_alarms, blind.negatives)}
-              </p>
-            )}
-            <div className="avg-honest-note" data-testid="avg-why-pair">
-              <strong>{s.whyPairTitle}:</strong> {s.whyPairBody}
-            </div>
-            <div className="avg-honest-note" data-testid="avg-live-run">
-              <strong>{s.liveTitle}:</strong> {s.liveBody}
-            </div>
-          </div>
-        )}
-
-        <BlindCaseBrowser cases={showcase} s={s} onTryCase={onTryCase} />
-
-        <div className="avg-own-block" data-testid="avg-own-section">
-          <h3 className="avg-section-heading">{s.ownHeading(ablation.total)}</h3>
-          <p className="avg-sub">{s.ownNote}</p>
-          <ul className="avg-scores">
-            {ownRows.map((row) => (
-              <ScoreRow key={row.tone} row={row} s={s} testPrefix="avg-own-row" />
-            ))}
-          </ul>
-        </div>
+        <EarlierTests data={data} s={s} country={country} onTryCase={onTryCase} />
         </details>
+        )}
 
         <a className="avg-link" href={RESULTS_URL} target="_blank" rel="noopener noreferrer">
           {s.method} <ArrowSquareOut size={16} weight="duotone" aria-hidden="true" />

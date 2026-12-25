@@ -4,7 +4,7 @@ import type { Lang } from '../i18n';
 import { SHELF_TEST_STRINGS } from '../i18n/shelfTest';
 
 const KNOWN_CLASHES = 39;
-const SHELF_KEYS = 'plavix75,prilosecotc20,lasix40,motrinib200,zocor40,norvasc5,zanaflex4,cipro500';
+const SHELF_KEYS = 'xanax05,percocet5325,fosamax70,benadrylallergyliquigels25,xzzzquilnighttimesleepaid25mg,eliquis5,coumadin5';
 
 interface ShelfScore {
   tone: 'llm' | 'graph' | 'both';
@@ -14,9 +14,9 @@ interface ShelfScore {
 }
 
 const SCORES: readonly ShelfScore[] = [
-  { tone: 'llm', icon: Robot, low: 32, high: 35 },
+  { tone: 'llm', icon: Robot, low: 25, high: 27 },
   { tone: 'graph', icon: GitBranch, low: 30, high: 30 },
-  { tone: 'both', icon: ShieldCheck, low: 37, high: 38 },
+  { tone: 'both', icon: ShieldCheck, low: 35, high: 36 },
 ];
 
 export function ShelfTest({ lang }: { readonly lang: Lang }) {
@@ -41,7 +41,7 @@ export function ShelfTest({ lang }: { readonly lang: Lang }) {
       </ul>
       <div className="avg-shelf-example">
         <p>{s.example}</p>
-        <a className="mc-btn mc-btn-primary" href={`/?country=us&shelf=1#cabinet=${SHELF_KEYS}&country=us`} data-testid="open-shelf">
+        <a className="mc-btn mc-btn-primary" href={`#cabinet=${SHELF_KEYS}&country=us&focus=xanax05,percocet5325`} data-testid="open-shelf">
           {s.tryShelf} <ArrowRight size={16} weight="bold" aria-hidden="true" />
         </a>
         <p className="avg-shelf-hint">{s.tryHint}</p>

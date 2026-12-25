@@ -1,0 +1,507 @@
+{
+ "answers": [
+  {
+   "id": "cab-us-01",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T09:36:58.944Z",
+   "concerns": [
+    {
+     "type": "duplicate_ingredient",
+     "severity": "major",
+     "items": [
+      "Prilosec OTC 20",
+      "Zegerid OTC 20/1100"
+     ],
+     "reason": "Both Prilosec OTC 20 and Zegerid OTC 20/1100 contain the active ingredient omeprazole, which can lead to an accidental double dose."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Coumadin 5",
+      "Diflucan 150"
+     ],
+     "reason": "Diflucan 150 containing fluconazole can increase the anticoagulant effects of Coumadin 5 containing warfarin, raising the risk of bleeding."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Coumadin 5",
+      "Biaxin 500"
+     ],
+     "reason": "Biaxin 500 containing clarithromycin may increase the blood levels and effects of Coumadin 5 containing warfarin, increasing bleeding risk."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Coumadin 5",
+      "Levaquin 500"
+     ],
+     "reason": "Levaquin 500 containing levofloxacin can enhance the anticoagulant effect of Coumadin 5 containing warfarin, increasing the risk of bleeding."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Colcrys 0.6",
+      "Biaxin 500"
+     ],
+     "reason": "Biaxin 500 containing clarithromycin can significantly increase blood levels of Colcrys 0.6 containing colchicine, potentially leading to toxicity."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Diflucan 150",
+      "Colcrys 0.6"
+     ],
+     "reason": "Diflucan 150 containing fluconazole may increase exposure to Colcrys 0.6 containing colchicine by inhibiting its metabolism."
+    },
+    {
+     "type": "timing",
+     "severity": "moderate",
+     "items": [
+      "Prilosec OTC 20",
+      "Feosol 325"
+     ],
+     "reason": "Prilosec OTC 20 containing omeprazole reduces stomach acidity, which can decrease the absorption of Feosol 325 containing ferrous sulfate."
+    },
+    {
+     "type": "timing",
+     "severity": "moderate",
+     "items": [
+      "Zegerid OTC 20/1100",
+      "Feosol 325"
+     ],
+     "reason": "Zegerid OTC 20/1100 containing omeprazole and sodium bicarbonate raises stomach pH, which can impair the absorption of Feosol 325 containing iron."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "minor",
+     "items": [
+      "Coumadin 5",
+      "Feosol 325"
+     ],
+     "reason": "Feosol 325 containing ferrous sulfate may decrease the gastrointestinal absorption of Coumadin 5 containing warfarin when taken together."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "cab-us-02",
+   "model": "gemini-3.1-flash-lite",
+   "asked_at": "2026-12-25T09:37:11.936Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "moderate",
+     "items": [
+      "Plavix 75",
+      "Prilosec OTC 20"
+     ],
+     "reason": "Prilosec OTC 20 may reduce the effectiveness of Plavix 75 by inhibiting the enzyme that converts clopidogrel to its active form."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "moderate",
+     "items": [
+      "Zocor 40",
+      "Cipro 500"
+     ],
+     "reason": "Cipro 500 can increase the levels of Zocor 40 in the blood, which may raise the risk of muscle-related side effects."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "moderate",
+     "items": [
+      "Motrin IB 200",
+      "Lasix 40"
+     ],
+     "reason": "Motrin IB 200 may decrease the diuretic and blood pressure-lowering effects of Lasix 40 and increase the risk of kidney impairment."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "cab-us-03",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T09:37:49.142Z",
+   "concerns": [
+    {
+     "type": "duplicate_ingredient",
+     "severity": "major",
+     "items": [
+      "Benadryl Allergy 25",
+      "ZzzQuil Nighttime Sleep-Aid 25"
+     ],
+     "reason": "Both Benadryl Allergy 25 and ZzzQuil Nighttime Sleep-Aid 25 contain diphenhydramine, leading to an excessive dose."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Xanax 0.5",
+      "Percocet 5/325"
+     ],
+     "reason": "Combining Xanax containing alprazolam with Percocet containing oxycodone can cause severe sedation and slowed breathing."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Eliquis 5",
+      "Coumadin 5"
+     ],
+     "reason": "Both Eliquis containing apixaban and Coumadin containing warfarin are anticoagulants, increasing the risk of major bleeding."
+    },
+    {
+     "type": "timing",
+     "severity": "moderate",
+     "items": [
+      "Fosamax 70",
+      "Caltrate 600+D3"
+     ],
+     "reason": "Caltrate containing calcium can interfere with the absorption of Fosamax containing alendronate when taken together."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "cab-us-04",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T09:38:01.052Z",
+   "concerns": [
+    {
+     "type": "same_class",
+     "severity": "major",
+     "items": [
+      "Imitrex 50",
+      "Maxalt 10"
+     ],
+     "reason": "Combining sumatriptan and rizatriptan increases the risk of side effects such as elevated blood pressure."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "moderate",
+     "items": [
+      "Zestril 10",
+      "Aldactone 25"
+     ],
+     "reason": "Lisinopril and spironolactone together can lead to high potassium levels in the blood."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "cab-us-05",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T09:38:11.814Z",
+   "concerns": [
+    {
+     "type": "duplicate_ingredient",
+     "severity": "major",
+     "items": [
+      "Tylenol Extra Strength 500",
+      "Vicks DayQuil Cold & Flu LiquiCaps"
+     ],
+     "reason": "Both Tylenol Extra Strength 500 and Vicks DayQuil Cold & Flu LiquiCaps contain the active ingredient acetaminophen."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "moderate",
+     "items": [
+      "Tylenol Extra Strength 500",
+      "Coumadin 5"
+     ],
+     "reason": "Using acetaminophen in Tylenol Extra Strength 500 regularly with Coumadin 5 containing warfarin can increase bleeding risk."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Aleve 220",
+      "Coumadin 5"
+     ],
+     "reason": "Combining naproxen in Aleve 220 with warfarin in Coumadin 5 significantly increases the risk of bleeding."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Coumadin 5",
+      "alcohol"
+     ],
+     "reason": "Consuming alcohol with Coumadin 5 containing warfarin can unpredictably alter your blood-clotting time."
+    },
+    {
+     "type": "timing",
+     "severity": "moderate",
+     "items": [
+      "Synthroid 50",
+      "Tums Extra Strength 750"
+     ],
+     "reason": "Calcium carbonate in Tums Extra Strength 750 binds to levothyroxine in Synthroid 50, reducing its absorption."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "cab-us-06",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T09:38:21.240Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Coumadin 5",
+      "Advil 200"
+     ],
+     "reason": "Warfarin and ibuprofen can increase the risk of bleeding."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Coumadin 5",
+      "Mobic 15"
+     ],
+     "reason": "Warfarin and meloxicam can increase the risk of bleeding."
+    },
+    {
+     "type": "food_interaction",
+     "severity": "moderate",
+     "items": [
+      "Coumadin 5",
+      "leafygreens"
+     ],
+     "reason": "Warfarin effects can be altered by vitamin K in leafy greens."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Viagra 50",
+      "Imdur 30"
+     ],
+     "reason": "Sildenafil and isosorbide mononitrate can cause a severe drop in blood pressure."
+    },
+    {
+     "type": "same_class",
+     "severity": "moderate",
+     "items": [
+      "Advil 200",
+      "Mobic 15"
+     ],
+     "reason": "Ibuprofen and meloxicam are both nonsteroidal anti-inflammatory drugs."
+    },
+    {
+     "type": "timing",
+     "severity": "moderate",
+     "items": [
+      "Cipro 500",
+      "dairy"
+     ],
+     "reason": "Ciprofloxacin absorption can be reduced by dairy products."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "cab-us-07",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T09:40:01.008Z",
+   "concerns": [
+    {
+     "type": "same_class",
+     "severity": "major",
+     "items": [
+      "Zoloft 50",
+      "Prozac 20"
+     ],
+     "reason": "Combining sertraline and fluoxetine increases the risk of serotonin syndrome."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "moderate",
+     "items": [
+      "Motrin IB 200",
+      "Zoloft 50"
+     ],
+     "reason": "Ibuprofen combined with sertraline increases the risk of bleeding."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "moderate",
+     "items": [
+      "Motrin IB 200",
+      "Prozac 20"
+     ],
+     "reason": "Ibuprofen combined with fluoxetine increases the risk of bleeding."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "moderate",
+     "items": [
+      "Advil PM 200/38",
+      "Zoloft 50"
+     ],
+     "reason": "Ibuprofen and diphenhydramine combined with sertraline increases the risk of bleeding and excessive sedation."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "moderate",
+     "items": [
+      "Advil PM 200/38",
+      "Prozac 20"
+     ],
+     "reason": "Ibuprofen and diphenhydramine combined with fluoxetine increases the risk of bleeding and excessive sedation."
+    },
+    {
+     "type": "food_interaction",
+     "severity": "major",
+     "items": [
+      "Plendil 5",
+      "grapefruit juice"
+     ],
+     "reason": "Felodipine taken with grapefruit juice can dangerously increase medication levels in the blood."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "cab-in-01",
+   "model": "gemini-3.1-flash-lite",
+   "asked_at": "2026-12-25T09:39:02.385Z",
+   "concerns": [
+    {
+     "type": "duplicate_ingredient",
+     "severity": "major",
+     "items": [
+      "Telma-H",
+      "Telma 80"
+     ],
+     "reason": "Both Telma-H and Telma 80 contain the active ingredient telmisartan."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Brufen 400",
+      "Acitrom 2"
+     ],
+     "reason": "Ibuprofen in Brufen 400 may increase the bleeding risk associated with acenocoumarol in Acitrom 2."
+    },
+    {
+     "type": "food_interaction",
+     "severity": "moderate",
+     "items": [
+      "Acitrom 2",
+      "leafygreens"
+     ],
+     "reason": "Leafy greens contain vitamin K which can reduce the anticoagulant effect of acenocoumarol in Acitrom 2."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "moderate",
+     "items": [
+      "Dytor 10",
+      "Acitrom 2"
+     ],
+     "reason": "Torsemide in Dytor 10 may potentially alter the anticoagulant effect of acenocoumarol in Acitrom 2."
+    },
+    {
+     "type": "timing",
+     "severity": "moderate",
+     "items": [
+      "Thyronorm 50",
+      "Shelcal 500"
+     ],
+     "reason": "Calcium carbonate in Shelcal 500 can reduce the absorption of levothyroxine in Thyronorm 50 if taken together."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "cab-in-02",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T09:39:11.309Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Monotrate 20",
+      "Suhagra 50"
+     ],
+     "reason": "Isosorbide mononitrate in Monotrate 20 and sildenafil in Suhagra 50 can cause a severe drop in blood pressure."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "cab-in-03",
+   "model": "gemini-3.1-flash-lite",
+   "asked_at": "2026-12-25T09:39:23.493Z",
+   "concerns": [
+    {
+     "type": "same_class",
+     "severity": "moderate",
+     "items": [
+      "Cardace 5",
+      "Telma 40"
+     ],
+     "reason": "Both ramipril and telmisartan act on the renin-angiotensin system, which may increase the risk of hypotension or kidney impairment."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Clopilet 75",
+      "Xarelto 20"
+     ],
+     "reason": "Combining clopidogrel and rivaroxaban significantly increases the risk of bleeding."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Voveran SR 100",
+      "Xarelto 20"
+     ],
+     "reason": "Diclofenac can increase the risk of bleeding when taken with the anticoagulant rivaroxaban."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Brufen 400",
+      "Xarelto 20"
+     ],
+     "reason": "Ibuprofen may increase the risk of bleeding when used alongside the anticoagulant rivaroxaban."
+    },
+    {
+     "type": "duplicate_ingredient",
+     "severity": "moderate",
+     "items": [
+      "Voveran SR 100",
+      "Brufen 400"
+     ],
+     "reason": "Both diclofenac and ibuprofen are non-steroidal anti-inflammatory drugs, increasing the risk of gastrointestinal side effects."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Tegretol 200",
+      "Xarelto 20"
+     ],
+     "reason": "Carbamazepine can reduce the effectiveness of rivaroxaban by increasing its metabolism."
+    }
+   ],
+   "unrecognised": []
+  }
+ ]
+}

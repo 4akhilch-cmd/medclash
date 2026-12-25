@@ -1,4 +1,5 @@
 // Right-of-hero & full-page tab router: Warnings (2-column peacock wall + hero + add bar + details), Day plan, Why, For the doctor.
+import { pickFocused, useHashFocusKeys } from '../focusFinding';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { SafeSuspense } from './CrashGuard';
 import { LIMITS } from '../../api/_lib/schema';
@@ -243,10 +244,13 @@ function WarningsPanel(p: ResultsPanelProps) {
     [checkResult.clashes, checkResult.triple, checkResult.brain]
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const focusKeys = useHashFocusKeys();
+  const focusedId = useMemo(() => pickFocused(findings, focusKeys), [findings, focusKeys]);
+  const shownId = selectedId ?? focusedId;
   const [sampleNonce, setSampleNonce] = useState(0);
   const activeFinding = useMemo(
-    () => findings.find((f) => f.id === selectedId) ?? findings[0] ?? null,
-    [findings, selectedId]
+    () => findings.find((f) => f.id === shownId) ?? findings[0] ?? null,
+    [findings, shownId]
   );
   const focusIngredients = useMemo(() => findingFocusIngredients(activeFinding), [activeFinding]);
 

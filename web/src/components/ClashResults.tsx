@@ -131,13 +131,18 @@ function ClashList({
   onSelectFinding?: (id: string) => void;
 }) {
   const groups = groupClashes(clashes);
+  // The warning above is not repeated here, unless it is the only one there is.
+  const trimmed = groups.filter((g) => g.key !== selectedFindingId);
+  const shownAbove = trimmed.length > 0 && trimmed.length < groups.length;
+  const rest = shownAbove ? trimmed : groups;
   return (
     <>
       <h2 className="mc-section-heading">
         {CLASH_CARD_STRINGS[lang].listHeading(clashes.length + tripleCount, groups.length + tripleCount)}
       </h2>
+      {shownAbove && <p className="mc-list-note">{CLASH_CARD_STRINGS[lang].firstShownAbove}</p>}
       <div className="clashes-list">
-        {groups.map((group, idx) => (
+        {rest.map((group, idx) => (
           <ClashCard
             key={group.key}
             group={group}

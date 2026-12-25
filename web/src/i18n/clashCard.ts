@@ -2,6 +2,7 @@
 import type { Lang } from '../i18n';
 
 export interface ClashCardStrings {
+  firstShownAbove: string;
   listHeading: (warnings: number, combinations: number) => string;
   whatToDo: string;
   actDuplicate: string;
@@ -12,6 +13,7 @@ export interface ClashCardStrings {
   leadSameClass: (drugClass: string) => string;
   leadEnzyme: (modifier: string, substrate: string) => string;
   leadBlocked: (substrate: string) => string;
+  leadBlockedActivation: (substrate: string) => string;
   also: string;
   perDay: (mg: string) => string;
   perCombinedDose: (mg: string) => string;
@@ -34,6 +36,7 @@ export interface ClashCardStrings {
 }
 
 const en: ClashCardStrings = {
+  firstShownAbove: 'The first one is the warning above, so it is not repeated here.',
   listHeading: (w, c) =>
     `${c} ${c === 1 ? 'combination' : 'combinations'} to ask about${w > c ? ` (${w} warnings in total)` : ''}`,
   whatToDo: 'What to do',
@@ -49,6 +52,8 @@ const en: ClashCardStrings = {
   leadEnzyme: (mod, sub) => `${mod} can change how much ${sub} is in the body.`,
   leadBlocked: (sub) =>
     `${sub} may build up in the body: every way of clearing it in our data is blocked by something in this cabinet.`,
+  leadBlockedActivation: (sub) =>
+    `${sub} may not be turned into its active form, so it may not work: every enzyme that activates it in our data is blocked by something in this cabinet.`,
   also: 'Also',
   perDay: (mg) => `${mg} mg a day`,
   perCombinedDose: (mg) => `${mg} mg in one go`,
@@ -87,6 +92,7 @@ const en: ClashCardStrings = {
 };
 
 const hi: ClashCardStrings = {
+  firstShownAbove: 'पहला वही चेतावनी है जो ऊपर है, इसलिए उसे यहाँ दोहराया नहीं गया।',
   listHeading: (w, c) =>
     `${c} ${c === 1 ? 'मामला जिसके' : 'मामले जिनके'} बारे में पूछना चाहिए${w > c ? ` (कुल ${w} चेतावनियाँ)` : ''}`,
   whatToDo: 'क्या करें',
@@ -101,6 +107,8 @@ const hi: ClashCardStrings = {
   leadEnzyme: (mod, sub) => `${mod} से शरीर में ${sub} की मात्रा बदल सकती है।`,
   leadBlocked: (sub) =>
     `${sub} शरीर में जमा हो सकती है: हमारे डेटा में इसे निकालने के सभी रास्ते इस अलमारी की किसी चीज़ से बंद हैं।`,
+  leadBlockedActivation: (sub) =>
+    `${sub} अपने सक्रिय रूप में नहीं बदल पाएगी, इसलिए यह काम नहीं कर सकती: हमारे डेटा में इसे सक्रिय करने वाले सभी एंजाइम इस अलमारी की किसी चीज़ से बंद हैं।`,
   also: 'साथ ही',
   perDay: (mg) => `${mg} mg रोज़`,
   perCombinedDose: (mg) => `एक बार में ${mg} mg`,
@@ -139,6 +147,7 @@ const hi: ClashCardStrings = {
 };
 
 const te: ClashCardStrings = {
+  firstShownAbove: 'మొదటిది పైన ఉన్న హెచ్చరికే, అందుకే దాన్ని ఇక్కడ మళ్లీ చూపలేదు.',
   listHeading: (w, c) =>
     `అడగాల్సిన ${c} ${c === 1 ? 'కలయిక' : 'కలయికలు'}${w > c ? ` (మొత్తం ${w} హెచ్చరికలు)` : ''}`,
   whatToDo: 'ఏం చేయాలి',
@@ -154,6 +163,8 @@ const te: ClashCardStrings = {
   leadEnzyme: (mod, sub) => `${mod} వల్ల శరీరంలో ${sub} పరిమాణం మారవచ్చు.`,
   leadBlocked: (sub) =>
     `${sub} శరీరంలో పేరుకుపోవచ్చు: మా డేటాలో దాన్ని బయటకు పంపే మార్గాలన్నీ ఈ పెట్టెలోని వాటి వల్ల మూసుకుపోయాయి.`,
+  leadBlockedActivation: (sub) =>
+    `${sub} దాని చురుకైన రూపంలోకి మారకపోవచ్చు, కాబట్టి ఇది పనిచేయకపోవచ్చు: మా డేటాలో దాన్ని యాక్టివేట్ చేసే ఎంజైమ్‌లన్నీ ఈ పెట్టెలోని వాటి వల్ల మూసుకుపోయాయి.`,
   also: 'అలాగే',
   perDay: (mg) => `రోజుకు ${mg} mg`,
   perCombinedDose: (mg) => `ఒకేసారి ${mg} mg`,

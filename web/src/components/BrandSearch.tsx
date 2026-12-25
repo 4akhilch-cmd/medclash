@@ -1,4 +1,5 @@
 // Unified Add bar combobox: fuzzy trigram brand search, Photo, Speak, and Paste a list triggers.
+import { useNarrowScreen } from '../useNarrowScreen';
 import { MagnifyingGlass, Microphone, MicrophoneSlash, Plus } from '@phosphor-icons/react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { STRINGS, type Lang, type UiStrings } from '../i18n';
@@ -274,6 +275,7 @@ export function BrandSearch({
 }: BrandSearchProps) {
   const t = STRINGS[lang];
   const ls = LOOK_STRINGS[lang];
+  const narrow = useNarrowScreen();
   const isUs = country === 'us';
   const voiceLocale = voiceLocaleFor(country, lang);
   const [query, setQuery] = useState('');
@@ -357,7 +359,7 @@ export function BrandSearch({
                 pick: selectBrand,
               })
             }
-            placeholder={ls.addMedPlaceholder}
+            placeholder={narrow ? ls.addMedPlaceholderShort : ls.addMedPlaceholder}
             role="combobox"
             aria-autocomplete="list"
             aria-expanded={showList}

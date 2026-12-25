@@ -708,3 +708,51 @@ def test_us_nyquil_contains_doxylamine_and_catches_unisom_duplicate() -> None:
     res = us_client.check_cabinet(["nyquilseverecoldflu", "unisomsleeptabs25"], [])
     keys = {c["clash_key"] for c in res["clashes"]}
     assert "duplicate_ingredient:nyquilseverecoldflu+unisomsleeptabs25:doxylamine" in keys
+
+
+def test_blocked_escape_prodrug_activation_vs_clearance(client: MedClashClient) -> None:
+    """Blocked prodrugs report activation_blocked (may not work, never build up); non-prodrugs still say build up."""
+    # Graph nodes carry the curated prodrug boolean
+    flags = {
+        str(r["k"]): bool(r["p"])
+        for r in client.execute_read_only(
+            "MATCH (i:Ingredient) WHERE i.key IN ['clopidogrel', 'codeine', 'tramadol', 'omeprazole', 'escitalopram'] "
+            "RETURN i.key AS k, i.prodrug AS p"
+        )
+    }
+    assert flags == {
+        "clopidogrel": True,
+        "codeine": True,
+        "tramadol": True,
+        "omeprazole": False,
+        "escitalopram": False,
+    }
+
+    # Prodrug (India): Clopilet 75 (clopidogrel: CYP2C19 + CYP3A4) + Omez 20 (omeprazole: CYP2C19) + Amlong (CYP3A4)
+    in_rows = client.blocked_escape(["clopilet75", "omez20", "amlong"], [])
+    clop_in = [r for r in in_rows if r["brand1_key"] == "clopilet75"]
+    assert len(clop_in) == 1, f"Expected Clopilet 75 blocked_escape, got: {in_rows}"
+    assert clop_in[0]["direction"] == "activation_blocked"
+    assert clop_in[0]["severity"] == "major"
+    explain_in = str(clop_in[0]["explain"]).lower()
+    assert "build up" not in explain_in
+    assert "may not be turned into its active form, so it may not work" in explain_in
+    assert re.search(r"\bsafe\b", explain_in) is None
+
+    # Prodrug (US "Open that shelf"): Plavix 75 + Prilosec OTC 20 + Norvasc 5
+    us_client = MedClashClient(db_path=DATA_DIR / "medclash-us.rl")
+    us_rows = us_client.blocked_escape(["plavix75", "prilosecotc20", "norvasc5"], [])
+    clop_us = [r for r in us_rows if r["brand1_key"] == "plavix75"]
+    assert len(clop_us) == 1, f"Expected Plavix 75 blocked_escape, got: {us_rows}"
+    assert clop_us[0]["direction"] == "activation_blocked"
+    assert clop_us[0]["severity"] == "major"
+    assert "build up" not in str(clop_us[0]["explain"]).lower()
+    assert "may not be turned into its active form, so it may not work" in str(clop_us[0]["explain"]).lower()
+
+    # Non-prodrug: Nexito 5 (escitalopram) + Omez 20 + Claribid 500 still says build up
+    non_prodrug = client.blocked_escape(["nexito5", "omez20", "claribid500"], [])
+    esc = [r for r in non_prodrug if r["brand1_key"] == "nexito5"]
+    assert len(esc) == 1, f"Expected Nexito 5 blocked_escape, got: {non_prodrug}"
+    assert esc[0]["direction"] == "clearance_blocked"
+    assert esc[0]["severity"] == "major"
+    assert "build up" in str(esc[0]["explain"]).lower()

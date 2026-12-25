@@ -1,6 +1,6 @@
 import type { StripScannerStrings } from './components/StripScanner';
 import { parseDoseFact } from './doseFacts';
-import type { ClashItem, ClashType, CountryCode, PathNodeStep, SaferSwapItem, TimetableSlotKey } from './types';
+import type { BlockedEscapeDirection, ClashItem, ClashType, CountryCode, PathNodeStep, SaferSwapItem, TimetableSlotKey } from './types';
 
 export type Lang = 'en' | 'hi' | 'te';
 
@@ -67,6 +67,7 @@ export interface UiStrings {
   inCabinetTag: string;
   didYouMean: (name: string) => string;
   clashTypes: Record<ClashType, string>;
+  blockedActivationChip: string;
   scanner: StripScannerStrings;
   doctorSheetBtn: string;
   doctorSheetTitle: string;
@@ -237,6 +238,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
       food_interaction: 'Food or drink',
       spacing: 'Needs a time gap',
     },
+    blockedActivationChip: 'May not work',
     scanner: {
       scanBtn: 'Scan a strip',
       modalTitle: 'Scan a medicine strip or box',
@@ -450,6 +452,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
       food_interaction: 'खान-पान',
       spacing: 'समय का अंतर ज़रूरी',
     },
+    blockedActivationChip: 'काम नहीं कर सकती',
     scanner: {
       scanBtn: 'पत्ता स्कैन करें',
       modalTitle: 'दवा का पत्ता या डिब्बा स्कैन करें',
@@ -663,6 +666,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
       food_interaction: 'ఆహారం లేదా పానీయం',
       spacing: 'సమయ వ్యవధి అవసరం',
     },
+    blockedActivationChip: 'పనిచేయకపోవచ్చు',
     scanner: {
       scanBtn: 'స్ట్రిప్ స్కాన్',
       modalTitle: 'మందు స్ట్రిప్ లేదా బాక్స్ స్కాన్ చేయండి',
@@ -824,6 +828,7 @@ interface ClashParts {
   hrs: number;
   dailyMg: number | null;
   doseBreakdown: string | undefined;
+  direction: BlockedEscapeDirection | undefined;
 }
 
 type LocalizedClash = { title: string; summary: string; detail: string };
@@ -846,6 +851,7 @@ function extractClashParts(clash: ClashItem): ClashParts {
     hrs: clash.spacingHours ?? 2,
     dailyMg: dose?.kind === 'daily' ? dose.totalMg : null,
     doseBreakdown: dose?.kind === 'daily' ? dose.breakdown : undefined,
+    direction: clash.direction,
   };
 }
 
@@ -878,8 +884,15 @@ const HI_CLASH_FORMATTERS: Record<ClashType, ClashFormatter> = {
       detail: `${perp} शरीर में ${enzyme} एंजाइम के काम पर असर डाल सकता है, जिससे ${b1} का स्तर बढ़ या घट सकता है।`,
     };
   },
-  blocked_escape: ({ b1, ing1, enzyme }) => {
+  blocked_escape: ({ b1, ing1, enzyme, direction }) => {
     const sub = ing1 || b1;
+    if (direction === 'activation_blocked') {
+      return {
+        title: `${b1} (${sub}) को सक्रिय करने वाले सभी CYP रास्ते बंद हैं`,
+        summary: `${sub} को सक्रिय रूप में बदलने वाले सभी CYP एंजाइम रास्ते (${enzyme}) इस अलमारी की दूसरी दवाइयों या खान-पान से बंद हैं, इसलिए यह काम नहीं कर सकती।`,
+        detail: `${sub} अपने सक्रिय रूप में नहीं बदल पाएगी, इसलिए यह काम नहीं कर सकती — डॉक्टर या फार्मासिस्ट से जाँच ज़रूरी है।`,
+      };
+    }
     return {
       title: `${b1} (${sub}) के निकासी के सभी CYP रास्ते बंद हैं`,
       summary: `${sub} को शरीर से निकालने वाले सभी CYP एंजाइम रास्ते (${enzyme}) इस अलमारी की दूसरी दवाइयों या खान-पान से बंद हो गए हैं।`,
@@ -938,8 +951,15 @@ const TE_CLASH_FORMATTERS: Record<ClashType, ClashFormatter> = {
       detail: `${perp} శరీరంలో ${enzyme} ఎంజైమ్‌ను ప్రభావితం చేస్తుంది, దీనివల్ల ${b1} స్థాయిలు మారవచ్చు.`,
     };
   },
-  blocked_escape: ({ b1, ing1, enzyme }) => {
+  blocked_escape: ({ b1, ing1, enzyme, direction }) => {
     const sub = ing1 || b1;
+    if (direction === 'activation_blocked') {
+      return {
+        title: `${b1} (${sub}) ను యాక్టివేట్ చేసే అన్ని CYP ఎంజైమ్ మార్గాలు మూసుకుపోయాయి`,
+        summary: `${sub} ను చురుకైన రూపంలోకి మార్చే అన్ని CYP ఎంజైమ్ మార్గాలు (${enzyme}) ఈ పెట్టెలోని ఇతర మందులు లేదా ఆహారం వల్ల మూసుకుపోయాయి, కాబట్టి ఇది పనిచేయకపోవచ్చు.`,
+        detail: `${sub} దాని చురుకైన రూపంలోకి మారకపోవచ్చు, కాబట్టి ఇది పనిచేయకపోవచ్చు — డాక్టర్ లేదా ఫార్మసిస్ట్‌తో తప్పకుండా తనిఖీ చేయించుకోండి.`,
+      };
+    }
     return {
       title: `${b1} (${sub}) బయటకు పోయే అన్ని CYP ఎంజైమ్ మార్గాలు మూసుకుపోయాయి`,
       summary: `${sub} ను శరీరం నుంచి బయటకు పంపే అన్ని CYP ఎంజైమ్ మార్గాలు (${enzyme}) ఈ పెట్టెలోని ఇతర మందులు లేదా ఆహారం వల్ల మూసుకుపోయాయి.`,
@@ -969,6 +989,15 @@ const TE_CLASH_FORMATTERS: Record<ClashType, ClashFormatter> = {
     detail: `${b1} (${ing1}) మరియు ${b2} (${ing2}) కలిపి తీసుకోవడం వల్ల నమోదైన మందుల ఘర్షణ ప్రమాదం ఉంది.`,
   }),
 };
+
+/** Chip text for a clash, distinguishing blocked prodrug activation from blocked clearance. */
+export function clashTypeLabel(clash: Pick<ClashItem, 'type' | 'direction'>, lang: Lang): string {
+  const t = STRINGS[lang];
+  if (clash.type === 'blocked_escape' && clash.direction === 'activation_blocked') {
+    return t.blockedActivationChip;
+  }
+  return t.clashTypes[clash.type];
+}
 
 /**
  * Localize clash title, summary, and detail while preserving brand, ingredient,

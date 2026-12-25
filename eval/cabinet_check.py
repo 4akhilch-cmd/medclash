@@ -2,6 +2,10 @@
 
 Run from the repository root: python eval/cabinet_check.py
 A known clash counts as found when one concern names every item of that clash.
+
+The AI runs are the ones named `..._app_run*.json`: they send each medicine exactly as the app
+writes it on screen ("Plavix 75"), so a reader can reproduce them by pressing "Ask AI to check".
+An earlier set of runs sent the case file's own wording ("Plavix 75 mg") and is kept but not scored.
 """
 
 from __future__ import annotations
@@ -62,7 +66,7 @@ def main() -> None:
     graph = {r["id"]: r for r in json.loads((HERE / "app_graph_blind_v3_cabinets.json").read_text(encoding="utf-8"))["results"]}
     graph_missed = {c["id"]: [k for k in c["known"] if not graph_names(k, graph[c["id"]])] for c in cabinets}
     show("Graph alone", cabinets, graph_missed)
-    for number, path in enumerate(sorted(HERE.glob("live_second_opinion_blind_v3_cabinets*.json")), start=1):
+    for number, path in enumerate(sorted(HERE.glob("live_second_opinion_blind_v3_cabinets_app_run*.json")), start=1):
         answers = {row["id"]: row["concerns"] for row in json.loads(path.read_text(encoding="utf-8"))["answers"]}
         missed = {c["id"]: missed_clashes(c, answers[c["id"]]) for c in cabinets}
         show(f"AI alone, run {number}", cabinets, missed)

@@ -17,7 +17,7 @@ import {
   findingHeadline,
   type WarningFinding,
 } from '../findingsModel';
-import { STRINGS, type Lang } from '../i18n';
+import { clashTypeLabel, STRINGS, type Lang } from '../i18n';
 import { BRAIN_LOAD_STRINGS } from '../i18n/brainLoad';
 import { CLASH_CARD_STRINGS } from '../i18n/clashCard';
 import { LOOK_STRINGS } from '../i18n/look';
@@ -93,7 +93,7 @@ function HeroDoseBlock({ fact, brands, lang }: { fact: DoseFact; brands: string[
   return (
     <div className="mc-hero-dose" data-testid="dose-meter">
       <div className="mc-hero-num">
-        <span className="sr-only">{daily ? cs.perDay(formatted) : cs.perCombinedDose(formatted)}</span>
+        <span className="sr-only">{`${formatted} mg`}</span>
         <span aria-hidden="true">
           <NumberFlow
             value={displayValue}
@@ -212,7 +212,7 @@ function HeroNonNumericBlock({ finding, lang }: { finding: WarningFinding; lang:
           )}
           {isMajor ? t.majorClashBadge : t.moderateClashBadge}
         </span>
-        <span className="mc-pill mc-pill-calm">{t.clashTypes[group.lead.type]}</span>
+        <span className="mc-pill mc-pill-calm">{clashTypeLabel(group.lead, lang)}</span>
         {spacing > 0 && (
           <span className="mc-pill mc-pill-calm" data-testid="clash-spacing-pill">
             <Clock size={14} weight="duotone" aria-hidden="true" />

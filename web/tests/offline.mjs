@@ -160,7 +160,7 @@ try {
   await offlinePage.goto(`${baseUrl}/?country=us`, { waitUntil: 'domcontentloaded' });
   await offlinePage.waitForSelector('#first-clash-card', { timeout: 25000 });
   const usMomText = (await offlinePage.locator('#first-clash-card').textContent()) ?? '';
-  if (!usMomText.includes('4,300 mg a day')) {
+  if (!/4,300\s*mga? ?day/.test(usMomText)) {
     throw new Error(`Expected US Mom preset to show 4,300 mg/day offline, got: "${usMomText}"`);
   }
 

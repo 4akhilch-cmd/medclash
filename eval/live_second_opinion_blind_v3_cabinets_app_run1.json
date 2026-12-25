@@ -1,0 +1,516 @@
+{
+ "answers": [
+  {
+   "id": "cab-us-01",
+   "model": "gemini-3.1-flash-lite",
+   "asked_at": "2026-12-25T09:33:12.194Z",
+   "concerns": [
+    {
+     "type": "duplicate_ingredient",
+     "severity": "moderate",
+     "items": [
+      "Prilosec OTC 20",
+      "Zegerid OTC 20/1100"
+     ],
+     "reason": "Both Prilosec OTC and Zegerid OTC contain the active ingredient omeprazole."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Coumadin 5",
+      "Diflucan 150"
+     ],
+     "reason": "Diflucan (fluconazole) can increase the blood-thinning effects of Coumadin (warfarin), raising the risk of bleeding."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Coumadin 5",
+      "Biaxin 500"
+     ],
+     "reason": "Biaxin (clarithromycin) may increase the anticoagulant effect of Coumadin (warfarin), potentially increasing bleeding risk."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Coumadin 5",
+      "Levaquin 500"
+     ],
+     "reason": "Levaquin (levofloxacin) can enhance the anticoagulant effect of Coumadin (warfarin), increasing the risk of bleeding."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Colcrys 0.6",
+      "Biaxin 500"
+     ],
+     "reason": "Biaxin (clarithromycin) can significantly increase levels of Colcrys (colchicine) in the body, which may lead to toxicity."
+    },
+    {
+     "type": "timing",
+     "severity": "moderate",
+     "items": [
+      "Levaquin 500",
+      "Feosol 325"
+     ],
+     "reason": "Feosol (ferrous sulfate) can reduce the absorption of Levaquin (levofloxacin) if taken too close together."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "cab-us-02",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T09:33:23.748Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Plavix 75",
+      "Prilosec OTC 20"
+     ],
+     "reason": "Prilosec OTC 20 omeprazole can reduce the antiplatelet effect of Plavix 75 clopidogrel."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "moderate",
+     "items": [
+      "Zocor 40",
+      "Prilosec OTC 20"
+     ],
+     "reason": "Prilosec OTC 20 omeprazole can increase blood levels of Zocor 40 simvastatin, raising muscle risk."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Zanaflex 4",
+      "Norvasc 5"
+     ],
+     "reason": "Norvasc 5 amlodipine can increase blood levels and sedative effects of Zanaflex 4 tizanidine."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Zocor 40",
+      "Cipro 500"
+     ],
+     "reason": "Cipro 500 ciprofloxacin can increase blood levels of Zocor 40 simvastatin, raising muscle toxicity risk."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "moderate",
+     "items": [
+      "Motrin IB 200",
+      "Lasix 40"
+     ],
+     "reason": "Motrin IB 200 ibuprofen may decrease the blood pressure lowering and diuretic effects of Lasix 40 furosemide."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Motrin IB 200",
+      "Plavix 75"
+     ],
+     "reason": "Combining Motrin IB 200 ibuprofen with Plavix 75 clopidogrel increases the risk of bleeding."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "cab-us-03",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T09:33:33.880Z",
+   "concerns": [
+    {
+     "type": "duplicate_ingredient",
+     "severity": "moderate",
+     "items": [
+      "Benadryl Allergy 25",
+      "ZzzQuil Nighttime Sleep-Aid 25"
+     ],
+     "reason": "Both Benadryl Allergy 25 and ZzzQuil Nighttime Sleep-Aid 25 contain the active ingredient diphenhydramine."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Xanax 0.5",
+      "Percocet 5/325"
+     ],
+     "reason": "Combining alprazolam in Xanax 0.5 and oxycodone in Percocet 5/325 can cause severe sedation and slowed breathing."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Eliquis 5",
+      "Coumadin 5"
+     ],
+     "reason": "Taking apixaban in Eliquis 5 and warfarin in Coumadin 5 together significantly increases the risk of bleeding."
+    },
+    {
+     "type": "timing",
+     "severity": "moderate",
+     "items": [
+      "Fosamax 70",
+      "Caltrate 600+D3"
+     ],
+     "reason": "Fosamax 70 and Caltrate 600+D3 should be taken at different times of day to prevent reduced absorption."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "cab-us-04",
+   "model": "gemini-3.1-flash-lite",
+   "asked_at": "2026-12-25T09:33:46.584Z",
+   "concerns": [
+    {
+     "type": "duplicate_ingredient",
+     "severity": "major",
+     "items": [
+      "Percocet 5/325",
+      "Excedrin Extra Strength"
+     ],
+     "reason": "Both Percocet 5/325 and Excedrin Extra Strength contain acetaminophen, which increases the risk of liver damage if taken together."
+    },
+    {
+     "type": "same_class",
+     "severity": "major",
+     "items": [
+      "Imitrex 50",
+      "Maxalt 10"
+     ],
+     "reason": "Imitrex and Maxalt are both triptans and should not be used together due to the risk of increased side effects."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Zestril 10",
+      "Aldactone 25"
+     ],
+     "reason": "Zestril and Aldactone can both increase potassium levels, potentially leading to dangerous hyperkalemia."
+    },
+    {
+     "type": "food_interaction",
+     "severity": "moderate",
+     "items": [
+      "Excedrin Extra Strength",
+      "caffeine"
+     ],
+     "reason": "Excedrin Extra Strength already contains caffeine, and adding more caffeine may increase the risk of jitteriness, insomnia, or heart palpitations."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "cab-us-05",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T09:33:56.492Z",
+   "concerns": [
+    {
+     "type": "duplicate_ingredient",
+     "severity": "major",
+     "items": [
+      "Tylenol Extra Strength 500",
+      "Vicks DayQuil Cold & Flu LiquiCaps"
+     ],
+     "reason": "Both Tylenol Extra Strength 500 and Vicks DayQuil Cold & Flu LiquiCaps contain acetaminophen, risking an overdose."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Coumadin 5",
+      "Aleve 220"
+     ],
+     "reason": "Combining Coumadin (warfarin) and Aleve (naproxen) significantly increases the risk of serious bleeding."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Coumadin 5",
+      "alcohol"
+     ],
+     "reason": "Consuming alcohol while taking Coumadin (warfarin) can alter its anticoagulant effect and increase bleeding risks."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "moderate",
+     "items": [
+      "Tylenol Extra Strength 500",
+      "alcohol"
+     ],
+     "reason": "Regular heavy alcohol use combined with acetaminophen in Tylenol Extra Strength 500 can increase liver injury risk."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "moderate",
+     "items": [
+      "Aleve 220",
+      "alcohol"
+     ],
+     "reason": "Combining alcohol with Aleve (naproxen) increases the risk of stomach irritation and bleeding."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Ambien 10",
+      "alcohol"
+     ],
+     "reason": "Consuming alcohol with Ambien (zolpidem) increases central nervous system depression and impairs alertness."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "moderate",
+     "items": [
+      "Synthroid 50",
+      "Tums Extra Strength 750"
+     ],
+     "reason": "Calcium carbonate in Tums Extra Strength 750 can bind to Synthroid (levothyroxine), reducing its absorption."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "cab-us-06",
+   "model": "gemini-3.1-flash-lite",
+   "asked_at": "2026-12-25T09:34:08.259Z",
+   "concerns": [
+    {
+     "type": "food_interaction",
+     "severity": "moderate",
+     "items": [
+      "Coumadin 5",
+      "leafygreens"
+     ],
+     "reason": "Leafy greens contain vitamin K which can decrease the anticoagulant effect of warfarin found in Coumadin."
+    },
+    {
+     "type": "food_interaction",
+     "severity": "moderate",
+     "items": [
+      "Cipro 500",
+      "dairy"
+     ],
+     "reason": "Dairy products contain calcium which can reduce the absorption of ciprofloxacin found in Cipro."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Viagra 50",
+      "Imdur 30"
+     ],
+     "reason": "Combining sildenafil in Viagra with isosorbide mononitrate in Imdur can cause a dangerous drop in blood pressure."
+    },
+    {
+     "type": "same_class",
+     "severity": "moderate",
+     "items": [
+      "Mobic 15",
+      "Advil 200"
+     ],
+     "reason": "Both Mobic containing meloxicam and Advil containing ibuprofen are nonsteroidal anti-inflammatory drugs which increases the risk of gastrointestinal side effects."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "cab-us-07",
+   "model": "gemini-3.1-flash-lite",
+   "asked_at": "2026-12-25T09:34:20.536Z",
+   "concerns": [
+    {
+     "type": "same_class",
+     "severity": "moderate",
+     "items": [
+      "Zoloft 50",
+      "Prozac 20"
+     ],
+     "reason": "Both Zoloft containing sertraline and Prozac containing fluoxetine are SSRI antidepressants, which increases the risk of serotonin syndrome."
+    },
+    {
+     "type": "duplicate_ingredient",
+     "severity": "moderate",
+     "items": [
+      "Motrin IB 200",
+      "Advil PM 200/38"
+     ],
+     "reason": "Both Motrin IB and Advil PM contain ibuprofen, which can lead to an overdose if taken together."
+    },
+    {
+     "type": "food_interaction",
+     "severity": "major",
+     "items": [
+      "Plendil 5",
+      "grapefruit juice"
+     ],
+     "reason": "Grapefruit juice can increase the levels of felodipine in the blood, potentially causing a dangerous drop in blood pressure."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "cab-in-01",
+   "model": "gemini-3.1-flash-lite",
+   "asked_at": "2026-12-25T09:34:34.308Z",
+   "concerns": [
+    {
+     "type": "duplicate_ingredient",
+     "severity": "major",
+     "items": [
+      "Telma-H",
+      "Telma 80"
+     ],
+     "reason": "Both Telma-H and Telma 80 contain the active ingredient telmisartan."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Brufen 400",
+      "Acitrom 2"
+     ],
+     "reason": "Ibuprofen in Brufen 400 may increase the bleeding risk associated with acenocoumarol in Acitrom 2."
+    },
+    {
+     "type": "food_interaction",
+     "severity": "moderate",
+     "items": [
+      "Acitrom 2",
+      "leafygreens"
+     ],
+     "reason": "Leafy greens contain vitamin K which can reduce the anticoagulant effect of acenocoumarol in Acitrom 2."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "moderate",
+     "items": [
+      "Dytor 10",
+      "Acitrom 2"
+     ],
+     "reason": "Torsemide in Dytor 10 may potentially alter the anticoagulant effect of acenocoumarol in Acitrom 2."
+    },
+    {
+     "type": "timing",
+     "severity": "moderate",
+     "items": [
+      "Thyronorm 50",
+      "Shelcal 500"
+     ],
+     "reason": "Calcium carbonate in Shelcal 500 can reduce the absorption of levothyroxine in Thyronorm 50 if taken together."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "cab-in-02",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T09:34:43.225Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Monotrate 20",
+      "Suhagra 50"
+     ],
+     "reason": "Isosorbide mononitrate in Monotrate 20 and sildenafil in Suhagra 50 can cause a severe drop in blood pressure."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "cab-in-03",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T09:34:53.317Z",
+   "concerns": [
+    {
+     "type": "same_class",
+     "severity": "major",
+     "items": [
+      "Cardace 5",
+      "Telma 40"
+     ],
+     "reason": "Combining ramipril in Cardace 5 and telmisartan in Telma 40 increases the risk of low blood pressure and kidney impairment."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Clopilet 75",
+      "Xarelto 20"
+     ],
+     "reason": "Clopidogrel in Clopilet 75 and rivaroxaban in Xarelto 20 both prevent blood clotting, significantly increasing bleeding risk when used together."
+    },
+    {
+     "type": "same_class",
+     "severity": "major",
+     "items": [
+      "Voveran SR 100",
+      "Brufen 400"
+     ],
+     "reason": "Diclofenac in Voveran SR 100 and ibuprofen in Brufen 400 are both non-steroidal anti-inflammatory drugs, raising the risk of stomach ulcers and bleeding."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Clopilet 75",
+      "Voveran SR 100"
+     ],
+     "reason": "Clopidogrel in Clopilet 75 and diclofenac in Voveran SR 100 together increase the risk of gastrointestinal bleeding."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Clopilet 75",
+      "Brufen 400"
+     ],
+     "reason": "Clopidogrel in Clopilet 75 and ibuprofen in Brufen 400 together increase the risk of gastrointestinal bleeding."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Xarelto 20",
+      "Voveran SR 100"
+     ],
+     "reason": "Rivaroxaban in Xarelto 20 and diclofenac in Voveran SR 100 both increase bleeding tendencies and stomach irritation."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Xarelto 20",
+      "Brufen 400"
+     ],
+     "reason": "Rivaroxaban in Xarelto 20 and ibuprofen in Brufen 400 both increase bleeding tendencies and stomach irritation."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "moderate",
+     "items": [
+      "Tegretol 200",
+      "Cardace 5"
+     ],
+     "reason": "Carbamazepine in Tegretol 200 may reduce the effectiveness of ramipril in Cardace 5."
+    }
+   ],
+   "unrecognised": []
+  }
+ ]
+}

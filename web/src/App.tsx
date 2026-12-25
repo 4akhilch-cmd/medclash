@@ -138,12 +138,11 @@ export function App() {
                 showDemoButton={!tour.tourOpen}
                 onStartTour={tour.start}
                 onTryNote={onTryNote}
-                hasBenchmark={baseline !== null}
                 compareOpen={aiCompare.open}
                 onToggleCompare={() => aiCompare.setOpen((v) => !v)}
                 quietLinks={quietLinks}
               />
-              {baseline && aiCompare.open && (
+              {aiCompare.open && (
                 <SafeSuspense fallback={null}>
                   <AiVsGraphPanel
                     data={baseline}

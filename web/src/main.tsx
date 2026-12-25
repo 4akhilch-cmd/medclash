@@ -1,3 +1,4 @@
+import { reloadNeeded } from './hashNav';
 import { whenFirstResultReady } from './firstResult';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -34,9 +35,11 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
   });
 }
 
-// A case link (#country=...&person=... or #cabinet=...) pasted into an open tab only changes the hash, so load it afresh.
+// A case link pasted into an open tab only changes the hash. A new cabinet is swapped in live;
+// another country or person needs the page loaded afresh.
 if (typeof window !== 'undefined') {
-  window.addEventListener('hashchange', () => {
-    if (/(?:country|cabinet|person)=/.test(window.location.hash)) window.location.reload();
+  window.addEventListener('hashchange', (e) => {
+    const hashOf = (url: string) => url.slice(url.indexOf('#') === -1 ? url.length : url.indexOf('#'));
+    if (reloadNeeded(hashOf(e.oldURL), hashOf(e.newURL), detectDefaultCountry())) window.location.reload();
   });
 }

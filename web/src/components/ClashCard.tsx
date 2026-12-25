@@ -3,7 +3,7 @@ import { ChatCircleDots, Clock, WarningCircle, WarningOctagon } from '@phosphor-
 import { clashAction, clashConsequence, combinationTitle } from '../clashCopy';
 import type { ClashGroup } from '../clashGroups';
 import { parseDoseFact } from '../doseFacts';
-import { STRINGS, type Lang, type UiStrings } from '../i18n';
+import { clashTypeLabel, STRINGS, type Lang, type UiStrings } from '../i18n';
 import { CLASH_CARD_STRINGS } from '../i18n/clashCard';
 import type { ClashItem, CountryCode } from '../types';
 import { ClashSources } from './ClashSources';
@@ -20,9 +20,10 @@ interface ClashCardProps {
   onSelect?: () => void;
 }
 
-function CardBadges({ t, group, clashes }: { t: UiStrings; group: ClashGroup; clashes: ClashItem[] }) {
+function CardBadges({ t, lang, group, clashes }: { t: UiStrings; lang: Lang; group: ClashGroup; clashes: ClashItem[] }) {
   const isMajor = group.severity === 'major';
   const spacing = Math.max(0, ...clashes.map((c) => c.spacingHours ?? 0));
+  const typeLabels = [...new Set(clashes.map((c) => clashTypeLabel(c, lang)))];
   return (
     <div className="mc-card-badges">
       <span className={`mc-pill ${isMajor ? 'mc-pill-major' : 'mc-pill-moderate'}`}>
@@ -33,9 +34,9 @@ function CardBadges({ t, group, clashes }: { t: UiStrings; group: ClashGroup; cl
         )}
         {isMajor ? t.majorClashBadge : t.moderateClashBadge}
       </span>
-      {[...new Set(clashes.map((c) => c.type))].map((type) => (
-        <span key={type} className="mc-pill mc-pill-calm">
-          {t.clashTypes[type]}
+      {typeLabels.map((label) => (
+        <span key={label} className="mc-pill mc-pill-calm">
+          {label}
         </span>
       ))}
       {spacing > 0 && (
@@ -83,7 +84,7 @@ export function ClashCard({
       aria-label={`${badge}: ${title}`}
       onClick={onSelect}
     >
-      <CardBadges t={t} group={group} clashes={clashes} />
+      <CardBadges t={t} lang={lang} group={group} clashes={clashes} />
       <h3 className="mc-detail-title">{title}</h3>
       {dose && <DoseMeter s={s} fact={dose} />}
       <p className="mc-detail-consequence">{clashConsequence(group.lead, lang)}</p>

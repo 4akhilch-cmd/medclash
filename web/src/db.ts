@@ -27,6 +27,7 @@ import {
 } from './brandsExt';
 import { KNOWN_INGREDIENTS_CYPHER, tagCoverage } from './coverageQuery';
 import type {
+  BlockedEscapeDirection,
   BrandSummary,
   ClashItem,
   CountryCode,
@@ -729,14 +730,24 @@ export class MedClashDb {
 
             const enzLabel = enzymes.join(' + ') || 'CYP enzymes';
             const blkLabel = blockers.join(', ') || 'cabinet inhibitors';
+            const direction: BlockedEscapeDirection =
+              String(r.direction ?? '') === 'activation_blocked' ? 'activation_blocked' : 'clearance_blocked';
+            const isActivation = direction === 'activation_blocked';
             clashes.push({
               id: clashKey,
               clashKey,
               type: 'blocked_escape',
               severity: 'major',
-              title: `Blocked escape route: ${b1} (${sub})`,
-              summary: `Every documented clearance pathway for ${sub} (${enzLabel}) is inhibited by ${blkLabel}.`,
-              detail: `When all metabolic escape routes are simultaneously blocked, drug accumulation risk rises sharply — a multi-drug graph pattern pairwise tables miss.`,
+              direction,
+              title: isActivation
+                ? `Blocked activation: ${b1} (${sub})`
+                : `Blocked escape route: ${b1} (${sub})`,
+              summary: isActivation
+                ? `Every documented enzyme activating ${sub} (${enzLabel}) is inhibited by ${blkLabel}.`
+                : `Every documented clearance pathway for ${sub} (${enzLabel}) is inhibited by ${blkLabel}.`,
+              detail: isActivation
+                ? `${sub} may not be turned into its active form, so it may not work — every activating enzyme in our data is blocked by something in this cabinet.`
+                : `When all metabolic escape routes are simultaneously blocked, drug accumulation risk rises sharply — a multi-drug graph pattern pairwise tables miss.`,
               brands: [b1],
               brandKeys: [b1k],
               source: String(r.source ?? 'FDA CYP Enzyme Table (fda.gov)'),

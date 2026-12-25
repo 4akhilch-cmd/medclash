@@ -214,11 +214,17 @@ def generate_cypher_statements(country: str = "in") -> list[str]:
             note = (supp.get("limit_note") or "").strip()
             if note:
                 excl_part += f"limit_note: {_cypher_str(note)}, "
+        prodrug = (row.get("prodrug") or "").strip().lower() == "true"
+        prodrug_source = (row.get("prodrug_source") or "").strip()
+        prodrug_part = f"prodrug: {'true' if prodrug else 'false'}, "
+        if prodrug_source:
+            prodrug_part += f"prodrug_source: {_cypher_str(prodrug_source)}, "
         stmts.append(
             f"CREATE (:Ingredient {{key: {_cypher_str(row['key'])}, "
             f"name: {_cypher_str(row['name'])}, "
             f"{mg_part}"
             f"{excl_part}"
+            f"{prodrug_part}"
             f"source: {_cypher_str(row['source'])}}});"
         )
 

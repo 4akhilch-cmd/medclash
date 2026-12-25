@@ -1,6 +1,6 @@
 import { CheckCircle, GitBranch, Sparkle, Table, XCircle } from '@phosphor-icons/react';
 import { formatPathText } from '../doctorSheet';
-import { localizeClash, STRINGS, type Lang } from '../i18n';
+import { clashTypeLabel, localizeClash, type Lang } from '../i18n';
 import type { ClashItem, SaferSwapItem } from '../types';
 import '../look/why.css';
 
@@ -31,7 +31,6 @@ const FLAT_TABLE_MISS_REASONS: Record<string, string> = {
  * Flat Pairwise Drug-Drug Table (1-hop direct pairs only) vs. Relate Multi-Hop Graph.
  */
 export function WhyGraphCompare({ clashes, swaps, elapsedMs, lang }: WhyGraphCompareProps) {
-  const t = STRINGS[lang];
   const caughtByFlat = clashes.filter((c) => c.type === 'direct_interaction');
   const missedByFlat = clashes.filter((c) => c.type !== 'direct_interaction');
   const totalGraphFindings = clashes.length + swaps.length;
@@ -144,7 +143,7 @@ export function WhyGraphCompare({ clashes, swaps, elapsedMs, lang }: WhyGraphCom
                     <div className="wg-item-head">
                       <CheckCircle size={18} weight="duotone" aria-hidden="true" />
                       <span className="wg-tag wg-tag-relate">
-                        {hops}-hop · {t.clashTypes[c.type]}
+                        {hops}-hop · {clashTypeLabel(c, lang)}
                       </span>
                       <strong>{loc.title}</strong>
                     </div>

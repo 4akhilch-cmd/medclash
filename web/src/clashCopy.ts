@@ -20,7 +20,10 @@ const LEADS: Partial<Record<ClashItem['type'], (s: ClashCardStrings, c: ClashIte
   duplicate_ingredient: (s, c) => s.leadDuplicate(pathNode(c, 'Ingredient') ?? ''),
   same_class: (s, c) => s.leadSameClass(pathNode(c, 'DrugClass') ?? ''),
   enzyme_clash: (s, c) => s.leadEnzyme(modifierName(c), pathNode(c, 'Ingredient') ?? ''),
-  blocked_escape: (s, c) => s.leadBlocked(pathNode(c, 'Ingredient') ?? ''),
+  blocked_escape: (s, c) =>
+    c.direction === 'activation_blocked'
+      ? s.leadBlockedActivation(pathNode(c, 'Ingredient') ?? '')
+      : s.leadBlocked(pathNode(c, 'Ingredient') ?? ''),
 };
 
 /** What can happen, in one sentence. Interactions and spacing rules use the sourced effect text. */

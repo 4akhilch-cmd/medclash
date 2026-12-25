@@ -808,3 +808,16 @@ p.avg-llm,
   cursor: pointer;
   font-weight: 600;
 }
+
+.mc-list-note {
+  margin: -6px 0 12px;
+  font-size: 15.5px;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 420px) {
+  .mc-add-bar input::placeholder,
+  .mc-add-bar input {
+    font-size: 16px;
+  }
+}

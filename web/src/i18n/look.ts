@@ -11,6 +11,7 @@ export interface LookStrings {
   askAiCheck: string;
   seeWhy: string;
   addMedPlaceholder: string;
+  addMedPlaceholderShort: string;
   addPhoto: string;
   addSpeak: string;
   addPaste: string;
@@ -31,6 +32,7 @@ export interface LookStrings {
   tripleRiskTag: string;
   brainLoadTag: string;
   clashTag: Record<ClashType, string>;
+  blockedActivationTag: string;
   heroDuplicateNamed: (person: string) => string;
   heroDuplicateCustom: string;
   heroTripleNamed: (person: string) => string;
@@ -70,6 +72,7 @@ const en: LookStrings = {
   askAiCheck: 'Ask AI to check',
   seeWhy: 'See why',
   addMedPlaceholder: 'Add a medicine, vitamin or meal',
+  addMedPlaceholderShort: 'Add medicine or meal',
   addPhoto: 'Photo',
   addSpeak: 'Speak',
   addPaste: 'Paste a note',
@@ -98,6 +101,7 @@ const en: LookStrings = {
     food_interaction: 'Food clash',
     spacing: 'Keep apart',
   },
+  blockedActivationTag: 'May not work',
   heroDuplicateNamed: (person) => `${person} is taking the same medicine twice`,
   heroDuplicateCustom: 'Taking the same medicine twice',
   heroTripleNamed: (person) => `${person}'s three medicines can strain the kidneys`,
@@ -150,6 +154,7 @@ const hi: LookStrings = {
   askAiCheck: 'AI से पूछें',
   seeWhy: 'कारण देखें',
   addMedPlaceholder: 'दवा, विटामिन या खाना लिखें',
+  addMedPlaceholderShort: 'दवा या खाना लिखें',
   addPhoto: 'फ़ोटो',
   addSpeak: 'बोलें',
   addPaste: 'पर्चा',
@@ -178,6 +183,7 @@ const hi: LookStrings = {
     food_interaction: 'खान-पान टकराव',
     spacing: 'अंतर रखें',
   },
+  blockedActivationTag: 'काम नहीं कर सकती',
   heroDuplicateNamed: (person) => `${person} एक ही दवा दो बार ले रही हैं`,
   heroDuplicateCustom: 'एक ही दवा दो बार ली जा रही है',
   heroTripleNamed: (person) => `${person} की तीन दवाएँ किडनी पर दबाव डाल सकती हैं`,
@@ -230,6 +236,7 @@ const te: LookStrings = {
   askAiCheck: 'AI ని అడగండి',
   seeWhy: 'కారణం చూడండి',
   addMedPlaceholder: 'మందు, విటమిన్ లేదా ఆహారం రాయండి',
+  addMedPlaceholderShort: 'మందు లేదా ఆహారం',
   addPhoto: 'ఫోటో',
   addSpeak: 'మాట్లాడండి',
   addPaste: 'చీటీ',
@@ -258,6 +265,7 @@ const te: LookStrings = {
     food_interaction: 'ఆహార ఘర్షణ',
     spacing: 'వ్యవధి ఉంచండి',
   },
+  blockedActivationTag: 'పనిచేయకపోవచ్చు',
   heroDuplicateNamed: (person) => `${person} ఒకే మందును రెండుసార్లు తీసుకుంటున్నారు`,
   heroDuplicateCustom: 'ఒకే మందును రెండుసార్లు తీసుకుంటున్నారు',
   heroTripleNamed: (person) => `${person} తీసుకునే మూడు మందులు కిడ్నీపై ఒత్తిడి తెస్తాయి`,

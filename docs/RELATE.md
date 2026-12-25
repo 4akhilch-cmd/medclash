@@ -1,6 +1,6 @@
 # How MedClash Uses Relate (Feature-by-Feature Proof)
 
-> **Newer and harder test (25 Dec 2026):** on 10 full shelves holding 39 known clashes, three runs: the app's AI 32-35, the graph alone 30, together 37-38. See the README and `python eval/cabinet_check.py`.
+> **Newer and harder test (25 Dec 2026):** on 10 full shelves holding 39 known clashes, three runs: the app's AI 25-27, the graph alone 30, together 35-36. See the README and `python eval/cabinet_check.py`.
 
 **One graph for any family's medicine cabinet.** The same Relate features power a US pack (`data/medclash-us.rl`: 1,456 nodes, 3,140 relationships; Tylenol + NyQuil duplicate acetaminophen) and the India pack below (the hardest case: one ingredient, hundreds of brands; Dolo 650 + Sinarest). Counts in the rest of this file are for the India pack; both packs share the same schema, indexes and 14 named queries.
 

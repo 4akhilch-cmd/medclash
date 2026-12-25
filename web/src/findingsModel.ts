@@ -169,6 +169,9 @@ export function findingLinkTag(finding: WarningFinding, lang: Lang, country: Cou
   const { lead } = finding.group;
   const food = localizedFood(lead, lang, country);
   if (food && lead.brandKeys.length <= 1) return s.foodClashTag(food);
+  if (lead.type === 'blocked_escape' && lead.direction === 'activation_blocked') {
+    return s.blockedActivationTag;
+  }
   return s.clashTag[lead.type];
 }
 

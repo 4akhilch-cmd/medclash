@@ -13,7 +13,6 @@ interface HeroStripProps {
   showDemoButton: boolean;
   onStartTour: () => void;
   onTryNote?: () => void;
-  hasBenchmark?: boolean;
   compareOpen?: boolean;
   onToggleCompare?: () => void;
   quietLinks?: ReactNode;
@@ -21,7 +20,6 @@ interface HeroStripProps {
 
 function HeroProof({
   lang = 'en',
-  hasBenchmark,
   compareOpen,
   onToggleCompare,
 }: Omit<HeroStripProps, 't' | 'showDemoButton' | 'onStartTour' | 'onTryNote' | 'quietLinks'>) {
@@ -31,7 +29,7 @@ function HeroProof({
       <span className="mc-proof-score">{SHELF_TEST_STRINGS[lang].chip}</span>
     </>
   );
-  if (hasBenchmark && onToggleCompare) {
+  if (onToggleCompare) {
     return (
       <button
         type="button"

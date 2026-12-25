@@ -1,9 +1,13 @@
 import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { clashAction, clashConsequence, combinationTitle } from '../src/clashCopy';
 import { groupClashes } from '../src/clashGroups';
+import { WarningsHero } from '../src/components/WarningsHero';
 import { bootNodeDb } from '../src/db';
 import { doseBar, parseDoseFact } from '../src/doseFacts';
+import { buildWarningFindings } from '../src/findingsModel';
 import { buildPathModel, linkEnds } from '../src/pathModel';
 import type { ClashItem } from '../src/types';
 
@@ -56,6 +60,51 @@ describe('dose facts', () => {
     expect(parseDoseFact(duplicate('5 mg + 5 mg = 10 mg per combined dose.'))).toMatchObject({ limitMg: null });
     expect(parseDoseFact(duplicate('Both medicines contain Paracetamol.'))).toBeNull();
     expect(parseDoseFact(check(['ecosprin75', 'voveran50'])[0]!)).toBeNull();
+  });
+
+  it('never duplicates "in one go" or "a day" when rendering the WarningsHero dose block', () => {
+    const combinedClash: ClashItem = {
+      ...duplicate('60 mg + 60 mg = 120 mg per combined dose (adult max 120 mg/day).'),
+      brands: ['Mucinex DM', 'Delsym'],
+      path: [
+        { label: 'Brand', name: 'Mucinex DM' },
+        { rel: 'CONTAINS' },
+        { label: 'Ingredient', name: 'Dextromethorphan' },
+        { rel: 'CONTAINS_REV' },
+        { label: 'Brand', name: 'Delsym' },
+      ],
+    };
+    const findings = buildWarningFindings([combinedClash]);
+    const renderPlain = (lang: (typeof LANGS)[number]) =>
+      renderToStaticMarkup(
+        createElement(WarningsHero, {
+          findings,
+          activeFinding: findings[0]!,
+          activePerson: 'Custom',
+          lang,
+          country: 'us',
+          aiLoading: false,
+          onSelectFinding: () => undefined,
+          onAskAi: () => undefined,
+          onSeeWhy: () => undefined,
+        })
+      )
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ');
+
+    const enText = renderPlain('en');
+    expect(enText).toContain('120 mg');
+    expect(enText).toContain('in one go');
+    expect(enText).not.toMatch(/in one go\s+in one go/i);
+    expect(enText.match(/in one go/gi)).toHaveLength(1);
+
+    const hiText = renderPlain('hi');
+    expect(hiText).toContain('120 mg');
+    expect(hiText).not.toContain('एक बार में');
+
+    const teText = renderPlain('te');
+    expect(teText).toContain('120 mg');
+    expect(teText.match(/ఒకేసారి/g)).toHaveLength(1);
   });
 });
 

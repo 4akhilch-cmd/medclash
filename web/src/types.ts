@@ -9,6 +9,8 @@ export type ClashType =
 
 export type Severity = 'major' | 'moderate';
 
+export type BlockedEscapeDirection = 'activation_blocked' | 'clearance_blocked';
+
 export interface PathNodeStep {
   label: string;
   name: string;
@@ -55,6 +57,8 @@ export interface ClashItem {
   spacingAdvice?: string;
   /** The chosen meals that bring in the food of this clash (Meal -[:HAS]-> Food). */
   meals?: MealItem[];
+  /** For blocked_escape: whether blocked enzymes stop prodrug activation or drug clearance. */
+  direction?: BlockedEscapeDirection;
 }
 
 export type TimetableSlotKey =

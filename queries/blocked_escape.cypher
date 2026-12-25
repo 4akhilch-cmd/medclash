@@ -23,9 +23,14 @@ RETURN
   [enz IN enzymes | enz.name] AS enzymes,
   size(enzymes) AS enzyme_count,
   'major' AS severity,
+  CASE WHEN coalesce(i.prodrug, false) THEN 'activation_blocked' ELSE 'clearance_blocked' END AS direction,
   'FDA CYP Table (Regulatory)' AS evidence_level,
-  'Every liver enzyme clearing ' + i.name + ' in ' + b.name + ' (' + toString(size(enzymes)) + ' pathways) is blocked by other medicines or foods in this cabinet, leaving no unblocked CYP escape route.' AS explain,
-  coalesce(m_sources[0], i.source, 'FDA Table of Substrates, Inhibitors and Inducers') AS source,
+  CASE
+    WHEN coalesce(i.prodrug, false)
+      THEN 'Every liver enzyme activating ' + i.name + ' in ' + b.name + ' (' + toString(size(enzymes)) + ' pathways) is blocked by other medicines or foods in this cabinet; ' + i.name + ' may not be turned into its active form, so it may not work.'
+    ELSE 'Every liver enzyme clearing ' + i.name + ' in ' + b.name + ' (' + toString(size(enzymes)) + ' pathways) is blocked by other medicines or foods in this cabinet, leaving no unblocked CYP escape route, so it may build up in the body.'
+  END AS explain,
+  coalesce(i.prodrug_source, m_sources[0], i.source, 'FDA Table of Substrates, Inhibitors and Inducers') AS source,
   [
     {label: 'Brand', name: b.name},
     {rel: 'CONTAINS'},

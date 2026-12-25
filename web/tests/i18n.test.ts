@@ -1,5 +1,14 @@
+import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { LANG_OPTIONS, STRINGS, localizeClash, localizeSwapReason } from '../src/i18n';
+import { clashConsequence } from '../src/clashCopy';
+import { ClashCard } from '../src/components/ClashCard';
+import { WarningsHero } from '../src/components/WarningsHero';
+import { bootNodeDb } from '../src/db';
+import { buildWarningFindings, findingLinkTag } from '../src/findingsModel';
+import { LANG_OPTIONS, STRINGS, clashTypeLabel, localizeClash, localizeSwapReason } from '../src/i18n';
+import { LOOK_STRINGS } from '../src/i18n/look';
 import type { ClashItem, SaferSwapItem } from '../src/types';
 
 describe('i18n translations (English / Hindi / Telugu)', () => {
@@ -92,5 +101,74 @@ describe('i18n translations (English / Hindi / Telugu)', () => {
     };
     expect(localizeClash(blockedClash, 'hi').title).toContain('बंद');
     expect(localizeClash(blockedClash, 'te').title).toContain('మూసుకుపోయాయి');
+  });
+
+  it('uses prodrug activation wording in en, hi, and te when blocked_escape has direction activation_blocked', () => {
+    const usDb = bootNodeDb(readFileSync(require.resolve('@relate/relate-wasm/relate_bg.wasm')), undefined, 'us');
+    const clashes = usDb.checkCabinet(['plavix75', 'prilosecotc20', 'norvasc5'], []).clashes;
+    const prodrugClash = clashes.find((c) => c.type === 'blocked_escape' && c.brandKeys.includes('plavix75'));
+    expect(prodrugClash).toBeDefined();
+    expect(prodrugClash!.direction).toBe('activation_blocked');
+    expect(prodrugClash!.severity).toBe('major');
+
+    const clearanceClash: ClashItem = {
+      ...prodrugClash!,
+      id: 'be-clear',
+      direction: 'clearance_blocked',
+    };
+
+    const findings = buildWarningFindings([prodrugClash!]);
+    const activeFinding = findings[0]!;
+    if (activeFinding.kind !== 'clash') throw new Error('expected clash finding');
+
+    // English checks
+    expect(clashTypeLabel(prodrugClash!, 'en')).toBe('May not work');
+    expect(clashTypeLabel(clearanceClash, 'en')).toBe('May build up in the body');
+    expect(findingLinkTag(activeFinding, 'en', 'us')).toBe('May not work');
+    expect(LOOK_STRINGS.en.clashTag.blocked_escape).toBe('May build up');
+    expect(clashConsequence(prodrugClash!, 'en')).toContain('may not be turned into its active form, so it may not work');
+    expect(clashConsequence(prodrugClash!, 'en').toLowerCase()).not.toContain('build up');
+    expect(clashConsequence(clearanceClash, 'en').toLowerCase()).toContain('build up');
+
+    // Hindi checks
+    expect(clashTypeLabel(prodrugClash!, 'hi')).toBe('काम नहीं कर सकती');
+    expect(findingLinkTag(activeFinding, 'hi', 'in')).toBe('काम नहीं कर सकती');
+    expect(clashConsequence(prodrugClash!, 'hi')).not.toContain('जमा');
+    expect(clashConsequence(prodrugClash!, 'hi')).toContain('सक्रिय');
+    expect(localizeClash(prodrugClash!, 'hi').summary).toContain('सक्रिय');
+    expect(localizeClash(prodrugClash!, 'hi').summary).not.toContain('निकालने');
+
+    // Telugu checks
+    expect(clashTypeLabel(prodrugClash!, 'te')).toBe('పనిచేయకపోవచ్చు');
+    expect(findingLinkTag(activeFinding, 'te', 'in')).toBe('పనిచేయకపోవచ్చు');
+    expect(clashConsequence(prodrugClash!, 'te')).not.toContain('పేరుకుపోవచ్చు');
+    expect(clashConsequence(prodrugClash!, 'te')).toContain('పనిచేయకపోవచ్చు');
+    expect(localizeClash(prodrugClash!, 'te').summary).toContain('పనిచేయకపోవచ్చు');
+    expect(localizeClash(prodrugClash!, 'te').summary).not.toContain('బయటకు పంపే');
+
+    // Rendered hero and card use the prodrug chip and text in all three languages, never "safe"
+    for (const lang of ['en', 'hi', 'te'] as const) {
+      const heroHtml = renderToStaticMarkup(
+        createElement(WarningsHero, {
+          findings,
+          activeFinding,
+          activePerson: 'Custom',
+          lang,
+          country: 'us',
+          aiLoading: false,
+          onSelectFinding: () => undefined,
+          onAskAi: () => undefined,
+          onSeeWhy: () => undefined,
+        })
+      );
+      const cardHtml = renderToStaticMarkup(
+        createElement(ClashCard, { group: activeFinding.group, lang, country: 'us' })
+      );
+      for (const html of [heroHtml, cardHtml]) {
+        expect(html).toContain(clashTypeLabel(prodrugClash!, lang));
+        expect(html).not.toContain(STRINGS[lang].clashTypes.blocked_escape);
+        expect(html).not.toMatch(/\bsafe\b|सुरक्षित|సురక్షిత/i);
+      }
+    }
   });
 });
