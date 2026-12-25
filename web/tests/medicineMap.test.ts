@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { bootNodeDb } from '../src/db';
 import { MAP_STRINGS, edgeSentence } from '../src/i18n/medicineMap';
-import { buildElements, showEdgeWords } from '../src/mapCy';
+import { buildElements, CLASH_PINK, PLAIN_SLATE, showEdgeWords } from '../src/mapCy';
 import { layoutMap, mergeSubgraph, sharedIngredients, wrapText, type MapLayout } from '../src/mapModel';
 import type { SubgraphData } from '../src/types';
 
@@ -117,6 +117,21 @@ describe('Medicine map shared ingredient', () => {
     expect(els.filter((e) => e.classes === 'shared').map((e) => e.data.id)).toEqual([...ids]);
     const thick = els.filter((e) => 'source' in e.data && e.data.width === 5);
     expect(thick).toHaveLength(2);
+  });
+
+  it('paints non-clash Chlorpheniramine->CYP2D6 in muted slate and real enzyme clashes in pink', () => {
+    const momData = db.getCabinetSubgraph(['dolo650', 'sinarest', 'pan40'], []);
+    const momLayout = layoutMap(momData, 760);
+    const momShared = new Set(sharedIngredients(momData).map((x) => x.id));
+    const momEls = buildElements(momData, momLayout, MAP_STRINGS.en, new Map(), momShared);
+    const nonClash = momEls.find((e) => 'source' in e.data && e.data.source === 'Ingredient:Chlorpheniramine' && e.data.target === 'Enzyme:CYP2D6');
+    expect(nonClash && 'color' in nonClash.data ? nonClash.data.color : null).toBe(PLAIN_SLATE);
+
+    const dadData = db.getCabinetSubgraph(['atorva10'], ['grapefruitjuice']);
+    const dadLayout = layoutMap(dadData, 760);
+    const dadEls = buildElements(dadData, dadLayout, MAP_STRINGS.en, new Map(), new Set());
+    const enzymeClash = dadEls.find((e) => 'source' in e.data && e.data.source === 'Food:Grapefruit juice' && e.data.target === 'Enzyme:CYP3A4');
+    expect(enzymeClash && 'color' in enzymeClash.data ? enzymeClash.data.color : null).toBe(CLASH_PINK);
   });
 });
 

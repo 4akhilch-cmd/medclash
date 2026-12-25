@@ -27,8 +27,13 @@ def lines(name: str) -> list[dict[str, Any]]:
 
 
 def plain(text: str) -> str:
-    """Lower case, letters and digits only."""
-    return re.sub(r"[^a-z0-9]", "", FOOD_WORDS.get(text, text).lower())
+    """Lower case, letters and digits only, with dose units dropped.
+
+    The case file writes "Percocet 5 mg/325 mg" and the app and the AI both write "Percocet 5/325",
+    so units are removed from every side before comparing; otherwise a real answer counts as a miss.
+    """
+    stripped = re.sub(r"\b(mg|mcg|ug|iu|ml|g)\b", " ", FOOD_WORDS.get(text, text).lower())
+    return re.sub(r"[^a-z0-9]", "", stripped)
 
 
 def named(item: str, concern: dict[str, Any]) -> bool:

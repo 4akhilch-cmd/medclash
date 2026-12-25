@@ -48,7 +48,7 @@ export function SecondOpinionFinding({
   reasonLang,
   onShowClash,
 }: SecondOpinionFindingProps) {
-  const { state, items, concerns, clashes, otherGraphReason } = finding;
+  const { state, items, concerns, clashes, otherGraphReason, aiNamedForAnotherReason } = finding;
   const { chip, note } = s.states[state];
   return (
     <li className={`so-finding so-${state}`} data-testid={`so-finding-${state}`}>
@@ -67,7 +67,7 @@ export function SecondOpinionFinding({
       {clashes.map((clash) => (
         <GraphProof key={clash.id} clash={clash} s={s} lang={lang} onShow={() => onShowClash(clash)} />
       ))}
-      {note && <p className="so-note">{note}</p>}
+      {note && <p className="so-note">{aiNamedForAnotherReason ? s.aiNamedOtherReason : note}</p>}
       {otherGraphReason && <p className="so-note">{s.otherReason}</p>}
     </li>
   );

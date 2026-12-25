@@ -15,6 +15,7 @@ export interface SecondOpinionStrings {
   unavailable: Record<OpinionErrorCode, string>;
   states: Record<FindingState, { chip: string; note: string }>;
   otherReason: string;
+  aiNamedOtherReason: string;
   aiSays: string;
   graphSays: string;
   showProof: string;
@@ -44,6 +45,7 @@ const en: SecondOpinionStrings = {
     graph_only: { chip: 'Graph only', note: 'The graph found this; the AI did not mention it.' },
   },
   otherReason: 'The graph also flags these items, but for a different reason.',
+  aiNamedOtherReason: 'The AI named this pair too, but for a different reason, so it is not a match.',
   aiSays: 'AI:',
   graphSays: 'Graph:',
   showProof: 'See the graph proof',
@@ -73,6 +75,7 @@ const hi: SecondOpinionStrings = {
     graph_only: { chip: 'सिर्फ़ ग्राफ़', note: 'यह ग्राफ़ ने पाया; AI ने इसका ज़िक्र नहीं किया।' },
   },
   otherReason: 'ग्राफ़ भी इन चीज़ों पर चेतावनी देता है, पर किसी और वजह से।',
+  aiNamedOtherReason: 'AI ने भी यही जोड़ी बताई, पर किसी और वजह से, इसलिए यह मेल नहीं है।',
   aiSays: 'AI:',
   graphSays: 'ग्राफ़:',
   showProof: 'ग्राफ़ का सबूत देखें',
@@ -102,6 +105,7 @@ const te: SecondOpinionStrings = {
     graph_only: { chip: 'గ్రాఫ్ మాత్రమే', note: 'దీన్ని గ్రాఫ్ గుర్తించింది; AI దీని గురించి చెప్పలేదు.' },
   },
   otherReason: 'గ్రాఫ్ కూడా వీటిపై హెచ్చరిస్తుంది, కానీ వేరే కారణంతో.',
+  aiNamedOtherReason: 'AI కూడా ఈ జతను చెప్పింది, కానీ వేరే కారణంతో, కాబట్టి ఇది సరిపోలిక కాదు.',
   aiSays: 'AI:',
   graphSays: 'గ్రాఫ్:',
   showProof: 'గ్రాఫ్ ఆధారం చూడండి',

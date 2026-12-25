@@ -1,8 +1,7 @@
-// Cytoscape drawing for the Why / Medicine map: peacock canvas, rounded readable pills, pink clash lines.
-import { wideGapFor } from './mapModel';
+// Cytoscape drawing for the Why / Medicine map: peacock canvas, rounded readable pills, pink clash lines, muted slate non-clash lines.
 import type cytoscape from 'cytoscape';
 import type { MapStrings } from './i18n/medicineMap';
-import type { MapLayout } from './mapModel';
+import { wideGapFor, type MapLayout } from './mapModel';
 import type { SubgraphData } from './types';
 
 export interface Swatch {
@@ -25,12 +24,11 @@ export const NODE_PALETTE: Record<string, Swatch> = {
 };
 
 const FALLBACK: Swatch = { bg: '#146C6E', fg: '#FFFFFF', border: '#238C8E', shape: 'round-rectangle' };
-const DANGER = new Set(['INTERACTS_WITH', 'INHIBITS', 'INDUCES', 'SPACE_APART']);
 const SHARED_BG = '#F7B52C';
 const SHARED_FG = '#04272B';
 const SHARED_BORDER = '#FFD98A';
-const CLASH_PINK = '#F58CB1';
-const PLAIN_LINE = '#5FA2A5';
+export const CLASH_PINK = '#F58CB1';
+export const PLAIN_SLATE = '#8FA4B2';
 
 export function swatchFor(label: string): Swatch {
   return NODE_PALETTE[label] ?? FALLBACK;
@@ -39,6 +37,39 @@ export function swatchFor(label: string): Swatch {
 /** Edge words are only drawn when the gaps are wide enough, and not when the map is crowded. */
 export function showEdgeWords(layout: MapLayout, edgeCount: number, emphasised: boolean): boolean {
   return !layout.narrow && (edgeCount <= 18 || emphasised);
+}
+
+function cabinetItemIds(data: SubgraphData): Set<string> {
+  const ids = new Set<string>();
+  for (const n of data.nodes) if (n.label === 'Food') ids.add(n.id);
+  for (const e of data.edges) if (e.rel === 'CONTAINS') ids.add(e.target);
+  return ids;
+}
+
+/** Returns only edges that actually participate in a clash in this cabinet (never lone enzyme edges). */
+export function clashEdgeIds(data: SubgraphData, shared: Set<string>): Set<string> {
+  const active = cabinetItemIds(data);
+  const metab = new Map<string, Set<string>>();
+  const mods = new Map<string, Set<string>>();
+  const add = (map: Map<string, Set<string>>, k: string, v: string) => {
+    (map.get(k) ?? map.set(k, new Set()).get(k)!).add(v);
+  };
+  for (const e of data.edges) {
+    if (e.rel === 'METABOLIZED_BY') add(metab, e.target, e.source);
+    else if (e.rel === 'INHIBITS' || e.rel === 'INDUCES') add(mods, e.target, e.source);
+  }
+  const out = new Set<string>();
+  for (const e of data.edges) {
+    if (e.rel === 'CONTAINS' && shared.has(e.target)) out.add(e.id);
+    else if ((e.rel === 'INTERACTS_WITH' || e.rel === 'SPACE_APART') && active.has(e.source) && active.has(e.target)) {
+      out.add(e.id);
+    } else if ((e.rel === 'INHIBITS' || e.rel === 'INDUCES') && [...(metab.get(e.target) ?? [])].some((v) => v !== e.source)) {
+      out.add(e.id);
+    } else if (e.rel === 'METABOLIZED_BY' && [...(mods.get(e.target) ?? [])].some((m) => m !== e.source)) {
+      out.add(e.id);
+    }
+  }
+  return out;
 }
 
 function nodeColors(label: string, isShared: boolean) {
@@ -73,14 +104,14 @@ function nodeElements(data: SubgraphData, layout: MapLayout, tags: Map<string, s
 
 function edgeElements(data: SubgraphData, layout: MapLayout, s: MapStrings, shared: Set<string>) {
   const col = new Map(layout.placed.map((p) => [p.id, p]));
-  // A clash curves out into the gap on the right, so the plain words there give way to it.
-  const clashInGap = data.edges.some((e) => DANGER.has(e.rel) && col.get(e.source)?.col === col.get(e.target)?.col);
+  const clashIds = clashEdgeIds(data, shared);
+  const clashInGap = data.edges.some((e) => clashIds.has(e.id) && col.get(e.source)?.col === col.get(e.target)?.col);
   return data.edges.map((e) => {
     const from = col.get(e.source)?.col ?? 0;
     const to = col.get(e.target)?.col ?? 0;
     const same = from === to;
     const hot = shared.has(e.target) && e.rel === 'CONTAINS';
-    const emphasised = hot || DANGER.has(e.rel);
+    const emphasised = clashIds.has(e.id);
     const quiet = clashInGap && !emphasised && e.rel !== 'CONTAINS' && e.rel !== 'HAS';
     const words = !quiet && showEdgeWords(layout, data.edges.length, emphasised);
     const down = (col.get(e.target)?.y ?? 0) > (col.get(e.source)?.y ?? 0);
@@ -90,8 +121,8 @@ function edgeElements(data: SubgraphData, layout: MapLayout, s: MapStrings, shar
         source: e.source,
         target: e.target,
         label: words ? (s.relLabel[e.rel] ?? e.rel.toLowerCase().replace(/_/g, ' ')) : '',
-        color: emphasised ? CLASH_PINK : PLAIN_LINE,
-        width: hot ? 5 : DANGER.has(e.rel) ? 4 : 2.8,
+        color: emphasised ? CLASH_PINK : PLAIN_SLATE,
+        width: hot ? 5 : emphasised ? 4 : 2.5,
         arc: same ? wideGapFor(layout.width) * (down ? -1 : 1) : 0,
       },
       classes: same ? 'arc' : to > from ? 'forward' : 'back',
@@ -140,18 +171,18 @@ export function buildStyle(layout: MapLayout): cytoscape.StylesheetStyle[] {
         'line-color': 'data(color)',
         'target-arrow-color': 'data(color)',
         'target-arrow-shape': 'triangle',
-        'arrow-scale': 1.2,
+        'arrow-scale': 1.15,
         'curve-style': 'bezier',
         label: 'data(label)',
         'font-family': '"MC Text", system-ui, -apple-system, sans-serif',
-        'font-size': '14px',
+        'font-size': '13px',
         'font-weight': 600,
         color: '#DCECEB',
         'text-wrap': 'wrap',
-        'text-max-width': `${wideGapFor(layout.width) - 10}px`,
+        'text-max-width': `${Math.max(84, wideGapFor(layout.width))}px`,
         'text-background-color': '#07393E',
         'text-background-opacity': 0.92,
-        'text-background-padding': '4px',
+        'text-background-padding': '3px',
       },
     },
     // Lines leave and enter at the sides, so their words sit in the gap and never under a box.

@@ -104,7 +104,6 @@
   right: 0;
   top: calc(100% + 6px);
   z-index: 35;
-  list-style: none;
   margin: 0;
   padding: 6px;
   background: var(--paper);
@@ -112,6 +111,22 @@
   border-radius: 20px;
   max-height: 340px;
   overflow-y: auto;
+}
+
+.mc-search-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mc-search-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  color: var(--ink-soft);
+  font-size: 15.5px;
+  font-weight: 600;
 }
 
 .mc-search-option {

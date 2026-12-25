@@ -111,6 +111,60 @@
   color: var(--deep);
 }
 
+/* Shelf frame & fade cues when horizontally scrollable */
+.mc-shelf-frame {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+}
+
+.mc-shelf-frame.has-right-fade::after,
+.mc-shelf-frame.has-left-fade::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 34px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.mc-shelf-frame.has-right-fade::after {
+  right: 0;
+  background: linear-gradient(90deg, rgba(7, 57, 62, 0), var(--peacock) 92%);
+}
+
+.mc-shelf-frame.has-left-fade::before {
+  left: 0;
+  background: linear-gradient(270deg, rgba(7, 57, 62, 0), var(--peacock) 92%);
+}
+
+.mc-shelf-loading {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 220px;
+  color: #d5e6e4;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.mc-shelf-spinner {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-top-color: var(--marigold);
+  animation: mc-spin 0.8s linear infinite;
+}
+
 /* Shelf scroller & grid */
 .mc-shelf-scroller {
   flex: 1;
@@ -119,7 +173,6 @@
   z-index: 2;
   display: flex;
   flex-direction: column;
-  margin-top: 12px;
   overflow: visible;
 }
 
@@ -358,14 +411,17 @@
 }
 
 .mc-clash-link path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  animation: mc-draw 0.9s 0.2s cubic-bezier(0.6, 0, 0.2, 1) backwards;
+  animation: mc-draw 0.35s 0.05s cubic-bezier(0.6, 0, 0.2, 1) backwards;
 }
 
 @keyframes mc-draw {
   from {
-    stroke-dashoffset: 1;
+    stroke-dasharray: 102;
+    stroke-dashoffset: 102;
+  }
+  to {
+    stroke-dasharray: 102;
+    stroke-dashoffset: 0;
   }
 }
 
@@ -1024,6 +1080,10 @@
     gap: 18px;
   }
 
+  .mc-hero-col {
+    order: -1;
+  }
+
   .mc-say {
     order: -1;
   }
@@ -1068,31 +1128,46 @@
   }
 
   .mc-wall {
-    height: 356px;
+    height: auto;
     min-height: 356px;
     border-radius: 28px;
     padding: 14px 14px 16px;
   }
 
   .mc-fam {
-    gap: 4px;
+    gap: 6px 4px;
+    flex-wrap: wrap;
+    overflow-x: visible;
   }
 
   .mc-fam .household-btn.mc-fam-btn {
-    padding: 4px 12px 4px 4px;
-    font-size: 15.5px;
-    gap: 7px;
+    padding: 4px 10px 4px 4px;
+    font-size: 14.5px;
+    gap: 6px;
   }
 
   .mc-fam-avatar,
   .mc-fam-initial {
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .mc-shelf {
+    gap: 8px;
+    min-height: 228px;
   }
 
   .mc-shelf.is-wide {
-    grid-template-columns: repeat(var(--n, 1), 154px);
-    gap: 10px;
+    grid-template-columns: repeat(var(--n, 1), 118px);
+    gap: 8px;
+  }
+
+  .mc-niche-name {
+    font-size: 14px;
+  }
+
+  .mc-alcove-dose {
+    font-size: 13.5px;
   }
 
   .mc-clash-tag {
@@ -1103,7 +1178,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mc-clash-link path,
-  .mc-spinner {
+  .mc-spinner,
+  .mc-shelf-spinner {
     animation: none !important;
   }
 

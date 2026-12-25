@@ -15,6 +15,8 @@ export interface Finding {
   concerns: AiConcern[];
   /** AI-only: the graph does flag these items, but for a different kind of problem. */
   otherGraphReason: boolean;
+  /** A graph-only row the AI did name, but for a different reason. */
+  aiNamedForAnotherReason?: boolean;
 }
 
 export interface Reconciliation {
@@ -90,6 +92,8 @@ function graphFindings(facts: Fact[], claims: Claim[], items: CabinetItem[]): Fi
   const byId = new Map<string, Finding>();
   for (const fact of facts) {
     const matching = claims.filter((c) => sameItems(c, fact) && sameKind(c, fact.clash)).map((c) => c.concern);
+    // The AI may name the same pair for another reason. That is not proof, but it is not silence either.
+    const namedForAnotherReason = matching.length === 0 && claims.some((c) => sameItems(c, fact));
     const state: FindingState = matching.length > 0 ? 'confirmed' : 'graph_only';
     const id = `${state}:${[...fact.keys].sort().join('+')}`;
     const finding = byId.get(id) ?? {
@@ -99,6 +103,7 @@ function graphFindings(facts: Fact[], claims: Claim[], items: CabinetItem[]): Fi
       clashes: [],
       concerns: [],
       otherGraphReason: false,
+      aiNamedForAnotherReason: namedForAnotherReason,
     };
     finding.clashes.push(fact.clash);
     finding.concerns.push(...matching.filter((c) => !finding.concerns.includes(c)));

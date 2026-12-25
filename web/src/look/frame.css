@@ -533,7 +533,11 @@ html.elder-mode .mc-select {
 /* Phone <= 700px */
 @media (max-width: 700px) {
   .mc-page {
-    padding: 0 16px 116px;
+    padding: 0 16px 128px;
+  }
+
+  .app-shell.mc-page {
+    padding-bottom: max(128px, calc(104px + env(safe-area-inset-bottom)));
   }
 
   .mc-header {
@@ -703,7 +707,11 @@ html.elder-mode .mc-select {
 
 @media (max-width: 380px) {
   .mc-page {
-    padding: 0 12px 116px;
+    padding: 0 12px 128px;
+  }
+
+  .app-shell.mc-page {
+    padding-bottom: max(128px, calc(104px + env(safe-area-inset-bottom)));
   }
 
   .mc-locale-mobile-btn {

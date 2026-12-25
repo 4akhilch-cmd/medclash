@@ -1,8 +1,8 @@
 // Pure model for the Medicine map: which ingredient is shared, and a column layout where no two boxes overlap.
+import { assignMapRows } from './mapRows';
 import type { SubgraphData } from './types';
 
 type MapNode = SubgraphData['nodes'][number];
-type MapEdge = SubgraphData['edges'][number];
 
 export interface Placed {
   id: string;
@@ -30,7 +30,8 @@ export interface SharedIngredient {
 
 export const NARROW_BELOW = 620;
 const PAD = 18;
-const ROW_GAP = 18;
+const ROW_GAP_WIDE = 34;
+const ROW_GAP_NARROW = 20;
 const MAX_NODE_W = 260;
 const NARROW_GAP = 12;
 const NARROW_SIDE = 6;
@@ -92,7 +93,6 @@ export function wrapText(text: string, maxPx: number, font: number): string[] {
 
 const total = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
-/** Width a column needs to show its longest name on one line (`full`) or its longest single word (`word`). */
 function columnNeeds(
   nodes: MapNode[],
   font: number,
@@ -101,7 +101,11 @@ function columnNeeds(
 ): { full: number; word: number } {
   if (!nodes.length) return { full: 0, word: 0 };
   const wordWide = (t: string) => textWidth(t, font) + inset;
-  const fullWide = (t: string) => Math.max(wordWide(t.split(/\s+/).reduce((a, b) => (a.length >= b.length ? a : b), '')), Math.min(MAX_NODE_W, textWidth(t, font) + inset));
+  const fullWide = (t: string) =>
+    Math.max(
+      wordWide(t.split(/\s+/).reduce((a, b) => (a.length >= b.length ? a : b), '')),
+      Math.min(MAX_NODE_W, textWidth(t, font) + inset)
+    );
   const texts = nodes.flatMap((n) => {
     const tag = tags.get(n.id);
     return tag ? [n.name, tag] : [n.name];
@@ -112,7 +116,6 @@ function columnNeeds(
   return { full: maxFull, word: maxWord };
 }
 
-/** Full width if it fits; otherwise every column keeps room for its longest word and shares what is left. */
 function fitWidths(full: number[], word: number[], avail: number): number[] {
   if (total(full) <= avail) return full;
   if (total(word) >= avail) {
@@ -125,16 +128,10 @@ function fitWidths(full: number[], word: number[], avail: number): number[] {
 
 /** Space between columns: wide enough for the words on the lines ("processed by"). */
 export function wideGapFor(width: number): number {
-  return Math.min(112, Math.max(64, Math.round(width * 0.15)));
+  return Math.min(116, Math.max(68, Math.round(width * 0.16)));
 }
 
-/** Picks the largest font at which every column can hold its longest single word unbroken. */
-function chooseFont(
-  nodes: MapNode[],
-  width: number,
-  narrow: boolean,
-  tags: Map<string, string>
-): number {
+function chooseFont(nodes: MapNode[], width: number, narrow: boolean, tags: Map<string, string>): number {
   const side = narrow ? NARROW_SIDE : PAD;
   const inset = narrow ? INSET_NARROW : INSET_WIDE;
   const gap = narrow ? NARROW_GAP : wideGapFor(width);
@@ -174,47 +171,6 @@ function columnCentres(widths: number[], width: number, side: number): number[] 
   });
 }
 
-function neighbours(edges: MapEdge[], col: Map<string, number>): Map<string, string[]> {
-  const out = new Map<string, string[]>();
-  for (const e of edges) {
-    if (!col.has(e.source) || !col.has(e.target)) continue;
-    out.set(e.source, [...(out.get(e.source) ?? []), e.target]);
-    out.set(e.target, [...(out.get(e.target) ?? []), e.source]);
-  }
-  return out;
-}
-
-interface Item {
-  id: string;
-  h: number;
-  want: number;
-}
-
-function byWant(a: Item, b: Item): number {
-  if (a.want === b.want) return 0;
-  return a.want < b.want ? -1 : 1;
-}
-
-/** Stack items top to bottom in the order given, as close to the wanted height as possible, never overlapping. */
-function stack(items: Item[], centres: Map<string, number>): void {
-  let bottom = PAD;
-  for (const it of items) {
-    const below = bottom + it.h / 2;
-    const y = Number.isFinite(it.want) ? Math.max(it.want, below) : below;
-    centres.set(it.id, y);
-    bottom = y + it.h / 2 + ROW_GAP;
-  }
-}
-
-function wantedY(id: string, nbrs: Map<string, string[]>, col: Map<string, number>, ys: Map<string, number>, same: boolean): number {
-  const mine = col.get(id);
-  const ys2 = (nbrs.get(id) ?? [])
-    .filter((o) => (same ? col.get(o) === mine : col.get(o) !== mine) && ys.has(o))
-    .map((o) => ys.get(o) as number);
-  if (!ys2.length) return Number.POSITIVE_INFINITY;
-  return ys2.reduce((a, b) => a + b, 0) / ys2.length + (same ? 0.5 : 0);
-}
-
 function heightOf(lines: string[], font: number): number {
   return Math.max(48, Math.round(lines.length * font * 1.35 + 22));
 }
@@ -237,7 +193,9 @@ export function layoutMap(data: SubgraphData, width: number, tags: Map<string, s
       return [n.id, { n, lines, h: heightOf(lines, font) }];
     })
   );
-  const ys = assignRows(data, col, (id) => sized.get(id)?.h ?? 44);
+  const sharedIds = new Set(sharedIngredients(data).map((s) => s.id));
+  const rowGap = narrow ? ROW_GAP_NARROW : ROW_GAP_WIDE;
+  const ys = assignMapRows(data, col, sharedIds, (id) => sized.get(id)?.h ?? 44, PAD, rowGap);
   const placed = data.nodes.map((n) => {
     const s = sized.get(n.id)!;
     const c = columnOf(n.label);
@@ -245,54 +203,6 @@ export function layoutMap(data: SubgraphData, width: number, tags: Map<string, s
   });
   const bottom = Math.max(0, ...placed.map((p) => p.y + p.h / 2));
   return { placed, width, height: Math.ceil(bottom + PAD), narrow, font };
-}
-
-/** Order column-0 brands so medicines sharing an ingredient sit together at the top, avoiding crossings. */
-function brandRank(data: SubgraphData, nbrs: Map<string, string[]>, col: Map<string, number>): Map<string, number> {
-  const sharedIds = new Set(sharedIngredients(data).map((s) => s.id));
-  const brands = data.nodes.filter((n) => col.get(n.id) === 0);
-  const hasShared = (id: string) => (nbrs.get(id) ?? []).some((o) => sharedIds.has(o));
-  const sorted = [...brands].sort((a, b) => Number(hasShared(b.id)) - Number(hasShared(a.id)));
-  return new Map(sorted.map((n, i) => [n.id, i]));
-}
-
-/** Ingredients first (shared ingredient at the top, then grouped by medicine), then outer columns follow their links. */
-function assignRows(data: SubgraphData, col: Map<string, number>, rowH: (id: string) => number): Map<string, number> {
-  const nbrs = neighbours(data.edges, col);
-  const ys = new Map<string, number>();
-  const sharedIds = new Set(sharedIngredients(data).map((s) => s.id));
-  const order = new Map(data.nodes.map((n, i) => [n.id, i]));
-  const bRank = brandRank(data, nbrs, col);
-  const firstOwner = (id: string) =>
-    Math.min(...(nbrs.get(id) ?? []).filter((o) => col.get(o) === 0).map((o) => bRank.get(o) ?? 9999), 9999);
-  const mid: Item[] = data.nodes
-    .filter((n) => columnOf(n.label) === 1)
-    .map((n) => ({
-      id: n.id,
-      h: rowH(n.id),
-      want: (sharedIds.has(n.id) ? -1 : firstOwner(n.id)) * 1000 + (order.get(n.id) ?? 0),
-    }));
-  stack(mid.sort(byWant).map((it) => ({ ...it, want: Number.NEGATIVE_INFINITY })), ys);
-  for (const c of [0, 2]) placeColumn(data.nodes.filter((n) => columnOf(n.label) === c), col, nbrs, ys, rowH);
-  return ys;
-}
-
-/** Items linked to the middle column go near their links; the rest (foods, people) sit right under their partner. */
-function placeColumn(
-  nodes: MapNode[],
-  col: Map<string, number>,
-  nbrs: Map<string, string[]>,
-  ys: Map<string, number>,
-  rowH: (id: string) => number
-): void {
-  const items = nodes.map((n) => ({ id: n.id, h: rowH(n.id), want: wantedY(n.id, nbrs, col, ys, false) }));
-  const anchored = items.filter((i) => Number.isFinite(i.want)).sort(byWant);
-  stack(anchored, ys);
-  const followers = items
-    .filter((i) => !Number.isFinite(i.want))
-    .map((i) => ({ ...i, want: wantedY(i.id, nbrs, col, ys, true) }));
-  const settled = anchored.map((i) => ({ ...i, want: ys.get(i.id) as number }));
-  stack([...settled, ...followers].sort(byWant), ys);
 }
 
 /** Merges the neighbours of an opened node into the map and says how many new items appeared. */

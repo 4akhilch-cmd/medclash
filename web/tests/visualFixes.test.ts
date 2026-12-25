@@ -2,8 +2,9 @@
 import { SHELF_TEST_STRINGS } from '../src/i18n/shelfTest';
 import { describe, expect, it } from 'vitest';
 import { orderPeople } from '../src/components/HouseholdTabs';
-import { assignShelfPalettes, primaryStrength } from '../src/components/MedicineArt';
+import { assignShelfPalettes, labelFontSize, labelName, primaryStrength } from '../src/components/MedicineArt';
 import { localizeFoodTextForCountry } from '../src/i18n/look';
+import { SEARCH_STRINGS } from '../src/i18n/search';
 
 describe('visual fixes', () => {
   it('assigns distinct colours to neighbouring packs and avoids 3 blue packs for US Mom', () => {
@@ -71,5 +72,22 @@ describe('visual fixes', () => {
     );
     expect(us).toContain('Dairy (milk, yogurt, cheese)');
     expect(us).not.toMatch(/curd|paneer/i);
+  });
+
+  it('formats US bottle labels cleanly without slashes or clipped words', () => {
+    expect(labelName('Percocet 5/325')).toBe('Percocet');
+    expect(labelName('Norvasc 5')).toBe('Norvasc');
+    expect(labelName('Motrin IB 200')).toBe('Motrin IB');
+    expect(labelName('Benadryl Allergy Liqui-Gels 25')).toBe('Benadryl');
+    expect(labelName('Amoxicillin/Clavulanate 875/125')).not.toContain('/');
+    expect(labelFontSize('Norvasc', 26, 124)).toBeLessThanOrEqual(24);
+    expect(labelFontSize('Percocet', 19, 90)).toBeLessThanOrEqual(16);
+  });
+
+  it('provides search and shelf switching strings in en, hi and te', () => {
+    for (const lang of ['en', 'hi', 'te'] as const) {
+      expect(SEARCH_STRINGS[lang].searching.length).toBeGreaterThan(2);
+      expect(SEARCH_STRINGS[lang].switchingShelf.length).toBeGreaterThan(4);
+    }
   });
 });

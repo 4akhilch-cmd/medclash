@@ -4,7 +4,7 @@ import type { Lang } from '../i18n';
 import { SHELF_TEST_STRINGS } from '../i18n/shelfTest';
 
 const KNOWN_CLASHES = 39;
-const SHELF_KEYS = 'xanax05,percocet5325,fosamax70,benadrylallergyliquigels25,xzzzquilnighttimesleepaid25mg,eliquis5,coumadin5';
+const SHELF_KEYS = 'plavix75,prilosecotc20,lasix40,motrinib200,zocor40,norvasc5,zanaflex4,cipro500';
 
 interface ShelfScore {
   tone: 'llm' | 'graph' | 'both';
@@ -14,12 +14,12 @@ interface ShelfScore {
 }
 
 const SCORES: readonly ShelfScore[] = [
-  { tone: 'llm', icon: Robot, low: 25, high: 27 },
+  { tone: 'llm', icon: Robot, low: 27, high: 30 },
   { tone: 'graph', icon: GitBranch, low: 30, high: 30 },
-  { tone: 'both', icon: ShieldCheck, low: 35, high: 36 },
+  { tone: 'both', icon: ShieldCheck, low: 36, high: 37 },
 ];
 
-export function ShelfTest({ lang }: { readonly lang: Lang }) {
+export function ShelfTest({ lang, onOpenShelf }: { readonly lang: Lang; readonly onOpenShelf?: () => void }) {
   const s = SHELF_TEST_STRINGS[lang];
   const labels = { llm: s.ai, graph: s.graph, both: s.both };
   return (
@@ -41,7 +41,16 @@ export function ShelfTest({ lang }: { readonly lang: Lang }) {
       </ul>
       <div className="avg-shelf-example">
         <p>{s.example}</p>
-        <a className="mc-btn mc-btn-primary" href={`#cabinet=${SHELF_KEYS}&country=us&focus=xanax05,percocet5325`} data-testid="open-shelf">
+        <a
+          className="mc-btn mc-btn-primary"
+          href={`#cabinet=${SHELF_KEYS}&country=us&focus=zocor40,norvasc5`}
+          data-testid="open-shelf"
+          onClick={() => {
+            // Close this panel and go back to the top, so the shelf that just opened is what you see.
+            onOpenShelf?.();
+            requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+          }}
+        >
           {s.tryShelf} <ArrowRight size={16} weight="bold" aria-hidden="true" />
         </a>
         <p className="avg-shelf-hint">{s.tryHint}</p>

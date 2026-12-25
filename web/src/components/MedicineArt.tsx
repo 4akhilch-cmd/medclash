@@ -1,151 +1,37 @@
 // Clean SVG medicine containers (bottle, flask, box, jar, strip) ported from v2.html with form & colour heuristics.
-import { strengthText } from '../strength';
 import type { BrandSummary, CountryCode } from '../types';
+import {
+  CONTAINER_TOP_Y,
+  assignShelfPalettes,
+  labelFontSize,
+  labelName,
+  pickContainer,
+  pickPalette,
+  primaryStrength,
+  type ContainerType,
+  type MedPalette,
+} from './medicineArtModel';
 
-export type ContainerType = 'bottle' | 'flask' | 'box' | 'jar' | 'strip';
-
-export interface MedPalette {
-  main: string;
-  dark: string;
-}
-
-export const CONTAINER_TOP_Y: Record<ContainerType, number> = {
-  bottle: 195,
-  flask: 176,
-  strip: 198,
-  box: 262,
-  jar: 252,
+export {
+  CONTAINER_TOP_Y,
+  assignShelfPalettes,
+  labelFontSize,
+  labelName,
+  pickContainer,
+  pickPalette,
+  primaryStrength,
+  type ContainerType,
+  type MedPalette,
 };
 
-const PALETTES: readonly MedPalette[] = [
-  { main: '#C3282F', dark: '#8F151B' },
-  { main: '#12784B', dark: '#0A5133' },
-  { main: '#F7B52C', dark: '#A66B00' },
-  { main: '#1D5F86', dark: '#123F5A' },
-  { main: '#D95A2B', dark: '#963410' },
-  { main: '#6E3B7B', dark: '#492254' },
-];
-
-function hashName(text: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
+interface ShapeProps {
+  name: string;
+  strength: string;
+  palette: MedPalette;
+  gradId: string;
 }
 
-/** Deterministic apothecary colour from the medicine name (never copies brand trade dress). */
-export function pickPalette(name: string): MedPalette {
-  return PALETTES[hashName(name.trim().toLowerCase()) % PALETTES.length]!;
-}
-
-/**
- * Assigns colours across one shelf starting from each medicine's name-based choice,
- * stepping to the next distinct colour whenever a pack collides with its neighbour (or an
- * already-used colour while unused colours remain on the shelf).
- */
-export function assignShelfPalettes(names: readonly string[]): MedPalette[] {
-  const chosenIdx: number[] = [];
-  const used = new Set<number>();
-  for (const name of names) {
-    let idx = hashName(name.trim().toLowerCase()) % PALETTES.length;
-    const prev = chosenIdx[chosenIdx.length - 1];
-    const avoidUsed = used.size < PALETTES.length;
-    for (let step = 0; step < PALETTES.length; step++) {
-      const candidate = (idx + step) % PALETTES.length;
-      if (candidate !== prev && (!avoidUsed || !used.has(candidate))) {
-        idx = candidate;
-        break;
-      }
-    }
-    chosenIdx.push(idx);
-    used.add(idx);
-  }
-  return chosenIdx.map((i) => PALETTES[i]!);
-}
-
-/** Picks container shape from the medicine's real form and country pack. */
-export function pickContainer(brand: Pick<BrandSummary, 'name' | 'form' | 'ingredients'>, country: CountryCode): ContainerType {
-  const form = (brand.form || '').toLowerCase();
-  const name = brand.name.toLowerCase();
-  const hasCalcium = brand.ingredients.some((i) => /calcium\s*carbonate/i.test(i.name));
-
-  if (/syrup|liquid|elixir|suspension|solution|drops|liquicap/.test(form) || (!form && /\b(nyquil|dayquil|syrup|elixir)\b/.test(name))) {
-    return 'flask';
-  }
-  if (/chew|antacid|lozenge|gummy/.test(form) || hasCalcium || /\b(tums|rolaids)\b/.test(name)) {
-    return 'jar';
-  }
-  if (country === 'in') {
-    return 'strip';
-  }
-  if (/packet|powder|sachet|patch|inhaler/.test(form) || /\bsynthroid\b/.test(name)) {
-    return 'box';
-  }
-  if (/caplet|capsule|gelcap|softgel/.test(form)) {
-    return 'bottle';
-  }
-  return hashName(name) % 3 === 0 ? 'box' : 'bottle';
-}
-
-/** Shortens a long brand name so it reads crisply on the container label (full name always sits below the arch). */
-export function labelName(fullName: string): string {
-  const cleaned = fullName
-    .replace(/\b(extra|regular|maximum|ultra|low\s*dose|severe|strength|cold\s*[&+]\s*flu|otc|xr|er|sr|cr|plus)\b/gi, '')
-    .replace(/\b\d+(?:\.\d+)?(?:\s*(?:mg|mcg|ml|g|iu))?\b/gi, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-  const base = cleaned.length >= 3 ? cleaned : fullName.trim();
-  const words = base.split(' ');
-  // "A to Z", not "A to": a tiny second word needs the one after it.
-  const keep = (words[1]?.length ?? 9) <= 2 ? 3 : 2;
-  const compact = words.slice(0, keep).join(' ');
-  return compact.length > 13 ? `${compact.slice(0, 12).trimEnd()}…` : compact;
-}
-
-export function labelFontSize(text: string, max: number): number {
-  const n = text.length;
-  if (n <= 7) return max;
-  if (n <= 9) return Math.max(15, Math.round(max * 0.84));
-  if (n <= 11) return Math.max(14, Math.round(max * 0.72));
-  return Math.max(13, Math.round(max * 0.62));
-}
-
-function normIngredientKey(name: string): string {
-  const low = name.trim().toLowerCase();
-  if (low.startsWith('acetaminophen') || low.startsWith('paracetamol')) return 'paracetamol';
-  return low.replace(/[^a-z0-9]/g, '');
-}
-
-/**
- * Single-ingredient packs show their strength. Multi-ingredient packs show the strength of
- * the ingredient the active warning is about, or nothing (so e.g. Sinarest never shows 10 mg).
- */
-export function primaryStrength(
-  brand: Pick<BrandSummary, 'ingredients'>,
-  focusIngredients: readonly string[] = []
-): string {
-  const dosed = brand.ingredients.filter((i): i is { name: string; mg: number } => i.mg !== null && i.mg > 0);
-  if (dosed.length === 0) return '';
-  if (brand.ingredients.length === 1) return strengthText(dosed[0]!);
-  if (focusIngredients.length === 0) return '';
-  const focus = new Set(focusIngredients.map(normIngredientKey));
-  const matches = dosed.filter((i) => focus.has(normIngredientKey(i.name)));
-  return matches.length === 1 ? strengthText(matches[0]!) : '';
-}
-
-function LabelBand({
-  x,
-  y,
-  w,
-  h,
-  maxFs,
-  name,
-  strength,
-  palette,
-  gradId,
-}: {
+interface LabelBandProps {
   x: number;
   y: number;
   w: number;
@@ -155,8 +41,10 @@ function LabelBand({
   strength: string;
   palette: MedPalette;
   gradId: string;
-}) {
-  const fs = labelFontSize(name, maxFs);
+}
+
+function LabelBand({ x, y, w, h, maxFs, name, strength, palette, gradId }: LabelBandProps) {
+  const fs = labelFontSize(name, maxFs, w);
   return (
     <g>
       <rect x={x} y={y} width={w} height={h} fill="#FFFBF0" />
@@ -201,7 +89,7 @@ function BottleShape({ name, strength, palette, gradId }: ShapeProps) {
       <rect x="82" y="227" width="56" height="9" fill={palette.dark} />
       <path d={bodyPath} fill={palette.main} />
       <path d={bodyPath} fill={`url(#${gradId})`} />
-      <LabelBand x={48} y={284} w={124} h={84} maxFs={28} name={name} strength={strength} palette={palette} gradId={gradId} />
+      <LabelBand x={48} y={284} w={124} h={84} maxFs={26} name={name} strength={strength} palette={palette} gradId={gradId} />
     </>
   );
 }
@@ -215,13 +103,13 @@ function FlaskShape({ name, strength, palette, gradId }: ShapeProps) {
       <path d={bodyPath} fill={palette.main} />
       <path d={bodyPath} fill={`url(#${gradId})`} />
       <path d="M62 266l22-24v26l-10 12v112h-7q-5 0-5-6z" fill="#fff" opacity=".2" />
-      <LabelBand x={53} y={284} w={114} h={84} maxFs={26} name={name} strength={strength} palette={palette} gradId={gradId} />
+      <LabelBand x={53} y={284} w={114} h={84} maxFs={24} name={name} strength={strength} palette={palette} gradId={gradId} />
     </>
   );
 }
 
 function BoxShape({ name, strength, palette }: ShapeProps) {
-  const fs = labelFontSize(name, 19);
+  const fs = labelFontSize(name, 19, 90);
   return (
     <>
       <path d="M50 282l13-20h108l-13 20z" fill="#fff" opacity=".9" />
@@ -248,7 +136,7 @@ const JAR_PILLS: readonly [number, number][] = [
 const JAR_FILLS = ['#fff', '#FFD0DF', '#FFE3A6'] as const;
 
 function JarShape({ name, strength, palette, gradId }: ShapeProps) {
-  const fs = labelFontSize(name, 25);
+  const fs = labelFontSize(name, 24, 126);
   const glassPath = 'M60 276h100q13 5 13 18v94a14 14 0 01-14 14H61a14 14 0 01-14-14v-94q0-13 13-18z';
   return (
     <>
@@ -288,16 +176,9 @@ function StripShape({ name, strength, palette, gradId }: ShapeProps) {
         </g>
       ))}
       <rect x="47" y="198" width="126" height="204" rx="9" fill={`url(#${gradId})`} opacity=".5" />
-      <LabelBand x={47} y={314} w={126} h={74} maxFs={26} name={name} strength={strength} palette={palette} gradId={gradId} />
+      <LabelBand x={47} y={314} w={126} h={74} maxFs={24} name={name} strength={strength} palette={palette} gradId={gradId} />
     </>
   );
-}
-
-interface ShapeProps {
-  name: string;
-  strength: string;
-  palette: MedPalette;
-  gradId: string;
 }
 
 interface MedicineArtProps {

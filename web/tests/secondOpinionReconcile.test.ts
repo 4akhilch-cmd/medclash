@@ -129,3 +129,35 @@ describe('reconcile', () => {
     expect(states(ai, [route])).toEqual(['ai_only', 'graph_only']);
   });
 });
+
+describe('a pair the AI named for another reason is not called unmentioned', () => {
+  it('says so instead of "the AI did not mention it"', () => {
+    const items = [
+      { key: 'a', name: 'Zocor 40', kind: 'brand' as const },
+      { key: 'b', name: 'Norvasc 5', kind: 'brand' as const },
+    ];
+    const clash = {
+      id: 'c1',
+      type: 'enzyme_clash',
+      severity: 'major',
+      title: 'Zocor 40 and Norvasc 5',
+      summary: '',
+      detail: '',
+      source: '',
+      evidenceLevel: '',
+      brands: ['Zocor 40', 'Norvasc 5'],
+      brandKeys: ['a', 'b'],
+      path: [
+        { label: 'Brand', name: 'Zocor 40' },
+        { label: 'Brand', name: 'Norvasc 5' },
+      ],
+    } as unknown as Parameters<typeof reconcile>[1][number];
+    const out = reconcile(
+      [{ type: 'same_class', severity: 'moderate', items: ['Zocor 40', 'Norvasc 5'], reason: 'Both act on the heart.' }],
+      [clash],
+      items
+    );
+    const graphOnly = out.findings.find((f) => f.state === 'graph_only');
+    expect(graphOnly?.aiNamedForAnotherReason).toBe(true);
+  });
+});

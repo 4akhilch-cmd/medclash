@@ -155,7 +155,7 @@ export function Alcove(props: AlcoveProps) {
         <path d={d} fill="none" stroke="#D9A441" strokeWidth="3.5" />
         <g clipPath={`url(#${uid}-clip)`}>
           <ellipse cx="112" cy="405" rx="96" ry="10" fill="#04272B" opacity=".28" />
-          <g transform={`translate(110 402) scale(${MED_SCALE}) translate(-110 -402)`}>
+          <g data-med-art="true" transform={`translate(110 402) scale(${MED_SCALE}) translate(-110 -402)`}>
             <MedicineArt
               brand={brand}
               country={country}

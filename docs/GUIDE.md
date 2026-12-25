@@ -1,6 +1,6 @@
 # MedClash Guide: CLI, agent, serving, screenshots
 
-> **Newer and harder test (25 Dec 2026):** on 10 full shelves holding 39 known clashes, three runs: the app's AI 25-27, the graph alone 30, together 35-36. See the README and `python eval/cabinet_check.py`.
+> **Newer and harder test (25 Dec 2026):** on 10 full shelves holding 39 known clashes, three runs: the app's AI 27-30, the graph alone 30, together 36-37. See the README and `python eval/cabinet_check.py`.
 
 Moved out of the README so the front page stays skimmable. Counts are from current runs.
 

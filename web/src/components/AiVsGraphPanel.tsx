@@ -189,7 +189,7 @@ export function AiVsGraphPanel({ data, lang, country, onTryCase, onClose }: AiVs
           </button>
         </div>
 
-        <ShelfTest lang={lang} />
+        <ShelfTest lang={lang} onOpenShelf={onClose} />
 
         {data && (
         <details className="avg-earlier" data-testid="avg-earlier">

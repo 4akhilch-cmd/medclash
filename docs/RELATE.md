@@ -1,6 +1,6 @@
 # How MedClash Uses Relate (Feature-by-Feature Proof)
 
-> **Newer and harder test (25 Dec 2026):** on 10 full shelves holding 39 known clashes, three runs: the app's AI 25-27, the graph alone 30, together 35-36. See the README and `python eval/cabinet_check.py`.
+> **Newer and harder test (25 Dec 2026):** on 10 full shelves holding 39 known clashes, three runs: the app's AI 27-30, the graph alone 30, together 36-37. See the README and `python eval/cabinet_check.py`.
 
 **One graph for any family's medicine cabinet.** The same Relate features power a US pack (`data/medclash-us.rl`: 1,456 nodes, 3,140 relationships; Tylenol + NyQuil duplicate acetaminophen) and the India pack below (the hardest case: one ingredient, hundreds of brands; Dolo 650 + Sinarest). Counts in the rest of this file are for the India pack; both packs share the same schema, indexes and 14 named queries.
 
@@ -33,6 +33,25 @@ MedClash is built around one portable Relate v1.6.0 graph file (`data/medclash.r
 | **Agent briefing (`relate agent-context`) & guardrails (`--read-only --safe`)** | Compact agent command/exit-code reference + read-only bounded query enforcement (`agent/mcp/*.json`, `agent/mcp_smoke.py`) | `relate agent-context` & `relate query --database ./data/medclash.rl --read-only --safe --toon "MATCH (p:Person) RETURN p.name, p.age LIMIT 10"` |
 
 ---
+
+
+## Feature table (moved from the README)
+| Relate feature | Where in this repo |
+|---|---|
+| Embedded single-file `.rl` store (knowledge + household memory) | [`data/medclash.rl`](data/medclash.rl) (India), [`data/medclash-us.rl`](data/medclash-us.rl) (US), built by [`data/build.py`](data/build.py) |
+| `@relate/relate-wasm` + OPFS in the browser (the graph runs on your device with no graph backend) | [`web/src/db.ts`](web/src/db.ts), [`web/src/opfsSync.ts`](web/src/opfsSync.ts), [`web/src/relateOpfs.worker.ts`](web/src/relateOpfs.worker.ts) |
+| Cypher 25 / GQL, 17 shared named queries | [`queries/*.cypher`](queries/) (GQL `INSERT` blocking tested in [`web/tests/playground.test.ts`](web/tests/playground.test.ts)) |
+| `CREATE GRAPH TYPE` schema (65 schema + 4 unique = 69 constraints) | [`data/build.py`](data/build.py) (`medclash_schema`) |
+| `db.classify` read-only guard for the Cypher Playground | [`web/src/db.ts`](web/src/db.ts) |
+| `NOT EXISTS` swap suggestions (never called "safe") | [`queries/safer_swap.cypher`](queries/safer_swap.cypher) |
+| Fulltext + vector brand search (`brand_ft`, `brand_vec`) | [`queries/find_brand_hybrid.cypher`](queries/find_brand_hybrid.cypher), [`queries/find_brand.cypher`](queries/find_brand.cypher) |
+| TOON compact output (45.9%-59.7% fewer tokens) | [`agent/toon.py`](agent/toon.py), [`agent/TOON_BENCHMARK.md`](agent/TOON_BENCHMARK.md) |
+| MCP via `relate serve --mcp stdio --read-only --safe` | [`agent/mcp.json`](agent/mcp.json), [`agent/mcp/`](agent/mcp/), [`agent/mcp/TRANSCRIPT.md`](agent/mcp/TRANSCRIPT.md) |
+| `relate skill install` | [`agent/SKILL_DISCOVERY.md`](agent/SKILL_DISCOVERY.md) |
+| Cypher vs SQL on the same data: identical answers on 200 cabinets, half the query length, zero joins (SQLite is faster on raw latency; numbers published) | [`docs/GRAPH-VS-SQL.md`](docs/GRAPH-VS-SQL.md), [`scripts/graph_vs_sql.py`](scripts/graph_vs_sql.py) |
+| Same graph and `.cypher` files verified on a live Neo4j 5 server (10 Dec 2026 Bolt push) | [`docs/NEO4J-LIVE.md`](docs/NEO4J-LIVE.md), [`scripts/push_to_neo4j.py`](scripts/push_to_neo4j.py) |
+
+Every row, with the command to see it live: [`docs/RELATE.md`](docs/RELATE.md).
 
 ## Verified Highlights
 
