@@ -20,7 +20,7 @@ export function ScanBrandPicker({ db, fallbackOptions, copy, onPick }: ScanBrand
   useEffect(() => {
     if (!trimmed) return;
     let cancelled = false;
-    void db.searchBrands(trimmed, 5).then(({ results: found }) => {
+    void db.findCloseBrands(trimmed, 5).then((found) => {
       if (!cancelled) setSearched(found);
     });
     return () => {

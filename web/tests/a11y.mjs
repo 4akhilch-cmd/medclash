@@ -368,14 +368,17 @@ try {
   await page.waitForSelector('[data-testid="why-graph-panel"]', { timeout: 10000 });
   console.log('  ✓ Judge Mode (?judge=1) + 1-click live demo passed');
 
-  // Blind test panel: every score row must draw its bar (Gemini's once collapsed to nothing)
+  // Full-shelf panel: every score row on show must draw its bar (Gemini's once collapsed to nothing)
   await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
   await page.locator('[data-testid="ai-vs-graph-btn"]').click({ timeout: 25000 });
   await page.waitForSelector('[data-testid="ai-vs-graph-panel"]', { timeout: 10000 });
-  const bars = await page.locator('.avg-fill').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
-  if (bars.length < 6 || bars.some((w) => w < 40)) throw new Error(`Blind test bars missing: ${JSON.stringify(bars)}`);
-  await assertNoSeriousViolations(page, 'Blind test panel');
-  console.log(`  ✓ Blind test panel draws all ${bars.length} bars`);
+  const bars = await page.locator('[data-testid="shelf-test"] .avg-fill').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
+  if (bars.length !== 3 || bars.some((w) => w < 40)) throw new Error(`Full-shelf bars missing: ${JSON.stringify(bars)}`);
+  await page.locator('[data-testid="avg-earlier"] > summary').click();
+  const older = await page.locator('[data-testid="avg-blind-section"] .avg-fill').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
+  if (older.length < 3 || older.some((w) => w < 40)) throw new Error(`Earlier test bars missing: ${JSON.stringify(older)}`);
+  await assertNoSeriousViolations(page, 'Full-shelf panel');
+  console.log(`  ✓ Full-shelf panel draws all ${bars.length} bars, earlier tests ${older.length}`);
 
   // 10. Installable PWA + 100% Offline reload proof
   await page.goto(BASE_URL, { waitUntil: 'networkidle' });

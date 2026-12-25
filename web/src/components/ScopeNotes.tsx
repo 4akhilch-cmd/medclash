@@ -1,4 +1,5 @@
 import type { Lang } from '../i18n';
+import { BRANDS_EXT_STRINGS } from '../i18n/brandsExt';
 
 interface ScopeCopy {
   summary: string;
@@ -27,7 +28,7 @@ const SCOPE_COPY: Record<Lang, ScopeCopy> = {
       ],
       [
         'Sources',
-        'FDA drug labels (DailyMed) and FDA safety communications, cited on every edge. Not yet reviewed by a licensed pharmacist.',
+        `FDA drug labels (DailyMed) and FDA safety communications, cited on every edge. ${BRANDS_EXT_STRINGS.en.sourcesNote} Not yet reviewed by a licensed pharmacist.`,
       ],
       ['Demo households', 'Mom, Dad and Grandpa are synthetic, not real patients.'],
     ],
@@ -53,7 +54,7 @@ const SCOPE_COPY: Record<Lang, ScopeCopy> = {
       ],
       [
         'स्रोत',
-        'हर नियम पर FDA दवा लेबल (DailyMed) और FDA सूचनाओं का हवाला दिया गया है। अभी लाइसेंस प्राप्त फार्मासिस्ट द्वारा समीक्षा नहीं की गई है।',
+        `हर नियम पर FDA दवा लेबल (DailyMed) और FDA सूचनाओं का हवाला दिया गया है। ${BRANDS_EXT_STRINGS.hi.sourcesNote} अभी लाइसेंस प्राप्त फार्मासिस्ट द्वारा समीक्षा नहीं की गई है।`,
       ],
       ['नमूना परिवार', 'माँ, पापा और दादाजी उदाहरण डेटा हैं, असली मरीज़ नहीं।'],
     ],
@@ -79,7 +80,7 @@ const SCOPE_COPY: Record<Lang, ScopeCopy> = {
       ],
       [
         'ఆధారాలు',
-        'ప్రతి నియమానికి FDA మందుల లేబుల్స్ (DailyMed) మరియు FDA సూచనల లింకులు ఉన్నాయి. ఇంకా లైసెన్స్ పొందిన ఫార్మసిస్ట్ సమీక్షించలేదు.',
+        `ప్రతి నియమానికి FDA మందుల లేబుల్స్ (DailyMed) మరియు FDA సూచనల లింకులు ఉన్నాయి. ${BRANDS_EXT_STRINGS.te.sourcesNote} ఇంకా లైసెన్స్ పొందిన ఫార్మసిస్ట్ సమీక్షించలేదు.`,
       ],
       ['నమూనా కుటుంబాలు', 'అమ్మ, నాన్న, తాతయ్య ఉదాహరణ డేటా మాత్రమే, నిజమైన రోగులు కారు.'],
     ],

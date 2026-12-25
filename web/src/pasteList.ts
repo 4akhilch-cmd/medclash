@@ -1,4 +1,5 @@
 // On-device parser and matcher for pasting a list of medicines from a discharge note or message.
+import { classifyExtCandidates, extractStrengths } from './brandsExtMatch';
 import { normaliseQuery } from './nameNormalise';
 import { alphaOnly, trigramOverlap } from './ocrText';
 import { normalizeBrandKey } from './trigram';
@@ -33,16 +34,20 @@ export function splitPastedLines(rawText: string): string[] {
     .slice(0, MAX_LINES);
 }
 
-/** Strips bullets, leading form labels ("Tab."), and trailing schedule tails ("1-0-1", "BD"). */
-export function cleanPastedEntry(raw: string): string {
+/** Strips bullets, leading form labels ("Tab."), and trailing schedule tails while keeping units intact. */
+function cleanEntryKeepUnits(raw: string): string {
   let s = raw.trim();
   s = s.replace(LEADING_BULLET_RE, '');
   s = s.replace(LEADING_VERB_RE, '');
   s = s.replace(LEADING_FORM_RE, '');
   s = s.replace(/\s*\([^)]*\)/g, ' ');
   s = s.replace(TRAILING_DOSE_RE, '');
-  s = s.replace(/(\d)\s*(?:mg|mcg|ml)\b/gi, '$1');
   return s.replace(/\s+/g, ' ').trim();
+}
+
+/** Strips bullets, leading form labels ("Tab."), and trailing schedule tails while keeping strengths. */
+export function cleanPastedEntry(raw: string): string {
+  return cleanEntryKeepUnits(raw).replace(/(\d)\s*(?:mg|mcg|ml)\b/gi, '$1').replace(/\s+/g, ' ').trim();
 }
 
 function firstWordAlpha(text: string): string {
@@ -75,11 +80,70 @@ function isCredibleCandidate(queryNorm: string, brand: BrandSummary): boolean {
 
 export type BrandSearchFn = (query: string, limit?: number) => Promise<BrandSummary[]> | BrandSummary[];
 
+function dedupeBrands(lists: readonly (readonly BrandSummary[])[], max: number): BrandSummary[] {
+  const seen = new Set<string>();
+  const out: BrandSummary[] = [];
+  for (const list of lists) {
+    for (const b of list) {
+      if (seen.has(b.key)) continue;
+      seen.add(b.key);
+      out.push(b);
+      if (out.length >= max) return out;
+    }
+  }
+  return out;
+}
+
+async function matchOnePastedLine(
+  id: string,
+  raw: string,
+  exactByKey: ReadonlyMap<string, BrandSummary>,
+  searchBrands: BrandSearchFn,
+  searchExt?: BrandSearchFn
+): Promise<PasteLineResult> {
+  const cleanedWithUnits = cleanEntryKeepUnits(raw) || raw;
+  const cleaned = cleanPastedEntry(raw) || raw;
+  const norm = normaliseQuery(cleaned);
+  const key = normalizeBrandKey(norm);
+  const isStop = STOP_LINE_RE.test(raw);
+
+  const exact = key.length >= 2 ? exactByKey.get(key) : undefined;
+  if (exact) {
+    return { id, raw, cleaned, state: isStop ? 'confirm' : 'matched', matched: exact, choices: [exact] };
+  }
+
+  const found = norm.length >= 2 ? await searchBrands(norm, 6) : [];
+  const curatedChoices = dedupeBrands(
+    [found.filter((candidate) => isCredibleCandidate(norm, candidate))],
+    3
+  );
+
+  if (searchExt && norm.length >= 2) {
+    const extQuery = cleanedWithUnits
+      .replace(/\b(?:stop(?:ped)?|hold|avoid|discontinued?)\b/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const extRaw = extQuery.length >= 3 ? await searchExt(extQuery, 24) : [];
+    const ext = classifyExtCandidates(extQuery, extRaw, isStop);
+    const hasStrength = extractStrengths(extQuery).length > 0;
+    if (ext.state === 'matched' && ext.matched && (curatedChoices.length === 0 || hasStrength)) {
+      return { id, raw, cleaned, state: 'matched', matched: ext.matched, choices: [ext.matched] };
+    }
+    if (ext.choices.length > 0) {
+      return { id, raw, cleaned, state: 'confirm', choices: dedupeBrands([curatedChoices, ext.choices], 4) };
+    }
+  }
+
+  if (curatedChoices.length > 0) return { id, raw, cleaned, state: 'confirm', choices: curatedChoices };
+  return { id, raw, cleaned, state: 'not_found', choices: [] };
+}
+
 /** Matches each pasted line locally into matched (exact), confirm (choices), or not_found (never dropped). */
 export async function matchPastedList(
   rawText: string,
   searchBrands: BrandSearchFn,
-  allBrands: BrandSummary[]
+  allBrands: BrandSummary[],
+  searchExt?: BrandSearchFn
 ): Promise<PasteLineResult[]> {
   const lines = splitPastedLines(rawText);
   if (lines.length === 0) return [];
@@ -92,32 +156,7 @@ export async function matchPastedList(
 
   const results: PasteLineResult[] = [];
   for (let i = 0; i < lines.length; i++) {
-    const raw = lines[i]!;
-    const cleaned = cleanPastedEntry(raw) || raw;
-    const norm = normaliseQuery(cleaned);
-    const key = normalizeBrandKey(norm);
-
-    const exact = key.length >= 2 ? exactByKey.get(key) : undefined;
-    if (exact) {
-      results.push({ id: `paste-${i}`, raw, cleaned, state: STOP_LINE_RE.test(raw) ? 'confirm' : 'matched', matched: exact, choices: [exact] });
-      continue;
-    }
-
-    const found = norm.length >= 2 ? await searchBrands(norm, 6) : [];
-    const seen = new Set<string>();
-    const choices: BrandSummary[] = [];
-    for (const candidate of found) {
-      if (seen.has(candidate.key) || !isCredibleCandidate(norm, candidate)) continue;
-      seen.add(candidate.key);
-      choices.push(candidate);
-      if (choices.length >= 3) break;
-    }
-
-    if (choices.length > 0) {
-      results.push({ id: `paste-${i}`, raw, cleaned, state: 'confirm', choices });
-    } else {
-      results.push({ id: `paste-${i}`, raw, cleaned, state: 'not_found', choices: [] });
-    }
+    results.push(await matchOnePastedLine(`paste-${i}`, lines[i]!, exactByKey, searchBrands, searchExt));
   }
   return results;
 }

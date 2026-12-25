@@ -1,20 +1,28 @@
 # MedClash
 
-Different medicine brands often hide the same active ingredient or interact through liver enzymes, and each box only warns about itself.
+Mom takes **Tylenol** for pain and **NyQuil** for a cold. Different boxes, same drug inside: at our sample doses that is **4,300 mg of acetaminophen a day**, over the 4,000 mg adult limit, and neither box warns her about the other.
+
+MedClash checks a family's whole medicine shelf, finds clashes like that one, and shows the proof.
 
 **[▶ Try it live: medclash.vercel.app](https://medclash.vercel.app)** (no install, no account) · **[Demo video](https://youtu.be/afncut5KQ5E)** · **[3-minute judge path](JUDGES.md)**
 
-> **AI proposes, the graph proves.** MedClash checks a family's medicines on your device against a Relate knowledge graph, and when you click **Ask AI to check**, Google Gemini reviews the same list and every AI finding is matched against the graph: *confirmed by both*, *AI only, not verified*, or *graph only*.
+## Why not just ask an AI?
 
-| | Blind set (40 cases) | Own set (40 cases) |
+We tested that, on the AI inside the app. Asked about one small case at a time, it got **59 of 60** right. Then we gave it 10 full shelves holding 39 known clashes, three times over:
+
+| On 10 full shelves (39 known clashes) | Clashes found | Shelves with every clash found |
 |---|---:|---:|
-| Gemini alone (`gemini-3.1-flash-lite`, one run) | **36** | 27 strict (35 lenient) |
-| MedClash graph alone | 26 | **40** |
-| AI + graph | **37** | **40** |
-| Flat drug-pair table | 15 | 9 |
-| Live app's own AI (`gemini-3.5-flash-lite`, 2 of 40 answers from the 3.1 fallback; one run, 25 Dec 2026) | **39** | not run |
+| The app's AI alone (`gemini-3.5-flash-lite`, 3 runs) | 32-35 | 6 of 10 |
+| MedClash graph alone | 30 | 3 of 10 |
+| **AI + graph together** | **37-38** | **9 of 10** |
 
-**Limits:** 0 false alarms on 6 blind clean controls (0/10 overall). Gemini beat our graph on the blind set because all 14 graph misses include a brand not yet in our catalogue; 11 of 31 blind clashes caught by AI + graph are *AI only, not verified*. Our own 40 cases were used while building the rules (not an independent score). The first four rows ran `gemini-3.1-flash-lite` once with a plain prompt; the last row is the AI in the live app. Its one mistake is a false alarm (Amlong 5 with Telma 40), which the graph does not confirm, so the app labels it *AI only, not verified*. The graph itself has raised none ([answers](eval/live_second_opinion.json)). Data has not been reviewed by a licensed pharmacist ([`eval/LLM-BASELINE.md`](eval/LLM-BASELINE.md)).
+One the AI left out in all three runs is **Zanaflex with Cipro**, a pair the [FDA label](https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020397) says never to combine. The graph found it. They fail on different cases, which is why MedClash runs both: **AI proposes, the graph proves.**
+
+```bash
+python eval/cabinet_check.py     # scores all three from the saved runs; no key, no network
+```
+
+**Limits:** the graph's 9 misses are all shelves holding a medicine it does not have, and the app says which one it could not check. The AI is a small Gemini model; a larger one may do better. Cases were written by an AI assistant from official labels without seeing our data ([`eval/blind_v3.jsonl`](eval/blind_v3.jsonl), [`eval/blind_v3_cabinets.jsonl`](eval/blind_v3_cabinets.jsonl), answers in [`eval/`](eval/)). On 60 single cases, the graph alone is **40 of 60** and raises **0 false alarms on 18 clean pairs**. Earlier runs on a smaller blind set are in [`eval/LLM-BASELINE.md`](eval/LLM-BASELINE.md). **The data has not been reviewed by a licensed pharmacist.**
 
 ![MedClash: the Tylenol + NyQuil double dose, the AI second opinion, the proof on the map, a food clash, a three-medicine kidney warning and the day plan](docs/img/hero.gif)
 
@@ -28,7 +36,10 @@ Tylenol Extra Strength and NyQuil Severe Cold & Flu both contain acetaminophen. 
 
 ## Proof & benchmarks
 
-- **Blind set (`eval/heldout_v2.jsonl`, 40 cases, written without reading our data):** Gemini alone **36/40**, MedClash graph alone **26/40** (up from 20, 23, 24 as general coverage grew), AI + graph **37/40**, **0/6** false alarms on clean controls. All 14 remaining graph misses include a brand not yet in our graph.
+- **Full shelves (`eval/blind_v3_cabinets.jsonl`, 10 shelves, 39 known clashes, 3 runs):** the app's AI **32-35**, graph alone **30**, together **37-38**; `python eval/cabinet_check.py`.
+- **Single cases (`eval/blind_v3.jsonl`, 60 cases written without reading our data):** the app's AI **59/60**, graph alone **40/60**, **0 false alarms on 18 clean pairs**. Every graph miss is a medicine it does not hold, and it says so instead of guessing.
+- **Medicines it knows:** about 2,000 checked by hand, plus **6,584 US products** from the openFDA NDC directory and **121,606 Indian products** from a public list, added only when every active ingredient is already in the graph (`python data/extended_index.py`).
+- **Earlier blind set (`eval/heldout_v2.jsonl`, 40 cases, written without reading our data):** Gemini alone **36/40**, MedClash graph alone **26/40** (up from 20, 23, 24 as general coverage grew), AI + graph **37/40**, **0/6** false alarms on clean controls. All 14 remaining graph misses include a brand not yet in our graph.
 - **Reproduce the blind-set result from the saved Gemini answers (no API key, no network, runs from a clean clone after setup):**
 
 ```bash

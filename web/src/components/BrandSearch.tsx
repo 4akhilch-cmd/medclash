@@ -2,6 +2,7 @@
 import { MagnifyingGlass, Microphone, MicrophoneSlash, Plus } from '@phosphor-icons/react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { STRINGS, type Lang, type UiStrings } from '../i18n';
+import { extSourceLabel } from '../i18n/brandsExt';
 import { LOOK_STRINGS } from '../i18n/look';
 import { likeness } from '../closeName';
 import { normaliseQuery } from '../nameNormalise';
@@ -101,6 +102,7 @@ function SearchDropdown({
   activeIndex,
   selectedKeys,
   inCabinetTag,
+  lang,
   onHover,
   onSelect,
 }: {
@@ -109,6 +111,7 @@ function SearchDropdown({
   activeIndex: number;
   selectedKeys: string[];
   inCabinetTag: string;
+  lang: Lang;
   onHover: (idx: number) => void;
   onSelect: (brand: BrandSummary) => void;
 }) {
@@ -133,6 +136,11 @@ function SearchDropdown({
             <div className="option-main">
               <span className="option-name">{brand.name}</span>
               <span className="option-ings">{ingSummary || brand.form}</span>
+              {brand.extSource && (
+                <span className="option-ext-source" data-testid="ext-brand-source">
+                  {extSourceLabel(brand.extSource, lang)}
+                </span>
+              )}
             </div>
             <span className="option-action">
               {alreadyAdded ? inCabinetTag : <Plus size={16} weight="duotone" aria-hidden="true" />}
@@ -147,7 +155,10 @@ function SearchDropdown({
 function didYouMeanName(query: string, top: BrandSummary | undefined): string | null {
   const typedKey = normalizeBrandKey(normaliseQuery(query));
   if (!top || !typedKey) return null;
-  return top.key !== typedKey && !top.key.startsWith(typedKey) ? top.name : null;
+  const topNameKey = normalizeBrandKey(top.name);
+  const matchesKey = top.key === typedKey || top.key.startsWith(typedKey);
+  const matchesName = topNameKey === typedKey || topNameKey.startsWith(typedKey);
+  return !matchesKey && !matchesName ? top.name : null;
 }
 
 /** "doloo" is a misspelled Dolo; "pesto pasta" only happens to share letters with Bestor. */
@@ -384,6 +395,7 @@ export function BrandSearch({
           activeIndex={activeIndex}
           selectedKeys={addedKeys}
           inCabinetTag={t.inCabinetTag}
+          lang={lang}
           onHover={setActiveIndex}
           onSelect={selectBrand}
         />

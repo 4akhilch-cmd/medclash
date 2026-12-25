@@ -17,6 +17,7 @@ import {
   type DoctorSheetData,
 } from '../doctorSheet';
 import { localizeClash, localizePersonName, scheduleSlotLabel, STRINGS, type Lang } from '../i18n';
+import { extSourceLabel } from '../i18n/brandsExt';
 import { CLASH_CARD_STRINGS } from '../i18n/clashCard';
 import { foodLabelForCountry, localizeFoodTextForCountry, LOOK_STRINGS } from '../i18n/look';
 import { SHARE_CARD_STRINGS } from '../i18n/shareCard';
@@ -145,6 +146,11 @@ export function DoctorSheetDocument({
                 <strong>{b.name}</strong>
                 {b.ingredients.length > 0 && (
                   <span className="doc-med-ing">{ingredientsText(b.ingredients)}</span>
+                )}
+                {b.extSource && (
+                  <span className="doc-med-source" data-testid="doc-ext-source">
+                    {extSourceLabel(b.extSource, lang)}
+                  </span>
                 )}
               </td>
               <td>{doseWords(doses?.[b.key], lang)}</td>

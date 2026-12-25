@@ -67,11 +67,12 @@ export function printedName({ name, strength }: PhotoMedicine): string {
 export async function matchPhotoNames(
   medicines: PhotoMedicine[],
   searchBrands: BrandSearchFn,
-  allBrands: BrandSummary[]
+  allBrands: BrandSummary[],
+  searchExt?: BrandSearchFn
 ): Promise<PasteLineResult[]> {
   const rows: PasteLineResult[] = [];
   for (const [i, medicine] of medicines.entries()) {
-    const [line] = await matchPastedList(printedName(medicine), searchBrands, allBrands);
+    const [line] = await matchPastedList(printedName(medicine), searchBrands, allBrands, searchExt);
     if (!line) continue;
     const unsure = line.state === 'matched' && !medicine.clear;
     rows.push({ ...line, id: `photo-${i}`, state: unsure ? 'confirm' : line.state });

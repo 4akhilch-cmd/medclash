@@ -67,7 +67,14 @@ export function useHouseholdActions(
       if (!db) throw new Error('Relate WASM is still loading');
       const answer = await db.askCaregiver(question);
       if (answer.intent === 'remember' && answer.recorded && opfsBridge) {
-        void opfsBridge.recordTakes(answer.recorded.person, answer.recorded.brandKey);
+        void opfsBridge.recordTakes(
+          answer.recorded.person,
+          answer.recorded.brandKey,
+          undefined,
+          undefined,
+          answer.recorded.brand,
+          country
+        );
       }
       return answer;
     },

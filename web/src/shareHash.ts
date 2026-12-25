@@ -27,6 +27,17 @@ function slugKey(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+/** Extracts raw brand keys from `#cabinet=...` before filtering, so `x...` keys can be hydrated first. */
+export function extractRawCabinetBrandKeys(hash: string): string[] {
+  const cleaned = hash.replace(/^#/, '').trim();
+  if (!cleaned || !cleaned.includes('cabinet=')) return [];
+  const params = new URLSearchParams(cleaned);
+  return (params.get('cabinet') ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 export function parseCabinetHash(
   hash: string,
   allBrandKeys: string[],

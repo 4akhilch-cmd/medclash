@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import { askCaregiverInBrowser } from './caregiverAsk';
 import { bootBrowserDb, type MedClashDb } from './db';
+import { hydrateExtKeys, searchCombinedBrands, searchExtOnly } from './extHydrate';
 import { extractBrandCandidatesFromText } from './ocr';
 import type { CountryCode } from './types';
 
@@ -90,9 +91,12 @@ self.onmessage = async (event: MessageEvent<{ id: number; method: string; args?:
     const db = await ensureDb();
 
     switch (method) {
-      case 'buildDailyTimetable':
-        result = db.buildDailyTimetable(args[0] as string, args[1] as string[]);
+      case 'buildDailyTimetable': {
+        const brandKeys = args[1] as string[];
+        await hydrateExtKeys(db, activeCountry, brandKeys);
+        result = db.buildDailyTimetable(args[0] as string, brandKeys);
         break;
+      }
       case 'getNamedQueryPresets':
         result = db.getNamedQueryPresets();
         break;
@@ -109,8 +113,17 @@ self.onmessage = async (event: MessageEvent<{ id: number; method: string; args?:
       case 'getAllBrands':
         result = db.getAllBrands();
         break;
-      case 'getBrandsByKeys':
-        result = db.getBrandsByKeys(args[0] as string[]);
+      case 'getBrandsByKeys': {
+        const keys = args[0] as string[];
+        await hydrateExtKeys(db, activeCountry, keys);
+        result = db.getBrandsByKeys(keys);
+        break;
+      }
+      case 'ensureExtBrands':
+        result = await hydrateExtKeys(db, activeCountry, args[0] as string[]);
+        break;
+      case 'searchExtBrands':
+        result = await searchExtOnly(db, activeCountry, args[0] as string, args[1] as number | undefined);
         break;
       case 'searchBrands':
         await ensureSearchReady(db);
@@ -118,7 +131,7 @@ self.onmessage = async (event: MessageEvent<{ id: number; method: string; args?:
         break;
       case 'findCloseBrands':
         await ensureSearchReady(db);
-        result = db.findCloseBrands(args[0] as string, args[1] as number | undefined);
+        result = await searchCombinedBrands(db, activeCountry, args[0] as string, args[1] as number | undefined);
         break;
       case 'listFoods':
         result = db.listFoods();
@@ -129,17 +142,26 @@ self.onmessage = async (event: MessageEvent<{ id: number; method: string; args?:
       case 'listPeople':
         result = db.listPeople();
         break;
-      case 'checkCabinet':
+      case 'checkCabinet': {
+        const brandKeys = args[0] as string[];
+        const hyd = await hydrateExtKeys(db, activeCountry, brandKeys);
+        if (hyd.failed.length > 0) {
+          throw new Error(`Could not load: ${hyd.failed.map((f) => f.label).join(', ')}`);
+        }
         result = db.checkCabinet(
-          args[0] as string[],
+          brandKeys,
           args[1] as string[],
           args[2] as string | undefined,
           args[3] as Record<string, number | null> | undefined
         );
         break;
-      case 'getCabinetSubgraph':
-        result = db.getCabinetSubgraph(args[0] as string[], args[1] as string[], (args[2] as string[] | undefined) ?? []);
+      }
+      case 'getCabinetSubgraph': {
+        const brandKeys = args[0] as string[];
+        await hydrateExtKeys(db, activeCountry, brandKeys);
+        result = db.getCabinetSubgraph(brandKeys, args[1] as string[], (args[2] as string[] | undefined) ?? []);
         break;
+      }
       case 'expandNodeNeighbours':
         result = db.expandNodeNeighbours(args[0] as string, args[1] as string);
         break;
@@ -153,14 +175,17 @@ self.onmessage = async (event: MessageEvent<{ id: number; method: string; args?:
       case 'askCaregiver':
         result = askCaregiverInBrowser(args[0] as string, db);
         break;
-      case 'recordPersonTakes':
+      case 'recordPersonTakes': {
+        const brandKey = args[1] as string;
+        await hydrateExtKeys(db, activeCountry, [brandKey]);
         result = db.recordPersonTakes(
           args[0] as string,
-          args[1] as string,
+          brandKey,
           args[2] as string | undefined,
           args[3] as string | undefined
         );
         break;
+      }
       case 'exportHouseholdCypher':
         result = db.exportHouseholdCypher();
         break;

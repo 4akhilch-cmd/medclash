@@ -177,6 +177,10 @@ export interface BrandSummary {
   popular?: number;
   /** Ingredients the graph holds no interaction data for; absent means not looked up (treat as a gap). */
   unknownIngredients?: string[];
+  /** Country list when this row came from the wider brand index (`x...` keys). */
+  extSource?: CountryCode;
+  /** Optional source record id (e.g. FDA NDC for US extended brands). */
+  sourceId?: string;
 }
 
 export interface IngredientBrandGroup {

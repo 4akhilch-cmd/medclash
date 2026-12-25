@@ -197,7 +197,7 @@ function collectPrecacheFiles(dir: string, root: string, out: string[] = []): st
     const full = path.join(dir, entry.name);
     const rel = path.relative(root, full).split(path.sep).join('/');
     if (entry.isDirectory()) {
-      if (rel === 'tessdata' || rel === 'api') continue;
+      if (rel === 'tessdata' || rel === 'api' || rel === 'brands-ext') continue;
       collectPrecacheFiles(full, root, out);
       continue;
     }

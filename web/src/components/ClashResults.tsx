@@ -169,7 +169,7 @@ export function ClashResults({
   if (!engineReady) return <BootProgressCard country={cabinet.country} lang={lang} stage={bootStage} />;
   if (switchingCountry) return <CheckStatusCard lang={lang} failed={false} />;
   if (cabinet.selectedBrandKeys.length === 0) return null;
-  if (cabinet.status === 'failed') return <CheckStatusCard lang={lang} failed />;
+  if (cabinet.status === 'failed') return <CheckStatusCard lang={lang} failed failedBrands={cabinet.failedBrands} />;
   if (cabinet.status === 'checking' && clashes.length === 0) return <CheckStatusCard lang={lang} failed={false} />;
   if (clashes.length === 0 && !triple && !brain) return null;
 

@@ -4,6 +4,8 @@ import { SafeSuspense } from './CrashGuard';
 import { LIMITS } from '../../api/_lib/schema';
 import type { CabinetPanelActions, ResultsTab } from '../appTypes';
 import { getBootPreview, type BootStage } from '../bootPreview';
+import type { DoseMap } from '../doseOverrides';
+import { materializePickedBrands } from '../extPick';
 import { buildWarningFindings, findingFocusIngredients, findingLinkTag } from '../findingsModel';
 import type { CabinetState } from '../hooks/useCabinetState';
 import { useSecondOpinion } from '../hooks/useSecondOpinion';
@@ -12,10 +14,11 @@ import { BOOT_PROGRESS_STRINGS } from '../i18n/bootProgress';
 import { MAP_STRINGS } from '../i18n/medicineMap';
 import { READ_ALOUD_STRINGS } from '../i18n/readAloud';
 import { buildScheduleSpeechText } from '../readAloud';
+import type { BrandSummary } from '../types';
 import type { MedClashWorkerClient } from '../workerClient';
 import { BootProgressCard } from './BootProgressCard';
 import { BrandSearch } from './BrandSearch';
-import { CheckStatusCard } from './CheckStatusCard';
+import { CheckStatusCard, FailedBrandsBanner } from './CheckStatusCard';
 import { ClashResults, EmptyCabinetCard, NoClashCard } from './ClashResults';
 import { mealsWithoutWarning } from '../meals';
 import { EMPTY_NUTRIENT_TOTALS } from '../nutrientTotals';
@@ -92,12 +95,30 @@ function WarningsAddBar({
       </div>
     );
   }
+  const handleAddBrand = (brand: BrandSummary) => {
+    void materializePickedBrands(db, [brand]).then(({ added, failed }) => {
+      if (added[0]) cabinet.addBrand(added[0]);
+      if (failed.length > 0) cabinet.setFailedBrands(failed);
+    });
+  };
+  const handleAddBrands = (brands: BrandSummary[]) => {
+    void materializePickedBrands(db, brands).then(({ added, failed }) => {
+      if (added.length > 0) cabinet.addBrands(added);
+      if (failed.length > 0) cabinet.setFailedBrands(failed);
+    });
+  };
+  const handleAddNote = (brands: BrandSummary[], doses: DoseMap) => {
+    void materializePickedBrands(db, brands).then(({ added, failed }) => {
+      if (added.length > 0) cabinet.addFromNote(added, doses);
+      if (failed.length > 0) cabinet.setFailedBrands(failed);
+    });
+  };
   return (
     <BrandSearch
       key={cabinet.country}
       db={db}
       selectedKeys={cabinet.selectedBrandKeys}
-      onAddBrand={cabinet.addBrand}
+      onAddBrand={handleAddBrand}
       meals={cabinet.meals}
       selectedMeals={cabinet.selectedMeals}
       onToggleMeal={cabinet.toggleMeal}
@@ -109,7 +130,7 @@ function WarningsAddBar({
           <LazyStripScanner
             db={db}
             selectedKeys={cabinet.selectedBrandKeys}
-            onAddBrands={cabinet.addBrands}
+            onAddBrands={handleAddBrands}
             strings={t.scanner}
             country={cabinet.country}
             lang={lang}
@@ -122,10 +143,10 @@ function WarningsAddBar({
           selectedKeys={cabinet.selectedBrandKeys}
           lang={lang}
           country={cabinet.country}
-          onAddBrands={cabinet.addBrands}
+          onAddBrands={handleAddBrands}
           sampleNonce={sampleNonce}
           replacesSample={cabinet.activePerson !== 'Custom'}
-          onAddNote={cabinet.addFromNote}
+          onAddNote={handleAddNote}
         />
       }
     />
@@ -161,11 +182,26 @@ function WarningsRightColumn(p: {
   const { t, lang, db, cabinet } = props;
   if (!db) return <BootProgressCard country={cabinet.country} lang={lang} stage={props.bootStage} />;
   if (props.switchingCountry) return <CheckStatusCard lang={lang} failed={false} />;
-  if (cabinet.selectedBrandKeys.length === 0) return <EmptyCabinetCard t={t} cabinet={cabinet} />;
-  if (cabinet.status === 'failed') return <CheckStatusCard lang={lang} failed />;
+  if (cabinet.selectedBrandKeys.length === 0) {
+    if (cabinet.failedBrands.length > 0) {
+      return <CheckStatusCard lang={lang} failed failedBrands={cabinet.failedBrands} />;
+    }
+    return <EmptyCabinetCard t={t} cabinet={cabinet} />;
+  }
+  if (cabinet.status === 'failed') {
+    return <CheckStatusCard lang={lang} failed failedBrands={cabinet.failedBrands} />;
+  }
   if (isChecking && findings.length === 0) return <CheckStatusCard lang={lang} failed={false} />;
   const nutrients = <NutrientTotalsCard nutrients={cabinet.checkResult.nutrients ?? EMPTY_NUTRIENT_TOTALS} lang={lang} />;
   if (!activeFinding) {
+    if (cabinet.failedBrands.length > 0) {
+      return (
+        <div>
+          <CheckStatusCard lang={lang} failed failedBrands={cabinet.failedBrands} />
+          {nutrients}
+        </div>
+      );
+    }
     return (
       <div>
         {nutrients}
@@ -175,6 +211,7 @@ function WarningsRightColumn(p: {
   }
   return (
     <div>
+    <FailedBrandsBanner lang={lang} failedBrands={cabinet.failedBrands} />
     <WarningsHero
       findings={findings}
       activeFinding={activeFinding}

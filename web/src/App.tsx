@@ -23,7 +23,6 @@ import { useJudgeMode } from './hooks/useJudgeMode';
 import { useElderMode, useLanguage } from './hooks/useLanguage';
 import { useLlmBaseline } from './hooks/useLlmBaseline';
 import { useSwap } from './hooks/useSwap';
-import { scoreText } from './llmBaseline';
 import './look/frame.css';
 import './look/gaps.css';
 import './look/overlays.css';
@@ -45,7 +44,8 @@ export function App() {
   const { db, bootStage, bootError, opfsBridge, storageMode } = useEngineBoot(
     cabinet.country,
     cabinet.applyBoot,
-    cabinet.setPeople
+    cabinet.setPeople,
+    cabinet.setFailedBrands
   );
   useCabinetChecks(db, cabinet);
   useDeepLinkPerson(db, cabinet.people, cabinet.selectPerson);
@@ -139,9 +139,6 @@ export function App() {
                 onStartTour={tour.start}
                 onTryNote={onTryNote}
                 hasBenchmark={baseline !== null}
-                benchmarkScore={
-                  baseline?.suites.blind_v2?.hybrid ? scoreText(baseline.suites.blind_v2.hybrid) : undefined
-                }
                 compareOpen={aiCompare.open}
                 onToggleCompare={() => aiCompare.setOpen((v) => !v)}
                 quietLinks={quietLinks}

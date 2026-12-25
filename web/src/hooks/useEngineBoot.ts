@@ -2,9 +2,10 @@
 import { startTransition, useEffect, useState } from 'react';
 import type { StorageMode } from '../appTypes';
 import type { BootStage } from '../bootPreview';
+import type { FailedExtBrand } from '../brandsExt';
 import { markFirstResultReady } from '../firstResult';
 import type { OpfsBridge } from '../opfsSync';
-import { parseCabinetHash, type ParsedCabinetHash } from '../shareHash';
+import { extractRawCabinetBrandKeys, parseCabinetHash, type ParsedCabinetHash } from '../shareHash';
 import type { BrandSummary, CountryCode, PersonItem } from '../types';
 import {
   bootWorkerClient,
@@ -17,7 +18,12 @@ import {
 export interface BootEvent {
   boot: BootPayload;
   /** Present when the page was opened with a shared `#cabinet=` link. */
-  hash: { brandsList: BrandSummary[]; parsed: ParsedCabinetHash | null; check: CheckCabinetResult } | null;
+  hash: {
+    brandsList: BrandSummary[];
+    parsed: ParsedCabinetHash | null;
+    check: CheckCabinetResult;
+    failedBrands: FailedExtBrand[];
+  } | null;
 }
 
 async function readSharedCabinet(
@@ -25,6 +31,9 @@ async function readSharedCabinet(
   boot: BootPayload,
   cancelled: () => boolean
 ): Promise<BootEvent['hash'] | 'cancelled'> {
+  const rawKeys = extractRawCabinetBrandKeys(window.location.hash);
+  const extRes = rawKeys.length > 0 ? await client.ensureExtBrands(rawKeys) : { brands: [], failed: [] };
+  if (cancelled()) return 'cancelled';
   const brandsList = await client.getAllBrands();
   if (cancelled()) return 'cancelled';
   const parsed = parseCabinetHash(
@@ -32,11 +41,21 @@ async function readSharedCabinet(
     brandsList.map((b) => b.key),
     boot.foods.map((f) => f.key)
   );
-  const check = parsed ? await client.checkCabinet(parsed.brandKeys, parsed.foodKeys) : boot.initialCheck;
-  return cancelled() ? 'cancelled' : { brandsList, parsed, check };
+  const check =
+    parsed && parsed.brandKeys.length > 0
+      ? await client.checkCabinet(parsed.brandKeys, parsed.foodKeys)
+      : extRes.failed.length > 0
+        ? { clashes: [], swaps: [], elapsedMs: 0 }
+        : boot.initialCheck;
+  return cancelled() ? 'cancelled' : { brandsList, parsed, check, failedBrands: extRes.failed };
 }
 
-async function replayPersistedTakes(client: MedClashWorkerClient, bridge: OpfsBridge): Promise<void> {
+async function replayPersistedTakes(
+  client: MedClashWorkerClient,
+  bridge: OpfsBridge
+): Promise<FailedExtBrand[]> {
+  const keys = bridge.persistedTakes.map((e) => e.brandKey);
+  const extRes = keys.length > 0 ? await client.ensureExtBrands(keys) : { brands: [], failed: [] };
   for (const edge of bridge.persistedTakes) {
     try {
       await client.recordPersonTakes(edge.person, edge.brandKey, edge.dose, edge.since);
@@ -44,12 +63,14 @@ async function replayPersistedTakes(client: MedClashWorkerClient, bridge: OpfsBr
       // ignore unknown brand key
     }
   }
+  return extRes.failed;
 }
 
 export function useEngineBoot(
   initialCountry: CountryCode,
   onBoot: (e: BootEvent) => void,
-  onPeopleRefreshed: (people: PersonItem[]) => void
+  onPeopleRefreshed: (people: PersonItem[]) => void,
+  onPersistedFailed?: (failed: FailedExtBrand[]) => void
 ) {
   const [db, setDb] = useState<MedClashWorkerClient | null>(null);
   const [bootStage, setBootStage] = useState<BootStage>('wasm');
@@ -72,9 +93,12 @@ export function useEngineBoot(
       setOpfsBridge(bridge);
       setStorageMode(bridge.storageMode);
       if (bridge.storageMode === 'opfs' && bridge.persistedTakes.length > 0) {
-        await replayPersistedTakes(client, bridge);
+        const failed = await replayPersistedTakes(client, bridge);
         const refreshed = await client.listPeople();
-        if (!cancelled) onPeopleRefreshed(refreshed);
+        if (!cancelled) {
+          onPeopleRefreshed(refreshed);
+          if (failed.length > 0) onPersistedFailed?.(failed);
+        }
       }
     };
 
@@ -102,7 +126,7 @@ export function useEngineBoot(
       cancelled = true;
       unsub();
     };
-  }, [startCountry, onBoot, onPeopleRefreshed]);
+  }, [startCountry, onBoot, onPeopleRefreshed, onPersistedFailed]);
 
   return { db, bootStage, bootError, opfsBridge, storageMode };
 }

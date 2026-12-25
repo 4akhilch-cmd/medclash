@@ -245,14 +245,7 @@ describe('MC-H1b critic fixes', () => {
     }
   });
 
-  it('f & g. explains why the graph matters on the 37/40 badge and specifies "Graph works offline" in en/hi/te', () => {
-    for (const lang of LANGS) {
-      const t = STRINGS[lang];
-      expect(t.heroProofScore).toBe('37/40');
-      expect(t.heroProofDetail).toMatch(/36.*26/);
-      expect(t.heroProofDetail).not.toMatch(/\bsafe\b/i);
-    }
-    expect(STRINGS.en.heroProofDetail).toContain('only the graph shows the proof');
+  it('f & g. specifies "Graph works offline" in en/hi/te', () => {
     expect(STRINGS.en.worksOffline).toBe('Graph works offline');
     expect(STRINGS.hi.worksOffline).toContain('ग्राफ़');
     expect(STRINGS.te.worksOffline).toContain('గ్రాఫ్');

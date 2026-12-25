@@ -6,6 +6,7 @@ import type { DoseMap } from './doseOverrides';
 import type { BootStage } from './bootPreview';
 import type { SwapRefusal } from './clinicalSafety';
 import type { GuardrailProof } from './db';
+import type { EnsureExtBrandsResult } from './brandsExt';
 import type { CaregiverAnswer } from './caregiverAsk';
 import type { OcrBrandMatch } from './ocr';
 import type {
@@ -60,6 +61,8 @@ export interface MedClashWorkerClient {
   switchCountry(country: CountryCode): Promise<BootPayload>;
   getAllBrands(): Promise<BrandSummary[]>;
   getBrandsByKeys(keys: string[]): Promise<BrandSummary[]>;
+  ensureExtBrands(keys: string[]): Promise<EnsureExtBrandsResult>;
+  searchExtBrands(query: string, limit?: number): Promise<BrandSummary[]>;
   searchBrands(query: string, limit?: number): Promise<SearchBrandsResult>;
   findCloseBrands(query: string, limit?: number): Promise<BrandSummary[]>;
   listPeople(): Promise<PersonItem[]>;
@@ -193,6 +196,8 @@ export function bootWorkerClient(
       },
       getAllBrands: () => call<BrandSummary[]>('getAllBrands'),
       getBrandsByKeys: (keys) => call<BrandSummary[]>('getBrandsByKeys', keys),
+      ensureExtBrands: (keys) => call<EnsureExtBrandsResult>('ensureExtBrands', keys),
+      searchExtBrands: (query, limit = 8) => call<BrandSummary[]>('searchExtBrands', query, limit),
       findCloseBrands: (query, limit = 8) => call<BrandSummary[]>('findCloseBrands', query, limit),
       searchBrands: (query, limit = 8) => call<SearchBrandsResult>('searchBrands', query, limit),
       listPeople: () => call<PersonItem[]>('listPeople'),

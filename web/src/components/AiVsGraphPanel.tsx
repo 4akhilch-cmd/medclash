@@ -22,7 +22,9 @@ import {
   type SuiteSubScore,
 } from '../llmBaseline';
 import '../look/judge.css';
+import { SHELF_TEST_STRINGS } from '../i18n/shelfTest';
 import { AiCompareCase } from './AiCompareCase';
+import { ShelfTest } from './ShelfTest';
 
 interface AiVsGraphPanelProps {
   country?: CountryCode;
@@ -126,12 +128,16 @@ export function AiVsGraphPanel({ data, lang, country, onTryCase, onClose }: AiVs
     >
       <div className="avg-panel">
         <div className="avg-head">
-          <h2 id="avg-title">{s.title}</h2>
+          <h2 id="avg-title">{SHELF_TEST_STRINGS[lang].title}</h2>
           <button type="button" className="avg-close" onClick={onClose} aria-label={s.close}>
             <X size={20} weight="duotone" aria-hidden="true" />
           </button>
         </div>
 
+        <ShelfTest lang={lang} />
+
+        <details className="avg-earlier" data-testid="avg-earlier">
+        <summary>{SHELF_TEST_STRINGS[lang].earlier}</summary>
         {blind && (
           <div className="avg-suite-block" data-testid="avg-blind-section">
             <h3 className="avg-section-heading">{s.blindHeading(blind.total)}</h3>
@@ -166,6 +172,7 @@ export function AiVsGraphPanel({ data, lang, country, onTryCase, onClose }: AiVs
             ))}
           </ul>
         </div>
+        </details>
 
         <a className="avg-link" href={RESULTS_URL} target="_blank" rel="noopener noreferrer">
           {s.method} <ArrowSquareOut size={16} weight="duotone" aria-hidden="true" />

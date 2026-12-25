@@ -1,5 +1,7 @@
 # MedClash Guide: CLI, agent, serving, screenshots
 
+> **Newer and harder test (25 Dec 2026):** on 10 full shelves holding 39 known clashes, three runs: the app's AI 32-35, the graph alone 30, together 37-38. See the README and `python eval/cabinet_check.py`.
+
 Moved out of the README so the front page stays skimmable. Counts are from current runs.
 
 > **Information only, not medical advice. Check with your doctor or pharmacist.**

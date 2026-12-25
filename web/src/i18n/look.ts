@@ -58,7 +58,6 @@ export interface LookStrings {
   langName: Record<Lang, string>;
   aiEarlierLang: (langName: string) => string;
   proofShort: string;
-  proofScoreLabel: (score: string) => string;
   usFoodLabels: Record<string, string>;
 }
 
@@ -126,10 +125,6 @@ const en: LookStrings = {
   langName: { en: 'English', hi: 'Hindi', te: 'Telugu' },
   aiEarlierLang: (name) => `This AI answer is in ${name}. Tap Ask again for this language.`,
   proofShort: 'AI + graph',
-  proofScoreLabel: (score) => {
-    const m = /^(\d+)\s*\/\s*(\d+)$/.exec(score.trim());
-    return m ? `Blind test: AI + graph ${m[1]} of ${m[2]} right` : `AI + graph: ${score}`;
-  },
   usFoodLabels: {
     dairy: 'Dairy (milk, yogurt, cheese)',
     leafygreens: 'Leafy greens (spinach, kale)',
@@ -210,10 +205,6 @@ const hi: LookStrings = {
   langName: { en: 'अंग्रेज़ी', hi: 'हिन्दी', te: 'तेलुगु' },
   aiEarlierLang: (name) => `यह AI जवाब ${name} में है। इस भाषा के लिए 'फिर पूछें' दबाएँ।`,
   proofShort: 'AI + ग्राफ़',
-  proofScoreLabel: (score) => {
-    const m = /^(\d+)\s*\/\s*(\d+)$/.exec(score.trim());
-    return m ? `ब्लाइंड टेस्ट: AI + ग्राफ़ ${m[2]} में से ${m[1]} सही` : `AI + ग्राफ़: ${score}`;
-  },
   usFoodLabels: {
     dairy: 'डेयरी (दूध, दही, चीज़)',
     leafygreens: 'हरी पत्तेदार सब्ज़ियाँ (पालक, केल)',
@@ -294,10 +285,6 @@ const te: LookStrings = {
   langName: { en: 'ఇంగ్లీష్', hi: 'హిందీ', te: 'తెలుగు' },
   aiEarlierLang: (name) => `ఈ AI సమాధానం ${name} లో ఉంది. ఈ భాషలో పొందడానికి 'మళ్లీ అడగండి' నొక్కండి.`,
   proofShort: 'AI + గ్రాఫ్',
-  proofScoreLabel: (score) => {
-    const m = /^(\d+)\s*\/\s*(\d+)$/.exec(score.trim());
-    return m ? `బ్లైండ్ టెస్ట్: AI + గ్రాఫ్ ${m[2]}లో ${m[1]} సరి` : `AI + గ్రాఫ్: ${score}`;
-  },
   usFoodLabels: {
     dairy: 'పాల ఉత్పత్తులు (పాలు, పెరుగు, చీజ్)',
     leafygreens: 'ఆకుకూరలు (స్పినాచ్, కేల్)',

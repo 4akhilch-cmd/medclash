@@ -31,6 +31,7 @@ interface NoteResultsProps {
 /** The same ingredient is ticked even when the strength needs a look; anything less certain waits for the person. */
 function firstPick(row: NoteRow): BrandSummary | null {
   if (row.state === 'matched') return row.matched ?? null;
+  if (row.choices.some((c) => Boolean(c.extSource))) return null;
   const oneIngredient = new Set(row.choices.map((c) => c.ingredients.map((i) => i.name).join('+'))).size === 1;
   const byName = row.choices[0]?.ingredients[0]?.name.toLowerCase().includes(row.medicine.name.toLowerCase());
   return row.medicine.status === 'take' && oneIngredient && byName ? (row.choices[0] ?? null) : null;

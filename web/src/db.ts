@@ -19,6 +19,12 @@ import { buildBrainLoad, type BrainLoad } from './brainLoad';
 import { buildNutrientTotals, EMPTY_NUTRIENT_TOTALS, type NutrientTotals } from './nutrientTotals';
 import type { DoseMap } from './doseOverrides';
 import { buildSwapRefusal, type SwapRefusal } from './clinicalSafety';
+import {
+  extBrandSourceValue,
+  extSourceFromBrandSource,
+  extSourceIdFromBrandSource,
+  type ExtBrandRecord,
+} from './brandsExt';
 import { KNOWN_INGREDIENTS_CYPHER, tagCoverage } from './coverageQuery';
 import type {
   BrandSummary,
@@ -101,6 +107,10 @@ export interface GuardrailProof {
   readType: string;
 }
 
+export type AddExtBrandResult =
+  | { ok: true; brand: BrandSummary }
+  | { ok: false; missingIngredients: string[] };
+
 export class MedClashDb {
   private db: RelateDb;
   public readonly stats: GraphStats;
@@ -110,6 +120,7 @@ export class MedClashDb {
   private vectorsLoaded = false;
   private brandsCache: BrandSummary[] | null = null;
   private ingredientsCache: IngredientBrandGroup[] | null = null;
+  private ingredientNameMap: Map<string, string> | null = null;
 
   /**
    * Live proof that Relate's guardrails are real, not UI checks: the graph type rejects a Brand
@@ -254,6 +265,82 @@ export class MedClashDb {
 
   private knownIngredients(): Set<string> {
     return new Set(this.run(KNOWN_INGREDIENTS_CYPHER).rows.map((r) => String(r.name ?? '')));
+  }
+
+  public getIngredientMap(): Map<string, string> {
+    if (this.ingredientNameMap) return this.ingredientNameMap;
+    const res = this.run('MATCH (i:Ingredient) RETURN i.key AS key, i.name AS name');
+    this.ingredientNameMap = new Map(
+      res.rows.filter((r) => r.key && r.name).map((r) => [String(r.key), String(r.name)])
+    );
+    return this.ingredientNameMap;
+  }
+
+  public hasBrandKey(key: string): boolean {
+    if (!key) return false;
+    return this.run('MATCH (b:Brand {key: $key}) RETURN b.key AS key LIMIT 1', { key }).rows.length > 0;
+  }
+
+  /** Creates an extended Brand and its CONTAINS edges atomically; refuses if any ingredient is missing. */
+  public addExtBrand(record: ExtBrandRecord): AddExtBrandResult {
+    if (this.hasBrandKey(record.key)) {
+      const existing = this.getBrandsByKeys([record.key])[0];
+      if (existing) return { ok: true, brand: existing };
+    }
+    const wanted = [...new Set(record.ingredients.map((i) => i.key).filter(Boolean))];
+    if (wanted.length === 0) return { ok: false, missingIngredients: [] };
+    const found = this.run('MATCH (i:Ingredient) WHERE i.key IN $keys RETURN i.key AS key', { keys: wanted });
+    const present = new Set(found.rows.map((r) => String(r.key ?? '')));
+    const missing = wanted.filter((k) => !present.has(k));
+    if (missing.length > 0) return { ok: false, missingIngredients: missing };
+
+    this.db.begin();
+    try {
+      this.createExtBrandNodes(record);
+      this.db.commit();
+    } catch (err) {
+      try {
+        this.db.rollback();
+      } catch {
+        // ignore rollback failure
+      }
+      throw err;
+    }
+    this.brandsCache = null;
+    this.ingredientsCache = null;
+    const created = this.getBrandsByKeys([record.key])[0];
+    if (!created) return { ok: false, missingIngredients: [] };
+    return { ok: true, brand: created };
+  }
+
+  private createExtBrandNodes(record: ExtBrandRecord): void {
+    this.run(
+      `CREATE (:Brand {
+        key: $key, name: $name, country: $country,
+        manufacturer: $manufacturer, form: $form, popular: 0, source: $source
+      })`,
+      {
+        key: record.key,
+        name: record.name,
+        country: record.country,
+        manufacturer: '',
+        form: record.form || 'Tablet',
+        source: extBrandSourceValue(record.country, record.sourceId),
+      }
+    );
+    for (const ing of record.ingredients) {
+      if (typeof ing.mg === 'number' && Number.isFinite(ing.mg)) {
+        this.run(
+          'MATCH (b:Brand {key: $key}), (i:Ingredient {key: $ingKey}) CREATE (b)-[:CONTAINS {mg: $mg}]->(i)',
+          { key: record.key, ingKey: ing.key, mg: ing.mg }
+        );
+      } else {
+        this.run(
+          'MATCH (b:Brand {key: $key}), (i:Ingredient {key: $ingKey}) CREATE (b)-[:CONTAINS]->(i)',
+          { key: record.key, ingKey: ing.key }
+        );
+      }
+    }
   }
 
   public searchBrands(query: string, limit = 8): {
@@ -1342,15 +1429,21 @@ function parseBrandRow(r: Record<string, unknown>): BrandSummary {
       mg: typeof x.mg === 'number' ? x.mg : null,
     }));
 
+  const source = String(r.source ?? '');
+  const extSource = extSourceFromBrandSource(source);
+  const sourceId = extSourceIdFromBrandSource(source);
+
   return {
     key: String(r.key ?? ''),
     name: String(r.name ?? ''),
     manufacturer: String(r.manufacturer ?? ''),
     form: String(r.form ?? 'Tablet'),
-    source: String(r.source ?? ''),
+    source,
     ingredients,
     score: typeof r.score === 'number' ? r.score : undefined,
     popular: typeof r.popular === 'number' ? r.popular : undefined,
+    ...(extSource ? { extSource } : {}),
+    ...(sourceId ? { sourceId } : {}),
   };
 }
 

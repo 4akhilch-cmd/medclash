@@ -26,6 +26,7 @@ describe('Service Worker build-time precache manifest', () => {
     expect(manifest.assets.some((a) => /^\/assets\/relateEngine\.worker-.*\.js$/.test(a))).toBe(true);
     expect(manifest.assets.some((a) => /^\/assets\/relate_bg-.*\.wasm$/.test(a))).toBe(true);
     expect(manifest.assets.some((a) => a.startsWith('/api/'))).toBe(false);
+    expect(manifest.assets.some((a) => a.startsWith('/brands-ext/'))).toBe(false);
     expect(manifest.assets).not.toContain('/sw.js');
   });
 

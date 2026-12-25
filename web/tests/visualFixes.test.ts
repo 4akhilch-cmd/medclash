@@ -1,8 +1,9 @@
 // Unit tests for visual fixes: shelf palette anti-collision, multi-ingredient pack strength, person order, US food wording, AI + graph score copy.
+import { SHELF_TEST_STRINGS } from '../src/i18n/shelfTest';
 import { describe, expect, it } from 'vitest';
 import { orderPeople } from '../src/components/HouseholdTabs';
 import { assignShelfPalettes, primaryStrength } from '../src/components/MedicineArt';
-import { localizeFoodTextForCountry, LOOK_STRINGS } from '../src/i18n/look';
+import { localizeFoodTextForCountry } from '../src/i18n/look';
 
 describe('visual fixes', () => {
   it('assigns distinct colours to neighbouring packs and avoids 3 blue packs for US Mom', () => {
@@ -52,10 +53,14 @@ describe('visual fixes', () => {
     expect(ordered.map((p) => p.name)).toEqual(['Mom', 'Dad', 'Grandpa']);
   });
 
-  it('formats AI + graph score cleanly in en, hi, and te', () => {
-    expect(LOOK_STRINGS.en.proofScoreLabel('37/40')).toBe('Blind test: AI + graph 37 of 40 right');
-    expect(LOOK_STRINGS.hi.proofScoreLabel('37/40')).toBe('ब्लाइंड टेस्ट: AI + ग्राफ़ 40 में से 37 सही');
-    expect(LOOK_STRINGS.te.proofScoreLabel('37/40')).toBe('బ్లైండ్ టెస్ట్: AI + గ్రాఫ్ 40లో 37 సరి');
+  it('asks the plain question on the home button, and the panel keeps the test limits, in en, hi, and te', () => {
+    expect(SHELF_TEST_STRINGS.en.chip).toBe('Why not just ask an AI?');
+    for (const s of Object.values(SHELF_TEST_STRINGS)) {
+      expect(s.lead).toMatch(/59/);
+      expect(s.lead).toMatch(/39/);
+      expect(s.fine).toMatch(/Gemini/);
+      expect(s.range(37, 38, 39)).toMatch(/37.*38|39.*37.*38/);
+    }
   });
 
   it('replaces Indian dairy wording with US food wording in US mode', () => {

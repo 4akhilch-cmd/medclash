@@ -325,3 +325,4 @@
 
 .mc-crash { max-width: 520px; margin: 24px auto; padding: 20px 22px; border: 1px solid var(--hairline); border-radius: 20px; background: var(--paper); color: var(--ink); display: grid; gap: 12px; justify-items: start; }
 .mc-crash p { margin: 0; }
+.paste-ext-source { display: block; font-size: 0.7rem; color: var(--text-secondary); opacity: 0.85; }

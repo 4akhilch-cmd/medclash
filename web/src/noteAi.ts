@@ -116,7 +116,12 @@ function onlyProductNamed(written: string, allBrands: BrandSummary[]): BrandSumm
   return start.length >= 5 && fits.length === 1 ? fits[0]! : null;
 }
 
-async function matchOne(medicine: NoteMedicine, search: BrandSearchFn, allBrands: BrandSummary[]): Promise<PasteLineResult | null> {
+async function matchOne(
+  medicine: NoteMedicine,
+  search: BrandSearchFn,
+  allBrands: BrandSummary[],
+  searchExt?: BrandSearchFn
+): Promise<PasteLineResult | null> {
   const generic = genericChoices(medicine, allBrands);
   const [first] = generic.brands;
   const written = `${medicine.name} ${medicine.strength}`.replace(/[\r\n,;|]+/g, ' ').trim();
@@ -124,7 +129,7 @@ async function matchOne(medicine: NoteMedicine, search: BrandSearchFn, allBrands
     const state = generic.exact ? 'matched' : 'confirm';
     return { id: '', raw: written, cleaned: written, state, matched: generic.exact ? first : undefined, choices: generic.brands };
   }
-  const [line] = await matchPastedList(written, search, allBrands);
+  const [line] = await matchPastedList(written, search, allBrands, searchExt);
   const meant = line?.state === 'not_found' ? nearestIngredient(medicine, allBrands) : null;
   if (line && meant) return { ...line, state: 'confirm', choices: genericChoices(meant, allBrands).brands };
   const only = line?.state === 'confirm' ? onlyProductNamed(written, allBrands) : null;
@@ -132,7 +137,12 @@ async function matchOne(medicine: NoteMedicine, search: BrandSearchFn, allBrands
 }
 
 /** Matches each medicine on this device. A medicine the note is unclear about is never ticked for the person. */
-export async function matchNote(reading: NoteReading, search: BrandSearchFn, allBrands: BrandSummary[]): Promise<NoteRows> {
+export async function matchNote(
+  reading: NoteReading,
+  search: BrandSearchFn,
+  allBrands: BrandSummary[],
+  searchExt?: BrandSearchFn
+): Promise<NoteRows> {
   const take: NoteRow[] = [];
   const notTaking: NoteMedicine[] = [];
   for (const [i, medicine] of reading.medicines.entries()) {
@@ -140,7 +150,7 @@ export async function matchNote(reading: NoteReading, search: BrandSearchFn, all
       notTaking.push(medicine);
       continue;
     }
-    const line = await matchOne(medicine, search, allBrands);
+    const line = await matchOne(medicine, search, allBrands, searchExt);
     if (!line) continue;
     const unsure = line.state === 'matched' && medicine.status === 'unsure';
     take.push({ ...line, id: `note-${i}`, state: unsure ? 'confirm' : line.state, medicine });

@@ -72,7 +72,12 @@ export function PasteListDrawer(props: PasteListDrawerProps) {
       const outcome = await readNoteOrSample({ country, text });
       const allBrands = outcome.ok ? await db.getAllBrands() : [];
       const rows = outcome.ok
-        ? await matchNote(outcome.reading, async (q, limit) => (await db.searchBrands(q, limit)).results, allBrands)
+        ? await matchNote(
+            outcome.reading,
+            async (q, limit) => (await db.searchBrands(q, limit)).results,
+            allBrands,
+            (q, limit) => db.searchExtBrands(q, limit)
+          )
         : null;
       if (seq !== seqRef.current) return;
       setReading(false);
@@ -115,7 +120,8 @@ export function PasteListDrawer(props: PasteListDrawerProps) {
       const matched = await matchPastedList(
         rawText,
         async (q, limit) => (await db.searchBrands(q, limit)).results,
-        allBrands
+        allBrands,
+        (q, limit) => db.searchExtBrands(q, limit)
       );
       setLines(matched);
       setPickedById(initialPastePicks(matched, selectedKeys));

@@ -1,6 +1,7 @@
 // Dialog body for the strip scanner: AI photo reading or private on-device read-twice OCR.
 import { Camera, ShieldCheck, Sparkle, SpinnerGap, WarningCircle, X } from '@phosphor-icons/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { materializePickedBrands } from '../extPick';
 import type { Lang } from '../i18n';
 import { PHOTO_AI_STRINGS, type PhotoAiStrings } from '../i18n/photoAi';
 import type { ScanStrings } from '../i18n/scan';
@@ -236,7 +237,8 @@ export function ScanModal({ db, selectedKeys, country, lang, copy, onAddBrands, 
       const allBrands = await db.getAllBrands();
       if (controller.signal.aborted || seq !== seqRef.current) return;
       const searchFn = async (q: string, limit = 6) => (await db.searchBrands(q, limit)).results;
-      const lines = await matchPhotoNames(res.reading.medicines, searchFn, allBrands);
+      const extSearchFn = (q: string, limit = 8) => db.searchExtBrands(q, limit);
+      const lines = await matchPhotoNames(res.reading.medicines, searchFn, allBrands, extSearchFn);
       if (controller.signal.aborted || seq !== seqRef.current) return;
       setAiResult({ seq, photoUrl: sourceUrl, reading: res.reading, lines });
     } catch {
@@ -258,14 +260,19 @@ export function ScanModal({ db, selectedKeys, country, lang, copy, onAddBrands, 
     const fresh = toAdd.filter((b) => !selectedKeys.includes(b.key));
     const unique = [...new Map(fresh.map((b) => [b.key, b])).values()];
     if (unique.length === 0) return;
-    onAddBrands(unique);
-    const names = unique.map((b) => b.name).join(', ');
+    const { added: ready } = await materializePickedBrands(db, unique);
+    if (ready.length === 0) {
+      onAddBrands(unique);
+      return;
+    }
+    onAddBrands(ready);
+    const names = ready.map((b) => b.name).join(', ');
     setOutcome(null);
     setAiResult(null);
     setAiFailedPhoto(null);
     setPickedById({});
     setAdded({ names, checking: true, totalClashes: 0, majorClashes: 0 });
-    const nextKeys = [...new Set([...selectedKeys, ...unique.map((b) => b.key)])];
+    const nextKeys = [...new Set([...selectedKeys, ...ready.map((b) => b.key)])];
     try {
       const res = await db.checkCabinet(nextKeys, []);
       const major = res.clashes.filter((c) => c.severity === 'major').length;

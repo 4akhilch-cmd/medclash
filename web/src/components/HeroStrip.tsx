@@ -2,8 +2,8 @@
 import { ChartBar, ClipboardText, Play } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import type { Lang, UiStrings } from '../i18n';
-import { LOOK_STRINGS } from '../i18n/look';
 import { NOTE_AI_STRINGS } from '../i18n/noteAi';
+import { SHELF_TEST_STRINGS } from '../i18n/shelfTest';
 
 const RESULTS_URL = 'https://github.com/4akhilch-cmd/medclash/blob/main/eval/LLM-BASELINE.md';
 
@@ -14,27 +14,21 @@ interface HeroStripProps {
   onStartTour: () => void;
   onTryNote?: () => void;
   hasBenchmark?: boolean;
-  benchmarkScore?: string;
   compareOpen?: boolean;
   onToggleCompare?: () => void;
   quietLinks?: ReactNode;
 }
 
 function HeroProof({
-  t,
   lang = 'en',
   hasBenchmark,
-  benchmarkScore,
   compareOpen,
   onToggleCompare,
-}: Omit<HeroStripProps, 'showDemoButton' | 'onStartTour' | 'onTryNote' | 'quietLinks'>) {
-  const score = benchmarkScore ?? t.heroProofScore;
-  const label = LOOK_STRINGS[lang].proofScoreLabel(score);
+}: Omit<HeroStripProps, 't' | 'showDemoButton' | 'onStartTour' | 'onTryNote' | 'quietLinks'>) {
   const content = (
     <>
       <ChartBar size={16} weight="duotone" aria-hidden="true" />
-      <span className="mc-proof-score">{label}</span>
-      <span className="sr-only"> — {t.heroProofDetail}</span>
+      <span className="mc-proof-score">{SHELF_TEST_STRINGS[lang].chip}</span>
     </>
   );
   if (hasBenchmark && onToggleCompare) {
@@ -82,7 +76,7 @@ export function HeroStrip({ t, showDemoButton, onStartTour, onTryNote, quietLink
               <span>{NOTE_AI_STRINGS[proof.lang ?? 'en'].tryChip}</span>
             </button>
           )}
-          <HeroProof t={t} {...proof} />
+          <HeroProof {...proof} />
           {showDemoButton && (
             <button
               type="button"

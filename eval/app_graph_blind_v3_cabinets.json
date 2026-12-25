@@ -1,0 +1,445 @@
+{
+ "results": [
+  {
+   "id": "cab-in-01",
+   "names": [
+    {
+     "brand": "Telma-H",
+     "key": "telma-h"
+    },
+    {
+     "brand": "Telma 80",
+     "key": "xtelma80"
+    },
+    {
+     "brand": "Dytor 10",
+     "key": "dytor10"
+    },
+    {
+     "brand": "Brufen 400",
+     "key": "brufen400"
+    },
+    {
+     "brand": "Acitrom 2 mg",
+     "key": null
+    },
+    {
+     "brand": "Thyronorm 50 mcg",
+     "key": "thyronorm50"
+    },
+    {
+     "brand": "Shelcal 500",
+     "key": "shelcal500"
+    }
+   ],
+   "warnings": [
+    "Taking the same medicine twice 120 mg in one go in one go of Telmisartan, from Telma-H + Telma 80 Adult limit: 80 mg a day Daily total unknown: no doses entered Don't take both until you've asked a pharmacist or doctor. Ask AI to check See why Also ask about the three-medicine kidney risk. Also ask about Brufen 400 + Telma 80. Also ask about Brufen 400 + Telma-H. Also keep Shelcal 500 and Thyronorm 50 4 hours apart.",
+    "Kidney warning Three medicine types together Brufen 400 + Telma 80 + Telma-H + Dytor 10 Painkiller Brufen 400 Ibuprofen Blood pressure medicine Telma 80 Telmisartan Blood pressure medicine Telma-H Telmisartan Water pill Dytor 10 Torasemide Water pill Telma-H Hydrochlorothiazide Together, these three types can harm the kidneys, sometimes suddenly. The risk is higher in older people and when someone is dehydrated. Checking two medicines at a time does not show this. It appears only when the whole cabinet is checked. What to do: Ask a doctor or pharmacist soon about the painkiller. Do not stop blood pressure medicine or water pills on your own. Source: FDA label: telmisartan (Micardis), Drug Interactions · FDA label: diclofenac, Renal Toxicity",
+    "Major clash Same ingredient twice Telma-H + Telma 80 120 mg in one go of Telmisartan, if one of each is taken together Adult limit: 80 mg a day Daily total unknown: no doses entered Both contain Telmisartan, so it is easy to take a double dose without noticing. What to do: Don't take both until you've asked a pharmacist or doctor. Source: DailyMed drug label (US NIH): telmisartan Why this clash? Read aloud Duplicate Telmisartan in Telma-H & Telma 80 Both Telma-H and Telma 80 contain Telmisartan, risking accidental double-dosing. Medicine Telma-H contains Ingredient Telmisartan contains Medicine Telma 80 Show step by step",
+    "Moderate clash Medicines that interact Brufen 400 + Telma 80 NSAIDs can blunt blood-pressure lowering of ARBs and stress kidney function (especially with diuretics). What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): telmisartan Why this clash?",
+    "Moderate clash Medicines that interact Brufen 400 + Telma-H NSAIDs can blunt blood-pressure lowering of ARBs and stress kidney function (especially with diuretics). Also: NSAIDs blunt thiazide diuretic effect and increase kidney injury risk. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): telmisartan DailyMed drug label (US NIH): hydrochlorothiazide Why this clash?",
+    "Moderate clash Needs a time gap Space doses ≥ 4 h apart Shelcal 500 + Thyronorm 50 Space Shelcal 500 (Calcium Carbonate) and Thyronorm 50 (Levothyroxine) at least 4 h apart: Calcium carbonate binds levothyroxine in the gut and reduces absorption; separate doses by at least 4 hours. What to do: Keep them at least 4 hours apart, and confirm the timing with a pharmacist or doctor. Source: DailyMed drug label (US NIH): levothyroxine Why this clash?"
+   ],
+   "clear": false
+  },
+  {
+   "id": "cab-in-02",
+   "names": [
+    {
+     "brand": "Ciplox 500",
+     "key": "ciplox500"
+    },
+    {
+     "brand": "Gelusil MPS",
+     "key": null
+    },
+    {
+     "brand": "Atorva 40",
+     "key": "xatorva40"
+    },
+    {
+     "brand": "Claribid 500",
+     "key": "claribid500"
+    },
+    {
+     "brand": "Trika 0.25",
+     "key": "xtrika025mg"
+    },
+    {
+     "brand": "Ultracet",
+     "key": "ultracet"
+    },
+    {
+     "brand": "Monotrate 20",
+     "key": "monotrate20"
+    },
+    {
+     "brand": "Suhagra 50",
+     "key": "xsuhagra50"
+    }
+   ],
+   "warnings": [
+    "Claribid 500 and Atorva 40 clash Major clash Medicines that interact Strong CYP3A4 inhibition raises atorvastatin blood levels and risk of myopathy or rhabdomyolysis. Also: Claribid 500 can change how much Atorvastatin is in the body. Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Ask AI to check See why Also ask about Claribid 500 + Trika 0.25mg. Also ask about Monotrate 20 + Suhagra 50. Also ask about Ultracet + Trika 0.25mg. Also ask about Ultracet + Claribid 500.",
+    "Major clash Medicines that interact Changes how it is processed Claribid 500 + Atorva 40 Strong CYP3A4 inhibition raises atorvastatin blood levels and risk of myopathy or rhabdomyolysis. Also: Claribid 500 can change how much Atorvastatin is in the body. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): atorvastatin FDA (US drug regulator) Why this clash? Read aloud Claribid 500 × Atorva 40 direct interaction Clarithromycin (in Claribid 500) directly interacts with Atorvastatin (in Atorva 40). Medicine Claribid 500 contains Ingredient Clarithromycin interacts with Ingredient Atorvastatin contains Medicine Atorva 40 Show step by step CYP3A4 enzyme clash: Atorva 40 & Claribid 500 Claribid 500 inhibits (blocks) CYP3A4, which processes Atorvastatin in Atorva 40. Medicine Atorva 40 contains Ingredient Atorvastatin is processed by Body enzyme CYP3A4 blocks Ingredient Clarithromycin contains Medicine Claribid 500 Show step by step",
+    "Major clash Medicines that interact Changes how it is processed Claribid 500 + Trika 0.25mg Strong CYP3A4 inhibition increases alprazolam exposure and risk of excessive sedation. Also: Claribid 500 can change how much Alprazolam is in the body. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): alprazolam FDA (US drug regulator) Why this clash?",
+    "Major clash Medicines that interact Monotrate 20 + Suhagra 50 Contraindicated: PDE5 inhibitors potentiate the vasodilator effect of organic nitrates, causing severe, potentially fatal hypotension. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): sildenafil Why this clash?",
+    "Major clash Medicines that interact Ultracet + Trika 0.25mg FDA Boxed Warning: combining opioids with benzodiazepines causes profound sedation and life-threatening respiratory depression. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH) Why this clash?",
+    "Major clash Changes how it is processed Ultracet + Claribid 500 Claribid 500 can change how much Tramadol is in the body. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: FDA (US drug regulator) Why this clash?"
+   ],
+   "clear": false
+  },
+  {
+   "id": "cab-in-03",
+   "names": [
+    {
+     "brand": "Cardace 5",
+     "key": "cardace5"
+    },
+    {
+     "brand": "Telma 40",
+     "key": "telma40"
+    },
+    {
+     "brand": "Clopilet 75",
+     "key": "clopilet75"
+    },
+    {
+     "brand": "Omez 20",
+     "key": "omez20"
+    },
+    {
+     "brand": "Voveran SR 100",
+     "key": "xvoveransr100"
+    },
+    {
+     "brand": "Brufen 400",
+     "key": "brufen400"
+    },
+    {
+     "brand": "Xarelto 20 mg",
+     "key": "xxarelto20mg"
+    },
+    {
+     "brand": "Tegretol 200",
+     "key": "tegretol200"
+    }
+   ],
+   "warnings": [
+    "Brufen 400 and Clopilet 75 clash Major clash Medicines that interact Coadministering NSAIDs with clopidogrel significantly increases gastrointestinal bleeding risk. Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Ask AI to check See why Also ask about Brufen 400 + Xarelto 20mg. Also ask about Cardace 5 + Telma 40. Also ask about Clopilet 75 + Omez 20. Also ask about Clopilet 75 + Voveran SR 100. Also ask about Clopilet 75 + Xarelto 20mg. Also ask about Voveran SR 100 + Xarelto 20mg. Also ask about Xarelto 20mg + Tegretol 200. Also ask about Clopilet 75 + Tegretol 200. Also ask about Brufen 400 + Voveran SR 100. Also ask about Brufen 400 + Cardace 5. Also ask about Brufen 400 + Telma 40. Also ask about Cardace 5 + Voveran SR 100. Also ask about Telma 40 + Voveran SR 100.",
+    "Major clash Medicines that interact Brufen 400 + Clopilet 75 Coadministering NSAIDs with clopidogrel significantly increases gastrointestinal bleeding risk. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): clopidogrel Why this clash? Read aloud Brufen 400 × Clopilet 75 direct interaction Ibuprofen (in Brufen 400) directly interacts with Clopidogrel (in Clopilet 75). Medicine Brufen 400 contains Ingredient Ibuprofen interacts with Ingredient Clopidogrel contains Medicine Clopilet 75 Show step by step",
+    "Major clash Medicines that interact Brufen 400 + Xarelto 20mg Ibuprofen (an NSAID) with rivaroxaban increases the risk of serious bleeding; the Rivaroxaban label says NSAID use increases bleeding risk. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): rivaroxaban Why this clash?",
+    "Major clash Medicines that interact Cardace 5 + Telma 40 Dual RAS blockade (ARB + ACE inhibitor) increases risk of hypotension hyperkalemia and kidney injury. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): telmisartan Why this clash?",
+    "Major clash Medicines that interact Changes how it is processed Clopilet 75 + Omez 20 Omeprazole inhibits CYP2C19 activation of clopidogrel reducing antiplatelet protection. Also: Omez 20 can change how much Clopidogrel is in the body. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH) FDA (US drug regulator) Why this clash?",
+    "Major clash Medicines that interact Clopilet 75 + Voveran SR 100 Coadministering NSAIDs with clopidogrel significantly increases gastrointestinal bleeding risk. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): clopidogrel Why this clash?",
+    "Major clash Medicines that interact Clopilet 75 + Xarelto 20mg Clopidogrel with rivaroxaban increases the risk of serious bleeding (antiplatelet plus anticoagulant). What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): rivaroxaban Why this clash?",
+    "Major clash Medicines that interact Voveran SR 100 + Xarelto 20mg Diclofenac (an NSAID) with rivaroxaban increases the risk of serious bleeding; the Rivaroxaban label says NSAID use increases bleeding risk. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): rivaroxaban Why this clash?",
+    "Major clash Changes how it is processed Xarelto 20mg + Tegretol 200 Tegretol 200 can change how much Rivaroxaban is in the body. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: FDA (US drug regulator) Why this clash?",
+    "Major clash Changes how it is processed Clopilet 75 + Tegretol 200 Tegretol 200 can change how much Clopidogrel is in the body. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: FDA (US drug regulator) Why this clash?",
+    "Major clash Same type of medicine Brufen 400 + Voveran SR 100 Both are NSAID medicines, so their side effects can add up. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): ibuprofen Why this clash?",
+    "Moderate clash Medicines that interact Brufen 400 + Cardace 5 NSAIDs reduce ACE inhibitor blood-pressure lowering and increase risk of acute kidney injury. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): ramipril Why this clash?",
+    "Moderate clash Medicines that interact Brufen 400 + Telma 40 NSAIDs can blunt blood-pressure lowering of ARBs and stress kidney function (especially with diuretics). What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): telmisartan Why this clash?",
+    "Moderate clash Medicines that interact Cardace 5 + Voveran SR 100 NSAIDs can blunt ACE inhibitor effect and increase acute kidney injury risk. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): ramipril Why this clash?",
+    "Moderate clash Medicines that interact Telma 40 + Voveran SR 100 NSAIDs can blunt ARB blood-pressure control and increase acute kidney injury risk. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): telmisartan Why this clash?"
+   ],
+   "clear": false
+  },
+  {
+   "id": "cab-us-01",
+   "names": [
+    {
+     "brand": "Prilosec OTC 20 mg",
+     "key": "prilosecotc20"
+    },
+    {
+     "brand": "Zegerid OTC 20 mg/1100 mg",
+     "key": null
+    },
+    {
+     "brand": "Coumadin 5 mg",
+     "key": "coumadin5"
+    },
+    {
+     "brand": "Diflucan 150 mg",
+     "key": "diflucan150"
+    },
+    {
+     "brand": "Colcrys 0.6 mg",
+     "key": "colcrys0.6"
+    },
+    {
+     "brand": "Biaxin 500 mg",
+     "key": "biaxin500"
+    },
+    {
+     "brand": "Levaquin 500 mg",
+     "key": "levaquin500"
+    },
+    {
+     "brand": "Feosol 325 mg",
+     "key": null
+    }
+   ],
+   "warnings": [
+    "Biaxin 500 and Colcrys 0.6 clash Major clash Medicines that interact Clarithromycin (strong CYP3A4 and P-gp inhibitor) raises colchicine exposure and fatal colchicine toxicity has been reported; contraindicated in renal or hepatic impairment, and the colchicine dose must be reduced otherwise. Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Ask AI to check See why Also ask about Biaxin 500 + Coumadin 5. Also ask about Coumadin 5 + Diflucan 150. Also ask about Prilosec OTC 20 + Diflucan 150. Also ask about Biaxin 500 + Diflucan 150.",
+    "Major clash Medicines that interact Biaxin 500 + Colcrys 0.6 Clarithromycin (strong CYP3A4 and P-gp inhibitor) raises colchicine exposure and fatal colchicine toxicity has been reported; contraindicated in renal or hepatic impairment, and the colchicine dose must be reduced otherwise. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): colchicine Why this clash? Read aloud Biaxin 500 × Colcrys 0.6 direct interaction Clarithromycin (in Biaxin 500) directly interacts with Colchicine (in Colcrys 0.6). Medicine Biaxin 500 contains Ingredient Clarithromycin interacts with Ingredient Colchicine contains Medicine Colcrys 0.6 Show step by step",
+    "Major clash Medicines that interact Changes how it is processed Biaxin 500 + Coumadin 5 Clarithromycin can potentiate warfarin anticoagulation and increase bleeding risk. Also: Biaxin 500 can change how much Warfarin is in the body. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): clarithromycin FDA (US drug regulator) Why this clash?",
+    "Major clash Medicines that interact Changes how it is processed Coumadin 5 + Diflucan 150 Fluconazole inhibits CYP2C9 metabolism of warfarin causing elevated INR and bleeding risk. Also: Diflucan 150 can change how much Warfarin is in the body. Also: Diflucan 150 can change how much Warfarin is in the body. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): fluconazole FDA (US drug regulator) Why this clash?",
+    "Major clash Changes how it is processed Prilosec OTC 20 + Diflucan 150 Diflucan 150 can change how much Omeprazole is in the body. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: FDA (US drug regulator) Why this clash?",
+    "Moderate clash Changes how it is processed Biaxin 500 + Diflucan 150 Diflucan 150 can change how much Clarithromycin is in the body. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: FDA (US drug regulator) Why this clash?"
+   ],
+   "clear": false
+  },
+  {
+   "id": "cab-us-02",
+   "names": [
+    {
+     "brand": "Plavix 75 mg",
+     "key": "plavix75"
+    },
+    {
+     "brand": "Prilosec OTC 20 mg",
+     "key": "prilosecotc20"
+    },
+    {
+     "brand": "Lasix 40 mg",
+     "key": "lasix40"
+    },
+    {
+     "brand": "Motrin IB 200 mg",
+     "key": "motrinib200"
+    },
+    {
+     "brand": "Zocor 40 mg",
+     "key": "zocor40"
+    },
+    {
+     "brand": "Norvasc 5 mg",
+     "key": "norvasc5"
+    },
+    {
+     "brand": "Zanaflex 4 mg",
+     "key": "zanaflex4"
+    },
+    {
+     "brand": "Cipro 500 mg",
+     "key": "cipro500"
+    }
+   ],
+   "warnings": [
+    "Watch Plavix 75 with this cabinet Major clash May build up in the body Clopidogrel may build up in the body: every way of clearing it in our data is blocked by something in this cabinet. Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Ask AI to check See why Also ask about Cipro 500 + Zanaflex 4. Also ask about Motrin IB 200 + Plavix 75. Also ask about Plavix 75 + Prilosec OTC 20. Also ask about Lasix 40 + Motrin IB 200. Also ask about Norvasc 5 + Zocor 40.",
+    "Major clash May build up in the body Plavix 75 Clopidogrel may build up in the body: every way of clearing it in our data is blocked by something in this cabinet. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): clopidogrel Why this clash? Read aloud Blocked escape route: Plavix 75 (Clopidogrel) Every documented clearance pathway for Clopidogrel (CYP3A4 + CYP2C19) is inhibited by cabinet inhibitors. Medicine Plavix 75 contains Ingredient Clopidogrel is processed by Body enzyme CYP3A4 Show step by step",
+    "Major clash Medicines that interact Cipro 500 + Zanaflex 4 Do not combine: ciprofloxacin strongly raises tizanidine levels, with severe low blood pressure and sleepiness. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH) Why this clash?",
+    "Major clash Medicines that interact Motrin IB 200 + Plavix 75 Coadministering NSAIDs with clopidogrel significantly increases gastrointestinal bleeding risk. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): clopidogrel Why this clash?",
+    "Major clash Medicines that interact Changes how it is processed Plavix 75 + Prilosec OTC 20 Omeprazole inhibits CYP2C19 activation of clopidogrel reducing antiplatelet protection. Also: Prilosec OTC 20 can change how much Clopidogrel is in the body. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH) FDA (US drug regulator) Why this clash?",
+    "Moderate clash Medicines that interact Lasix 40 + Motrin IB 200 NSAIDs reduce diuretic efficacy and increase risk of acute kidney injury (part of triple whammy). What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): furosemide Why this clash?",
+    "Moderate clash Medicines that interact Changes how it is processed Norvasc 5 + Zocor 40 Amlodipine increases simvastatin exposure; FDA limits simvastatin to 20 mg daily with amlodipine. Also: Norvasc 5 can change how much Simvastatin is in the body. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): simvastatin Why this clash?"
+   ],
+   "clear": false
+  },
+  {
+   "id": "cab-us-03",
+   "names": [
+    {
+     "brand": "Xanax 0.5 mg",
+     "key": "xanax05"
+    },
+    {
+     "brand": "Percocet 5 mg/325 mg",
+     "key": "percocet5325"
+    },
+    {
+     "brand": "Fosamax 70 mg",
+     "key": "fosamax70"
+    },
+    {
+     "brand": "Caltrate 600+D3",
+     "key": null
+    },
+    {
+     "brand": "Benadryl Allergy 25 mg",
+     "key": "benadrylallergyliquigels25"
+    },
+    {
+     "brand": "ZzzQuil Nighttime Sleep-Aid 25 mg",
+     "key": "xzzzquilnighttimesleepaid25mg"
+    },
+    {
+     "brand": "Eliquis 5 mg",
+     "key": "eliquis5"
+    },
+    {
+     "brand": "Coumadin 5 mg",
+     "key": "coumadin5"
+    }
+   ],
+   "warnings": [
+    "Taking the same medicine twice 50 mg in one go in one go of Diphenhydramine, from Benadryl Allergy Liqui-Gels 25 + ZzzQuil Nighttime Sleep-Aid 25 mg Adult limit: 300 mg a day Daily total unknown: no doses entered Don't take both until you've asked a pharmacist or doctor. Ask AI to check See why Also ask about Percocet 5/325 + Xanax 0.5. Also ask about Coumadin 5 + Eliquis 5. Also ask about Coumadin 5 + Percocet 5/325.",
+    "Major clash Same ingredient twice Benadryl Allergy Liqui-Gels 25 + ZzzQuil Nighttime Sleep-Aid 25 mg 50 mg in one go of Diphenhydramine, if one of each is taken together Adult limit: 300 mg a day Daily total unknown: no doses entered Both contain Diphenhydramine, so it is easy to take a double dose without noticing. What to do: Don't take both until you've asked a pharmacist or doctor. Source: DailyMed drug label (US NIH): diphenhydramine Why this clash? Read aloud Duplicate Diphenhydramine in Benadryl Allergy Liqui-Gels 25 & ZzzQuil Nighttime Sleep-Aid 25 mg Both Benadryl Allergy Liqui-Gels 25 and ZzzQuil Nighttime Sleep-Aid 25 mg contain Diphenhydramine, risking accidental double-dosing. Medicine Benadryl Allergy Liqui-Gels 25 contains Ingredient Diphenhydramine contains Medicine ZzzQuil Nighttime Sleep-Aid 25 mg Show step by step",
+    "Major clash Medicines that interact Percocet 5/325 + Xanax 0.5 FDA Boxed Warning: combining opioids with benzodiazepines causes profound sedation and life-threatening respiratory depression. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): oxycodone Why this clash?",
+    "Major clash Same type of medicine Coumadin 5 + Eliquis 5 Both are Anticoagulant medicines, so their side effects can add up. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): warfarin Why this clash?",
+    "Moderate clash Medicines that interact Coumadin 5 + Percocet 5/325 Repeated or high-dose paracetamol (2 g/day or more over several days) can elevate INR and bleeding risk with warfarin. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): warfarin Why this clash?"
+   ],
+   "clear": false
+  },
+  {
+   "id": "cab-us-04",
+   "names": [
+    {
+     "brand": "Percocet 5 mg/325 mg",
+     "key": "percocet5325"
+    },
+    {
+     "brand": "Excedrin Extra Strength",
+     "key": "excedrinextrastrength"
+    },
+    {
+     "brand": "Clozaril 100 mg",
+     "key": null
+    },
+    {
+     "brand": "Imitrex 50 mg",
+     "key": "imitrex50"
+    },
+    {
+     "brand": "Maxalt 10 mg",
+     "key": null
+    },
+    {
+     "brand": "Zestril 10 mg",
+     "key": "zestril10"
+    },
+    {
+     "brand": "Aldactone 25 mg",
+     "key": "aldactone25"
+    }
+   ],
+   "warnings": [
+    "Taking the same medicine twice 575 mg in one go in one go of Acetaminophen (paracetamol), from Excedrin Extra Strength + Percocet 5/325 Adult limit: 4,000 mg a day Daily total unknown: no doses entered Don't take both until you've asked a pharmacist or doctor. Ask AI to check See why Also ask about Aldactone 25 + Zestril 10.",
+    "Major clash Same ingredient twice Excedrin Extra Strength + Percocet 5/325 575 mg in one go of Acetaminophen (paracetamol), if one of each is taken together Adult limit: 4,000 mg a day Daily total unknown: no doses entered Both contain Acetaminophen (paracetamol), so it is easy to take a double dose without noticing. What to do: Don't take both until you've asked a pharmacist or doctor. Source: FDA (US drug regulator) Why this clash? Read aloud Duplicate Acetaminophen (paracetamol) in Excedrin Extra Strength & Percocet 5/325 Both Excedrin Extra Strength and Percocet 5/325 contain Acetaminophen (paracetamol), risking accidental double-dosing. Medicine Excedrin Extra Strength contains Ingredient Acetaminophen (paracetamol) contains Medicine Percocet 5/325 Show step by step",
+    "Major clash Medicines that interact Aldactone 25 + Zestril 10 ACE inhibitors with potassium-sparing diuretics can cause severe hyperkalemia; monitor serum potassium and renal function. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): lisinopril Why this clash?"
+   ],
+   "clear": false
+  },
+  {
+   "id": "cab-us-05",
+   "names": [
+    {
+     "brand": "Tylenol Extra Strength 500 mg",
+     "key": "tylenolextrastrength500"
+    },
+    {
+     "brand": "Vicks DayQuil Cold & Flu LiquiCaps",
+     "key": null
+    },
+    {
+     "brand": "Ambien 10 mg",
+     "key": "ambien10"
+    },
+    {
+     "brand": "Coumadin 5 mg",
+     "key": "coumadin5"
+    },
+    {
+     "brand": "Aleve 220 mg",
+     "key": "aleve220"
+    },
+    {
+     "brand": "Synthroid 50 mcg",
+     "key": "synthroid50"
+    },
+    {
+     "brand": "Tums Extra Strength 750 mg",
+     "key": "tumsextrastrength750"
+    }
+   ],
+   "warnings": [
+    "Aleve 220 and Coumadin 5 clash Major clash Medicines that interact Naproxen combined with warfarin elevates risk of severe bleeding. Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Ask AI to check See why Also ask about Alcohol with Ambien 10. Also ask about Alcohol with Coumadin 5. Also ask about Alcohol with Tylenol Extra Strength 500. Also ask about Coumadin 5 + Tylenol Extra Strength 500. Also ask about Alcohol with Aleve 220. Also keep Synthroid 50 and Tums Extra Strength 750 4 hours apart.",
+    "Major clash Medicines that interact Aleve 220 + Coumadin 5 Naproxen combined with warfarin elevates risk of severe bleeding. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): naproxen Why this clash? Read aloud Aleve 220 × Coumadin 5 direct interaction Naproxen (in Aleve 220) directly interacts with Warfarin (in Coumadin 5). Medicine Aleve 220 contains Ingredient Naproxen interacts with Ingredient Warfarin contains Medicine Coumadin 5 Show step by step",
+    "Major clash Food or drink Ambien 10 + Alcohol Alcohol with zolpidem can cause severe drowsiness and dangerously slow breathing; the label warns against using them together. What to do: Ask a pharmacist or doctor about Alcohol with this medicine. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH) Why this clash?",
+    "Major clash Food or drink Coumadin 5 + Alcohol Alcohol alters warfarin metabolism and can cause INR instability or serious bleeding. What to do: Ask a pharmacist or doctor about Alcohol with this medicine. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): warfarin Why this clash?",
+    "Major clash Food or drink Changes how it is processed Tylenol Extra Strength 500 + Alcohol Regular or heavy alcohol with paracetamol increases liver toxicity risk via CYP2E1. Also: Alcohol can change how much Acetaminophen (paracetamol) is in the body. What to do: Ask a pharmacist or doctor about Alcohol with this medicine. Don't stop a prescribed medicine on your own. Source: FDA (US drug regulator) DailyMed drug label (US NIH): acetaminophen Why this clash?",
+    "Moderate clash Medicines that interact Coumadin 5 + Tylenol Extra Strength 500 Repeated or high-dose paracetamol (2 g/day or more over several days) can elevate INR and bleeding risk with warfarin. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): warfarin Why this clash?",
+    "Moderate clash Food or drink Aleve 220 + Alcohol Alcohol adds to the stomach bleeding risk of naproxen. What to do: Ask a pharmacist or doctor about Alcohol with this medicine. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH) Why this clash?",
+    "Moderate clash Needs a time gap Space doses ≥ 4 h apart Synthroid 50 + Tums Extra Strength 750 Space Synthroid 50 (Levothyroxine) and Tums Extra Strength 750 (Calcium Carbonate) at least 4 h apart: Calcium carbonate binds levothyroxine in the gut and reduces absorption; separate doses by at least 4 hours. What to do: Keep them at least 4 hours apart, and confirm the timing with a pharmacist or doctor. Source: DailyMed drug label (US NIH): levothyroxine Why this clash?"
+   ],
+   "clear": false
+  },
+  {
+   "id": "cab-us-06",
+   "names": [
+    {
+     "brand": "Coumadin 5 mg",
+     "key": "coumadin5"
+    },
+    {
+     "brand": "Cipro 500 mg",
+     "key": "cipro500"
+    },
+    {
+     "brand": "Viagra 50 mg",
+     "key": "viagra50"
+    },
+    {
+     "brand": "Imdur 30 mg",
+     "key": "imdur30"
+    },
+    {
+     "brand": "Mobic 15 mg",
+     "key": "mobic15"
+    },
+    {
+     "brand": "Advil 200 mg",
+     "key": "advil200"
+    }
+   ],
+   "warnings": [
+    "Advil 200 and Coumadin 5 clash Major clash Medicines that interact NSAIDs with warfarin substantially increase serious gastrointestinal and systemic bleeding risk. Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Ask AI to check See why Also ask about Cipro 500 + Coumadin 5. Also ask about Coumadin 5 + Mobic 15. Also ask about Imdur 30 + Viagra 50. Also ask about Leafy greens (spinach, kale) with Coumadin 5. Also ask about Advil 200 + Mobic 15. Also ask about Dairy (milk, yogurt, cheese) with Cipro 500.",
+    "Major clash Medicines that interact Advil 200 + Coumadin 5 NSAIDs with warfarin substantially increase serious gastrointestinal and systemic bleeding risk. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): warfarin Why this clash? Read aloud Advil 200 × Coumadin 5 direct interaction Ibuprofen (in Advil 200) directly interacts with Warfarin (in Coumadin 5). Medicine Advil 200 contains Ingredient Ibuprofen interacts with Ingredient Warfarin contains Medicine Coumadin 5 Show step by step",
+    "Major clash Medicines that interact Changes how it is processed Cipro 500 + Coumadin 5 Ciprofloxacin may enhance warfarin anticoagulant effect and increase bleeding risk. Also: Cipro 500 can change how much Warfarin is in the body. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): ciprofloxacin FDA (US drug regulator) Why this clash?",
+    "Major clash Medicines that interact Coumadin 5 + Mobic 15 NSAIDs such as meloxicam with warfarin increase the risk of serious gastrointestinal and other bleeding. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): meloxicam Why this clash?",
+    "Major clash Medicines that interact Imdur 30 + Viagra 50 Contraindicated: PDE5 inhibitors potentiate the vasodilator effect of organic nitrates, causing severe, potentially fatal hypotension. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): sildenafil Why this clash?",
+    "Major clash Food or drink Coumadin 5 + Leafy greens (spinach / kale) Vitamin K in dark leafy greens can weaken warfarin. Keep the amount steady from week to week and ask before changing it. What to do: Ask a pharmacist or doctor about Leafy greens (spinach / kale) with this medicine. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): warfarin Why this clash?",
+    "Major clash Same type of medicine Advil 200 + Mobic 15 Both are NSAID medicines, so their side effects can add up. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): ibuprofen Why this clash?",
+    "Moderate clash Food or drink Space doses ≥ 2 h apart Cipro 500 + Dairy (milk / yogurt / cheese) Calcium in milk, yogurt or cheese binds ciprofloxacin and markedly reduces antibiotic absorption. Space Cipro 500 (Ciprofloxacin) and Dairy (milk / yogurt / cheese) at least 2 h apart: Calcium in milk, yogurt and cheese chelates ciprofloxacin and cuts absorption; take 2 hours before or 6 hours after dairy. What to do: Ask a pharmacist or doctor about Dairy (milk / yogurt / cheese) with this medicine. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): ciprofloxacin Why this clash?"
+   ],
+   "clear": false
+  },
+  {
+   "id": "cab-us-07",
+   "names": [
+    {
+     "brand": "Zoloft 50 mg",
+     "key": "zoloft50"
+    },
+    {
+     "brand": "Prozac 20 mg",
+     "key": "prozac20"
+    },
+    {
+     "brand": "Motrin IB 200 mg",
+     "key": "motrinib200"
+    },
+    {
+     "brand": "Advil PM 200 mg/38 mg",
+     "key": "xadvilpm20038mg"
+    },
+    {
+     "brand": "Plendil 5 mg",
+     "key": null
+    }
+   ],
+   "warnings": [
+    "Taking the same medicine twice 400 mg in one go in one go of Ibuprofen, from Motrin IB 200 + Advil PM 200/38 mg Adult limit: 1,200 mg a day Daily total unknown: no doses entered Don't take both until you've asked a pharmacist or doctor. Ask AI to check See why Also ask about Zoloft 50. Also ask about Grapefruit juice with Zoloft 50. Also ask about Prozac 20 + Advil PM 200/38 mg. Also ask about Prozac 20 + Zoloft 50. Also ask about Advil PM 200/38 mg + Zoloft 50. Also ask about Motrin IB 200 + Prozac 20. Also ask about Motrin IB 200 + Zoloft 50.",
+    "Major clash May build up in the body Zoloft 50 Sertraline may build up in the body: every way of clearing it in our data is blocked by something in this cabinet. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): sertraline Why this clash? Read aloud Blocked escape route: Zoloft 50 (Sertraline) Every documented clearance pathway for Sertraline (CYP3A4 + CYP2C19) is inhibited by cabinet inhibitors. Medicine Zoloft 50 contains Ingredient Sertraline is processed by Body enzyme CYP3A4 Show step by step",
+    "Major clash Same ingredient twice Motrin IB 200 + Advil PM 200/38 mg 400 mg in one go of Ibuprofen, if one of each is taken together Adult limit: 1,200 mg a day Daily total unknown: no doses entered Both contain Ibuprofen, so it is easy to take a double dose without noticing. What to do: Don't take both until you've asked a pharmacist or doctor. Source: DailyMed drug label (US NIH): ibuprofen Why this clash?",
+    "Major clash Changes how it is processed Zoloft 50 + Grapefruit juice Grapefruit juice can change how much Sertraline is in the body. What to do: Ask a pharmacist or doctor about Grapefruit juice with this medicine. Don't stop a prescribed medicine on your own. Source: FDA (US drug regulator) Why this clash?",
+    "Major clash Medicines that interact Changes how it is processed Prozac 20 + Advil PM 200/38 mg Combining SSRIs with NSAIDs increases upper gastrointestinal bleeding risk. Also: Prozac 20 can change how much Diphenhydramine is in the body. Also: Advil PM 200/38 mg can change how much Fluoxetine is in the body. Also: Prozac 20 can change how much Ibuprofen is in the body. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): fluoxetine FDA (US drug regulator) DailyMed drug label (US NIH): diphenhydramine Why this clash?",
+    "Major clash Changes how it is processed Same type of medicine Prozac 20 + Zoloft 50 Zoloft 50 can change how much Fluoxetine is in the body. Also: Prozac 20 can change how much Sertraline is in the body. Also: Both are SSRI medicines, so their side effects can add up. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: FDA (US drug regulator) DailyMed drug label (US NIH): fluoxetine Why this clash?",
+    "Moderate clash Medicines that interact Changes how it is processed Advil PM 200/38 mg + Zoloft 50 Sertraline with ibuprofen can raise the risk of bleeding. Also: Zoloft 50 can change how much Diphenhydramine is in the body. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): sertraline FDA (US drug regulator) Why this clash?",
+    "Moderate clash Medicines that interact Changes how it is processed Motrin IB 200 + Prozac 20 Combining SSRIs with NSAIDs increases upper gastrointestinal bleeding risk. Also: Prozac 20 can change how much Ibuprofen is in the body. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): fluoxetine Why this clash?",
+    "Moderate clash Medicines that interact Motrin IB 200 + Zoloft 50 Sertraline with ibuprofen can raise the risk of bleeding. What to do: Ask a pharmacist or doctor about taking these together. Don't stop a prescribed medicine on your own. Source: DailyMed drug label (US NIH): sertraline Why this clash?"
+   ],
+   "clear": false
+  }
+ ]
+}

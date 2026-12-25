@@ -1,6 +1,7 @@
 // Cabinet state: household, selected brands/foods, session doses, check result, timetable, and edit handlers.
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { SwapDiff } from '../appTypes';
+import type { FailedExtBrand } from '../brandsExt';
 import { brandSig, checkStatus } from '../checkStatus';
 import { detectDefaultCountry } from '../country';
 import {
@@ -58,6 +59,7 @@ export function useCabinetState() {
   }, []);
   const [dosesByKey, setDosesByKey] = useState<DoseMap>({});
   const [lastSwapDiff, setLastSwapDiff] = useState<SwapDiff | null>(null);
+  const [failedBrands, setFailedBrands] = useState<FailedExtBrand[]>([]);
   const lastCheckedSigRef = useRef<string>('');
   const lastTimetableSigRef = useRef<string>('');
 
@@ -106,15 +108,19 @@ export function useCabinetState() {
     setPeople(boot.people);
     if (hash) {
       setAllBrands(hash.brandsList);
-      if (!hash.parsed) return;
-      lastCheckedSigRef.current = brandSig('Custom', hash.parsed.brandKeys, hash.parsed.foodKeys);
+      setFailedBrands(hash.failedBrands);
+      if (!hash.parsed && hash.failedBrands.length === 0) return;
+      const bKeys = hash.parsed?.brandKeys ?? [];
+      const fKeys = hash.parsed?.foodKeys ?? [];
+      lastCheckedSigRef.current = brandSig('Custom', bKeys, fKeys);
       setActivePerson('Custom');
-      setSelectedBrandKeys(hash.parsed.brandKeys);
-      setSelectedFoodKeys(hash.parsed.foodKeys);
+      setSelectedBrandKeys(bKeys);
+      setSelectedFoodKeys(fKeys);
       setDosesByKey({});
       recordCheck(hash.check, lastCheckedSigRef.current);
       return;
     }
+    setFailedBrands([]);
     const initPerson = boot.people.find((p) => p.name === boot.initialPerson);
     lastCheckedSigRef.current = brandSig(boot.initialPerson, boot.initialBrandKeys, []);
     lastTimetableSigRef.current = boot.initialTimetable
@@ -138,6 +144,7 @@ export function useCabinetState() {
   const selectPerson = useCallback(
     (personName: string) => {
       setLastSwapDiff(null);
+      setFailedBrands([]);
       setActivePerson(personName);
       if (personName === 'Custom') {
         setSelectedBrandKeys([]);
@@ -156,24 +163,35 @@ export function useCabinetState() {
     setActivePerson('Custom');
   }, []);
 
+  const mergeCachedBrands = useCallback((brands: readonly BrandSummary[]) => {
+    if (brands.length === 0) return;
+    setAllBrands((prev) => {
+      const byKey = new Map(prev.map((b) => [b.key, b]));
+      for (const b of brands) byKey.set(b.key, b);
+      return [...byKey.values()];
+    });
+  }, []);
+
   const addBrand = useCallback(
     (brand: BrandSummary) => {
       markCustom();
+      mergeCachedBrands([brand]);
       setSelectedBrandKeys((prev) => (prev.includes(brand.key) ? prev : [...prev, brand.key]));
     },
-    [markCustom]
+    [markCustom, mergeCachedBrands]
   );
 
   const addBrands = useCallback(
     (brands: BrandSummary[]) => {
       if (brands.length === 0) return;
       markCustom();
+      mergeCachedBrands(brands);
       setSelectedBrandKeys((prev) => [
         ...prev,
         ...brands.map((b) => b.key).filter((k, i, a) => !prev.includes(k) && a.indexOf(k) === i),
       ]);
     },
-    [markCustom]
+    [markCustom, mergeCachedBrands]
   );
 
   /** Medicines read from a note. A sample family member's cabinet is replaced, the person's own list is added to. */
@@ -182,6 +200,7 @@ export function useCabinetState() {
       const sample = activePerson !== 'Custom';
       setLastSwapDiff(null);
       setActivePerson('Custom');
+      mergeCachedBrands(brands);
       setSelectedBrandKeys((prev) => [...new Set([...(sample ? [] : prev), ...brands.map((b) => b.key)])]);
       setDosesByKey((prev) => ({ ...(sample ? {} : prev), ...doses }));
       if (sample) {
@@ -189,7 +208,7 @@ export function useCabinetState() {
         setSelectedMeals([]);
       }
     },
-    [activePerson]
+    [activePerson, mergeCachedBrands]
   );
 
   const removeBrand = useCallback(
@@ -228,6 +247,7 @@ export function useCabinetState() {
     setSelectedBrandKeys([]);
     setSelectedFoodKeys([]);
     setDosesByKey({});
+    setFailedBrands([]);
   }, []);
 
   const loadDemoCabinet = useCallback((brandKey: string, foodKey: string) => {
@@ -235,6 +255,7 @@ export function useCabinetState() {
     setSelectedBrandKeys([brandKey]);
     setSelectedFoodKeys([foodKey]);
     setDosesByKey({});
+    setFailedBrands([]);
   }, []);
 
   const undoSwap = useCallback(() => {
@@ -259,6 +280,7 @@ export function useCabinetState() {
     timetable, setTimetable: setRawTimetable, activePerson, setActivePerson,
     selectedBrandKeys, setSelectedBrandKeys, selectedFoodKeys, setSelectedFoodKeys,
     dosesByKey, setDosesByKey, setBrandDose,
+    failedBrands, setFailedBrands,
     lastSwapDiff, setLastSwapDiff, lastCheckedSigRef, lastTimetableSigRef,
     brandByKey, clashingBrandKeys, majorCount, moderateCount, selectedBrandsList, selectedFoodsList,
     applyBoot, loadPerson, selectPerson, addBrand, addBrands, addFromNote, removeBrand, toggleFood, clearCabinet,

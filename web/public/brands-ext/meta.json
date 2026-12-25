@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "us": {
+    "count": 6573,
+    "source": "openFDA NDC directory",
+    "date": "2026-12-24"
+  },
+  "in": {
+    "count": 121606,
+    "source": "Indian-Medicine-Dataset (MIT)",
+    "date": "2026-12-25"
+  }
+}

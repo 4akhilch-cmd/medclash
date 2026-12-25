@@ -3,6 +3,7 @@ import { ingredientsText } from '../strength';
 import { Check, CheckCircle, MagnifyingGlass, Plus, Question, Warning } from '@phosphor-icons/react';
 import { useState } from 'react';
 import type { PasteListStrings } from '../i18n/pasteList';
+import { extSourceLabel } from '../i18n/brandsExt';
 import { SCAN_STRINGS } from '../i18n/scan';
 import type { Lang } from '../i18n';
 import type { PasteLineResult } from '../pasteList';
@@ -53,12 +54,14 @@ function MatchedChoice({
   brand,
   picked,
   selectedKeys,
+  lang,
   s,
   onPick,
 }: {
   brand: BrandSummary;
   picked: BrandSummary | null;
   selectedKeys: string[];
+  lang: Lang;
   s: PasteListStrings;
   onPick: (brand: BrandSummary | null) => void;
 }) {
@@ -84,6 +87,11 @@ function MatchedChoice({
       <span className="paste-choice-sub">
         {already ? s.alreadyInCabinet : ingredientLine(brand)}
       </span>
+      {brand.extSource && (
+        <span className="paste-ext-source" data-testid="paste-ext-source">
+          {extSourceLabel(brand.extSource, lang)}
+        </span>
+      )}
     </button>
   );
 }
@@ -92,12 +100,14 @@ function ConfirmChoices({
   choices,
   picked,
   selectedKeys,
+  lang,
   s,
   onPick,
 }: {
   choices: BrandSummary[];
   picked: BrandSummary | null;
   selectedKeys: string[];
+  lang: Lang;
   s: PasteListStrings;
   onPick: (brand: BrandSummary | null) => void;
 }) {
@@ -125,6 +135,11 @@ function ConfirmChoices({
               <span className="paste-choice-sub">
                 {already ? s.alreadyInCabinet : ingredientLine(opt)}
               </span>
+              {opt.extSource && (
+                <span className="paste-ext-source" data-testid="paste-ext-source">
+                  {extSourceLabel(opt.extSource, lang)}
+                </span>
+              )}
             </button>
           );
         })}
@@ -155,10 +170,10 @@ export function PasteListRow({ line, picked, selectedKeys, db, lang, s, onPick }
       </div>
 
       {line.state === 'matched' && line.matched && (
-        <MatchedChoice brand={line.matched} picked={picked} selectedKeys={selectedKeys} s={s} onPick={onPick} />
+        <MatchedChoice brand={line.matched} picked={picked} selectedKeys={selectedKeys} lang={lang} s={s} onPick={onPick} />
       )}
       {line.state === 'confirm' && (
-        <ConfirmChoices choices={line.choices} picked={picked} selectedKeys={selectedKeys} s={s} onPick={onPick} />
+        <ConfirmChoices choices={line.choices} picked={picked} selectedKeys={selectedKeys} lang={lang} s={s} onPick={onPick} />
       )}
       {line.state === 'not_found' && (
         <p className="paste-not-found-note" data-testid="paste-not-found-note">

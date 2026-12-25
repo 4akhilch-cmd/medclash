@@ -79,8 +79,6 @@ describe('country switch loads that pack', () => {
     for (const lang of ['en', 'hi', 'te'] as const) {
       expect(STRINGS[lang].countryLabel.length).toBeGreaterThan(1);
       expect(STRINGS[lang].tourStep3Title.length).toBeGreaterThan(5);
-      expect(STRINGS[lang].heroProofDetail).toMatch(/36.*26/);
-      expect(STRINGS[lang].heroProofScore).toBe('37/40');
     }
     expect(STRINGS.en.tourStep3Title).toBe('Now the hardest case: one ingredient, hundreds of brands');
   });

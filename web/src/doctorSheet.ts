@@ -11,6 +11,7 @@ import { TRIPLE_SOURCES, type TripleRisk } from './tripleRisk';
 import type { SwapRefusal } from './clinicalSafety';
 import { pairDetail } from './coverageDetail';
 import { localizeClash, localizePersonName, scheduleSlotLabel, STRINGS, type Lang } from './i18n';
+import { extSourceLabel } from './i18n/brandsExt';
 import { CLASH_CARD_STRINGS } from './i18n/clashCard';
 import { COVERAGE_STRINGS } from './i18n/coverage';
 import { uncheckedPairs } from './pairMatrix';
@@ -178,7 +179,8 @@ export function buildWhatsAppSummary(data: DoctorSheetData): string {
   } else {
     for (const b of data.brands) {
       const ings = ingredientsText(b.ingredients);
-      lines.push(`• ${b.name}${ings ? ` (${ings})` : ''}: ${doseWords(data.doses?.[b.key], data.lang)}`);
+      const extTag = b.extSource ? ` [${extSourceLabel(b.extSource, data.lang)}]` : '';
+      lines.push(`• ${b.name}${ings ? ` (${ings})` : ''}${extTag}: ${doseWords(data.doses?.[b.key], data.lang)}`);
     }
   }
 

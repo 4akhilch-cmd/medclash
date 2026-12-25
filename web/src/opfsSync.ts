@@ -9,7 +9,14 @@ export interface OpfsBridge {
   storageMode: 'opfs' | 'memory';
   fallbackReason?: string;
   persistedTakes: PersistedTakesEdge[];
-  recordTakes(person: string, brandKey: string, dose?: string, since?: string): Promise<void>;
+  recordTakes(
+    person: string,
+    brandKey: string,
+    dose?: string,
+    since?: string,
+    brandName?: string,
+    country?: string
+  ): Promise<void>;
   resetDemo(): Promise<void>;
 }
 
@@ -67,8 +74,15 @@ export async function connectOpfsWorker(): Promise<OpfsBridge> {
     return {
       storageMode: 'opfs',
       persistedTakes: initRes.takes ?? [],
-      async recordTakes(person, brandKey, dose = 'as directed', since = '2026-12') {
-        await call({ type: 'recordTakes', person, brandKey, dose, since });
+      async recordTakes(
+        person,
+        brandKey,
+        dose = 'as directed',
+        since = '2026-12',
+        brandName?: string,
+        country?: string
+      ) {
+        await call({ type: 'recordTakes', person, brandKey, dose, since, brandName, country });
       },
       async resetDemo() {
         await call({ type: 'reset' });

@@ -19,7 +19,16 @@ const RELATE_WASM_OPTIONS = {
 
 type WorkerRequest =
   | { id: number; type: 'init' }
-  | { id: number; type: 'recordTakes'; person: string; brandKey: string; dose: string; since: string }
+  | {
+      id: number;
+      type: 'recordTakes';
+      person: string;
+      brandKey: string;
+      dose: string;
+      since: string;
+      brandName?: string;
+      country?: string;
+    }
   | { id: number; type: 'reset' };
 
 interface TakesEdge {
@@ -91,7 +100,8 @@ self.onmessage = async (evt: MessageEvent<WorkerRequest>) => {
       opfsDb.begin();
       try {
         opfsDb.execute(
-          `MATCH (b:Brand {key: $brandKey})
+          `MERGE (b:Brand {key: $brandKey})
+           ON CREATE SET b.name = $brandName, b.country = $country
            MERGE (p:Person {name: $person})
            MERGE (p)-[t:TAKES]->(b)
            SET t.dose = $dose, t.since = $since
@@ -99,6 +109,8 @@ self.onmessage = async (evt: MessageEvent<WorkerRequest>) => {
           JSON.stringify({
             person: msg.person,
             brandKey: msg.brandKey,
+            brandName: msg.brandName ?? msg.brandKey,
+            country: msg.country ?? 'in',
             dose: msg.dose,
             since: msg.since,
           })

@@ -1,7 +1,7 @@
 // Effects that keep the check result, timetable and brand cache in sync with the selected cabinet.
 import { startTransition, useEffect } from 'react';
 import { brandSig } from '../checkStatus';
-import { parseCabinetHash } from '../shareHash';
+import { extractRawCabinetBrandKeys, parseCabinetHash } from '../shareHash';
 import type { MedClashWorkerClient } from '../workerClient';
 import { EMPTY_CHECK, type CabinetState } from './useCabinetState';
 
@@ -9,31 +9,35 @@ export function useCabinetChecks(db: MedClashWorkerClient | null, cabinet: Cabin
   const {
     foods, brandByKey, activePerson, selectedBrandKeys, selectedFoodKeys,
     setAllBrands, setLastSwapDiff, setActivePerson, setSelectedBrandKeys, setSelectedFoodKeys,
-    setDosesByKey, recordCheck, setFailedFor, setTimetable, lastCheckedSigRef, lastTimetableSigRef,
+    setDosesByKey, setFailedBrands, recordCheck, setFailedFor, setTimetable, lastCheckedSigRef, lastTimetableSigRef,
   } = cabinet;
 
   // A pasted/edited `#cabinet=` link replaces the current cabinet.
   useEffect(() => {
     if (!db) return;
     const onHashChange = () => {
-      void db.getAllBrands().then((fullBrands) => {
+      void (async () => {
+        const rawKeys = extractRawCabinetBrandKeys(window.location.hash);
+        const extRes = rawKeys.length > 0 ? await db.ensureExtBrands(rawKeys) : { brands: [], failed: [] };
+        const fullBrands = await db.getAllBrands();
         const parsed = parseCabinetHash(
           window.location.hash,
           fullBrands.map((b) => b.key),
           foods.map((f) => f.key)
         );
-        if (!parsed) return;
+        if (!parsed && extRes.failed.length === 0) return;
         setAllBrands(fullBrands);
+        setFailedBrands(extRes.failed);
         setLastSwapDiff(null);
         setActivePerson('Custom');
-        setSelectedBrandKeys(parsed.brandKeys);
-        setSelectedFoodKeys(parsed.foodKeys);
+        setSelectedBrandKeys(parsed?.brandKeys ?? []);
+        setSelectedFoodKeys(parsed?.foodKeys ?? []);
         setDosesByKey({});
-      });
+      })();
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, [db, foods, setAllBrands, setLastSwapDiff, setActivePerson, setSelectedBrandKeys, setSelectedFoodKeys, setDosesByKey]);
+  }, [db, foods, setAllBrands, setFailedBrands, setLastSwapDiff, setActivePerson, setSelectedBrandKeys, setSelectedFoodKeys, setDosesByKey]);
 
   // Fetch brand details for selected keys that are not in the cached list yet.
   useEffect(() => {

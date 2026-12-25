@@ -92,8 +92,6 @@ export interface UiStrings {
   sheetDefaultQuestions: string[];
   heroHeadline: string;
   heroTagline: string;
-  heroProofScore: string;
-  heroProofDetail: string;
   tryDemoBtn: string;
   tourAriaLabel: string;
   tourBadge: string;
@@ -288,8 +286,6 @@ export const STRINGS: Record<Lang, UiStrings> = {
     ],
     heroHeadline: 'Catch the double dose hiding in your family\'s medicine cabinet.',
     heroTagline: 'Get an AI second opinion, then see what the medicine graph can prove.',
-    heroProofScore: '37/40',
-    heroProofDetail: 'AI + graph blind test (AI 36, graph 26) — only the graph shows the proof',
     demoUsLipitor: 'Lipitor 20 + Grapefruit juice',
     demoUsGrandpa: 'Load Grandpa\'s cabinet (Plavix + Prilosec)',
     demoUsMom: 'Load Mom\'s cold + pain relief (duplicate acetaminophen)',
@@ -503,8 +499,6 @@ export const STRINGS: Record<Lang, UiStrings> = {
     ],
     heroHeadline: 'अपने परिवार की दवा अलमारी में छिपी दोहरी खुराक पकड़ें।',
     heroTagline: 'AI की दूसरी राय लें, फिर देखें कि दवा-ग्राफ़ क्या साबित कर सकता है।',
-    heroProofScore: '37/40',
-    heroProofDetail: 'AI + ग्राफ़ ब्लाइंड टेस्ट (AI 36, ग्राफ़ 26) — सबूत सिर्फ़ ग्राफ़ दिखाता है',
     demoUsLipitor: 'Lipitor 20 + चकोतरा जूस (Grapefruit)',
     demoUsGrandpa: 'दादाजी की दवाइयाँ (Plavix + Prilosec)',
     demoUsMom: 'माँ की सर्दी + दर्द की दवा (दोहरा acetaminophen)',
@@ -718,8 +712,6 @@ export const STRINGS: Record<Lang, UiStrings> = {
     ],
     heroHeadline: 'మీ కుటుంబ మందుల పెట్టెలో దాగిన డబుల్ డోస్‌ను పట్టుకోండి.',
     heroTagline: 'AI రెండో అభిప్రాయం తీసుకోండి, తర్వాత మందుల గ్రాఫ్ ఏది నిరూపించగలదో చూడండి.',
-    heroProofScore: '37/40',
-    heroProofDetail: 'AI + గ్రాఫ్ బ్లైండ్ టెస్ట్ (AI 36, గ్రాఫ్ 26) — ఆధారం గ్రాఫ్ మాత్రమే చూపుతుంది',
     demoUsLipitor: 'Lipitor 20 + గ్రేప్‌ఫ్రూట్ జ్యూస్',
     demoUsGrandpa: 'తాతయ్య మందులు (Plavix + Prilosec)',
     demoUsMom: 'అమ్మ జలుబు + నొప్పి మందులు (రెండుసార్లు acetaminophen)',

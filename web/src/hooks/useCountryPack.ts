@@ -10,7 +10,7 @@ export function useCountryPack(db: MedClashWorkerClient | null, cabinet: Cabinet
   const [switchingCountry, setSwitchingCountry] = useState(false);
   const {
     country, people, setCountry, setFoods, setMeals, setPeople, setAllBrands, setTimetable, recordCheck,
-    setSelectedFoodKeys, setSelectedBrandKeys, setLastSwapDiff, loadPerson,
+    setSelectedFoodKeys, setSelectedBrandKeys, setLastSwapDiff, setFailedBrands, loadPerson,
     lastCheckedSigRef, lastTimetableSigRef,
   } = cabinet;
 
@@ -34,6 +34,7 @@ export function useCountryPack(db: MedClashWorkerClient | null, cabinet: Cabinet
           setTimetable(null);
           setSelectedFoodKeys([]);
           setLastSwapDiff(null);
+          setFailedBrands([]);
           const customTarget = personName ? nextPeople.find((p) => p.name === personName) : undefined;
           if (customTarget && customTarget.name !== boot.initialPerson) {
             lastCheckedSigRef.current = '';
@@ -56,7 +57,7 @@ export function useCountryPack(db: MedClashWorkerClient | null, cabinet: Cabinet
       const person = personName ? nextPeople.find((p) => p.name === personName) : undefined;
       if (person) loadPerson(person);
     },
-    [db, country, people, setCountry, setFoods, setMeals, setPeople, setAllBrands, setTimetable, recordCheck, setSelectedFoodKeys, setSelectedBrandKeys, setLastSwapDiff, loadPerson, lastCheckedSigRef, lastTimetableSigRef]
+    [db, country, people, setCountry, setFoods, setMeals, setPeople, setAllBrands, setTimetable, recordCheck, setSelectedFoodKeys, setSelectedBrandKeys, setLastSwapDiff, setFailedBrands, loadPerson, lastCheckedSigRef, lastTimetableSigRef]
   );
 
   return { switchCountry, switchingCountry };
