@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { pickFocused, readFocusKeys } from '../src/focusFinding';
+import { pickFocused, readFocusKeys, resolveActiveFinding } from '../src/focusFinding';
 
 const FINDINGS = [
   { id: 'a', brandKeys: ['plavix75', 'prilosecotc20'] },
   { id: 'b', brandKeys: ['zanaflex4', 'cipro500'] },
+  { id: 'c', brandKeys: ['norvasc5', 'zocor40'] },
 ];
 
 describe('a link can name the warning it promised', () => {
@@ -17,6 +18,14 @@ describe('a link can name the warning it promised', () => {
     expect(pickFocused(FINDINGS, ['plavix75'])).toBe('a');
     expect(pickFocused(FINDINGS, ['nosuchbrand'])).toBeNull();
     expect(pickFocused(FINDINGS, [])).toBeNull();
+  });
+
+  it('prefers a selected card, else hash focus=, else the first warning', () => {
+    expect(resolveActiveFinding(FINDINGS, null, ['zocor40', 'norvasc5'])?.id).toBe('c');
+    expect(resolveActiveFinding(FINDINGS, 'b', ['zocor40', 'norvasc5'])?.id).toBe('b');
+    expect(resolveActiveFinding(FINDINGS, 'stale-id', ['zocor40', 'norvasc5'])?.id).toBe('c');
+    expect(resolveActiveFinding(FINDINGS, null, [])?.id).toBe('a');
+    expect(resolveActiveFinding([], null, ['zocor40', 'norvasc5'])).toBeNull();
   });
 });
 

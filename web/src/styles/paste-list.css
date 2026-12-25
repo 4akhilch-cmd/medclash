@@ -131,13 +131,13 @@
 }
 
 .paste-row.is-not_found {
-  border-color: #fda4af;
-  background: var(--rose-50);
+  border-color: var(--pill-major-border);
+  background: var(--tint-major-bg);
 }
 
 .paste-row.is-confirm {
-  border-color: #fcd34d;
-  background: var(--amber-50);
+  border-color: var(--pill-mod-border);
+  background: var(--tint-mod-bg);
 }
 
 .paste-row-head {
@@ -158,8 +158,8 @@
 }
 
 .paste-badge.is-matched {
-  background: #ccfbf1;
-  color: #115e59;
+  background: var(--pill-ok-bg);
+  color: var(--pill-ok-ink);
 }
 
 .paste-badge.is-confirm {
@@ -256,10 +256,10 @@
 .paste-added-banner {
   padding: 0.55rem 0.65rem;
   border-radius: 8px;
-  border: 1px solid #99f6e4;
-  background: var(--teal-50);
+  border: 1px solid var(--accent-ink);
+  background: var(--tint-ok-bg);
   font-size: 0.8rem;
-  color: #134e4a;
+  color: var(--pill-ok-ink);
 }
 
 .paste-added-banner p {
@@ -289,8 +289,10 @@
 
 .note-stopped {
   padding: 0.6rem 0.8rem;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--hairline-strong);
   border-radius: 10px;
+  background: var(--tint-soft-bg);
+  color: var(--ink);
 }
 
 .note-stopped ul {

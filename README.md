@@ -12,7 +12,7 @@ We tested that, on the AI inside the app. Asked about one small case at a time, 
 
 | On 10 full shelves (39 known clashes) | Clashes found | Shelves with every clash found |
 |---|---:|---:|
-| The app's AI alone (`gemini-3.5-flash-lite`, 3 runs) | 27-30 | 2-5 of 10 |
+| The app's AI alone (3 runs; 18 answers from `gemini-3.5-flash-lite`, 12 from `gemini-3.1-flash-lite` when the first was busy) | 27-30 | 2-5 of 10 |
 | MedClash graph alone | 30 | 3 of 10 |
 | **AI + graph together** | **36-37** | **7-8 of 10** |
 

@@ -47,19 +47,16 @@ export function ResultsSummaryBar(p: ResultsSummaryBarProps) {
       </div>
       <div className="summary-right-controls">
         {p.hasCabinet && (
-          <details
-            className="why-graph-details"
-            open={p.showWhyGraph}
-            onToggle={(e) => p.onToggleWhyGraph(e.currentTarget.open)}
+          <button
+            type="button"
+            className={`why-graph-toggle-btn ${p.showWhyGraph ? 'is-active' : ''}`}
+            data-testid="why-graph-toggle"
+            aria-expanded={p.showWhyGraph}
+            onClick={() => p.onToggleWhyGraph(!p.showWhyGraph)}
           >
-            <summary
-              className={`why-graph-toggle-btn ${p.showWhyGraph ? 'is-active' : ''}`}
-              data-testid="why-graph-toggle"
-            >
-              <Sparkle size={15} weight="duotone" aria-hidden="true" />
-              <span>{t.whyAGraph}</span>
-            </summary>
-          </details>
+            <Sparkle size={15} weight="duotone" aria-hidden="true" />
+            <span>{t.whyAGraph}</span>
+          </button>
         )}
         {p.hasCabinet && <span className="query-timing">{t.checkedIn(p.elapsedMs)}</span>}
       </div>

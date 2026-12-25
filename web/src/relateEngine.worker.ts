@@ -2,6 +2,7 @@
 import { askCaregiverInBrowser } from './caregiverAsk';
 import { bootBrowserDb, type MedClashDb } from './db';
 import { hydrateExtKeys, searchCombinedBrands, searchExtOnly } from './extHydrate';
+import type { LabelFound } from './labelLookup';
 import { extractBrandCandidatesFromText } from './ocr';
 import type { CountryCode } from './types';
 
@@ -121,6 +122,12 @@ self.onmessage = async (event: MessageEvent<{ id: number; method: string; args?:
       }
       case 'ensureExtBrands':
         result = await hydrateExtKeys(db, activeCountry, args[0] as string[]);
+        break;
+      case 'previewLiveFdaLabel':
+        result = db.previewLiveFdaLabel(args[0] as string, args[1] as LabelFound);
+        break;
+      case 'addLiveFdaBrand':
+        result = db.addLiveFdaBrand(args[0] as string, args[1] as LabelFound);
         break;
       case 'searchExtBrands':
         result = await searchExtOnly(db, activeCountry, args[0] as string, args[1] as number | undefined);

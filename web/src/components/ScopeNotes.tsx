@@ -1,5 +1,6 @@
 import type { Lang } from '../i18n';
 import { BRANDS_EXT_STRINGS } from '../i18n/brandsExt';
+import { useDismissable } from '../useDismissable';
 
 interface ScopeCopy {
   summary: string;
@@ -90,9 +91,10 @@ const SCOPE_COPY: Record<Lang, ScopeCopy> = {
 /** Footer panel mirroring the README's "Clinical scope and limitations" section. */
 export function ScopeNotes({ lang = 'en' }: { lang?: Lang }) {
   const copy = SCOPE_COPY[lang];
+  const { isOpen, setContainer, summaryProps } = useDismissable<HTMLDetailsElement, HTMLElement>();
   return (
-    <details className="scope-notes" data-testid="scope-notes" lang={lang}>
-      <summary>{copy.summary}</summary>
+    <details ref={setContainer} open={isOpen} className="scope-notes" data-testid="scope-notes" lang={lang}>
+      <summary {...summaryProps}>{copy.summary}</summary>
       <ul>
         {copy.items.map(([title, body]) => (
           <li key={title}>

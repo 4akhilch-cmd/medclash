@@ -28,8 +28,10 @@ function clickByTestId(testId: string): void {
 
 function openPlayground(): void {
   const menu = document.querySelector<HTMLDetailsElement>('[data-testid="dev-export-menu"]');
-  if (menu) menu.open = true;
-  clickByTestId('cypher-playground-btn');
+  if (menu && !menu.open) {
+    document.querySelector<HTMLElement>('[data-testid="dev-export-summary"]')?.click();
+  }
+  requestAnimationFrame(() => clickByTestId('cypher-playground-btn'));
 }
 
 export function JudgeModeSection({ db, storageMode, actions }: JudgeModeSectionProps) {

@@ -1,9 +1,9 @@
 /* Pair-coverage grid: clash, no clash in our data, or not enough data. Symbol, border and fill, not colour alone. */
 .pair-matrix {
   margin-top: 0.9rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--hairline);
   border-radius: 0.75rem;
-  background: #ffffff;
+  background: var(--paper);
   padding: 0.6rem 0.85rem;
   text-align: left;
   align-self: stretch;
@@ -13,16 +13,16 @@
 .pair-matrix > summary {
   cursor: pointer;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--ink);
   font-size: 0.92rem;
   min-height: 1.75rem;
 }
 
 .pair-matrix .pm-caption {
-  max-width: none;
+  max-width: var(--measure);
   margin: 0.45rem 0 0;
-  color: #475569;
-  font-size: 0.8rem;
+  color: var(--ink-soft);
+  font-size: var(--type-small);
 }
 
 .pm-scroll {
@@ -33,12 +33,12 @@
 .pm-table {
   border-collapse: separate;
   border-spacing: 3px;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
 }
 
 .pm-table th {
   font-weight: 600;
-  color: #1e293b;
+  color: var(--ink);
   padding: 0.25rem 0.4rem;
   text-align: left;
 }
@@ -59,7 +59,8 @@
 .pm-detail {
   font-weight: 400;
   font-size: 0.75rem;
-  color: #334155;
+  color: inherit;
+  opacity: 0.88;
 }
 
 .pm-mark {
@@ -107,9 +108,9 @@
 .pm-group li {
   margin-top: 0.3rem;
   border-radius: 0.3rem;
-  background: #ffffff;
+  background: var(--paper);
   padding: 0.3rem 0.45rem;
-  color: #0f172a;
+  color: var(--ink);
   font-size: 0.82rem;
   overflow-wrap: anywhere;
 }

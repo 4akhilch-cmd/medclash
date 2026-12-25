@@ -12,6 +12,7 @@ import {
 import { useState } from 'react';
 import type { GuardrailProof } from '../db';
 import type { GraphStats } from '../types';
+import { useDismissable } from '../useDismissable';
 import '../look/judge.css';
 
 export interface JudgeModePanelProps {
@@ -45,6 +46,13 @@ export function JudgeModePanel({
 }: JudgeModePanelProps) {
   const [proof, setProof] = useState<GuardrailProof | null>(null);
   const [proofBusy, setProofBusy] = useState(false);
+  const { setContainer } = useDismissable<HTMLElement>({
+    open: true,
+    onOpenChange: (next) => {
+      if (!next) onClose();
+    },
+    triggerSelector: '[data-testid="settings-toggle"]',
+  });
 
   const items = [
     {
@@ -101,6 +109,7 @@ export function JudgeModePanel({
 
   return (
     <section
+      ref={setContainer}
       className="judge-mode-panel"
       aria-label="Judge mode: Relate feature checklist and 1-click demos"
       data-testid="judge-mode-panel"

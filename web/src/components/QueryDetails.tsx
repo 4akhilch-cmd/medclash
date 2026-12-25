@@ -2,6 +2,7 @@
 import { Check, Code, Copy } from '@phosphor-icons/react';
 import { useState } from 'react';
 import type { UiStrings } from '../i18n';
+import { useDismissable } from '../useDismissable';
 
 interface QueryDetailsProps {
   t: UiStrings;
@@ -31,9 +32,10 @@ function CopyQueryButton({ t, text }: { t: UiStrings; text: string }) {
 
 export function QueryDetails({ t, cypher, querySource, params }: QueryDetailsProps) {
   const paramsJson = JSON.stringify(params);
+  const { isOpen, setContainer, summaryProps } = useDismissable<HTMLDetailsElement, HTMLElement>();
   return (
-    <details className="cypher-details hood-only">
-      <summary className="cypher-toggle-btn">
+    <details ref={setContainer} open={isOpen} className="cypher-details hood-only">
+      <summary {...summaryProps} className="cypher-toggle-btn">
         <Code size={15} weight="duotone" aria-hidden="true" />
         <span>{t.showCypher}</span>
       </summary>

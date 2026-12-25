@@ -1,8 +1,7 @@
-// Animated Rani pink connector linking the clashing medicine arches on the peacock shelf.
+// Precision crimson caliper bridge drawn above the clashing apothecary niches on the peacock shelf.
 import { useCallback, useEffect, useState, type RefObject } from 'react';
 import type { BrandSummary, CountryCode } from '../types';
-import { MED_SCALE } from './Alcove';
-import { CONTAINER_TOP_Y, pickContainer } from './MedicineArt';
+import { ARCH_CROWN_Y, TALL_ARCH_UP } from './Alcove';
 
 interface ClashLinkProps {
   shelfRef: RefObject<HTMLDivElement | null>;
@@ -18,53 +17,44 @@ interface ClashLinkProps {
 interface LinkPoint {
   x: number;
   y: number;
-  topY: number;
 }
 
 interface LinkGeometry {
   width: number;
   height: number;
   pathD: string;
+  dots: LinkPoint[];
   tagX: number;
   tagY: number;
 }
 
-function measurePoint(
-  shelfRect: DOMRect,
-  svg: SVGSVGElement,
-  brand: BrandSummary,
-  country: CountryCode,
-  tallArch: boolean
-): LinkPoint | null {
+function measurePoint(shelfRect: DOMRect, svg: SVGSVGElement, tallArch: boolean): LinkPoint | null {
   const ctm = svg.getScreenCTM();
   if (!ctm) return null;
   const x = ctm.a * 110 + ctm.e - shelfRect.left;
-  const artRect = svg.querySelector<SVGGElement>('[data-med-art]')?.getBoundingClientRect();
-  const topYLocal = CONTAINER_TOP_Y[pickContainer(brand, country)];
-  const fallbackY = ctm.d * (402 + (topYLocal - 402) * MED_SCALE - 7) + ctm.f - shelfRect.top;
-  const y = artRect && artRect.height > 4 ? artRect.top - shelfRect.top - 5 : fallbackY;
-  const topY = ctm.d * (56 - (tallArch ? 40 : 0)) + ctm.f - shelfRect.top;
-  return { x, y, topY };
+  const crownLocalY = ARCH_CROWN_Y - (tallArch ? TALL_ARCH_UP : 0);
+  const crownY = ctm.d * crownLocalY + ctm.f - shelfRect.top;
+  return { x, y: Math.max(18, crownY - 5) };
 }
 
 function buildBracketGeometry(shelfEl: HTMLDivElement, shelfRect: DOMRect, pts: LinkPoint[]): LinkGeometry {
   pts.sort((a, b) => a.x - b.x);
   const minY = Math.min(...pts.map((p) => p.y));
-  const minTopY = Math.min(...pts.map((p) => p.topY));
-  const barY = Math.max(14, Math.min(minTopY, minY - 22));
+  const barY = Math.max(13, minY - 21);
   const width = Math.max(shelfRect.width, shelfEl.scrollWidth);
-  const height = Math.max(shelfRect.height, ...pts.map((p) => p.y + 8));
+  const height = Math.max(minY + 12, 48);
 
   if (pts.length === 1) {
     const p = pts[0]!;
-    return { width, height, pathD: `M${p.x} ${p.y}V${barY}`, tagX: p.x, tagY: barY };
+    const tagX = Math.max(66, Math.min(width - 66, p.x));
+    return { width, height, pathD: `M${p.x} ${p.y}V${barY}`, dots: [p], tagX, tagY: barY };
   }
 
   const first = pts[0]!;
   const last = pts[pts.length - 1]!;
   const maxRx = Math.max(0, (last.x - first.x) / 2 - 2);
-  const rL = Math.max(0, Math.min(26, maxRx, first.y - barY));
-  const rR = Math.max(0, Math.min(26, maxRx, last.y - barY));
+  const rL = Math.max(0, Math.min(8, maxRx, first.y - barY));
+  const rR = Math.max(0, Math.min(8, maxRx, last.y - barY));
   let pathD =
     `M${first.x} ${first.y}V${barY + rL}` +
     `Q${first.x} ${barY} ${first.x + rL} ${barY}` +
@@ -75,7 +65,7 @@ function buildBracketGeometry(shelfEl: HTMLDivElement, shelfRect: DOMRect, pts: 
     const mid = pts[i]!;
     pathD += ` M${mid.x} ${mid.y}V${barY}`;
   }
-  return { width, height, pathD, tagX: (first.x + last.x) / 2, tagY: barY };
+  return { width, height, pathD, dots: pts, tagX: (first.x + last.x) / 2, tagY: barY };
 }
 
 function measurePoints(
@@ -83,36 +73,30 @@ function measurePoints(
   svgMap: Map<string, SVGSVGElement | null>,
   highlightKeys: readonly string[],
   brands: readonly BrandSummary[],
-  country: CountryCode,
   tallArch: boolean
 ): LinkGeometry | null {
   const shelfRect = shelfEl.getBoundingClientRect();
   if (shelfRect.width < 10) return null;
-  const byKey = new Map(brands.map((b) => [b.key, b]));
+  const present = new Set(brands.map((b) => b.key));
   const pts: LinkPoint[] = [];
   for (const key of highlightKeys) {
+    if (!present.has(key)) continue;
     const svg = svgMap.get(key);
-    const brand = byKey.get(key);
-    if (!svg || !brand) continue;
-    const pt = measurePoint(shelfRect, svg, brand, country, tallArch);
+    const pt = svg ? measurePoint(shelfRect, svg, tallArch) : null;
     if (pt) pts.push(pt);
   }
   return pts.length > 0 ? buildBracketGeometry(shelfEl, shelfRect, pts) : null;
 }
 
-export function ClashLink(props: ClashLinkProps) {
-  const { shelfRef, svgRefs, highlightKeys, brands, country, tagLabel, tallArch, linkKey } = props;
+function useLinkGeometry(p: Pick<ClashLinkProps, 'shelfRef' | 'svgRefs' | 'highlightKeys' | 'brands' | 'tallArch' | 'linkKey'>) {
+  const { shelfRef, svgRefs, highlightKeys, brands, tallArch, linkKey } = p;
   const [geo, setGeo] = useState<LinkGeometry | null>(null);
 
   const recompute = useCallback(() => {
     const shelf = shelfRef.current;
     const map = svgRefs.current;
-    if (!shelf || !map || highlightKeys.length === 0) {
-      setGeo(null);
-      return;
-    }
-    setGeo(measurePoints(shelf, map, highlightKeys, brands, country, tallArch));
-  }, [shelfRef, svgRefs, highlightKeys, brands, country, tallArch]);
+    setGeo(shelf && map && highlightKeys.length > 0 ? measurePoints(shelf, map, highlightKeys, brands, tallArch) : null);
+  }, [shelfRef, svgRefs, highlightKeys, brands, tallArch]);
 
   useEffect(() => {
     const raf = requestAnimationFrame(recompute);
@@ -133,22 +117,23 @@ export function ClashLink(props: ClashLinkProps) {
     };
   }, [recompute, shelfRef, linkKey]);
 
-  if (!geo || !tagLabel) return null;
+  return geo;
+}
+
+export function ClashLink(props: ClashLinkProps) {
+  const geo = useLinkGeometry(props);
+  if (!geo || !props.tagLabel) return null;
 
   return (
     <>
-      <svg key={linkKey} className="mc-clash-link" width={geo.width} height={geo.height} aria-hidden="true">
-        <path
-          pathLength={100}
-          d={geo.pathD}
-          fill="none"
-          stroke="var(--rani)"
-          strokeWidth="5"
-          strokeLinecap="round"
-        />
+      <svg key={props.linkKey} className="mc-clash-link" width={geo.width} height={geo.height} aria-hidden="true">
+        <path pathLength={100} d={geo.pathD} fill="none" stroke="var(--rani)" strokeWidth="2" strokeLinecap="round" />
+        {geo.dots.map((dot, idx) => (
+          <circle key={idx} cx={dot.x} cy={dot.y} r="3.5" fill="var(--rani)" />
+        ))}
       </svg>
       <div className="mc-clash-tag" style={{ left: `${geo.tagX}px`, top: `${geo.tagY}px` }} aria-hidden="true">
-        {tagLabel}
+        {props.tagLabel}
       </div>
     </>
   );

@@ -60,15 +60,7 @@ function SpacingAdvice({ clashes }: { clashes: ClashItem[] }) {
   );
 }
 
-export function ClashCard({
-  group,
-  lang = 'en',
-  country = 'in',
-  id,
-  selected = false,
-  whyOpen = false,
-  onSelect,
-}: ClashCardProps) {
+export function ClashCard({ group, lang = 'en', country = 'in', id, selected = false, whyOpen = false, onSelect }: ClashCardProps) {
   const t = STRINGS[lang];
   const s = CLASH_CARD_STRINGS[lang];
   const clashes = [group.lead, ...group.others];
@@ -84,24 +76,28 @@ export function ClashCard({
       aria-label={`${badge}: ${title}`}
       onClick={onSelect}
     >
-      <CardBadges t={t} lang={lang} group={group} clashes={clashes} />
-      <h3 className="mc-detail-title">{title}</h3>
-      {dose && <DoseMeter s={s} fact={dose} />}
-      <p className="mc-detail-consequence">{clashConsequence(group.lead, lang)}</p>
-      {group.others.map((c) => (
-        <p key={c.id} className="mc-detail-also">
-          <strong>{s.also}:</strong> {clashConsequence(c, lang)}
-        </p>
-      ))}
-      <SpacingAdvice clashes={clashes} />
-      <p className="mc-detail-action">
-        <ChatCircleDots size={18} weight="duotone" aria-hidden="true" />
-        <span>
-          <strong>{s.whatToDo}:</strong> {clashAction(group, lang)}
-        </span>
-      </p>
-      <ClashSources t={t} s={s} sources={clashes.map((c) => c.source)} />
-      <ClashWhy group={group} clashes={clashes} lang={lang} country={country} defaultOpen={whyOpen} />
+      <div className="mc-card-grid">
+        <div className="mc-card-primary">
+          <CardBadges t={t} lang={lang} group={group} clashes={clashes} />
+          <h3 className="mc-detail-title">{title}</h3>
+          {dose && <DoseMeter s={s} fact={dose} brands={group.lead.brands} lang={lang} />}
+          <p className="mc-detail-consequence">{clashConsequence(group.lead, lang)}</p>
+          {group.others.map((c) => (
+            <p key={c.id} className="mc-detail-also">
+              <strong>{s.also}:</strong> {clashConsequence(c, lang)}
+            </p>
+          ))}
+          <SpacingAdvice clashes={clashes} />
+          <ClashSources t={t} s={s} sources={clashes.map((c) => c.source)} />
+        </div>
+        <div className="mc-card-aside">
+          <p className="mc-detail-action">
+            <ChatCircleDots size={18} weight="duotone" aria-hidden="true" />
+            <span><strong>{s.whatToDo}:</strong> {clashAction(group, lang)}</span>
+          </p>
+          <ClashWhy group={group} clashes={clashes} lang={lang} country={country} defaultOpen={whyOpen} />
+        </div>
+      </div>
     </article>
   );
 }

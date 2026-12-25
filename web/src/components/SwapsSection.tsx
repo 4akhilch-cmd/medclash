@@ -2,6 +2,7 @@
 import { CaretDown } from '@phosphor-icons/react';
 import type { Lang, UiStrings } from '../i18n';
 import type { SaferSwapItem } from '../types';
+import { useDismissable } from '../useDismissable';
 import { SaferSwapCard } from './SaferSwapCard';
 
 interface SwapsSectionProps {
@@ -14,10 +15,11 @@ interface SwapsSectionProps {
 const swapKey = (s: SaferSwapItem) => `${s.forBrandKey}-${s.swapBrandKey}`;
 
 export function SwapsSection({ t, lang, swaps, onApplySwap }: SwapsSectionProps) {
+  const { isOpen, setContainer, summaryProps } = useDismissable<HTMLDetailsElement, HTMLElement>();
   if (swaps.length === 0) return null;
   return (
-    <details className="swaps-section more-swaps-details" data-testid="more-swaps-details">
-      <summary className="more-swaps-summary">
+    <details ref={setContainer} open={isOpen} className="swaps-section more-swaps-details" data-testid="more-swaps-details">
+      <summary {...summaryProps} className="more-swaps-summary">
         <span>
           {t.swapsHeading} ({swaps.length})
         </span>

@@ -16,10 +16,11 @@ interface SecondOpinionResultProps {
   clashes: ClashItem[];
   s: SecondOpinionStrings;
   lang: Lang;
+  liveAiNames?: readonly string[];
   onShowClash: (clash: ClashItem) => void;
 }
 
-export function SecondOpinionResult({ outcome, items, clashes, s, lang, onShowClash }: SecondOpinionResultProps) {
+export function SecondOpinionResult({ outcome, items, clashes, s, lang, liveAiNames = [], onShowClash }: SecondOpinionResultProps) {
   const { opinion } = outcome;
   const ls = LOOK_STRINGS[lang];
   const { findings, nothingFound } = useMemo(
@@ -49,6 +50,7 @@ export function SecondOpinionResult({ outcome, items, clashes, s, lang, onShowCl
               s={s}
               lang={lang}
               reasonLang={outcome.lang}
+              liveAiNames={liveAiNames}
               onShowClash={onShowClash}
             />
           ))}

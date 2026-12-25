@@ -1,6 +1,7 @@
 // One reconciled AI finding: clearly marks what the graph proved, what it could not verify, and what the AI missed.
 import { CheckCircle, Graph, WarningCircle } from '@phosphor-icons/react';
 import { localizeClash, type Lang } from '../i18n';
+import { FORMULARY_STRINGS } from '../i18n/formulary';
 import type { SecondOpinionStrings } from '../i18n/secondOpinion';
 import type { Finding, FindingState } from '../secondOpinionReconcile';
 import type { ClashItem } from '../types';
@@ -10,6 +11,7 @@ interface SecondOpinionFindingProps {
   s: SecondOpinionStrings;
   lang: Lang;
   reasonLang: Lang;
+  liveAiNames?: readonly string[];
   onShowClash: (clash: ClashItem) => void;
 }
 
@@ -46,10 +48,14 @@ export function SecondOpinionFinding({
   s,
   lang,
   reasonLang,
+  liveAiNames = [],
   onShowClash,
 }: SecondOpinionFindingProps) {
   const { state, items, concerns, clashes, otherGraphReason, aiNamedForAnotherReason } = finding;
   const { chip, note } = s.states[state];
+  const fromLiveLabelAi =
+    state === 'ai_only' &&
+    liveAiNames.some((n) => items.some((i) => i.toLowerCase().includes(n.toLowerCase()) || n.toLowerCase().includes(i.toLowerCase())));
   return (
     <li className={`so-finding so-${state}`} data-testid={`so-finding-${state}`}>
       <div className="so-finding-head">
@@ -57,6 +63,11 @@ export function SecondOpinionFinding({
           <StateIcon state={state} />
           {chip}
         </span>
+        {fromLiveLabelAi && (
+          <span className="so-source-label-ai" data-testid="so-source-label-ai">
+            {FORMULARY_STRINGS[lang].aiFallbackChip}
+          </span>
+        )}
         <strong className="so-items">{items.join(' + ')}</strong>
       </div>
       {concerns.map((c) => (

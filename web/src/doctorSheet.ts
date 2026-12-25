@@ -12,7 +12,9 @@ import type { SwapRefusal } from './clinicalSafety';
 import { pairDetail } from './coverageDetail';
 import { localizeClash, localizePersonName, scheduleSlotLabel, STRINGS, type Lang } from './i18n';
 import { extSourceLabel } from './i18n/brandsExt';
+import { FORMULARY_STRINGS } from './i18n/formulary';
 import { CLASH_CARD_STRINGS } from './i18n/clashCard';
+import { brandAnswerSource } from './liveFormulary';
 import { COVERAGE_STRINGS } from './i18n/coverage';
 import { uncheckedPairs } from './pairMatrix';
 import { dayScheduleWarnings } from './dayTotals';
@@ -179,7 +181,12 @@ export function buildWhatsAppSummary(data: DoctorSheetData): string {
   } else {
     for (const b of data.brands) {
       const ings = ingredientsText(b.ingredients);
-      const extTag = b.extSource ? ` [${extSourceLabel(b.extSource, data.lang)}]` : '';
+      const src = brandAnswerSource(b);
+      const extTag = b.extSource
+        ? ` [${extSourceLabel(b.extSource, data.lang)}]`
+        : src !== 'graph'
+          ? ` [${FORMULARY_STRINGS[data.lang].sourcePhrase[src]}]`
+          : '';
       lines.push(`• ${b.name}${ings ? ` (${ings})` : ''}${extTag}: ${doseWords(data.doses?.[b.key], data.lang)}`);
     }
   }

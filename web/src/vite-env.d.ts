@@ -24,3 +24,5 @@ declare module '@relate/relate-wasm/relate_bg.wasm?url' {
   const url: string;
   export default url;
 }
+
+declare const __MEDCLASH_WASM_RAW_BYTES__: number;

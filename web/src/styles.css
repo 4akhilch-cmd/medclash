@@ -625,8 +625,9 @@ pre {
 
 .cypher-drawer {
   margin-top: 0.75rem;
-  background: #0f172a;
-  color: #e2e8f0;
+  background: var(--code-bg, #eff3f0);
+  color: var(--code-ink, #0e2326);
+  border: 1px solid var(--hairline-strong, var(--border-strong));
   border-radius: 10px;
   overflow: hidden;
 }
@@ -636,22 +637,23 @@ pre {
   align-items: center;
   justify-content: space-between;
   padding: 0.45rem 0.8rem;
-  background: #1e293b;
+  background: var(--code-bar-bg, #e2e9e6);
   font-size: 0.74rem;
 }
 
 .cypher-file {
   font-family: 'JetBrains Mono', monospace;
-  color: #5eead4;
+  color: var(--code-accent, #0f595e);
+  font-weight: 600;
 }
 
 .copy-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #f8fafc;
+  background: var(--paper-elev, #ffffff);
+  border: 1px solid var(--hairline-strong, var(--border-strong));
+  color: var(--ink, #0e2326);
   padding: 0.2rem 0.5rem;
   border-radius: 6px;
   font-size: 0.72rem;
@@ -664,14 +666,14 @@ pre {
   font-size: 0.76rem;
   line-height: 1.5;
   overflow-x: auto;
-  color: #e2e8f0;
+  color: var(--code-ink, #0e2326);
 }
 
 .cypher-params {
   padding: 0.5rem 0.8rem;
-  border-top: 1px solid #1e293b;
+  border-top: 1px solid var(--hairline, var(--border));
   font-size: 0.74rem;
-  color: #cbd5e1;
+  color: var(--code-muted, #445b5f);
   display: flex;
   gap: 0.45rem;
   align-items: baseline;
@@ -679,7 +681,7 @@ pre {
 }
 
 .params-label {
-  color: #94a3b8;
+  color: var(--code-accent, #0f595e);
   font-weight: 600;
 }
 
@@ -721,9 +723,8 @@ pre {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  text-transform: uppercase;
   color: var(--emerald-800);
   background: var(--emerald-100);
   padding: 0.18rem 0.55rem;
@@ -1555,10 +1556,9 @@ pre {
 
 .sheet-section h3 {
   margin: 0 0 0.5rem;
-  font-size: 0.92rem;
+  font-size: 0.96rem;
+  font-weight: 700;
   color: var(--teal-800);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
 }
 
 .sheet-table {
@@ -1933,7 +1933,7 @@ pre {
   padding: 0.35rem 0.7rem;
   border-radius: 8px;
   border: 1px solid var(--emerald-600);
-  background: #ffffff;
+  background: var(--paper-elev, #ffffff);
   color: var(--emerald-800);
   font-size: 0.78rem;
   font-weight: 600;
@@ -2048,7 +2048,7 @@ pre {
 .ask-clash-item {
   padding: 0.5rem 0.65rem;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--paper-elev, rgba(255, 255, 255, 0.85));
   border: 1px solid var(--border);
 }
 
@@ -3580,10 +3580,8 @@ html.elder-mode .utility-chip-btn {
   margin: 0.3rem 0 0.05rem;
   padding-top: 0.4rem;
   border-top: 1px solid var(--border);
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--text-muted);
 }
 

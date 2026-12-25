@@ -31,6 +31,7 @@ export interface SharedIngredient {
 export const NARROW_BELOW = 620;
 const PAD = 18;
 const ROW_GAP_WIDE = 34;
+const ROW_GAP_CROWDED = 44;
 const ROW_GAP_NARROW = 20;
 const MAX_NODE_W = 260;
 const NARROW_GAP = 12;
@@ -176,7 +177,12 @@ function heightOf(lines: string[], font: number): number {
 }
 
 /** `tags` adds an extra line of text to a node (for example: in 2 medicines). */
-export function layoutMap(data: SubgraphData, width: number, tags: Map<string, string> = new Map()): MapLayout {
+export function layoutMap(
+  data: SubgraphData,
+  width: number,
+  tags: Map<string, string> = new Map(),
+  priorityIds?: Set<string>
+): MapLayout {
   const narrow = width < NARROW_BELOW;
   const font = chooseFont(data.nodes, width, narrow, tags);
   const side = narrow ? NARROW_SIDE : PAD;
@@ -194,8 +200,8 @@ export function layoutMap(data: SubgraphData, width: number, tags: Map<string, s
     })
   );
   const sharedIds = new Set(sharedIngredients(data).map((s) => s.id));
-  const rowGap = narrow ? ROW_GAP_NARROW : ROW_GAP_WIDE;
-  const ys = assignMapRows(data, col, sharedIds, (id) => sized.get(id)?.h ?? 44, PAD, rowGap);
+  const rowGap = narrow ? ROW_GAP_NARROW : data.nodes.length > 14 ? ROW_GAP_CROWDED : ROW_GAP_WIDE;
+  const ys = assignMapRows(data, col, sharedIds, (id) => sized.get(id)?.h ?? 44, PAD, rowGap, priorityIds);
   const placed = data.nodes.map((n) => {
     const s = sized.get(n.id)!;
     const c = columnOf(n.label);

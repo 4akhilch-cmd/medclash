@@ -1,8 +1,11 @@
 // Cytoscape drawing for the Why / Medicine map: peacock canvas, rounded readable pills, pink clash lines, muted slate non-clash lines.
 import type cytoscape from 'cytoscape';
 import type { MapStrings } from './i18n/medicineMap';
+import { clashEdgeIds, type MapFocus } from './mapFocus';
 import { wideGapFor, type MapLayout } from './mapModel';
 import type { SubgraphData } from './types';
+
+export { clashEdgeIds };
 
 export interface Swatch {
   bg: string;
@@ -26,64 +29,51 @@ export const NODE_PALETTE: Record<string, Swatch> = {
 const FALLBACK: Swatch = { bg: '#146C6E', fg: '#FFFFFF', border: '#238C8E', shape: 'round-rectangle' };
 const SHARED_BG = '#F7B52C';
 const SHARED_FG = '#04272B';
-const SHARED_BORDER = '#FFD98A';
-export const CLASH_PINK = '#F58CB1';
-export const PLAIN_SLATE = '#8FA4B2';
+const SHARED_BORDER_LIGHT = '#9A6B0A';
+const SHARED_BORDER_DARK = '#FFD98A';
+export const CLASH_PINK = '#B51B4D';
+export const PLAIN_SLATE = '#4B6370';
+export const DARK_CLASH_PINK = '#F58CB1';
+export const DARK_PLAIN_SLATE = '#8FA4B2';
+export type MapTheme = 'light' | 'dark';
+
+function mapPalette(theme: MapTheme) {
+  return theme === 'dark'
+    ? { clash: DARK_CLASH_PINK, plain: DARK_PLAIN_SLATE, focusPath: '#CFE2E1', labelFg: '#DCECEB', labelBg: '#0D2D31', sharedBorder: SHARED_BORDER_DARK }
+    : { clash: CLASH_PINK, plain: PLAIN_SLATE, focusPath: '#0F595E', labelFg: '#0E2326', labelBg: '#FAFBF9', sharedBorder: SHARED_BORDER_LIGHT };
+}
 
 export function swatchFor(label: string): Swatch {
   return NODE_PALETTE[label] ?? FALLBACK;
 }
 
-/** Edge words are only drawn when the gaps are wide enough, and not when the map is crowded. */
-export function showEdgeWords(layout: MapLayout, edgeCount: number, emphasised: boolean): boolean {
-  return !layout.narrow && (edgeCount <= 18 || emphasised);
+/** Edge words are only drawn when the gaps are wide enough, and on big shelves only on the focused clash path. */
+export function showEdgeWords(layout: MapLayout, edgeCount: number, emphasised: boolean, focusedOnly = false): boolean {
+  if (layout.narrow) return false;
+  if (focusedOnly) return emphasised;
+  return edgeCount <= 18;
 }
 
-function cabinetItemIds(data: SubgraphData): Set<string> {
-  const ids = new Set<string>();
-  for (const n of data.nodes) if (n.label === 'Food') ids.add(n.id);
-  for (const e of data.edges) if (e.rel === 'CONTAINS') ids.add(e.target);
-  return ids;
-}
-
-/** Returns only edges that actually participate in a clash in this cabinet (never lone enzyme edges). */
-export function clashEdgeIds(data: SubgraphData, shared: Set<string>): Set<string> {
-  const active = cabinetItemIds(data);
-  const metab = new Map<string, Set<string>>();
-  const mods = new Map<string, Set<string>>();
-  const add = (map: Map<string, Set<string>>, k: string, v: string) => {
-    (map.get(k) ?? map.set(k, new Set()).get(k)!).add(v);
-  };
-  for (const e of data.edges) {
-    if (e.rel === 'METABOLIZED_BY') add(metab, e.target, e.source);
-    else if (e.rel === 'INHIBITS' || e.rel === 'INDUCES') add(mods, e.target, e.source);
-  }
-  const out = new Set<string>();
-  for (const e of data.edges) {
-    if (e.rel === 'CONTAINS' && shared.has(e.target)) out.add(e.id);
-    else if ((e.rel === 'INTERACTS_WITH' || e.rel === 'SPACE_APART') && active.has(e.source) && active.has(e.target)) {
-      out.add(e.id);
-    } else if ((e.rel === 'INHIBITS' || e.rel === 'INDUCES') && [...(metab.get(e.target) ?? [])].some((v) => v !== e.source)) {
-      out.add(e.id);
-    } else if (e.rel === 'METABOLIZED_BY' && [...(mods.get(e.target) ?? [])].some((m) => m !== e.source)) {
-      out.add(e.id);
-    }
-  }
-  return out;
-}
-
-function nodeColors(label: string, isShared: boolean) {
+function nodeColors(label: string, isShared: boolean, theme: MapTheme) {
   const sw = swatchFor(label);
-  if (isShared) return { bg: SHARED_BG, fg: SHARED_FG, border: SHARED_BORDER, shape: sw.shape };
+  if (isShared) return { bg: SHARED_BG, fg: SHARED_FG, border: mapPalette(theme).sharedBorder, shape: sw.shape };
   return { bg: sw.bg, fg: sw.fg, border: sw.bg, shape: sw.shape };
 }
 
-function nodeElements(data: SubgraphData, layout: MapLayout, tags: Map<string, string>, shared: Set<string>) {
+function nodeElements(
+  data: SubgraphData,
+  layout: MapLayout,
+  tags: Map<string, string>,
+  shared: Set<string>,
+  focus?: MapFocus | null,
+  theme: MapTheme = 'light'
+) {
   const at = new Map(layout.placed.map((p) => [p.id, p]));
   return data.nodes.map((n) => {
     const p = at.get(n.id);
     const isShared = shared.has(n.id);
-    const tone = nodeColors(n.label, isShared);
+    const isFocused = !focus || focus.nodeIds.has(n.id);
+    const tone = nodeColors(n.label, isShared, theme);
     return {
       data: {
         id: n.id,
@@ -94,15 +84,57 @@ function nodeElements(data: SubgraphData, layout: MapLayout, tags: Map<string, s
         shape: tone.shape,
         w: p?.w ?? 120,
         h: p?.h ?? 48,
+        opacity: isFocused ? 1 : 0.42,
         tagged: tags.has(n.id),
       },
       position: { x: p?.x ?? 0, y: p?.y ?? 0 },
-      classes: isShared ? 'shared' : '',
+      classes: isShared ? 'shared' : focus && isFocused ? 'focused' : '',
     };
   });
 }
 
-function edgeElements(data: SubgraphData, layout: MapLayout, s: MapStrings, shared: Set<string>) {
+function edgeAppearance(
+  e: SubgraphData['edges'][number],
+  hot: boolean,
+  clashIds: Set<string>,
+  focus: MapFocus | null | undefined,
+  layout: MapLayout,
+  edgeCount: number,
+  clashInGap: boolean,
+  theme: MapTheme
+) {
+  const pal = mapPalette(theme);
+  if (focus) {
+    const inClash = focus.clashEdgeIds.has(e.id);
+    const inPath = focus.edgeIds.has(e.id);
+    const otherClash = !inClash && clashIds.has(e.id);
+    return {
+      words: showEdgeWords(layout, edgeCount, inClash, true),
+      color: inClash ? pal.clash : inPath ? pal.focusPath : otherClash ? pal.clash : pal.plain,
+      width: hot ? 5 : inClash ? 4 : inPath ? 3 : otherClash ? 2 : 1.5,
+      opacity: inClash ? 1 : inPath ? 0.95 : otherClash ? 0.25 : 0.2,
+      zIndex: inClash ? 10 : inPath ? 6 : 1,
+    };
+  }
+  const emphasised = clashIds.has(e.id);
+  const quiet = clashInGap && !emphasised && e.rel !== 'CONTAINS' && e.rel !== 'HAS';
+  return {
+    words: !quiet && showEdgeWords(layout, edgeCount, emphasised, false),
+    color: emphasised ? pal.clash : pal.plain,
+    width: hot ? 5 : emphasised ? 4 : 2.5,
+    opacity: 1,
+    zIndex: emphasised ? 5 : 1,
+  };
+}
+
+function edgeElements(
+  data: SubgraphData,
+  layout: MapLayout,
+  s: MapStrings,
+  shared: Set<string>,
+  focus?: MapFocus | null,
+  theme: MapTheme = 'light'
+) {
   const col = new Map(layout.placed.map((p) => [p.id, p]));
   const clashIds = clashEdgeIds(data, shared);
   const clashInGap = data.edges.some((e) => clashIds.has(e.id) && col.get(e.source)?.col === col.get(e.target)?.col);
@@ -111,18 +143,18 @@ function edgeElements(data: SubgraphData, layout: MapLayout, s: MapStrings, shar
     const to = col.get(e.target)?.col ?? 0;
     const same = from === to;
     const hot = shared.has(e.target) && e.rel === 'CONTAINS';
-    const emphasised = clashIds.has(e.id);
-    const quiet = clashInGap && !emphasised && e.rel !== 'CONTAINS' && e.rel !== 'HAS';
-    const words = !quiet && showEdgeWords(layout, data.edges.length, emphasised);
+    const look = edgeAppearance(e, hot, clashIds, focus, layout, data.edges.length, clashInGap, theme);
     const down = (col.get(e.target)?.y ?? 0) > (col.get(e.source)?.y ?? 0);
     return {
       data: {
         id: e.id,
         source: e.source,
         target: e.target,
-        label: words ? (s.relLabel[e.rel] ?? e.rel.toLowerCase().replace(/_/g, ' ')) : '',
-        color: emphasised ? CLASH_PINK : PLAIN_SLATE,
-        width: hot ? 5 : emphasised ? 4 : 2.5,
+        label: look.words ? (s.relLabel[e.rel] ?? e.rel.toLowerCase().replace(/_/g, ' ')) : '',
+        color: look.color,
+        width: look.width,
+        opacity: look.opacity,
+        zIndex: look.zIndex,
         arc: same ? wideGapFor(layout.width) * (down ? -1 : 1) : 0,
       },
       classes: same ? 'arc' : to > from ? 'forward' : 'back',
@@ -135,56 +167,43 @@ export function buildElements(
   layout: MapLayout,
   s: MapStrings,
   tags: Map<string, string>,
-  shared: Set<string>
+  shared: Set<string>,
+  focus?: MapFocus | null,
+  theme: MapTheme = 'light'
 ) {
-  return [...nodeElements(data, layout, tags, shared), ...edgeElements(data, layout, s, shared)];
+  return [...nodeElements(data, layout, tags, shared, focus, theme), ...edgeElements(data, layout, s, shared, focus, theme)];
 }
 
-export function buildStyle(layout: MapLayout): cytoscape.StylesheetStyle[] {
-  const pillStyle = {
-    label: 'data(label)',
-    'text-valign': 'center',
-    'text-halign': 'center',
-    'text-wrap': 'wrap',
-    'text-max-width': '1000px',
-    'line-height': 1.25,
+function pillStyleFor(font: number): cytoscape.Css.Node {
+  return {
+    label: 'data(label)', 'text-valign': 'center', 'text-halign': 'center', 'text-wrap': 'wrap',
+    'text-max-width': '1000px', 'line-height': 1.25,
     'font-family': '"MC Text", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-    'font-size': `${layout.font}px`,
-    'font-weight': 700,
-    color: 'data(fg)',
-    'background-color': 'data(bg)',
-    'border-color': 'data(border)',
-    'border-width': 2,
-    shape: 'data(shape)' as cytoscape.Css.NodeShape,
-    'corner-radius': '24px',
-    width: 'data(w)',
-    height: 'data(h)',
+    'font-size': `${font}px`, 'font-weight': 700, color: 'data(fg)', 'background-color': 'data(bg)',
+    'border-color': 'data(border)', 'border-width': 2, shape: 'data(shape)' as cytoscape.Css.NodeShape,
+    'corner-radius': '24px', width: 'data(w)', height: 'data(h)', opacity: 'data(opacity)',
   } as unknown as cytoscape.Css.Node;
+}
 
+function edgeStyleFor(width: number, theme: MapTheme): cytoscape.Css.Edge {
+  const pal = mapPalette(theme);
+  return {
+    width: 'data(width)', opacity: 'data(opacity)', 'z-index': 'data(zIndex)',
+    'line-color': 'data(color)', 'target-arrow-color': 'data(color)', 'target-arrow-shape': 'triangle',
+    'arrow-scale': 1.15, 'curve-style': 'bezier', label: 'data(label)',
+    'font-family': '"MC Text", system-ui, -apple-system, sans-serif', 'font-size': '13px', 'font-weight': 600,
+    color: pal.labelFg, 'text-wrap': 'wrap', 'text-max-width': `${Math.max(84, wideGapFor(width))}px`,
+    'text-background-color': pal.labelBg, 'text-background-opacity': 0.94, 'text-background-padding': '3px',
+  } as unknown as cytoscape.Css.Edge;
+}
+
+export function buildStyle(layout: MapLayout, theme: MapTheme = 'light'): cytoscape.StylesheetStyle[] {
+  const pal = mapPalette(theme);
   return [
-    { selector: 'node', style: pillStyle },
-    { selector: 'node.shared', style: { 'border-color': SHARED_BORDER, 'border-width': 3 } },
-    {
-      selector: 'edge',
-      style: {
-        width: 'data(width)',
-        'line-color': 'data(color)',
-        'target-arrow-color': 'data(color)',
-        'target-arrow-shape': 'triangle',
-        'arrow-scale': 1.15,
-        'curve-style': 'bezier',
-        label: 'data(label)',
-        'font-family': '"MC Text", system-ui, -apple-system, sans-serif',
-        'font-size': '13px',
-        'font-weight': 600,
-        color: '#DCECEB',
-        'text-wrap': 'wrap',
-        'text-max-width': `${Math.max(84, wideGapFor(layout.width))}px`,
-        'text-background-color': '#07393E',
-        'text-background-opacity': 0.92,
-        'text-background-padding': '3px',
-      },
-    },
+    { selector: 'node', style: pillStyleFor(layout.font) },
+    { selector: 'node.shared', style: { 'border-color': pal.sharedBorder, 'border-width': 3, 'z-index': 12 } },
+    { selector: 'node.focused', style: { 'border-color': pal.sharedBorder, 'border-width': 2.5, 'z-index': 12 } },
+    { selector: 'edge', style: edgeStyleFor(layout.width, theme) },
     // Lines leave and enter at the sides, so their words sit in the gap and never under a box.
     { selector: 'edge.forward', style: { 'source-endpoint': '90deg', 'target-endpoint': '270deg' } },
     { selector: 'edge.back', style: { 'source-endpoint': '270deg', 'target-endpoint': '90deg' } },
@@ -207,7 +226,8 @@ export async function drawMap(
   el: HTMLElement,
   elements: cytoscape.ElementDefinition[],
   layout: MapLayout,
-  onTapNode: (id: string) => void
+  onTapNode: (id: string) => void,
+  theme: MapTheme = 'light'
 ): Promise<cytoscape.Core> {
   if (typeof document !== 'undefined' && document.fonts?.ready) {
     await document.fonts.ready.catch(() => undefined);
@@ -217,7 +237,7 @@ export async function drawMap(
   const cy = create({
     container: el,
     elements,
-    style: buildStyle(layout),
+    style: buildStyle(layout, theme),
     layout: { name: 'preset', fit: false },
     userPanningEnabled: false,
     userZoomingEnabled: false,

@@ -5,6 +5,7 @@ import { useDocumentLang } from '../coverageLang';
 import { COVERAGE_STRINGS } from '../i18n/coverage';
 import { buildPairMatrix } from '../pairMatrix';
 import type { BrandSummary, ClashItem } from '../types';
+import { useDismissable } from '../useDismissable';
 import { CoverageList } from './CoverageList';
 import { CoverageTable } from './CoverageTable';
 import '../styles/coverage.css';
@@ -21,12 +22,15 @@ export function PairMatrix({ brands, clashes, swapRefusal = null }: PairMatrixPr
     () => buildPairMatrix(brands, clashes, swapRefusal),
     [brands, clashes, swapRefusal]
   );
-  if (m.brands.length < 2) return null;
   // Show gaps without a click, unless the cabinet is so large that the pairs would bury the page.
   const gapsInSmallCabinet = m.counts.limited > 0 && m.counts.total <= 15;
+  const { isOpen, setContainer, summaryProps } = useDismissable<HTMLDetailsElement, HTMLElement>({
+    defaultOpen: gapsInSmallCabinet,
+  });
+  if (m.brands.length < 2) return null;
   return (
-    <details className="pair-matrix" data-testid="pair-matrix" open={gapsInSmallCabinet}>
-      <summary>{s.summary(m.counts)}</summary>
+    <details ref={setContainer} className="pair-matrix" data-testid="pair-matrix" open={isOpen}>
+      <summary {...summaryProps}>{s.summary(m.counts)}</summary>
       <p className="pm-caption">{s.caption}</p>
       <CoverageTable m={m} s={s} />
       <CoverageList pairs={m.pairs} s={s} />

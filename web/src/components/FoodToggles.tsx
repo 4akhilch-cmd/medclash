@@ -5,6 +5,7 @@ import { foodLabelForCountry } from '../i18n/look';
 import { MEAL_STRINGS } from '../i18n/meals';
 import { mealNames } from '../meals';
 import type { CountryCode, FoodItem, MealItem } from '../types';
+import { useDismissable } from '../useDismissable';
 
 interface FoodTogglesProps {
   t: UiStrings;
@@ -33,13 +34,17 @@ export function FoodToggles({
   const ms = MEAL_STRINGS[lang];
   const fromMeals = new Set(meals.flatMap((m) => m.foodKeys));
   const count = meals.length + selectedKeys.filter((k) => !fromMeals.has(k)).length;
+  const { isOpen, setContainer, summaryProps } = useDismissable<HTMLDetailsElement, HTMLElement>({
+    defaultOpen: selectedKeys.length + meals.length > 0,
+  });
   return (
     <details
+      ref={setContainer}
       className="mc-foods-disclosure"
       data-testid="foods-disclosure"
-      open={selectedKeys.length + meals.length > 0 ? true : undefined}
+      open={isOpen}
     >
-      <summary className="mc-foods-summary" data-testid="foods-toggle-btn">
+      <summary {...summaryProps} className="mc-foods-summary" data-testid="foods-toggle-btn">
         <ForkKnife size={18} weight="duotone" aria-hidden="true" />
         <span>
           {count > 0

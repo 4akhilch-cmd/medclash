@@ -37,46 +37,52 @@ export function CabinetLoadCard(p: CabinetLoadCardProps) {
       aria-label={p.ariaLabel}
       onClick={p.onSelect}
     >
-      <div className="mc-card-badges">
-        <span className="mc-pill mc-pill-major">
-          <ShieldWarning size={14} weight="duotone" aria-hidden="true" />
-          {p.badge}
-        </span>
-        <span className="mc-pill mc-pill-calm">{p.kind}</span>
+      <div className="mc-card-grid">
+        <div className="mc-card-primary">
+          <div className="mc-card-badges">
+            <span className="mc-pill mc-pill-major">
+              <ShieldWarning size={14} weight="duotone" aria-hidden="true" />
+              {p.badge}
+            </span>
+            <span className="mc-pill mc-pill-calm">{p.kind}</span>
+          </div>
+          <h3 className="mc-detail-title">{p.title}</h3>
+          <ul className="mc-hero-triple-list">
+            {p.members.map((m) => (
+              <li key={m.key}>
+                {m.role && <span className="mc-triple-role">{m.role}</span>}
+                <strong>{m.brand}</strong>
+                <span className="mc-triple-ing">{m.ingredient}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mc-detail-consequence">{p.body}</p>
+        </div>
+        <div className="mc-card-aside">
+          <p className="mc-detail-action">
+            <ChatCircleDots size={18} weight="duotone" aria-hidden="true" />
+            <span>
+              <strong>{p.todoLabel}</strong> {p.todo}
+            </span>
+          </p>
+          <p className="triple-note">{p.pairNote}</p>
+          <p className="triple-sources">
+            {p.sourceLabel}{' '}
+            {p.sources.map((src, i) => (
+              <span key={src.url}>
+                {i > 0 && ' · '}
+                <a href={src.url} target="_blank" rel="noopener noreferrer" className="source-link">
+                  {src.name}
+                </a>
+                <span className="print-only-url"> ({src.url})</span>
+              </span>
+            ))}
+          </p>
+          <p className="triple-sources hood-only">
+            <code>{p.queryFile}</code>
+          </p>
+        </div>
       </div>
-      <h3 className="mc-detail-title">{p.title}</h3>
-      <ul className="mc-hero-triple-list">
-        {p.members.map((m) => (
-          <li key={m.key}>
-            {m.role && <span className="mc-triple-role">{m.role}</span>}
-            <strong>{m.brand}</strong>
-            <span className="mc-triple-ing">{m.ingredient}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="mc-detail-consequence">{p.body}</p>
-      <p className="triple-note">{p.pairNote}</p>
-      <p className="mc-detail-action">
-        <ChatCircleDots size={18} weight="duotone" aria-hidden="true" />
-        <span>
-          <strong>{p.todoLabel}</strong> {p.todo}
-        </span>
-      </p>
-      <p className="triple-sources">
-        {p.sourceLabel}{' '}
-        {p.sources.map((src, i) => (
-          <span key={src.url}>
-            {i > 0 && ' · '}
-            <a href={src.url} target="_blank" rel="noopener noreferrer" className="source-link">
-              {src.name}
-            </a>
-            <span className="print-only-url"> ({src.url})</span>
-          </span>
-        ))}
-      </p>
-      <p className="triple-sources hood-only">
-        <code>{p.queryFile}</code>
-      </p>
     </article>
   );
 }

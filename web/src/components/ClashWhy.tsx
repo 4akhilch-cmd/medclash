@@ -1,6 +1,5 @@
 // The expandable "Why this clash?" part of a card: read-aloud control, diagram and query per reason.
 import { CaretDown } from '@phosphor-icons/react';
-import { useState } from 'react';
 import { combinationTitle } from '../clashCopy';
 import type { ClashGroup } from '../clashGroups';
 import { STRINGS, localizeClash, type Lang } from '../i18n';
@@ -8,6 +7,7 @@ import { CLASH_CARD_STRINGS } from '../i18n/clashCard';
 import { READ_ALOUD_STRINGS } from '../i18n/readAloud';
 import { buildClashSpeechText } from '../readAloud';
 import type { ClashItem, CountryCode } from '../types';
+import { useDismissable } from '../useDismissable';
 import { ClashTelemetry } from './ClashTelemetry';
 import { PathDiagram } from './PathDiagram';
 import { QueryDetails } from './QueryDetails';
@@ -40,19 +40,15 @@ interface ClashWhyProps {
 }
 
 export function ClashWhy({ group, clashes, lang, country, defaultOpen }: ClashWhyProps) {
-  const [open, setOpen] = useState(defaultOpen);
+  const { isOpen, setContainer, summaryProps } = useDismissable<HTMLDetailsElement, HTMLElement>({ defaultOpen });
   const title = combinationTitle(group.lead);
   return (
-    <details
-      className="clash-why"
-      open={open}
-      onToggle={(e) => setOpen(e.currentTarget.open)}
-    >
-      <summary className="clash-why-summary">
+    <details ref={setContainer} className="clash-why" open={isOpen}>
+      <summary {...summaryProps} className="clash-why-summary">
         {CLASH_CARD_STRINGS[lang].why}
         <CaretDown size={18} weight="duotone" className="disclosure-chevron" aria-hidden="true" />
       </summary>
-      {open && (
+      {isOpen && (
         <ReadAloudButton
           text={buildClashSpeechText(group, lang)}
           lang={lang}

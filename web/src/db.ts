@@ -26,6 +26,8 @@ import {
   type ExtBrandRecord,
 } from './brandsExt';
 import { KNOWN_INGREDIENTS_CYPHER, tagCoverage } from './coverageQuery';
+import type { LabelFound } from './labelLookup';
+import { liveBrandSourceValue, mapLabelToGraph, type LiveFdaBrandPlan } from './liveFormulary';
 import type {
   BlockedEscapeDirection,
   BrandSummary,
@@ -122,6 +124,7 @@ export class MedClashDb {
   private brandsCache: BrandSummary[] | null = null;
   private ingredientsCache: IngredientBrandGroup[] | null = null;
   private ingredientNameMap: Map<string, string> | null = null;
+  private liveBrandMeta = new Map<string, { unmatched: string[]; answerSource: 'fda' | 'ai'; liveLabelUrl: string }>();
 
   /**
    * Live proof that Relate's guardrails are real, not UI checks: the graph type rejects a Brand
@@ -239,7 +242,9 @@ export class MedClashDb {
              collect({name: i.name, mg: c.mg}) AS ingredients
       ORDER BY b.name ASC
     `);
-    this.brandsCache = tagCoverage(res.rows.map(parseBrandRow), this.knownIngredients());
+    this.brandsCache = tagCoverage(res.rows.map(parseBrandRow), this.knownIngredients()).map((b) =>
+      this.enrichLiveBrand(b)
+    );
     return this.brandsCache;
   }
 
@@ -261,7 +266,26 @@ export class MedClashDb {
       `,
       { keys: unique }
     );
-    return tagCoverage(res.rows.map(parseBrandRow), this.knownIngredients());
+    return tagCoverage(res.rows.map(parseBrandRow), this.knownIngredients()).map((b) => this.enrichLiveBrand(b));
+  }
+
+  private enrichLiveBrand(brand: BrandSummary): BrandSummary {
+    const meta = this.liveBrandMeta.get(brand.key);
+    if (!meta) return brand;
+    const have = new Set(brand.ingredients.map((i) => i.name.toLowerCase()));
+    const extraIngs = meta.unmatched
+      .filter((name) => !have.has(name.toLowerCase()))
+      .map((name) => ({ name, mg: null }));
+    const baseUnknown = brand.ingredients.length > 0 ? (brand.unknownIngredients ?? []) : [];
+    const unknown = [...new Set([...baseUnknown, ...meta.unmatched])];
+    return {
+      ...brand,
+      ingredients: [...brand.ingredients, ...extraIngs],
+      unknownIngredients: unknown,
+      answerSource: meta.answerSource,
+      liveLabelUrl: meta.liveLabelUrl,
+      liveUnmapped: meta.unmatched,
+    };
   }
 
   private knownIngredients(): Set<string> {
@@ -280,6 +304,73 @@ export class MedClashDb {
   public hasBrandKey(key: string): boolean {
     if (!key) return false;
     return this.run('MATCH (b:Brand {key: $key}) RETURN b.key AS key LIMIT 1', { key }).rows.length > 0;
+  }
+
+  /** Maps a live openFDA label against existing graph Ingredient nodes without mutating the graph. */
+  public previewLiveFdaLabel(typedName: string, label: LabelFound): LiveFdaBrandPlan {
+    return mapLabelToGraph(typedName, label, this.getIngredientMap(), this.stats.country ?? 'us');
+  }
+
+  /** Creates a live openFDA Brand node and links every ingredient that exists in the local graph. */
+  public addLiveFdaBrand(typedName: string, label: LabelFound): BrandSummary {
+    const plan = this.previewLiveFdaLabel(typedName, label);
+    if (this.hasBrandKey(plan.key)) {
+      const existing = this.getBrandsByKeys([plan.key])[0];
+      if (existing) return existing;
+    }
+    this.db.begin();
+    try {
+      this.createLiveBrandNodes(plan);
+      this.db.commit();
+    } catch (err) {
+      try {
+        this.db.rollback();
+      } catch {
+        // ignore rollback failure
+      }
+      throw err;
+    }
+    this.liveBrandMeta.set(plan.key, {
+      unmatched: plan.unmatchedIngredients,
+      answerSource: plan.answerSource,
+      liveLabelUrl: plan.sourceUrl,
+    });
+    this.brandsCache = null;
+    this.ingredientsCache = null;
+    return this.getBrandsByKeys([plan.key])[0]!;
+  }
+
+  private linkBrandIngredients(brandKey: string, ingredients: readonly { key: string; mg: number | null }[]): void {
+    for (const ing of ingredients) {
+      if (typeof ing.mg === 'number' && Number.isFinite(ing.mg)) {
+        this.run(
+          'MATCH (b:Brand {key: $key}), (i:Ingredient {key: $ingKey}) CREATE (b)-[:CONTAINS {mg: $mg}]->(i)',
+          { key: brandKey, ingKey: ing.key, mg: ing.mg }
+        );
+      } else {
+        this.run(
+          'MATCH (b:Brand {key: $key}), (i:Ingredient {key: $ingKey}) CREATE (b)-[:CONTAINS]->(i)',
+          { key: brandKey, ingKey: ing.key }
+        );
+      }
+    }
+  }
+
+  private createLiveBrandNodes(plan: LiveFdaBrandPlan): void {
+    this.run(
+      `CREATE (:Brand {
+        key: $key, name: $name, country: $country,
+        manufacturer: '', form: $form, popular: 0, source: $source
+      })`,
+      {
+        key: plan.key,
+        name: plan.name,
+        country: plan.country,
+        form: plan.form || 'Tablet',
+        source: liveBrandSourceValue(plan.sourceUrl),
+      }
+    );
+    this.linkBrandIngredients(plan.key, plan.matchedIngredients);
   }
 
   /** Creates an extended Brand and its CONTAINS edges atomically; refuses if any ingredient is missing. */
@@ -329,19 +420,7 @@ export class MedClashDb {
         source: extBrandSourceValue(record.country, record.sourceId),
       }
     );
-    for (const ing of record.ingredients) {
-      if (typeof ing.mg === 'number' && Number.isFinite(ing.mg)) {
-        this.run(
-          'MATCH (b:Brand {key: $key}), (i:Ingredient {key: $ingKey}) CREATE (b)-[:CONTAINS {mg: $mg}]->(i)',
-          { key: record.key, ingKey: ing.key, mg: ing.mg }
-        );
-      } else {
-        this.run(
-          'MATCH (b:Brand {key: $key}), (i:Ingredient {key: $ingKey}) CREATE (b)-[:CONTAINS]->(i)',
-          { key: record.key, ingKey: ing.key }
-        );
-      }
-    }
+    this.linkBrandIngredients(record.key, record.ingredients);
   }
 
   public searchBrands(query: string, limit = 8): {

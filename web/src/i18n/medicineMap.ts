@@ -1,9 +1,10 @@
 // Plain-language strings for the Medicine map tab (en / hi / te). Raw graph names stay in "Under the hood".
 import type { Lang } from '../i18n';
+import { WHY_COPY_STRINGS, type WhyCopyStrings } from './whyCopy';
 
 type Pair = (a: string, b: string) => string;
 
-export interface MapStrings {
+export interface MapStrings extends WhyCopyStrings {
   title: string;
   hint: string;
   reset: string;
@@ -22,18 +23,6 @@ export interface MapStrings {
   noLabelsNote: string;
   underHood: string;
   rawCounts: (nodes: number, edges: number) => string;
-  // Added at end for MC-LOOK-B clean merge
-  twoMedOneIng: (count: number) => string;
-  whyClashHead: string;
-  whyIntro: string;
-  aiAndGraphAgree: string;
-  graphProved: string;
-  aiOnlyFlag: string;
-  needsPharmacistTitle: string;
-  needsPharmacistBody: (gapCount: number) => string;
-  seeSourceBtn: (label: string) => string;
-  noClashRight: string;
-  noClashRightBody: string;
 }
 
 function joinList(items: string[], and: string): string {
@@ -95,20 +84,7 @@ const EN: MapStrings = {
   noLabelsNote: 'On a small screen the lines carry no words. Read the sentences below.',
   underHood: 'Under the hood',
   rawCounts: (n, e) => `${n} graph nodes, ${e} edges. Raw relationship names: CONTAINS, IN_CLASS, METABOLIZED_BY, INHIBITS, INDUCES, INTERACTS_WITH.`,
-  twoMedOneIng: (n) => (n === 2 ? 'Two medicines, one ingredient' : `${n} medicines, one ingredient`),
-  whyClashHead: 'How the clash happens',
-  whyIntro: 'We ask AI, then check its answer against a medicine graph you can follow yourself.',
-  aiAndGraphAgree: 'A recorded AI answer agrees with the graph',
-  graphProved: 'Shown in the medicine graph',
-  aiOnlyFlag: 'Flagged by AI — ask a pharmacist',
-  needsPharmacistTitle: 'Some pairs need a pharmacist',
-  needsPharmacistBody: (n) =>
-    n > 0
-      ? `${n} ${n === 1 ? 'pair does' : 'pairs do'} not have enough data in our graph — ask a pharmacist.`
-      : "We list every pair we don't have enough data for.",
-  seeSourceBtn: (label) => (label ? `See the ${label}` : 'See the FDA source'),
-  noClashRight: 'No clash found in our graph',
-  noClashRightBody: 'Our graph does not cover every pair — always confirm with a pharmacist or doctor.',
+  ...WHY_COPY_STRINGS.en,
 };
 
 const HI: MapStrings = {
@@ -165,20 +141,7 @@ const HI: MapStrings = {
   noLabelsNote: 'छोटी स्क्रीन पर रेखाओं पर शब्द नहीं हैं। नीचे के वाक्य पढ़ें।',
   underHood: 'तकनीकी जानकारी',
   rawCounts: (n, e) => `${n} ग्राफ़ नोड, ${e} कड़ियाँ। मूल संबंध नाम: CONTAINS, IN_CLASS, METABOLIZED_BY, INHIBITS, INDUCES, INTERACTS_WITH।`,
-  twoMedOneIng: (n) => (n === 2 ? 'दो दवाइयाँ, एक ही घटक' : `${n} दवाइयाँ, एक ही घटक`),
-  whyClashHead: 'ये दवाइयाँ क्यों टकराती हैं',
-  whyIntro: 'हम AI से पूछते हैं, फिर उसके जवाब की जाँच एक ऐसे दवा-ग्राफ़ से करते हैं जिसे आप खुद देख सकते हैं।',
-  aiAndGraphAgree: 'एक रिकॉर्ड किया गया AI उत्तर ग्राफ़ से सहमत है',
-  graphProved: 'दवा-ग्राफ़ में मिला',
-  aiOnlyFlag: 'AI ने बताया — फार्मासिस्ट से पूछें',
-  needsPharmacistTitle: 'कुछ जोड़ियों के लिए फार्मासिस्ट से पूछें',
-  needsPharmacistBody: (n) =>
-    n > 0
-      ? `${n} जोड़ियों के लिए हमारे ग्राफ़ में पूरा डेटा नहीं है — फार्मासिस्ट से पूछें।`
-      : 'जिन जोड़ियों का पूरा डेटा हमारे पास नहीं है, हम उनकी सूची दिखाते हैं।',
-  seeSourceBtn: (label) => (label ? `${label} स्रोत देखें` : 'लेबल स्रोत देखें'),
-  noClashRight: 'हमारे ग्राफ़ में कोई टकराव नहीं मिला',
-  noClashRightBody: 'हमारा डेटा हर जोड़ी को नहीं कवर करता — हमेशा फार्मासिस्ट या डॉक्टर से पक्का करें।',
+  ...WHY_COPY_STRINGS.hi,
 };
 
 const TE: MapStrings = {
@@ -235,20 +198,7 @@ const TE: MapStrings = {
   noLabelsNote: 'చిన్న స్క్రీన్‌లో గీతలపై పదాలు ఉండవు. కింది వాక్యాలు చదవండి.',
   underHood: 'సాంకేతిక వివరాలు',
   rawCounts: (n, e) => `${n} గ్రాఫ్ నోడ్‌లు, ${e} ఎడ్జ్‌లు. అసలు సంబంధాల పేర్లు: CONTAINS, IN_CLASS, METABOLIZED_BY, INHIBITS, INDUCES, INTERACTS_WITH.`,
-  twoMedOneIng: (n) => (n === 2 ? 'రెండు మందులు, ఒకే పదార్థం' : `${n} మందులు, ఒకే పదార్థం`),
-  whyClashHead: 'ఈ మందులు ఎందుకు ఘర్షణ పడతాయి',
-  whyIntro: 'మేము AI ని అడిగి, దాని సమాధానాన్ని మీరే అనుసరించగలిగే మందుల గ్రాఫ్‌తో తనిఖీ చేస్తాం.',
-  aiAndGraphAgree: 'రికార్డ్ చేసిన AI సమాధానం గ్రాఫ్‌తో ఏకీభవిస్తుంది',
-  graphProved: 'మందుల గ్రాఫ్‌లో కనిపించింది',
-  aiOnlyFlag: 'AI సూచించింది — ఫార్మసిస్ట్‌ను అడగండి',
-  needsPharmacistTitle: 'కొన్ని జతలకు ఫార్మసిస్ట్ అవసరం',
-  needsPharmacistBody: (n) =>
-    n > 0
-      ? `${n} జతలకు మా గ్రాఫ్‌లో తగినంత డేటా లేదు — ఫార్మసిస్ట్‌ను అడగండి.`
-      : 'మా వద్ద తగినంత డేటా లేని ప్రతి జతను మేము స్పష్టంగా చూపుతాం.',
-  seeSourceBtn: (label) => (label ? `${label} ఆధారం చూడండి` : 'లేబుల్ ఆధారం చూడండి'),
-  noClashRight: 'మా గ్రాఫ్‌లో ఘర్షణ కనబడలేదు',
-  noClashRightBody: 'మా డేటా ప్రతి జతను కవర్ చేయదు — ఎప్పుడూ ఫార్మసిస్ట్ లేదా డాక్టర్‌తో నిర్ధారించుకోండి.',
+  ...WHY_COPY_STRINGS.te,
 };
 
 export const MAP_STRINGS: Record<Lang, MapStrings> = { en: EN, hi: HI, te: TE };

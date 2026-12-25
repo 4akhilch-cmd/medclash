@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   ArrowSquareOut,
   CalendarBlank,
@@ -13,6 +12,7 @@ import { DAY_SCHEDULE_STRINGS, localizeSampleDose } from '../i18n/daySchedule';
 import { localizeFoodTextForCountry } from '../i18n/look';
 import { TIMETABLE_SLOTS } from '../timetable';
 import type { CountryCode, TimetablePlacement, TimetableResult, TimetableSlotKey, UnplacedDose } from '../types';
+import { useDismissable } from '../useDismissable';
 import { DayTotalNotice, SlotRunningTotal } from './DayTotalNotice';
 import '../look/day.css';
 
@@ -72,17 +72,15 @@ function DayMedCard({
   item,
   lang,
   country,
-  pathOpen,
-  onToggle,
 }: {
   item: TimetablePlacement;
   lang: Lang;
   country: CountryCode;
-  pathOpen: boolean;
-  onToggle: () => void;
 }) {
   const t = STRINGS[lang];
   const s = DAY_SCHEDULE_STRINGS[lang];
+  const { isOpen, setContainer, triggerProps } = useDismissable<HTMLLIElement, HTMLButtonElement>();
+  const pathOpen = !item.repeat && isOpen;
   const doseText = item.repeat
     ? `${s.nextDose}${(item.unitsPerTime ?? 1) > 1 ? `: ${item.unitsPerTime}` : ''}`
     : item.dose
@@ -91,7 +89,7 @@ function DayMedCard({
   const reason = spacingNoteFor(item, lang, country);
 
   return (
-    <li className="day-med-card">
+    <li ref={setContainer} className="day-med-card">
       <strong className="day-med-name">{item.brandName}</strong>
       {doseText && <span className="day-med-sub">{doseText}</span>}
       {item.ingredients.length > 0 && (
@@ -101,11 +99,10 @@ function DayMedCard({
 
       {!item.repeat && (
         <button
+          {...triggerProps}
           type="button"
           className="day-why-btn"
-          aria-expanded={pathOpen}
           data-testid={`timetable-why-${item.brandKey}`}
-          onClick={onToggle}
         >
           <GitBranch size={15} weight="duotone" aria-hidden="true" />
           {pathOpen ? t.scheduleHideWhyBtn : t.scheduleWhyBtn}
@@ -181,16 +178,12 @@ function SlotColumn({
   totals,
   lang,
   country,
-  openPaths,
-  onTogglePath,
 }: {
   slotKey: TimetableSlotKey;
   items: readonly TimetablePlacement[];
   totals: readonly DayTotal[];
   lang: Lang;
   country: CountryCode;
-  openPaths: Record<string, boolean>;
-  onTogglePath: (key: string) => void;
 }) {
   const { title, time } = splitSlotLabel(scheduleSlotLabel(slotKey, lang, country));
   const isEmpty = items.length === 0;
@@ -222,8 +215,6 @@ function SlotColumn({
               item={item}
               lang={lang}
               country={country}
-              pathOpen={!item.repeat && Boolean(openPaths[item.brandKey])}
-              onToggle={() => onTogglePath(item.brandKey)}
             />
           ))}
         </ul>
@@ -273,13 +264,9 @@ function ConflictBox({
  * Coloured time-of-day columns with Fluent 3D art, running daily totals, and expandable graph paths.
  */
 export function TimetableView({ timetable, lang, country = 'in' }: TimetableViewProps) {
-  const [openPaths, setOpenPaths] = useState<Record<string, boolean>>({});
-  const [showCypher, setShowCypher] = useState(false);
+  const { isOpen: cypherOpen, setContainer: setCypherContainer, triggerProps: cypherTrigger } =
+    useDismissable<HTMLDivElement, HTMLButtonElement>();
   const t = STRINGS[lang];
-
-  const togglePath = (key: string) => {
-    setOpenPaths((prev) => ({ ...prev, [key]: !prev[key] }));
-  };
 
   if (!timetable || timetable.empty) {
     return (
@@ -304,19 +291,18 @@ export function TimetableView({ timetable, lang, country = 'in' }: TimetableView
         <div className="day-head-aside">
           <p className="day-head-note">{note}</p>
           <button
+            {...cypherTrigger}
             type="button"
             className="day-cypher-btn hood-only"
-            onClick={() => setShowCypher((s) => !s)}
-            aria-expanded={showCypher}
           >
             <Code size={16} weight="duotone" aria-hidden="true" />
-            {showCypher ? t.hideCypher : t.showCypher}
+            {cypherOpen ? t.hideCypher : t.showCypher}
           </button>
         </div>
       </header>
 
-      {showCypher && (
-        <div className="day-cypher-drawer hood-only">
+      {cypherOpen && (
+        <div ref={setCypherContainer} className="day-cypher-drawer hood-only">
           <span>
             {timetable.querySource} ({timetable.elapsedMs} ms)
           </span>
@@ -337,8 +323,6 @@ export function TimetableView({ timetable, lang, country = 'in' }: TimetableView
                 totals={totals}
                 lang={lang}
                 country={country}
-                openPaths={openPaths}
-                onTogglePath={togglePath}
               />
             ))}
             {overnightDoses.length > 0 && (

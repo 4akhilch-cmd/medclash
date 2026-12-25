@@ -1,9 +1,10 @@
-// Lower Warnings strip: one-line promise, AI + graph score pill, 3-step demo button, and quiet food/question links.
-import { ChartBar, ClipboardText, Play } from '@phosphor-icons/react';
+// Lower Warnings strip: one-line promise, AI + graph score pill, guided tour & sample case buttons, and quiet food/question links.
+import { ChartBar, ClipboardText, Compass, Play } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import type { Lang, UiStrings } from '../i18n';
 import { NOTE_AI_STRINGS } from '../i18n/noteAi';
 import { SHELF_TEST_STRINGS } from '../i18n/shelfTest';
+import { SPOTLIGHT_TOUR_STRINGS } from '../i18n/spotlightTour';
 
 const RESULTS_URL = 'https://github.com/4akhilch-cmd/medclash/blob/main/eval/LLM-BASELINE.md';
 
@@ -11,7 +12,9 @@ interface HeroStripProps {
   t: UiStrings;
   lang?: Lang;
   showDemoButton: boolean;
+  hidePromoted?: boolean;
   onStartTour: () => void;
+  onStartSpotlightTour?: () => void;
   onTryNote?: () => void;
   compareOpen?: boolean;
   onToggleCompare?: () => void;
@@ -22,7 +25,7 @@ function HeroProof({
   lang = 'en',
   compareOpen,
   onToggleCompare,
-}: Omit<HeroStripProps, 't' | 'showDemoButton' | 'onStartTour' | 'onTryNote' | 'quietLinks'>) {
+}: Omit<HeroStripProps, 't' | 'showDemoButton' | 'hidePromoted' | 'onStartTour' | 'onStartSpotlightTour' | 'onTryNote' | 'quietLinks'>) {
   const content = (
     <>
       <ChartBar size={16} weight="duotone" aria-hidden="true" />
@@ -55,7 +58,17 @@ function HeroProof({
   );
 }
 
-export function HeroStrip({ t, showDemoButton, onStartTour, onTryNote, quietLinks, ...proof }: HeroStripProps) {
+export function HeroStrip({
+  t,
+  showDemoButton,
+  hidePromoted = false,
+  onStartTour,
+  onStartSpotlightTour,
+  onTryNote,
+  quietLinks,
+  ...proof
+}: HeroStripProps) {
+  const lang = proof.lang ?? 'en';
   return (
     <section className="mc-intro-strip" aria-label="Introduction">
       <div className="mc-intro-main">
@@ -68,13 +81,24 @@ export function HeroStrip({ t, showDemoButton, onStartTour, onTryNote, quietLink
           </span>
         </p>
         <div className="mc-intro-actions">
-          {onTryNote && (
+          {!hidePromoted && onTryNote && (
             <button type="button" className="mc-intro-demo" data-testid="try-note-btn" onClick={onTryNote}>
               <ClipboardText size={15} weight="duotone" aria-hidden="true" />
-              <span>{NOTE_AI_STRINGS[proof.lang ?? 'en'].tryChip}</span>
+              <span>{NOTE_AI_STRINGS[lang].tryChip}</span>
             </button>
           )}
-          <HeroProof {...proof} />
+          {!hidePromoted && <HeroProof {...proof} />}
+          {onStartSpotlightTour && (
+            <button
+              type="button"
+              className="mc-intro-demo"
+              data-testid="spotlight-tour-btn"
+              onClick={onStartSpotlightTour}
+            >
+              <Compass size={15} weight="duotone" aria-hidden="true" />
+              <span>{SPOTLIGHT_TOUR_STRINGS[lang].buttonLabel}</span>
+            </button>
+          )}
           {showDemoButton && (
             <button
               type="button"

@@ -145,22 +145,18 @@ export function useBrandQuery(db: MedClashWorkerClient, query: string, open: boo
   return { results, searching, notFound, activeIndex, setActiveIndex };
 }
 
-export function useOutsideDismiss(ref: React.RefObject<HTMLDivElement | null>, onDismiss: () => void) {
-  useEffect(() => {
-    const onDocClick = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) onDismiss();
-    };
-    document.addEventListener('mousedown', onDocClick);
-    return () => document.removeEventListener('mousedown', onDocClick);
-  }, [ref, onDismiss]);
-}
-
 export function handleComboboxKey(
   e: React.KeyboardEvent<HTMLInputElement>,
   results: BrandSummary[],
   activeIndex: number,
   hasQuery: boolean,
-  actions: { open: () => void; close: () => void; setIndex: (fn: (i: number) => number) => void; pick: (b: BrandSummary) => void }
+  actions: {
+    open: () => void;
+    close: () => void;
+    setIndex: (fn: (i: number) => number) => void;
+    pick: (b: BrandSummary) => void;
+    submitUnknown?: () => void;
+  }
 ) {
   const n = results.length;
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -169,10 +165,15 @@ export function handleComboboxKey(
     actions.open();
     const step = e.key === 'ArrowDown' ? 1 : -1;
     actions.setIndex((i) => (n > 0 ? (i + step + n) % n : 0));
-  } else if (e.key === 'Enter' && n > 0 && hasQuery) {
-    e.preventDefault();
-    const match = results[activeIndex] ?? results[0];
-    if (match) actions.pick(match);
+  } else if (e.key === 'Enter' && hasQuery) {
+    if (n > 0) {
+      e.preventDefault();
+      const match = results[activeIndex] ?? results[0];
+      if (match) actions.pick(match);
+    } else if (actions.submitUnknown) {
+      e.preventDefault();
+      actions.submitUnknown();
+    }
   } else if (e.key === 'Escape') {
     actions.close();
   }

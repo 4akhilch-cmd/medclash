@@ -1,12 +1,12 @@
 /* Vitamins and supplements daily total, under the main warning. */
-.mc-nutrients { margin: 14px 0; padding: 16px 18px; border-radius: 22px; background: var(--paper); border: 1px solid var(--hairline); font-size: 15.5px; line-height: 1.45; }
-.mc-nutrients.is-over { border-left: 5px solid #f7b52c; }
-.mc-nutrients-title { display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--font-head); font-size: 20px; font-weight: 400; }
+.mc-nutrients { margin: 14px 0; padding: 18px 20px; border-radius: 22px; background: var(--paper); border: 1px solid var(--hairline); font-size: var(--type-body); line-height: var(--leading-body); }
+.mc-nutrients.is-over { border-left: 5px solid var(--marigold); }
+.mc-nutrients-title { display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--font-head); font-size: var(--type-card); line-height: var(--leading-head); font-weight: 400; color: var(--ink); }
 .mc-nutrients ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 12px; }
-.mc-nutrient-over { display: grid; gap: 2px; }
-.mc-nutrient-name { font-size: 17px; }
-.mc-nutrient-from { font-size: 14px; color: #41585b; }
-.mc-nutrient-advice { margin: 12px 0 0; font-weight: 600; }
+.mc-nutrient-over { display: grid; gap: 2px; font-variant-numeric: tabular-nums; }
+.mc-nutrient-name { font-size: 1.0625rem; }
+.mc-nutrient-from { font-size: var(--type-small); color: var(--ink-soft); }
+.mc-nutrient-advice { margin: 12px 0 0; font-weight: 600; max-width: var(--measure); }
 .mc-nutrients details { margin-top: 10px; }
-.mc-nutrients summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; font-weight: 600; }
+.mc-nutrients summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; font-weight: 600; color: var(--accent-ink); }
 .mc-nutrients details ul { gap: 6px; margin-top: 2px; }

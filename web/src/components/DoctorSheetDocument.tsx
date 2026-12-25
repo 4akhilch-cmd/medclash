@@ -18,9 +18,11 @@ import {
 } from '../doctorSheet';
 import { localizeClash, localizePersonName, scheduleSlotLabel, STRINGS, type Lang } from '../i18n';
 import { extSourceLabel } from '../i18n/brandsExt';
+import { FORMULARY_STRINGS } from '../i18n/formulary';
 import { CLASH_CARD_STRINGS } from '../i18n/clashCard';
 import { foodLabelForCountry, localizeFoodTextForCountry, LOOK_STRINGS } from '../i18n/look';
 import { SHARE_CARD_STRINGS } from '../i18n/shareCard';
+import { brandAnswerSource } from '../liveFormulary';
 import { uncheckedPairs } from '../pairMatrix';
 import { ingredientsText } from '../strength';
 import { TIMETABLE_SLOTS } from '../timetable';
@@ -147,11 +149,15 @@ export function DoctorSheetDocument({
                 {b.ingredients.length > 0 && (
                   <span className="doc-med-ing">{ingredientsText(b.ingredients)}</span>
                 )}
-                {b.extSource && (
+                {b.extSource ? (
                   <span className="doc-med-source" data-testid="doc-ext-source">
                     {extSourceLabel(b.extSource, lang)}
                   </span>
-                )}
+                ) : brandAnswerSource(b) !== 'graph' ? (
+                  <span className="doc-med-source" data-testid="doc-live-source">
+                    {FORMULARY_STRINGS[lang].sourcePhrase[brandAnswerSource(b)]}
+                  </span>
+                ) : null}
               </td>
               <td>{doseWords(doses?.[b.key], lang)}</td>
             </tr>

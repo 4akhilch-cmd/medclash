@@ -53,16 +53,31 @@ try {
   await cardHas('4,100 mg');
   console.log('PASS: daily totals survive a country switch');
 
-  // The example hospital note, all the way: read (recorded answer here, no server), add, and the warfarin clash shows.
+  // The example hospital note, all the way: open the box, load the example, read (recorded answer here, no server), add, and the warfarin clash shows.
   for (const [country, major] of [['us', 'Warfarin'], ['in', 'Warf']]) {
     const visit = await browser.newPage({ locale: 'en-US' });
     const errors = [];
     visit.on('pageerror', (e) => errors.push(e.message));
     await visit.goto(`http://127.0.0.1:${PORT}/?country=${country}`);
     await visit.locator('#first-clash-card').waitFor({ timeout: 30_000 });
-    await visit.getByTestId('try-note-btn').click();
-    await visit.getByTestId('note-add').click({ timeout: 45_000 });
+    const heroNote = visit.getByTestId('hero-try-note-btn');
+    const introNote = visit.getByTestId('try-note-btn').first();
+    if (await heroNote.count()) await heroNote.first().click();
+    else await introNote.click();
+    await visit.getByTestId('note-sample-btn').click();
+    await visit.getByTestId('note-read-btn').click();
+    await visit.getByTestId('note-add').waitFor({ timeout: 45_000 });
+    await visit.evaluate(() => {
+      window.__noteClear = false;
+      const check = () => {
+        if (document.querySelector('.no-clash-card')) window.__noteClear = true;
+      };
+      check();
+      new MutationObserver(check).observe(document.body, { childList: true, subtree: true });
+    });
+    await visit.getByTestId('note-add').click();
     await visit.waitForFunction((t) => document.querySelector('#first-clash-card')?.textContent.includes(t), major, { timeout: 20_000 });
+    if (await visit.evaluate(() => window.__noteClear)) throw new Error(`${country} note showed a false "No clash found"`);
     if (errors.length > 0) throw new Error(`note reading broke the page: ${errors[0]}`);
     console.log(`PASS: ${country} note becomes a checked cabinet:`, (await visit.locator('.mc-hero-heading').first().innerText()).replace(/\s+/g, ' '));
     await visit.close();

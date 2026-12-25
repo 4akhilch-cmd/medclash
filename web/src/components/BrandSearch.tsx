@@ -1,10 +1,11 @@
 // Unified Add bar combobox: fuzzy trigram brand search, Photo, Speak, and Paste a list triggers.
 import { MagnifyingGlass } from '@phosphor-icons/react';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { STRINGS, type Lang } from '../i18n';
 import { LOOK_STRINGS } from '../i18n/look';
 import { normalizeBrandKey } from '../trigram';
 import type { BrandSummary, CountryCode, MealItem } from '../types';
+import { useDismissable } from '../useDismissable';
 import { useNarrowScreen } from '../useNarrowScreen';
 import type { MedClashWorkerClient } from '../workerClient';
 import {
@@ -14,7 +15,6 @@ import {
   looksLikeTypo,
   mealOptions,
   useBrandQuery,
-  useOutsideDismiss,
   useVoiceSearch,
   voiceLocaleFor,
 } from './brandSearchHelpers';
@@ -55,8 +55,11 @@ export function BrandSearch({
   const [query, setQuery] = useState('');
   const [prevSeed, setPrevSeed] = useState<string | undefined>(undefined);
   const [open, setOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [unknownSubmitNonce, setUnknownSubmitNonce] = useState(0);
+  const { focusTrigger, setContainer, setTrigger } = useDismissable<HTMLDivElement, HTMLInputElement>({
+    open,
+    onOpenChange: setOpen,
+  });
   const listboxId = useId();
   const seeded = externalQuery?.trim() ?? '';
 
@@ -66,8 +69,8 @@ export function BrandSearch({
     setOpen(true);
   }
   useEffect(() => {
-    if (seeded) inputRef.current?.focus();
-  }, [seeded]);
+    if (seeded) focusTrigger();
+  }, [seeded, focusTrigger]);
 
   const dish = query.trim();
   const hasQuery = dish.length > 0;
@@ -76,12 +79,11 @@ export function BrandSearch({
   const results = [...mealHits, ...brands].slice(0, 8);
   const notFound = noBrand && mealHits.length === 0;
   const addedKeys = [...selectedKeys, ...selectedMeals.map((m) => `${MEAL_PREFIX}${m.key}`)];
-  useOutsideDismiss(containerRef, () => setOpen(false));
 
   const voice = useVoiceSearch(voiceLocaleFor(country, lang), t, (transcript) => {
     setQuery(transcript);
     setOpen(transcript.trim().length > 0);
-    inputRef.current?.focus();
+    focusTrigger();
   });
 
   const selectBrand = (brand: BrandSummary) => {
@@ -92,7 +94,7 @@ export function BrandSearch({
     }
     setQuery('');
     setOpen(false);
-    inputRef.current?.focus();
+    focusTrigger();
   };
 
   const showDropdown = open && hasQuery && (results.length > 0 || searching);
@@ -104,13 +106,13 @@ export function BrandSearch({
   const maybeDish = open && !searching && dish.length >= 3 && mealHits.length === 0 && !exactBrand && !typo && (notFound || guess !== null);
 
   return (
-    <div className="mc-add-wrap" ref={containerRef}>
+    <div className="mc-add-wrap" ref={setContainer}>
       <div className="mc-add-bar">
         <label htmlFor="brand-search-input" className="mc-add-label">
           <MagnifyingGlass size={22} weight="duotone" className="mc-add-search-icon" aria-hidden="true" />
           <span className="sr-only">{country === 'us' ? t.searchLabelUs : t.searchLabel}</span>
           <input
-            ref={inputRef} id="brand-search-input" type="text" className="mc-add-input" value={query}
+            ref={setTrigger} id="brand-search-input" type="text" className="mc-add-input" value={query}
             onChange={(e) => {
               setQuery(e.target.value);
               setOpen(e.target.value.trim().length > 0);
@@ -124,6 +126,7 @@ export function BrandSearch({
                 close: () => setOpen(false),
                 setIndex: setActiveIndex,
                 pick: selectBrand,
+                submitUnknown: notFound ? () => setUnknownSubmitNonce((n) => n + 1) : undefined,
               })
             }
             placeholder={narrow ? ls.addMedPlaceholderShort : ls.addMedPlaceholder}
@@ -148,7 +151,8 @@ export function BrandSearch({
       <SearchExtras
         dish={dish} db={db} selectedKeys={selectedKeys} lang={lang} country={country}
         voiceNote={voice.voiceNote} suggestion={hasQuery && typo && mealHits.length === 0 ? guess : null}
-        notFound={notFound} maybeDish={maybeDish}
+        notFound={notFound} maybeDish={maybeDish} submitNonce={unknownSubmitNonce}
+        onAddLiveBrand={selectBrand}
         onAddMeal={(meal) => {
           onToggleMeal?.(meal);
           setQuery('');

@@ -170,6 +170,8 @@ export interface SaferSwapItem {
   params: Record<string, unknown>;
 }
 
+export type AnswerSource = 'graph' | 'fda' | 'ai';
+
 export interface BrandSummary {
   key: string;
   name: string;
@@ -185,6 +187,12 @@ export interface BrandSummary {
   extSource?: CountryCode;
   /** Optional source record id (e.g. FDA NDC for US extended brands). */
   sourceId?: string;
+  /** Where this shelf medicine's answer comes from: local graph, live FDA label, or AI fallback. */
+  answerSource?: AnswerSource;
+  /** DailyMed/openFDA label link when added via live openFDA lookup. */
+  liveLabelUrl?: string;
+  /** Active ingredients from a live openFDA label that are not in the local 237-ingredient graph. */
+  liveUnmapped?: string[];
 }
 
 export interface IngredientBrandGroup {
@@ -228,17 +236,6 @@ export interface GraphStats {
 }
 
 export interface SubgraphData {
-  nodes: {
-    id: string;
-    label: string;
-    name: string;
-    props: Record<string, unknown>;
-  }[];
-  edges: {
-    id: string;
-    source: string;
-    target: string;
-    rel: string;
-    props: Record<string, unknown>;
-  }[];
+  nodes: { id: string; label: string; name: string; props: Record<string, unknown> }[];
+  edges: { id: string; source: string; target: string; rel: string; props: Record<string, unknown> }[];
 }

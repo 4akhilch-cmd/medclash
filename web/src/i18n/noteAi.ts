@@ -8,6 +8,8 @@ export interface NoteAiStrings {
   title: string;
   label: string;
   tryChip: string;
+  promoTitle: string;
+  promoSub: string;
   useSample: string;
   read: string;
   reading: string;
@@ -31,6 +33,8 @@ const en: NoteAiStrings = {
   title: 'Paste a hospital note or a message',
   label: 'Any text that names medicines: discharge paper, pharmacy list, family message',
   tryChip: 'Try a hospital note',
+  promoTitle: 'Paste a hospital discharge note',
+  promoSub: 'Every line quote-checked against the note',
   useSample: 'Use an example note',
   read: 'AI reads the note',
   reading: 'AI is reading the note…',
@@ -54,6 +58,8 @@ const hi: NoteAiStrings = {
   title: 'अस्पताल का पर्चा या संदेश पेस्ट करें',
   label: 'कोई भी लिखाई जिसमें दवाओं के नाम हों: डिस्चार्ज पेपर, दवा की सूची, घर का संदेश',
   tryChip: 'अस्पताल का नमूना पर्चा देखें',
+  promoTitle: 'अस्पताल का डिस्चार्ज पर्चा पेस्ट करें',
+  promoSub: 'हर पंक्ति मूल पर्चे से शब्दशः जाँची जाती है',
   useSample: 'नमूना पर्चा डालें',
   read: 'AI पर्चा पढ़े',
   reading: 'AI पर्चा पढ़ रहा है…',
@@ -77,6 +83,8 @@ const te: NoteAiStrings = {
   title: 'ఆసుపత్రి చీటీ లేదా మెసేజ్ పేస్ట్ చేయండి',
   label: 'మందుల పేర్లు ఉన్న ఏ రాతైనా: డిశ్చార్జ్ పేపర్, మందుల జాబితా, ఇంటి మెసేజ్',
   tryChip: 'నమూనా ఆసుపత్రి చీటీ చూడండి',
+  promoTitle: 'ఆసుపత్రి డిశ్చార్జ్ చీటీ పేస్ట్ చేయండి',
+  promoSub: 'ప్రతి లైన్ అసలు చీటీతో సరిపోల్చి తనిఖీ చేస్తాం',
   useSample: 'నమూనా చీటీ వాడండి',
   read: 'AI చీటీ చదువుతుంది',
   reading: 'AI చీటీ చదువుతోంది…',

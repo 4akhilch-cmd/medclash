@@ -11,6 +11,7 @@ export interface BootProgressStrings {
   readonly cabinetLabel: string;
   readonly stepsLabel: string;
   readonly steps: Record<BootStage, string>;
+  readonly downloading: (loadedMb: string, totalMb: string) => string;
   readonly stepDone: string;
   readonly stepWorking: string;
   readonly stepWaiting: string;
@@ -34,6 +35,7 @@ const EN: BootProgressStrings = {
     data: 'Loading the medicine list on your device',
     check: 'Checking every pair for hidden clashes',
   },
+  downloading: (loaded, total) => `Downloading checker (${loaded} / ${total} MB)`,
   stepDone: 'Done',
   stepWorking: 'In progress',
   stepWaiting: 'Next',
@@ -57,6 +59,7 @@ const HI: BootProgressStrings = {
     data: 'आपके डिवाइस पर दवाइयों की सूची लोड हो रही है',
     check: 'हर जोड़ी में छिपे टकराव की जाँच हो रही है',
   },
+  downloading: (loaded, total) => `जाँच इंजन डाउनलोड हो रहा है (${loaded} / ${total} MB)`,
   stepDone: 'पूरा हुआ',
   stepWorking: 'चल रहा है',
   stepWaiting: 'अगला',
@@ -80,6 +83,7 @@ const TE: BootProgressStrings = {
     data: 'మీ పరికరంలో మందుల జాబితా లోడ్ అవుతోంది',
     check: 'ప్రతి జంటలో దాగి ఉన్న ఘర్షణలను తనిఖీ చేస్తున్నాం',
   },
+  downloading: (loaded, total) => `తనిఖీ ఇంజిన్ డౌన్‌లోడ్ అవుతోంది (${loaded} / ${total} MB)`,
   stepDone: 'పూర్తయింది',
   stepWorking: 'జరుగుతోంది',
   stepWaiting: 'తరువాత',

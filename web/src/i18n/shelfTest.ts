@@ -3,6 +3,8 @@ import type { Lang } from '../i18n';
 
 export interface ShelfTestStrings {
   chip: string;
+  promoTitle: string;
+  promoSub: string;
   title: string;
   lead: string;
   ai: string;
@@ -18,6 +20,8 @@ export interface ShelfTestStrings {
 
 const en: ShelfTestStrings = {
   chip: 'Why not just ask an AI?',
+  promoTitle: 'Watch the AI miss Zocor 40 + Norvasc 5',
+  promoSub: 'AI alone 27–30 of 39 · AI + graph 36–37 of 39',
   title: 'Why not just ask an AI?',
   lead: 'Our AI got 59 of 60 right when we asked about one small case at a time. Then we gave it 10 full shelves holding 39 known clashes, three times over. It found every clash on 2 to 5 shelves out of 10. The graph, on its own, is no better. They fail on different medicines, which is why the app runs both.',
   ai: 'AI alone',
@@ -33,6 +37,8 @@ const en: ShelfTestStrings = {
 
 const hi: ShelfTestStrings = {
   chip: 'सीधे AI से ही क्यों न पूछें?',
+  promoTitle: 'देखें AI कैसे Zocor 40 + Norvasc 5 चूकता है',
+  promoSub: 'सिर्फ़ AI 39 में से 27–30 · AI + ग्राफ़ 39 में से 36–37',
   title: 'सीधे AI से ही क्यों न पूछें?',
   lead: 'एक बार में एक छोटा मामला पूछने पर हमारे AI ने 60 में से 59 सही बताए। फिर हमने उसे 10 पूरी अलमारियाँ दीं, जिनमें 39 ज्ञात टकराव थे, तीन बार। दस में से सिर्फ़ 2 से 5 अलमारियों में उसने हर टकराव पकड़ा। अकेला ग्राफ़ भी इससे बेहतर नहीं है। दोनों अलग-अलग दवाओं पर चूकते हैं, इसीलिए ऐप दोनों चलाता है।',
   ai: 'सिर्फ़ AI',
@@ -48,6 +54,8 @@ const hi: ShelfTestStrings = {
 
 const te: ShelfTestStrings = {
   chip: 'నేరుగా AIనే ఎందుకు అడగకూడదు?',
+  promoTitle: 'AI Zocor 40 + Norvasc 5 ఎలా వదిలేస్తుందో చూడండి',
+  promoSub: 'AI మాత్రమే 39లో 27–30 · AI + గ్రాఫ్ 39లో 36–37',
   title: 'నేరుగా AIనే ఎందుకు అడగకూడదు?',
   lead: 'ఒక్కో చిన్న కేసు అడిగినప్పుడు మా AI 60లో 59 సరిగ్గా చెప్పింది. తర్వాత 39 తెలిసిన క్లాష్‌లు ఉన్న 10 పూర్తి అల్మారాలను మూడుసార్లు ఇచ్చాం. పదింటిలో 2 నుంచి 5 అల్మారాల్లో మాత్రమే అన్ని క్లాష్‌లు కనుగొంది. గ్రాఫ్ ఒక్కటే కూడా మెరుగు కాదు. రెండూ వేర్వేరు మందుల దగ్గర తప్పుతాయి, అందుకే యాప్ రెండింటినీ నడుపుతుంది.',
   ai: 'AI మాత్రమే',

@@ -81,7 +81,7 @@ export function VoiceButton({ listening, label, onToggle }: { listening: boolean
 }
 
 export function SearchExtras({
-  dish, db, selectedKeys, lang, country, voiceNote, suggestion, notFound, maybeDish, onAddMeal,
+  dish, db, selectedKeys, lang, country, voiceNote, suggestion, notFound, maybeDish, submitNonce, onAddMeal, onAddLiveBrand,
 }: {
   dish: string;
   db: MedClashWorkerClient;
@@ -92,14 +92,21 @@ export function SearchExtras({
   suggestion: string | null;
   notFound: boolean;
   maybeDish: boolean;
+  submitNonce?: number;
   onAddMeal: (meal: MealItem) => void;
+  onAddLiveBrand?: (brand: BrandSummary) => void;
 }) {
   const t = STRINGS[lang];
   return (
     <>
       {voiceNote && <p className="mc-add-status" role="status" data-testid="voice-status-note">{voiceNote}</p>}
       {suggestion && <p className="mc-add-status" role="status" data-testid="did-you-mean">{t.didYouMean(suggestion)}</p>}
-      {notFound && <UnknownMedicine key={dish} name={dish} db={db} selectedKeys={selectedKeys} lang={lang} canLookUp={country === 'us'} />}
+      {notFound && (
+        <UnknownMedicine
+          key={dish} name={dish} db={db} selectedKeys={selectedKeys} lang={lang}
+          canLookUp submitNonce={submitNonce} onAddBrand={onAddLiveBrand}
+        />
+      )}
       {maybeDish && <DishReader key={`dish-${dish}`} dish={dish} lang={lang} country={country} onAdd={onAddMeal} />}
     </>
   );

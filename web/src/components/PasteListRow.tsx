@@ -4,8 +4,10 @@ import { Check, CheckCircle, MagnifyingGlass, Plus, Question, Warning } from '@p
 import { useState } from 'react';
 import type { PasteListStrings } from '../i18n/pasteList';
 import { extSourceLabel } from '../i18n/brandsExt';
+import { FORMULARY_STRINGS } from '../i18n/formulary';
 import { SCAN_STRINGS } from '../i18n/scan';
 import type { Lang } from '../i18n';
+import { brandAnswerSource, lookupLiveMedicine } from '../liveFormulary';
 import type { PasteLineResult } from '../pasteList';
 import type { BrandSummary } from '../types';
 import type { MedClashWorkerClient } from '../workerClient';
@@ -148,9 +150,41 @@ function ConfirmChoices({
   );
 }
 
+function PasteLiveLookup({
+  query, db, lang, selectedKeys, onPick,
+}: {
+  query: string;
+  db: MedClashWorkerClient;
+  lang: Lang;
+  selectedKeys: string[];
+  onPick: (brand: BrandSummary | null) => void;
+}) {
+  const fs = FORMULARY_STRINGS[lang];
+  const [status, setStatus] = useState<'idle' | 'looking' | 'none' | 'failed'>('idle');
+  const lookUp = async () => {
+    setStatus('looking');
+    const res = await lookupLiveMedicine(query, (n, l) => db.previewLiveFdaLabel(n, l));
+    if (res.state !== 'found') return setStatus(res.state);
+    const created = await db.addLiveFdaBrand(query, res.label);
+    onPick(selectedKeys.includes(created.key) ? null : created);
+    setStatus('idle');
+  };
+  return (
+    <div className="paste-live-lookup">
+      <button type="button" className="paste-search-toggle" data-testid="paste-fda-lookup" disabled={status === 'looking'} onClick={() => void lookUp()}>
+        <MagnifyingGlass size={13} weight="duotone" aria-hidden="true" />
+        {status === 'looking' ? '…' : fs.pasteLookupBtn}
+      </button>
+      {status === 'none' && <span className="paste-not-found-note">{fs.pasteLookupNone}</span>}
+      {status === 'failed' && <span className="paste-not-found-note">{fs.pasteLookupFailed}</span>}
+    </div>
+  );
+}
+
 export function PasteListRow({ line, picked, selectedKeys, db, lang, s, onPick }: PasteListRowProps) {
   const [searching, setSearching] = useState(false);
   const scanCopy = SCAN_STRINGS[lang];
+  const fs = FORMULARY_STRINGS[lang];
   const showManualPick =
     Boolean(picked) && line.state !== 'matched' && !line.choices.some((c) => c.key === picked?.key);
 
@@ -176,13 +210,17 @@ export function PasteListRow({ line, picked, selectedKeys, db, lang, s, onPick }
         <ConfirmChoices choices={line.choices} picked={picked} selectedKeys={selectedKeys} lang={lang} s={s} onPick={onPick} />
       )}
       {line.state === 'not_found' && (
-        <p className="paste-not-found-note" data-testid="paste-not-found-note">
-          {s.notFoundHint}
-        </p>
+        <>
+          <p className="paste-not-found-note" data-testid="paste-not-found-note">{s.notFoundHint}</p>
+          {!picked && <PasteLiveLookup query={line.cleaned} db={db} lang={lang} selectedKeys={selectedKeys} onPick={onPick} />}
+        </>
       )}
       {showManualPick && picked && (
         <p className="paste-manual-picked">
           <Check size={14} weight="duotone" aria-hidden="true" /> <strong>{picked.name}</strong>
+          {brandAnswerSource(picked) !== 'graph' && (
+            <span className="paste-ext-source"> · {fs.sourcePhrase[brandAnswerSource(picked)]}</span>
+          )}
         </p>
       )}
       {searching && (

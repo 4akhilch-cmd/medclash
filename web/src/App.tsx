@@ -10,6 +10,7 @@ import { HeroStrip } from './components/HeroStrip';
 import { JudgeModeSection } from './components/JudgeModeSection';
 import { preloadHeavyUi } from './components/lazy';
 import { ResultsPanel } from './components/ResultsPanel';
+import { SpotlightTour } from './components/SpotlightTour';
 import { TourSection } from './components/TourSection';
 import { useAiCompare } from './hooks/useAiCompare';
 import { useCabinetChecks } from './hooks/useCabinetChecks';
@@ -22,7 +23,9 @@ import { useHouseholdActions } from './hooks/useHouseholdActions';
 import { useJudgeMode } from './hooks/useJudgeMode';
 import { useElderMode, useLanguage } from './hooks/useLanguage';
 import { useLlmBaseline } from './hooks/useLlmBaseline';
+import { useSpotlightTour } from './hooks/useSpotlightTour';
 import { useSwap } from './hooks/useSwap';
+import { useTheme } from './hooks/useTheme';
 import './look/frame.css';
 import './look/gaps.css';
 import './look/overlays.css';
@@ -35,13 +38,14 @@ const AiVsGraphPanel = lazy(() =>
 export function App() {
   const { lang, setLang, t } = useLanguage();
   const { elderMode, setElderMode } = useElderMode();
+  const { theme, cycleTheme } = useTheme();
   const judge = useJudgeMode();
   const [activeTab, setActiveTab] = useState<ResultsTab>('checker');
   const [showWhyGraph, setShowWhyGraph] = useState(false);
   const [tourAskNonce, setTourAskNonce] = useState(0);
 
   const cabinet = useCabinetState();
-  const { db, bootStage, bootError, opfsBridge, storageMode } = useEngineBoot(
+  const { db, bootStage, bootProgress, bootError, opfsBridge, storageMode } = useEngineBoot(
     cabinet.country,
     cabinet.applyBoot,
     cabinet.setPeople,
@@ -60,6 +64,19 @@ export function App() {
   const household = useHouseholdActions(db, opfsBridge, cabinet);
   const baseline = useLlmBaseline(Boolean(db));
   const aiCompare = useAiCompare(cabinet, switchCountry, setActiveTab);
+  const isChecking = switchingCountry || cabinet.status === 'checking';
+  const shownClashCount = !db || isChecking ? null : cabinet.checkResult.clashes.length;
+  const spotlight = useSpotlightTour({
+    engineReady: Boolean(db),
+    firstClashReady: Boolean(db) && !isChecking && cabinet.checkResult.clashes.length > 0,
+    country: cabinet.country,
+    activePerson: cabinet.activePerson,
+    selectPerson: cabinet.selectPerson,
+    switchCountry,
+    setActiveTab,
+    setCompareOpen: aiCompare.setOpen,
+    triggerSecondOpinion,
+  });
 
   const { selectPerson, setSelectedFoodKeys } = cabinet;
   const judgeActions = {
@@ -80,9 +97,6 @@ export function App() {
 
   if (bootError) return <BootError message={bootError} />;
 
-  const isChecking = switchingCountry || cabinet.status === 'checking';
-  const shownClashCount = !db || isChecking ? null : cabinet.checkResult.clashes.length;
-
   return (
     <div className={`app-shell mc-page${judge.judgeMode ? '' : ' plain-view'}`}>
       <a href="#main-content" className="skip-link">
@@ -94,6 +108,7 @@ export function App() {
         db={db}
         country={cabinet.country}
         lang={lang}
+        theme={theme}
         elderMode={elderMode}
         judgeMode={judge.judgeMode}
         storageMode={storageMode}
@@ -102,6 +117,7 @@ export function App() {
         onSelectTab={setActiveTab}
         onCountryChange={(c) => void switchCountry(c)}
         onLangChange={setLang}
+        onCycleTheme={cycleTheme}
         onElderModeChange={setElderMode}
         onToggleJudgeMode={() => judge.setJudgeMode((v) => !v)}
       />
@@ -122,6 +138,7 @@ export function App() {
           lang={lang}
           db={db}
           bootStage={bootStage}
+          bootProgress={bootProgress}
           switchingCountry={switchingCountry}
           cabinet={cabinet}
           activeTab={activeTab}
@@ -129,14 +146,17 @@ export function App() {
           judgeMode={judge.judgeMode}
           tourAskNonce={tourAskNonce}
           searchSeed={judge.judgeSearchSeed}
+          compareOpen={aiCompare.open}
           householdActions={household}
-          renderIntroRow={(quietLinks, onTryNote) => (
+          renderIntroRow={(quietLinks, onTryNote, promotedToHero) => (
             <>
               <HeroStrip
                 t={t}
                 lang={lang}
                 showDemoButton={!tour.tourOpen}
+                hidePromoted={promotedToHero}
                 onStartTour={tour.start}
+                onStartSpotlightTour={spotlight.start}
                 onTryNote={onTryNote}
                 compareOpen={aiCompare.open}
                 onToggleCompare={() => aiCompare.setOpen((v) => !v)}
@@ -157,9 +177,23 @@ export function App() {
           )}
           onSelectTab={setActiveTab}
           onToggleWhyGraph={setShowWhyGraph}
+          onToggleCompare={() => aiCompare.setOpen((v) => !v)}
           onApplySwap={applySwap}
         />
       </main>
+
+      <SpotlightTour
+        open={spotlight.open}
+        step={spotlight.step}
+        total={spotlight.total}
+        autoDismiss={spotlight.autoDismiss}
+        fading={spotlight.fading}
+        lang={lang}
+        onNext={spotlight.next}
+        onBack={spotlight.back}
+        onSkip={spotlight.skip}
+        onDismissQuiet={spotlight.dismissQuiet}
+      />
 
       <AppFooter
         t={t}

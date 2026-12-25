@@ -1,35 +1,36 @@
 /* Add bar, search dropdown, AI second opinion, scanner modal, paste list modal, caregiver drawer, and tour in the v2 look. */
 
-/* Unified Add bar */
+/* Unified Add bar — concentric padding: outer 16px, inner buttons 10px (pad 6px) */
 .mc-add-wrap {
   position: relative;
-  margin-top: 12px;
+  margin-top: 16px;
 }
 
 .mc-add-bar {
   background: var(--paper);
-  border-radius: 22px;
-  padding: 9px;
+  border-radius: var(--r-mid);
+  padding: 6px 6px 6px 14px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  border: 1px solid var(--hairline);
+  gap: 10px;
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--shadow-card);
 }
 
 .mc-add-boot {
-  padding: 14px 18px;
+  padding: 13px 16px;
   color: var(--ink-soft);
-  font-size: 16px;
+  font-size: 15px;
   margin-top: 16px;
 }
 
 .mc-add-label {
   flex: 1;
   min-width: 0;
-  padding: 0 12px;
+  padding: 0 4px;
   color: var(--ink-soft);
   display: flex;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
 }
 
@@ -44,10 +45,10 @@
   border: 0;
   background: transparent;
   color: var(--ink);
-  font-size: 18px;
+  font-size: 15.5px;
   line-height: 1.35;
-  padding: 8px 0;
-  min-height: 44px;
+  padding: 6px 0;
+  min-height: 38px;
 }
 
 .mc-add-input::placeholder {
@@ -59,42 +60,47 @@
 }
 
 .mc-add-bar:focus-within {
-  outline: 3px solid var(--rani);
-  outline-offset: 2px;
+  border-color: var(--accent-ink);
+  box-shadow: 0 0 0 3px rgba(15, 89, 94, 0.16), var(--shadow-card);
 }
 
 .mc-add-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 3px;
+  padding: 2px;
+  border-radius: calc(var(--r-inner) + 2px);
+  background: var(--tint-soft-bg);
+  border: 1px solid var(--hairline);
   flex: none;
 }
 
 .mc-add-btn {
   display: inline-flex;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
   justify-content: center;
-  font-weight: 600;
-  font-size: 16px;
-  min-height: 46px;
-  padding: 10px 16px;
-  border-radius: 14px;
+  font-weight: 500;
+  font-size: 13.5px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--r-inner);
   border: 0;
-  background: var(--wall);
+  background: transparent;
   color: var(--ink);
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.16s;
+  transition: background 0.14s, box-shadow 0.14s;
 }
 
 .mc-add-btn:hover {
-  background: #d7e5e2;
+  background: var(--paper-elev);
+  box-shadow: var(--shadow-pill);
 }
 
 .mc-add-btn.is-listening {
-  background: #fde8ef;
-  color: var(--rani);
+  background: var(--pill-major-bg);
+  color: var(--pill-major-ink);
 }
 
 /* Search dropdown */
@@ -107,8 +113,9 @@
   margin: 0;
   padding: 6px;
   background: var(--paper);
-  border: 1px solid var(--hairline);
-  border-radius: 20px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-mid);
+  box-shadow: var(--shadow-card);
   max-height: 340px;
   overflow-y: auto;
 }
@@ -169,9 +176,9 @@
 }
 
 .mc-search-option .option-action {
-  color: var(--peacock);
+  color: var(--accent-ink);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--type-small);
   flex: none;
 }
 
@@ -207,9 +214,9 @@
 .so-panel {
   background: var(--paper);
   border: 1px solid var(--hairline);
-  border-radius: 24px;
+  border-radius: var(--r-outer);
   padding: 20px 22px;
-  box-shadow: none;
+  box-shadow: var(--shadow-card);
 }
 
 .so-head {
@@ -223,15 +230,17 @@
 .so-head h2 {
   font-family: var(--font-head);
   font-weight: 400;
-  font-size: 28px;
-  line-height: 1.15;
+  font-size: var(--type-section);
+  line-height: var(--leading-head);
   margin: 0 0 4px;
   color: var(--ink);
 }
 
 .so-note {
   margin: 4px 0 0;
-  font-size: 15px;
+  font-size: var(--type-small);
+  line-height: var(--leading-small);
+  max-width: var(--measure);
   color: var(--ink-soft);
 }
 
@@ -286,14 +295,14 @@
 
 .so-source {
   font-weight: 600;
-  color: var(--peacock);
+  color: var(--accent-ink);
 }
 
 .so-unavailable {
   padding: 10px 14px;
   border-radius: 12px;
-  background: #fdf6e3;
-  color: #6b4300;
+  background: var(--tint-mod-bg);
+  color: var(--pill-mod-ink);
 }
 
 .so-lang-note {
@@ -327,18 +336,18 @@
 }
 
 .so-finding.so-confirmed {
-  border-left-color: #0e7a53;
-  background: #edf7f2;
+  border-left-color: var(--ok-ink);
+  background: var(--tint-ok-bg);
 }
 
 .so-finding.so-ai_only {
   border-left-color: var(--marigold);
-  background: #fdf7e7;
+  background: var(--tint-mod-bg);
 }
 
 .so-finding.so-graph_only {
   border-left-color: var(--rani);
-  background: #fdf0f4;
+  background: var(--tint-major-bg);
 }
 
 .so-finding-head {
@@ -354,32 +363,34 @@
   gap: 6px;
   padding: 3px 11px;
   border-radius: 99px;
-  font-size: 14px;
+  font-size: var(--type-small);
   font-weight: 650;
   background: var(--paper);
   color: var(--ink);
 }
 
 .so-confirmed .so-chip {
-  color: #0b5d3e;
+  color: var(--pill-ok-ink);
 }
 
 .so-ai_only .so-chip {
-  color: #7a4b00;
+  color: var(--pill-mod-ink);
 }
 
 .so-graph_only .so-chip {
-  color: #9e1149;
+  color: var(--pill-major-ink);
 }
 
 .so-items {
-  font-size: 16.5px;
+  font-size: 1.0625rem;
   color: var(--ink);
 }
 
 .so-line {
   margin: 0;
-  font-size: 15.5px;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+  max-width: var(--measure);
   color: var(--ink);
 }
 
@@ -387,7 +398,7 @@
   border: 0;
   background: transparent;
   padding: 2px 4px;
-  color: var(--peacock);
+  color: var(--accent-ink);
   font-weight: 700;
   text-decoration: underline;
   cursor: pointer;
@@ -407,13 +418,13 @@
 .mc-modal {
   background: var(--paper);
   color: var(--ink);
-  border-radius: 28px;
-  border: 1px solid var(--hairline);
+  border-radius: var(--r-outer);
+  border: 1px solid var(--hairline-strong);
   width: min(680px, 100%);
   max-height: min(88vh, 820px);
   overflow-y: auto;
   padding: 24px 26px;
-  box-shadow: none;
+  box-shadow: var(--shadow-card);
 }
 
 .mc-modal-title {
@@ -499,21 +510,22 @@
   padding: 4px 12px;
   border-radius: 99px;
   background: var(--wall);
-  color: var(--peacock);
-  font-size: 13.5px;
+  color: var(--accent-ink);
+  font-size: var(--type-small);
   font-weight: 600;
   margin: 0 0 6px;
 }
 
-/* Guided tour in v2 look */
+/* Guided tour in v2 look (light card in light mode, dark card in dark mode) */
 .guided-tour-card {
-  background: var(--peacock);
-  color: #ffffff;
-  border-radius: 26px;
+  background: var(--paper-elev);
+  color: var(--ink);
+  border-radius: 24px;
   padding: 18px 22px;
   margin-bottom: 16px;
-  border: 0;
-  box-shadow: none;
+  border: 1px solid var(--hairline-strong);
+  border-left: 5px solid var(--accent-ink);
+  box-shadow: var(--shadow-card);
 }
 
 .guided-tour-card .tour-heading {
@@ -521,12 +533,12 @@
   font-weight: 400;
   font-size: 28px;
   line-height: 1.18;
-  color: #ffffff;
+  color: var(--ink);
   margin: 0 0 4px;
 }
 
 .guided-tour-card .tour-desc {
-  color: #d5e6e4;
+  color: var(--ink-soft);
   font-size: 16px;
   margin: 0;
 }
@@ -536,8 +548,8 @@
   padding: 10px 18px;
   border-radius: 14px;
   border: 0;
-  background: var(--marigold);
-  color: var(--deep);
+  background: var(--rani);
+  color: #ffffff;
   font-weight: 700;
   font-size: 16px;
 }
@@ -546,23 +558,26 @@
   min-height: 44px;
   padding: 8px 14px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  background: transparent;
-  color: #ffffff;
+  border: 1px solid var(--hairline-strong);
+  background: var(--paper);
+  color: var(--ink);
   font-weight: 600;
 }
 
 .guided-tour-card .tour-pill {
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
+  background: var(--pill-swap-bg);
+  color: var(--pill-swap-ink);
 }
 
 .guided-tour-card .tour-step-btn {
-  color: #d5e6e4;
+  background: var(--tint-soft-bg);
+  border-color: var(--hairline-strong);
+  color: var(--ink);
 }
 
 .guided-tour-card .tour-step-chip.is-current .tour-step-btn {
   background: var(--marigold);
+  border-color: var(--marigold);
   color: var(--deep);
 }
 
@@ -582,6 +597,67 @@
   margin: 0;
   font-weight: 700;
   color: var(--ink);
+}
+
+.unknown-medicine-live,
+.unknown-medicine-found,
+.unknown-medicine-retry {
+  display: grid;
+  gap: 6px;
+}
+
+.unknown-medicine-looking {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.unknown-medicine-found-head,
+.unknown-medicine-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.unknown-medicine-mapped {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.paste-live-lookup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.live-ai-banner,
+.live-ai-status-card {
+  border-left: 4px solid var(--marigold);
+}
+
+.live-ai-banner {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--pill-mod-bg);
+  color: var(--pill-mod-ink);
+  font-size: var(--type-small);
+  font-weight: 500;
+}
+
+.so-source-label-ai {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--pill-mod-bg);
+  color: var(--pill-mod-ink);
+  border: 1px solid var(--pill-mod-border);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 /* Phone <= 700px */

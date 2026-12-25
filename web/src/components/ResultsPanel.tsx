@@ -1,7 +1,7 @@
 // Full-page 4-tab router: Warnings, Day plan, Why (medicine map), and For the doctor.
-import { useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { CabinetPanelActions, ResultsTab } from '../appTypes';
-import type { BootStage } from '../bootPreview';
+import type { BootProgress, BootStage } from '../bootPreview';
 import type { CabinetState } from '../hooks/useCabinetState';
 import type { Lang, UiStrings } from '../i18n';
 import { MAP_STRINGS } from '../i18n/medicineMap';
@@ -19,6 +19,7 @@ export interface ResultsPanelProps {
   lang: Lang;
   db: MedClashWorkerClient | null;
   bootStage: BootStage;
+  bootProgress?: BootProgress;
   switchingCountry?: boolean;
   cabinet: CabinetState;
   activeTab: ResultsTab;
@@ -26,10 +27,12 @@ export interface ResultsPanelProps {
   judgeMode?: boolean;
   tourAskNonce?: number;
   searchSeed?: string;
+  compareOpen?: boolean;
   householdActions: CabinetPanelActions;
-  renderIntroRow?: (quietLinks: ReactNode, onTryNote?: () => void) => ReactNode;
+  renderIntroRow?: (quietLinks: ReactNode, onTryNote?: () => void, promotedToHero?: boolean) => ReactNode;
   onSelectTab: (tab: ResultsTab) => void;
   onToggleWhyGraph: (open: boolean) => void;
+  onToggleCompare?: () => void;
   onApplySwap: (oldKey: string, newKey: string) => void;
 }
 
@@ -42,7 +45,12 @@ function LoadingCard({ label }: { label: string }) {
   );
 }
 
-function ExplorerPanel({ db, cabinet, lang }: Pick<ResultsPanelProps, 'db' | 'cabinet' | 'lang'>) {
+function ExplorerPanel({
+  db,
+  cabinet,
+  lang,
+  selectedFindingId,
+}: Pick<ResultsPanelProps, 'db' | 'cabinet' | 'lang'> & { selectedFindingId: string | null }) {
   const loading = MAP_STRINGS[lang].loading;
   const aiMeals = useMemo(() => cabinet.selectedMeals.filter((m) => m.key.startsWith('ai:')), [cabinet.selectedMeals]);
   return (
@@ -56,6 +64,7 @@ function ExplorerPanel({ db, cabinet, lang }: Pick<ResultsPanelProps, 'db' | 'ca
             mealKeys={cabinet.selectedMealKeys}
             aiMeals={aiMeals}
             foods={cabinet.foods}
+            selectedFindingId={selectedFindingId}
             lang={lang}
           />
         </SafeSuspense>
@@ -111,11 +120,21 @@ function DoctorPanel({ lang, cabinet }: Pick<ResultsPanelProps, 'lang' | 'cabine
 }
 
 export function ResultsPanel(p: ResultsPanelProps) {
+  const [selectedFindingId, setSelectedFindingId] = useState<string | null>(null);
+  useEffect(() => {
+    const clearSelection = () => setSelectedFindingId(null);
+    window.addEventListener('hashchange', clearSelection);
+    return () => window.removeEventListener('hashchange', clearSelection);
+  }, []);
   return (
     <section className="mc-results" aria-label="MedClash workspace">
-      {p.activeTab === 'checker' && <WarningsPanel {...p} />}
+      {p.activeTab === 'checker' && (
+        <WarningsPanel {...p} selectedFindingId={selectedFindingId} onSelectFinding={setSelectedFindingId} />
+      )}
       {p.activeTab === 'schedule' && <SchedulePanel lang={p.lang} cabinet={p.cabinet} />}
-      {p.activeTab === 'explorer' && <ExplorerPanel db={p.db} cabinet={p.cabinet} lang={p.lang} />}
+      {p.activeTab === 'explorer' && (
+        <ExplorerPanel db={p.db} cabinet={p.cabinet} lang={p.lang} selectedFindingId={selectedFindingId} />
+      )}
       {p.activeTab === 'doctor' && <DoctorPanel lang={p.lang} cabinet={p.cabinet} />}
     </section>
   );

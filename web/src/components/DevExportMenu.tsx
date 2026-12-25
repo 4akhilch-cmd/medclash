@@ -12,6 +12,7 @@ import { SafeSuspense } from './CrashGuard';
 import type { StorageMode } from '../appTypes';
 import type { Lang, UiStrings } from '../i18n';
 import type { MedClashWorkerClient } from '../workerClient';
+import { useDismissable } from '../useDismissable';
 import { LazyCypherPlaygroundDrawer } from './lazy';
 import { LoadingHint } from './LoadingHint';
 
@@ -32,9 +33,10 @@ interface DevExportMenuProps {
 
 export function DevExportMenu(p: DevExportMenuProps) {
   const { t, db } = p;
+  const { isOpen, setContainer, summaryProps } = useDismissable<HTMLDetailsElement, HTMLElement>();
   return (
-    <details className="dev-export-menu" data-testid="dev-export-menu">
-      <summary className="dev-export-summary" data-testid="dev-export-summary">
+    <details ref={setContainer} className="dev-export-menu" data-testid="dev-export-menu" open={isOpen}>
+      <summary {...summaryProps} className="dev-export-summary" data-testid="dev-export-summary">
         <SlidersHorizontal size={15} weight="duotone" aria-hidden="true" />
         <span>{t.devExportMenu}</span>
         <CaretDown size={14} weight="duotone" className="disclosure-chevron" aria-hidden="true" />

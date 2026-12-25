@@ -40,25 +40,26 @@ function wantedY(
   nbrs: Map<string, string[]>,
   col: Map<string, number>,
   ys: Map<string, number>,
-  same: boolean
+  same: boolean,
+  priorityIds?: Set<string>
 ): number {
   const mine = col.get(id);
-  const ys2 = (nbrs.get(id) ?? [])
-    .filter((o) => (same ? col.get(o) === mine : col.get(o) !== mine) && ys.has(o))
-    .map((o) => ys.get(o) as number);
-  if (!ys2.length) return Number.POSITIVE_INFINITY;
-  return ys2.reduce((a, b) => a + b, 0) / ys2.length + (same ? 0.5 : 0);
+  const all = (nbrs.get(id) ?? []).filter((o) => (same ? col.get(o) === mine : col.get(o) !== mine) && ys.has(o));
+  const focused = priorityIds?.has(id) ? all.filter((o) => priorityIds.has(o)) : [];
+  const chosen = focused.length > 0 ? focused : all;
+  if (!chosen.length) return Number.POSITIVE_INFINITY;
+  return chosen.reduce((a, o) => a + (ys.get(o) as number), 0) / chosen.length + (same ? 0.5 : 0);
 }
 
 function brandRank(
   data: SubgraphData,
   nbrs: Map<string, string[]>,
   col: Map<string, number>,
-  sharedIds: Set<string>
+  topIds: Set<string>
 ): Map<string, number> {
   const brands = data.nodes.filter((n) => col.get(n.id) === 0);
-  const hasShared = (id: string) => (nbrs.get(id) ?? []).some((o) => sharedIds.has(o));
-  const sorted = [...brands].sort((a, b) => Number(hasShared(b.id)) - Number(hasShared(a.id)));
+  const touchesTop = (id: string) => topIds.has(id) || (nbrs.get(id) ?? []).some((o) => topIds.has(o));
+  const sorted = [...brands].sort((a, b) => Number(touchesTop(b.id)) - Number(touchesTop(a.id)));
   return new Map(sorted.map((n, i) => [n.id, i]));
 }
 
@@ -69,10 +70,18 @@ function placeColumn(
   ys: Map<string, number>,
   rowH: (id: string) => number,
   pad: number,
-  rowGap: number
+  rowGap: number,
+  priorityIds?: Set<string>
 ): void {
-  const items = nodes.map((n) => ({ id: n.id, h: rowH(n.id), want: wantedY(n.id, nbrs, col, ys, false) }));
-  const anchored = items.filter((i) => Number.isFinite(i.want)).sort(byWant);
+  const cmp = (a: Item, b: Item) => {
+    if (priorityIds?.size) {
+      const diff = Number(priorityIds.has(b.id)) - Number(priorityIds.has(a.id));
+      if (diff !== 0) return diff;
+    }
+    return byWant(a, b);
+  };
+  const items = nodes.map((n) => ({ id: n.id, h: rowH(n.id), want: wantedY(n.id, nbrs, col, ys, false, priorityIds) }));
+  const anchored = items.filter((i) => Number.isFinite(i.want)).sort(cmp);
   stack(anchored, ys, pad, rowGap);
   const followers = items
     .filter((i) => !Number.isFinite(i.want))
@@ -81,31 +90,34 @@ function placeColumn(
   stack([...settled, ...followers].sort(byWant), ys, pad, rowGap);
 }
 
-/** Places ingredients first (shared at top, grouped by medicine), then aligns outer columns to their links. */
+/** Places ingredients first (shared/focused at top, grouped by medicine), then aligns outer columns to their links. */
 export function assignMapRows(
   data: SubgraphData,
   col: Map<string, number>,
   sharedIds: Set<string>,
   rowH: (id: string) => number,
   pad: number,
-  rowGap: number
+  rowGap: number,
+  priorityIds?: Set<string>
 ): Map<string, number> {
   const nbrs = neighbours(data.edges, col);
   const ys = new Map<string, number>();
   const order = new Map(data.nodes.map((n, i) => [n.id, i]));
-  const bRank = brandRank(data, nbrs, col, sharedIds);
+  const topIds = new Set([...sharedIds, ...(priorityIds ?? [])]);
+  const bRank = brandRank(data, nbrs, col, topIds);
   const firstOwner = (id: string) =>
     Math.min(...(nbrs.get(id) ?? []).filter((o) => col.get(o) === 0).map((o) => bRank.get(o) ?? 9999), 9999);
+  const groupRank = (id: string) => (sharedIds.has(id) ? -2 : priorityIds?.has(id) ? -1 : firstOwner(id));
   const mid: Item[] = data.nodes
     .filter((n) => col.get(n.id) === 1)
     .map((n) => ({
       id: n.id,
       h: rowH(n.id),
-      want: (sharedIds.has(n.id) ? -1 : firstOwner(n.id)) * 1000 + (order.get(n.id) ?? 0),
+      want: groupRank(n.id) * 1000 + (order.get(n.id) ?? 0),
     }));
   stack(mid.sort(byWant).map((it) => ({ ...it, want: Number.NEGATIVE_INFINITY })), ys, pad, rowGap);
   for (const c of [0, 2]) {
-    placeColumn(data.nodes.filter((n) => col.get(n.id) === c), col, nbrs, ys, rowH, pad, rowGap);
+    placeColumn(data.nodes.filter((n) => col.get(n.id) === c), col, nbrs, ys, rowH, pad, rowGap, c === 2 ? priorityIds : undefined);
   }
   return ys;
 }

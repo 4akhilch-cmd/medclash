@@ -1,7 +1,13 @@
-// Honest first-load story card: shows the default cabinet names, question being checked, and real progress steps.
+// Honest first-load story card: shows the default cabinet names, live download progress bar, and real boot steps.
 import { Check, Circle } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
-import { getBootPreview, type BootPreview, type BootStage } from '../bootPreview';
+import {
+  computeBootPercent,
+  getBootPreview,
+  type BootPreview,
+  type BootProgress,
+  type BootStage,
+} from '../bootPreview';
 import type { Lang } from '../i18n';
 import { BOOT_PROGRESS_STRINGS, type BootProgressStrings } from '../i18n/bootProgress';
 import type { CountryCode } from '../types';
@@ -10,14 +16,27 @@ interface BootProgressCardProps {
   readonly country: CountryCode;
   readonly lang: Lang;
   readonly stage: BootStage;
+  readonly progress?: BootProgress;
 }
 
 const STAGES: readonly BootStage[] = ['wasm', 'data', 'check'];
+const SLOW_AFTER_MS = 12_000;
 
 function questionFor(preview: BootPreview, s: BootProgressStrings): string {
   if (preview.isCustomLink) return s.linkQuestion;
   if (preview.pairNames) return s.pairQuestion(preview.pairNames[0], preview.pairNames[1]);
   return s.personQuestion(preview.activePerson);
+}
+
+function formatMb(bytes: number): string {
+  return (bytes / (1024 * 1024)).toFixed(1);
+}
+
+function progressLabel(stage: BootStage, progress: BootProgress | undefined, s: BootProgressStrings): string {
+  if (stage === 'wasm' && progress && progress.totalBytes > 0) {
+    return s.downloading(formatMb(progress.loadedBytes), formatMb(progress.totalBytes));
+  }
+  return s.steps[stage];
 }
 
 function StepIcon({ state }: { state: 'done' | 'active' | 'pending' }) {
@@ -26,7 +45,37 @@ function StepIcon({ state }: { state: 'done' | 'active' | 'pending' }) {
   return <Circle size={14} weight="duotone" className="boot-step-icon is-pending" aria-hidden="true" />;
 }
 
-const SLOW_AFTER_MS = 12_000;
+function ProgressBar({
+  stage,
+  progress,
+  s,
+}: {
+  stage: BootStage;
+  progress?: BootProgress;
+  s: BootProgressStrings;
+}) {
+  const percent = progress ? progress.percent : computeBootPercent(stage, 0, 0);
+  return (
+    <div className="boot-bar-wrap" data-testid="boot-progress-bar">
+      <div className="boot-bar-head">
+        <span className="boot-bar-label">{progressLabel(stage, progress, s)}</span>
+        <span className="boot-bar-pct tnum" data-testid="boot-progress-pct">
+          {percent}%
+        </span>
+      </div>
+      <div
+        className="boot-bar-track"
+        role="progressbar"
+        aria-label={s.stepsLabel}
+        aria-valuenow={percent}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
+        <div className="boot-bar-fill" style={{ width: `${Math.max(percent, 2)}%` }} />
+      </div>
+    </div>
+  );
+}
 
 function SlowNotice({ s }: { s: BootProgressStrings }) {
   const [slow, setSlow] = useState(false);
@@ -45,7 +94,7 @@ function SlowNotice({ s }: { s: BootProgressStrings }) {
   );
 }
 
-export function BootProgressCard({ country, lang, stage }: BootProgressCardProps) {
+export function BootProgressCard({ country, lang, stage, progress }: BootProgressCardProps) {
   const s = BOOT_PROGRESS_STRINGS[lang];
   const preview = getBootPreview(country);
   const currentIdx = STAGES.indexOf(stage);
@@ -72,6 +121,8 @@ export function BootProgressCard({ country, lang, stage }: BootProgressCardProps
           ))}
         </ul>
       )}
+
+      <ProgressBar stage={stage} progress={progress} s={s} />
 
       <ol className="boot-steps" aria-label={s.stepsLabel}>
         {STAGES.map((key, idx) => {

@@ -1,7 +1,7 @@
 // Boots the Relate WASM engine in a worker, restores a shared cabinet from the URL hash, and connects OPFS.
 import { startTransition, useEffect, useState } from 'react';
 import type { StorageMode } from '../appTypes';
-import type { BootStage } from '../bootPreview';
+import { INITIAL_BOOT_PROGRESS, type BootProgress } from '../bootPreview';
 import type { FailedExtBrand } from '../brandsExt';
 import { markFirstResultReady } from '../firstResult';
 import type { OpfsBridge } from '../opfsSync';
@@ -9,7 +9,7 @@ import { extractRawCabinetBrandKeys, parseCabinetHash, type ParsedCabinetHash } 
 import type { BrandSummary, CountryCode, PersonItem } from '../types';
 import {
   bootWorkerClient,
-  subscribeBootStage,
+  subscribeBootProgress,
   type BootPayload,
   type CheckCabinetResult,
   type MedClashWorkerClient,
@@ -73,7 +73,7 @@ export function useEngineBoot(
   onPersistedFailed?: (failed: FailedExtBrand[]) => void
 ) {
   const [db, setDb] = useState<MedClashWorkerClient | null>(null);
-  const [bootStage, setBootStage] = useState<BootStage>('wasm');
+  const [bootProgress, setBootProgress] = useState<BootProgress>(INITIAL_BOOT_PROGRESS);
   const [bootError, setBootError] = useState<string | null>(null);
   const [opfsBridge, setOpfsBridge] = useState<OpfsBridge | null>(null);
   const [storageMode, setStorageMode] = useState<StorageMode>('memory');
@@ -82,8 +82,8 @@ export function useEngineBoot(
   useEffect(() => {
     let cancelled = false;
     const isCancelled = () => cancelled;
-    const unsub = subscribeBootStage((stage) => {
-      if (!cancelled) setBootStage(stage);
+    const unsub = subscribeBootProgress((progress) => {
+      if (!cancelled) setBootProgress(progress);
     });
 
     const connectOpfs = async (client: MedClashWorkerClient) => {
@@ -128,5 +128,5 @@ export function useEngineBoot(
     };
   }, [startCountry, onBoot, onPeopleRefreshed, onPersistedFailed]);
 
-  return { db, bootStage, bootError, opfsBridge, storageMode };
+  return { db, bootStage: bootProgress.stage, bootProgress, bootError, opfsBridge, storageMode };
 }

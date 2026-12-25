@@ -4,10 +4,11 @@ import { LIMITS } from '../../api/_lib/schema';
 import type { CabinetState } from '../hooks/useCabinetState';
 import type { SecondOpinionState } from '../hooks/useSecondOpinion';
 import type { Lang } from '../i18n';
+import { FORMULARY_STRINGS } from '../i18n/formulary';
 import { SECOND_OPINION_STRINGS, type SecondOpinionStrings } from '../i18n/secondOpinion';
 import type { OpinionOutcome } from '../secondOpinionClient';
 import type { CabinetItem } from '../secondOpinionNames';
-import type { ClashItem } from '../types';
+import type { BrandSummary, ClashItem } from '../types';
 import { SecondOpinionResult } from './SecondOpinionResult';
 
 interface SecondOpinionPanelProps {
@@ -16,6 +17,7 @@ interface SecondOpinionPanelProps {
   opinion: SecondOpinionState;
   items: CabinetItem[];
   tooMany: boolean;
+  liveAiBrands?: readonly BrandSummary[];
   /** When the Hero already shows the primary Ask AI button while idle, omit the duplicate button here until answered. */
   heroHasAskButton?: boolean;
 }
@@ -79,15 +81,18 @@ export function SecondOpinionPanel({
   opinion,
   items,
   tooMany,
+  liveAiBrands = [],
   heroHasAskButton = false,
 }: SecondOpinionPanelProps) {
   const s = SECOND_OPINION_STRINGS[lang];
+  const fs = FORMULARY_STRINGS[lang];
   const { clashes } = cabinet.checkResult;
   const { loading, outcome, ask } = opinion;
 
   if (cabinet.selectedBrandsList.length === 0 || items.length < 2) return null;
   const answered = outcome && outcome.kind !== 'unavailable' ? outcome : null;
-  const showPanelButton = !heroHasAskButton || Boolean(outcome) || loading;
+  const hasLiveAi = liveAiBrands.length > 0;
+  const showPanelButton = !heroHasAskButton || Boolean(outcome) || loading || hasLiveAi;
 
   // Before anyone asks there is nothing to show: one privacy line for the "Ask AI" button at the top.
   if (!showPanelButton && !tooMany) {
@@ -97,6 +102,9 @@ export function SecondOpinionPanel({
       </p>
     );
   }
+
+  const liveNames = liveAiBrands.map((b) => b.name);
+  const liveUnmapped = [...new Set(liveAiBrands.flatMap((b) => b.liveUnmapped ?? []))];
 
   return (
     <section className="so-panel" aria-labelledby="so-title" data-testid="second-opinion">
@@ -118,6 +126,11 @@ export function SecondOpinionPanel({
           </button>
         )}
       </div>
+      {hasLiveAi && (
+        <p className="live-ai-banner" data-testid="live-ai-fallback-banner">
+          {fs.aiFallbackBanner(liveNames.join(', '), liveUnmapped.join(', '))}
+        </p>
+      )}
       <StatusLine loading={loading} outcome={outcome} s={s} />
       {answered && (
         <SecondOpinionResult
@@ -126,6 +139,7 @@ export function SecondOpinionPanel({
           clashes={clashes}
           s={s}
           lang={lang}
+          liveAiNames={liveNames}
           onShowClash={(clash) => showCard(clash, clashes)}
         />
       )}

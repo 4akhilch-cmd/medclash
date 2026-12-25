@@ -1,4 +1,4 @@
-// App header: centered MedClash wordmark, right-aligned country/language/settings, and centered 4-tab navigation.
+// App header: centered MedClash wordmark, right-aligned theme/country/language/settings, and 4-tab navigation.
 import {
   Cpu,
   GlobeHemisphereWest,
@@ -6,18 +6,21 @@ import {
   TextAa,
   WifiSlash,
 } from '@phosphor-icons/react';
-import { useEffect, useRef, useState } from 'react';
 import type { ResultsTab, StorageMode } from '../appTypes';
+import type { ThemePref } from '../hooks/useTheme';
 import { LANG_OPTIONS, type Lang, type UiStrings } from '../i18n';
 import type { CountryCode } from '../types';
+import { useDismissable } from '../useDismissable';
 import type { MedClashWorkerClient } from '../workerClient';
 import { ResultsTabs } from './ResultsTabs';
+import { ThemeToggle } from './ThemeToggle';
 
 interface AppHeaderProps {
   t: UiStrings;
   db: MedClashWorkerClient | null;
   country: CountryCode;
   lang: Lang;
+  theme: ThemePref;
   elderMode: boolean;
   judgeMode: boolean;
   storageMode: StorageMode;
@@ -26,6 +29,7 @@ interface AppHeaderProps {
   onSelectTab: (tab: ResultsTab) => void;
   onCountryChange: (c: CountryCode) => void;
   onLangChange: (l: Lang) => void;
+  onCycleTheme: () => void;
   onElderModeChange: (v: boolean) => void;
   onToggleJudgeMode: () => void;
 }
@@ -39,28 +43,16 @@ function enginePillTitle(t: UiStrings, db: MedClashWorkerClient | null, storageM
 
 function SettingsMenu(p: AppHeaderProps) {
   const { t, db, storageMode } = p;
-  const detailsRef = useRef<HTMLDetailsElement | null>(null);
-
-  useEffect(() => {
-    const onDoc = (e: MouseEvent) => {
-      if (detailsRef.current?.open && !detailsRef.current.contains(e.target as Node)) {
-        detailsRef.current.open = false;
-      }
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && detailsRef.current?.open) detailsRef.current.open = false;
-    };
-    document.addEventListener('mousedown', onDoc);
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDoc);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, []);
+  const { isOpen, close, setContainer, summaryProps } = useDismissable<HTMLDetailsElement, HTMLElement>();
 
   return (
-    <details ref={detailsRef} className="mc-settings-wrap">
-      <summary className="mc-settings-btn" data-testid="settings-toggle" aria-label={t.settingsBtn}>
+    <details ref={setContainer} open={isOpen} className="mc-settings-wrap">
+      <summary
+        {...summaryProps}
+        className={`mc-settings-btn${isOpen ? ' is-open' : ''}`}
+        data-testid="settings-toggle"
+        aria-label={t.settingsBtn}
+      >
         <SlidersHorizontal size={20} weight="duotone" aria-hidden="true" />
         <span className="mc-settings-label">{t.settingsBtn}</span>
       </summary>
@@ -83,9 +75,13 @@ function SettingsMenu(p: AppHeaderProps) {
         <button
           type="button"
           className={`mc-setting-item${p.judgeMode ? ' is-active' : ''}`}
+          aria-expanded={p.judgeMode}
           aria-pressed={p.judgeMode}
           data-testid="under-the-hood-btn"
-          onClick={p.onToggleJudgeMode}
+          onClick={() => {
+            close(false);
+            p.onToggleJudgeMode();
+          }}
         >
           <Cpu size={20} weight="duotone" aria-hidden="true" />
           <span>{t.underTheHood}</span>
@@ -113,44 +109,25 @@ function LocaleControls({
   onCountryChange,
   onLangChange,
 }: Pick<AppHeaderProps, 't' | 'db' | 'country' | 'lang' | 'onCountryChange' | 'onLangChange'>) {
-  const [open, setOpen] = useState(false);
-  const wrapRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onDoc = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('mousedown', onDoc);
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDoc);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
-
+  const { isOpen, close, setContainer, triggerProps } = useDismissable<HTMLDivElement, HTMLButtonElement>();
   const langLabel = LANG_OPTIONS.find((o) => o.code === lang)?.nativeLabel ?? lang;
   const countryLabel = country === 'us' ? t.countryUs : t.countryIn;
   const compactCode = `${lang.toUpperCase()}, ${country.toUpperCase()}`;
 
   return (
-    <div ref={wrapRef} className="mc-locale-wrap">
+    <div ref={setContainer} className="mc-locale-wrap">
       <button
+        {...triggerProps}
         type="button"
         className="mc-locale-mobile-btn"
         data-testid="locale-mobile-btn"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
       >
         <GlobeHemisphereWest size={19} weight="duotone" aria-hidden="true" />
         <span>{compactCode}</span>
         <span className="sr-only"> ({langLabel}, {countryLabel})</span>
       </button>
 
-      <div className={`mc-locale-group${open ? ' is-open' : ''}`}>
+      <div className={`mc-locale-group${isOpen ? ' is-open' : ''}`}>
         <GlobeHemisphereWest size={21} weight="duotone" className="mc-locale-icon" aria-hidden="true" />
 
         <label className="mc-locale-field">
@@ -166,7 +143,7 @@ function LocaleControls({
               value={lang}
               onChange={(e) => {
                 onLangChange(e.target.value as Lang);
-                setOpen(false);
+                close(false);
               }}
             >
               {LANG_OPTIONS.map((opt) => (
@@ -196,7 +173,7 @@ function LocaleControls({
               disabled={!db}
               onChange={(e) => {
                 onCountryChange(e.target.value as CountryCode);
-                setOpen(false);
+                close(false);
               }}
             >
               <option value="in">{t.countryIn}</option>
@@ -225,6 +202,8 @@ export function AppHeader(p: AppHeaderProps) {
           onCountryChange={p.onCountryChange}
           onLangChange={p.onLangChange}
         />
+
+        <ThemeToggle lang={p.lang} theme={p.theme} onCycle={p.onCycleTheme} />
 
         <SettingsMenu {...p} />
       </div>

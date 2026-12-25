@@ -1,12 +1,15 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
+const rawWasmPath = path.join(__dirname, 'node_modules', '@relate', 'relate-wasm', 'relate_bg.wasm');
+const rawWasmBytes = fs.existsSync(rawWasmPath) ? fs.statSync(rawWasmPath).size : 0;
 
 const BRAND_VEC_RE =
   /^(CREATE \(:Brand \{key: ('(?:[^'\\]|\\.)*').*), vec: (vector\(\[[^\]]*\], 64, FLOAT32\))(.*)$/;
@@ -201,12 +204,19 @@ function collectPrecacheFiles(dir: string, root: string, out: string[] = []): st
       collectPrecacheFiles(full, root, out);
       continue;
     }
-    if (rel === 'sw.js' || rel === 'precache-manifest.json' || rel.endsWith('.map')) continue;
+    if (rel === 'sw.js' || rel === 'precache-manifest.json' || rel.endsWith('.map') || rel.endsWith('.br')) continue;
     // The social preview image is only for link previews, never needed offline.
     if (rel === 'og-image.png') continue;
     out.push(`/${rel}`);
   }
   return out;
+}
+
+function writeBrotliCopy(filePath: string): void {
+  if (!fs.existsSync(filePath)) return;
+  const raw = fs.readFileSync(filePath);
+  const br = zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } });
+  fs.writeFileSync(`${filePath}.br`, br);
 }
 
 function precacheManifestPlugin(): Plugin {
@@ -224,12 +234,16 @@ function precacheManifestPlugin(): Plugin {
       if (fs.existsSync(indexPath) && fs.existsSync(assetsDir)) {
         const wasmFile = fs.readdirSync(assetsDir).find((f) => /^relate_bg-.*\.wasm$/.test(f));
         if (wasmFile) {
-          const tag = `<link rel="preload" href="/assets/${wasmFile}" as="fetch" crossorigin />`;
+          writeBrotliCopy(path.join(assetsDir, wasmFile));
+          const tag = `<link rel="preload" href="/assets/${wasmFile}" as="fetch" crossorigin fetchpriority="high" />`;
           const html = fs.readFileSync(indexPath, 'utf-8');
-          if (!html.includes(tag)) {
+          if (!html.includes(`/assets/${wasmFile}`)) {
             fs.writeFileSync(indexPath, html.replace('</head>', `    ${tag}\n  </head>`));
           }
         }
+      }
+      for (const code of ['us', 'in'] as const) {
+        writeBrotliCopy(path.join(distDir, 'packs', `${code}-seed.txt`));
       }
 
       const swPath = path.join(distDir, 'sw.js');
@@ -262,8 +276,34 @@ function precacheManifestPlugin(): Plugin {
   };
 }
 
+function brotliPreviewPlugin(): Plugin {
+  const distDir = path.join(__dirname, 'dist');
+  return {
+    name: 'medclash-brotli-preview',
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const urlPath = (req.url ?? '').split('?')[0] ?? '';
+        const accept = String(req.headers['accept-encoding'] ?? '');
+        if (!accept.includes('br') || (!urlPath.endsWith('.wasm') && !urlPath.endsWith('-seed.txt'))) return next();
+        const brFile = path.join(distDir, `${urlPath.slice(1)}.br`);
+        if (!fs.existsSync(brFile)) return next();
+        res.setHeader('Content-Encoding', 'br');
+        res.setHeader('Vary', 'Accept-Encoding');
+        res.setHeader('Content-Type', urlPath.endsWith('.wasm') ? 'application/wasm' : 'text/plain; charset=utf-8');
+        if (urlPath.endsWith('.wasm')) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        const body = fs.readFileSync(brFile);
+        res.setHeader('Content-Length', String(body.length));
+        res.end(body);
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), medclashAssetsPlugin(), precacheManifestPlugin()],
+  define: {
+    __MEDCLASH_WASM_RAW_BYTES__: JSON.stringify(rawWasmBytes),
+  },
+  plugins: [react(), medclashAssetsPlugin(), precacheManifestPlugin(), brotliPreviewPlugin()],
   worker: {
     format: 'es',
     plugins: () => [medclashAssetsPlugin()],

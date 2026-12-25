@@ -18,12 +18,12 @@ export const CONTAINER_TOP_Y: Record<ContainerType, number> = {
 };
 
 const PALETTES: readonly MedPalette[] = [
-  { main: '#C3282F', dark: '#8F151B' },
-  { main: '#12784B', dark: '#0A5133' },
-  { main: '#F7B52C', dark: '#A66B00' },
-  { main: '#1D5F86', dark: '#123F5A' },
-  { main: '#D95A2B', dark: '#963410' },
-  { main: '#6E3B7B', dark: '#492254' },
+  { main: '#9E1A32', dark: '#630E1F' },
+  { main: '#B74E1E', dark: '#5A220B' },
+  { main: '#C68829', dark: '#7A4E0B' },
+  { main: '#5B4275', dark: '#3D2A52' },
+  { main: '#166B4E', dark: '#0B4632' },
+  { main: '#1D5A7E', dark: '#103952' },
 ];
 
 const RATIO_DOSE_RE = /\b\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)+(?:\s*(?:mg|mcg|ml|g|iu))?\b/gi;

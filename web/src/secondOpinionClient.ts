@@ -8,6 +8,7 @@ import {
   type OpinionRequest,
   type SecondOpinion,
 } from '../api/_lib/schema';
+import { stripAiBrandHint } from './secondOpinionNames';
 
 export type OpinionOutcome =
   | { kind: 'live'; opinion: SecondOpinion; lang: OpinionLang }
@@ -32,6 +33,12 @@ export function cabinetSignature({ country, brands, foods }: Cabinet): string {
   return JSON.stringify([country, list(brands), list(foods)]);
 }
 
+function cleanNameSignature({ country, brands, foods }: Cabinet): string {
+  const brandList = brands.map((n) => stripAiBrandHint(n)).sort();
+  const foodList = foods.map((n) => n.trim().toLowerCase()).sort();
+  return JSON.stringify([country, brandList, foodList]);
+}
+
 interface Recording extends Cabinet {
   recorded_at: string;
   lang: OpinionLang;
@@ -48,8 +55,13 @@ function isRecording(v: unknown): v is Recording {
 export function findRecording(json: unknown, cabinet: Cabinet): OpinionOutcome | null {
   const list = (json as { recordings?: unknown } | null)?.recordings;
   if (!Array.isArray(list)) return null;
+  const valid = list.filter(isRecording);
   const wanted = cabinetSignature(cabinet);
-  const hit = list.filter(isRecording).find((r) => cabinetSignature(r) === wanted);
+  let hit = valid.find((r) => cabinetSignature(r) === wanted);
+  if (!hit && cabinet.brands.some((b) => /\([^)]+\)\s*$/.test(b))) {
+    const cleanWanted = cleanNameSignature(cabinet);
+    hit = valid.find((r) => cleanNameSignature(r) === cleanWanted);
+  }
   const opinion = hit ? parseOpinion(hit.opinion, hit.opinion.model) : null;
   return hit && opinion ? { kind: 'recorded', opinion, lang: hit.lang, recordedAt: hit.recorded_at } : null;
 }
@@ -81,17 +93,24 @@ async function loadRecording(req: OpinionRequest, signal: AbortSignal, fetcher: 
   }
 }
 
-/** Never throws. The caller drops the result when it aborted the signal itself. */
-export async function getSecondOpinion(
+/** Live-only AI check without falling back to recorded answers. Never throws. */
+export async function askLiveSecondOpinion(
   req: OpinionRequest,
   { signal, fetcher = fetch, timeoutMs = CLIENT_TIMEOUT_MS }: Deps
 ): Promise<OpinionOutcome> {
-  let live: OpinionOutcome;
   try {
-    live = await askLive(req, signal, fetcher, timeoutMs);
+    return await askLive(req, signal, fetcher, timeoutMs);
   } catch {
-    live = { kind: 'unavailable', code: 'busy' };
+    return { kind: 'unavailable', code: 'busy' };
   }
-  if (live.kind === 'live' || signal.aborted) return live;
-  return (await loadRecording(req, signal, fetcher)) ?? live;
+}
+
+/** Never throws. The caller drops the result when it aborted the signal itself. */
+export async function getSecondOpinion(
+  req: OpinionRequest,
+  deps: Deps
+): Promise<OpinionOutcome> {
+  const live = await askLiveSecondOpinion(req, deps);
+  if (live.kind === 'live' || deps.signal.aborted) return live;
+  return (await loadRecording(req, deps.signal, deps.fetcher ?? fetch)) ?? live;
 }

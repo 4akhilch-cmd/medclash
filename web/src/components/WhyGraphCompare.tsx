@@ -2,6 +2,7 @@ import { CheckCircle, GitBranch, Sparkle, Table, XCircle } from '@phosphor-icons
 import { formatPathText } from '../doctorSheet';
 import { clashTypeLabel, localizeClash, type Lang } from '../i18n';
 import type { ClashItem, SaferSwapItem } from '../types';
+import { useDismissable } from '../useDismissable';
 import '../look/why.css';
 
 interface WhyGraphCompareProps {
@@ -9,6 +10,7 @@ interface WhyGraphCompareProps {
   swaps: SaferSwapItem[];
   elapsedMs: number;
   lang: Lang;
+  onClose?: () => void;
 }
 
 const FLAT_TABLE_MISS_REASONS: Record<string, string> = {
@@ -30,7 +32,14 @@ const FLAT_TABLE_MISS_REASONS: Record<string, string> = {
  * Live side-by-side comparison of the current cabinet:
  * Flat Pairwise Drug-Drug Table (1-hop direct pairs only) vs. Relate Multi-Hop Graph.
  */
-export function WhyGraphCompare({ clashes, swaps, elapsedMs, lang }: WhyGraphCompareProps) {
+export function WhyGraphCompare({ clashes, swaps, elapsedMs, lang, onClose }: WhyGraphCompareProps) {
+  const { setContainer } = useDismissable<HTMLElement>({
+    open: Boolean(onClose),
+    onOpenChange: (next) => {
+      if (!next) onClose?.();
+    },
+    triggerSelector: '[data-testid="why-graph-toggle"]',
+  });
   const caughtByFlat = clashes.filter((c) => c.type === 'direct_interaction');
   const missedByFlat = clashes.filter((c) => c.type !== 'direct_interaction');
   const totalGraphFindings = clashes.length + swaps.length;
@@ -39,6 +48,7 @@ export function WhyGraphCompare({ clashes, swaps, elapsedMs, lang }: WhyGraphCom
 
   return (
     <section
+      ref={setContainer}
       className="why-graph-panel"
       aria-label="Why a graph? Live comparison of flat pairwise table versus Relate multi-hop graph"
       data-testid="why-graph-panel"

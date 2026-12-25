@@ -28,7 +28,8 @@ export interface Reconciliation {
 /** Model concern types that describe the same kind of problem as each graph rule. */
 const COMPATIBLE: Record<ClashType, readonly ConcernType[]> = {
   duplicate_ingredient: ['duplicate_ingredient'],
-  same_class: ['same_class'],
+  // Two medicines of one class is also what the AI means when it calls the pair an interaction.
+  same_class: ['same_class', 'drug_interaction'],
   direct_interaction: ['drug_interaction'],
   enzyme_clash: ['drug_interaction', 'food_interaction'],
   blocked_escape: ['drug_interaction', 'food_interaction'],

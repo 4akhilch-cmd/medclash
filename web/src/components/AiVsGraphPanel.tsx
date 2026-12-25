@@ -23,6 +23,7 @@ import {
 } from '../llmBaseline';
 import '../look/judge.css';
 import { SHELF_TEST_STRINGS } from '../i18n/shelfTest';
+import { useDismissable } from '../useDismissable';
 import { useScrollIntoView } from '../useScrollIntoView';
 import { AiCompareCase } from './AiCompareCase';
 import { ShelfTest } from './ShelfTest';
@@ -171,17 +172,26 @@ function EarlierTests({
 
 export function AiVsGraphPanel({ data, lang, country, onTryCase, onClose }: AiVsGraphPanelProps) {
   const s = AI_COMPARE_STRINGS[lang];
-  const panelRef = useScrollIntoView();
+  const panelRef = useScrollIntoView<HTMLDivElement>();
+  const { setContainer } = useDismissable<HTMLElement>({
+    open: true,
+    onOpenChange: (next) => {
+      if (!next) onClose();
+    },
+    triggerSelector: '[data-testid="ai-vs-graph-btn"]',
+  });
+  const { isOpen: earlierOpen, setContainer: setEarlierContainer, summaryProps: earlierSummary } =
+    useDismissable<HTMLDetailsElement, HTMLElement>();
 
   return (
     <section
-      ref={panelRef}
+      ref={setContainer}
       className="avg-container"
       aria-labelledby="avg-title"
       data-testid="ai-vs-graph-panel"
       data-lang={lang}
     >
-      <div className="avg-panel">
+      <div ref={panelRef} className="avg-panel">
         <div className="avg-head">
           <h2 id="avg-title">{SHELF_TEST_STRINGS[lang].title}</h2>
           <button type="button" className="avg-close" onClick={onClose} aria-label={s.close}>
@@ -192,10 +202,10 @@ export function AiVsGraphPanel({ data, lang, country, onTryCase, onClose }: AiVs
         <ShelfTest lang={lang} onOpenShelf={onClose} />
 
         {data && (
-        <details className="avg-earlier" data-testid="avg-earlier">
-        <summary>{SHELF_TEST_STRINGS[lang].earlier}</summary>
-        <EarlierTests data={data} s={s} country={country} onTryCase={onTryCase} />
-        </details>
+          <details ref={setEarlierContainer} open={earlierOpen} className="avg-earlier" data-testid="avg-earlier">
+            <summary {...earlierSummary}>{SHELF_TEST_STRINGS[lang].earlier}</summary>
+            <EarlierTests data={data} s={s} country={country} onTryCase={onTryCase} />
+          </details>
         )}
 
         <a className="avg-link" href={RESULTS_URL} target="_blank" rel="noopener noreferrer">

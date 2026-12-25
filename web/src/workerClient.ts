@@ -3,27 +3,21 @@ import type { TripleRisk } from './tripleRisk';
 import type { BrainLoad } from './brainLoad';
 import type { NutrientTotals } from './nutrientTotals';
 import type { DoseMap } from './doseOverrides';
-import type { BootStage } from './bootPreview';
+import {
+  computeBootPercent,
+  INITIAL_BOOT_PROGRESS,
+  type BootProgress,
+  type BootStage,
+} from './bootPreview';
+import { compileWasmWithProgress } from './wasmStream';
 import type { SwapRefusal } from './clinicalSafety';
 import type { GuardrailProof } from './db';
 import type { EnsureExtBrandsResult } from './brandsExt';
 import type { CaregiverAnswer } from './caregiverAsk';
+import type { LabelFound } from './labelLookup';
+import type { LiveFdaBrandPlan } from './liveFormulary';
 import type { OcrBrandMatch } from './ocr';
-import type {
-  BrandSummary,
-  ClashItem,
-  CountryCode,
-  FoodItem,
-  MealItem,
-  GraphStats,
-  NamedQueryPreset,
-  PersonItem,
-  PlaygroundMode,
-  PlaygroundResult,
-  SaferSwapItem,
-  SubgraphData,
-  TimetableResult,
-} from './types';
+import type { BrandSummary, ClashItem, CountryCode, FoodItem, MealItem, GraphStats, NamedQueryPreset, PersonItem, PlaygroundMode, PlaygroundResult, SaferSwapItem, SubgraphData, TimetableResult } from './types';
 
 export interface CheckCabinetResult {
   clashes: ClashItem[];
@@ -62,6 +56,8 @@ export interface MedClashWorkerClient {
   getAllBrands(): Promise<BrandSummary[]>;
   getBrandsByKeys(keys: string[]): Promise<BrandSummary[]>;
   ensureExtBrands(keys: string[]): Promise<EnsureExtBrandsResult>;
+  previewLiveFdaLabel(typedName: string, label: LabelFound): Promise<LiveFdaBrandPlan>;
+  addLiveFdaBrand(typedName: string, label: LabelFound): Promise<BrandSummary>;
   searchExtBrands(query: string, limit?: number): Promise<BrandSummary[]>;
   searchBrands(query: string, limit?: number): Promise<SearchBrandsResult>;
   findCloseBrands(query: string, limit?: number): Promise<BrandSummary[]>;
@@ -89,32 +85,44 @@ export interface MedClashWorkerClient {
 }
 
 let cachedBoot: Promise<{ client: MedClashWorkerClient; boot: BootPayload }> | null = null;
-let currentStage: BootStage = 'wasm';
+let currentProgress: BootProgress = INITIAL_BOOT_PROGRESS;
 const stageListeners = new Set<(stage: BootStage) => void>();
+const progressListeners = new Set<(progress: BootProgress) => void>();
+
+function emitProgress(next: BootProgress): void {
+  const stageChanged = next.stage !== currentProgress.stage;
+  currentProgress = next;
+  if (stageChanged) {
+    for (const fn of stageListeners) fn(next.stage);
+  }
+  for (const fn of progressListeners) fn(next);
+}
 
 /** Subscribes to real worker boot stage updates (`wasm` -> `data` -> `check`). */
 export function subscribeBootStage(listener: (stage: BootStage) => void): () => void {
-  listener(currentStage);
+  listener(currentProgress.stage);
   stageListeners.add(listener);
   return () => stageListeners.delete(listener);
 }
 
-async function compilePreloadedWasm(): Promise<WebAssembly.Module | undefined> {
-  try {
-    const res = fetch(wasmUrl);
-    if (typeof WebAssembly.compileStreaming === 'function') {
-      try {
-        return await WebAssembly.compileStreaming(res);
-      } catch {
-        // Fallback when dev server does not send application/wasm
-      }
-    }
-    const resolved = await res;
-    if (!resolved.ok) return undefined;
-    return await WebAssembly.compile(await resolved.arrayBuffer());
-  } catch {
-    return undefined;
-  }
+/** Subscribes to real WASM download + worker boot progress (`percent`, bytes, stage). */
+export function subscribeBootProgress(listener: (progress: BootProgress) => void): () => void {
+  listener(currentProgress);
+  progressListeners.add(listener);
+  return () => progressListeners.delete(listener);
+}
+
+function compilePreloadedWasm(): Promise<WebAssembly.Module | undefined> {
+  const expected = typeof __MEDCLASH_WASM_RAW_BYTES__ === 'number' ? __MEDCLASH_WASM_RAW_BYTES__ : 0;
+  return compileWasmWithProgress(wasmUrl, expected, (loadedBytes, totalBytes) => {
+    if (currentProgress.stage !== 'wasm') return;
+    emitProgress({
+      stage: 'wasm',
+      loadedBytes,
+      totalBytes,
+      percent: computeBootPercent('wasm', loadedBytes, totalBytes),
+    });
+  });
 }
 
 async function fetchInitialSeed(country: CountryCode): Promise<string | undefined> {
@@ -154,8 +162,9 @@ export function bootWorkerClient(
       'message',
       (evt: MessageEvent<{ id?: number; ok?: boolean; result?: unknown; error?: string; progress?: BootStage }>) => {
         if (evt.data.progress) {
-          currentStage = evt.data.progress;
-          for (const fn of stageListeners) fn(currentStage);
+          const stage = evt.data.progress;
+          const { loadedBytes, totalBytes } = currentProgress;
+          emitProgress({ stage, loadedBytes, totalBytes, percent: computeBootPercent(stage, loadedBytes, totalBytes) });
           return;
         }
         const entry = evt.data.id !== undefined ? pending.get(evt.data.id) : undefined;
@@ -197,6 +206,8 @@ export function bootWorkerClient(
       getAllBrands: () => call<BrandSummary[]>('getAllBrands'),
       getBrandsByKeys: (keys) => call<BrandSummary[]>('getBrandsByKeys', keys),
       ensureExtBrands: (keys) => call<EnsureExtBrandsResult>('ensureExtBrands', keys),
+      previewLiveFdaLabel: (typedName, label) => call<LiveFdaBrandPlan>('previewLiveFdaLabel', typedName, label),
+      addLiveFdaBrand: (typedName, label) => call<BrandSummary>('addLiveFdaBrand', typedName, label),
       searchExtBrands: (query, limit = 8) => call<BrandSummary[]>('searchExtBrands', query, limit),
       findCloseBrands: (query, limit = 8) => call<BrandSummary[]>('findCloseBrands', query, limit),
       searchBrands: (query, limit = 8) => call<SearchBrandsResult>('searchBrands', query, limit),

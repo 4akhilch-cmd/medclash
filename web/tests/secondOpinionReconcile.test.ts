@@ -102,14 +102,11 @@ describe('reconcile', () => {
     expect(states([three], [duplicate, second])).toEqual(['confirmed', 'confirmed']);
   });
 
-  it('groups two proofs for one pair and keeps an unmentioned one separate', () => {
+  it('groups every proof for one pair into one row', () => {
     const pair = ['clopilet75', 'omez20'];
     const graph = [clash('direct_interaction', pair), clash('enzyme_clash', pair), clash('same_class', pair)];
     const r = reconcile([concern('drug_interaction', ['Clopilet 75', 'Omez 20'])], graph, items);
-    expect(r.findings.map((f) => [f.state, f.clashes.length, f.concerns.length])).toEqual([
-      ['confirmed', 2, 1],
-      ['graph_only', 1, 0],
-    ]);
+    expect(r.findings.map((f) => [f.state, f.clashes.length, f.concerns.length])).toEqual([['confirmed', 3, 1]]);
   });
 
   it('accepts timing advice for spacing rules and for clashes that carry spacing hours', () => {

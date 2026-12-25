@@ -3,6 +3,7 @@ import { CaretDown, Pill } from '@phosphor-icons/react';
 import type { Lang } from '../i18n';
 import { NUTRIENT_STRINGS, type NutrientStrings } from '../i18n/nutrients';
 import { formatNutrientAmount, type NutrientEntryBase, type NutrientOverItem, type NutrientTotals } from '../nutrientTotals';
+import { useDismissable } from '../useDismissable';
 import '../look/nutrients.css';
 
 const amount = (n: NutrientEntryBase, mg: number) => formatNutrientAmount(mg, n.displayUnit, n.ingredientKey);
@@ -25,6 +26,8 @@ function OverRow({ item, s }: { item: NutrientOverItem; s: NutrientStrings }) {
 
 export function NutrientTotalsCard({ nutrients, lang }: { nutrients: NutrientTotals; lang: Lang }) {
   const s = NUTRIENT_STRINGS[lang];
+  const { isOpen: notesOpen, setContainer: setNotesContainer, summaryProps: notesSummary } =
+    useDismissable<HTMLDetailsElement, HTMLElement>();
   const { over, within, unknown } = nutrients;
   const rest = within.length + unknown.length;
   if (over.length + rest === 0) return null;
@@ -45,8 +48,8 @@ export function NutrientTotalsCard({ nutrients, lang }: { nutrients: NutrientTot
         </>
       )}
       {rest > 0 && (
-        <details>
-          <summary>
+        <details ref={setNotesContainer} open={notesOpen}>
+          <summary {...notesSummary}>
             {s.notesTitle(rest)}
             <CaretDown size={16} weight="duotone" aria-hidden="true" />
           </summary>

@@ -4,6 +4,29 @@ import type { CountryCode, PersonItem } from './types';
 
 export type BootStage = 'wasm' | 'data' | 'check';
 
+export interface BootProgress {
+  readonly stage: BootStage;
+  readonly percent: number;
+  readonly loadedBytes: number;
+  readonly totalBytes: number;
+}
+
+export const INITIAL_BOOT_PROGRESS: BootProgress = {
+  stage: 'wasm',
+  percent: 0,
+  loadedBytes: 0,
+  totalBytes: 0,
+};
+
+/** Maps real WASM download bytes and boot stages to an honest 0..100 percentage. */
+export function computeBootPercent(stage: BootStage, loadedBytes: number, totalBytes: number): number {
+  if (stage === 'check') return 96;
+  if (stage === 'data') return 88;
+  if (totalBytes <= 0) return loadedBytes > 0 ? 10 : 0;
+  const ratio = Math.max(0, Math.min(1, loadedBytes / totalBytes));
+  return Math.round(ratio * 82);
+}
+
 export interface PreviewPack {
   readonly defaultPerson: string;
   readonly people: readonly PersonItem[];

@@ -5,9 +5,13 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { CrashGuard } from './components/CrashGuard';
 import { detectDefaultCountry } from './country';
+import { initThemeFromStorage } from './hooks/useTheme';
 import { bootWorkerClient } from './workerClient';
 import './look/tokens.css';
 import './styles.css';
+import './look/theme.css';
+
+initThemeFromStorage();
 
 // Start loading Relate WASM and the active country pack immediately instead of waiting for React mount.
 if (typeof window !== 'undefined' && typeof Worker !== 'undefined') {
