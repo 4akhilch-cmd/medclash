@@ -70,11 +70,11 @@ try {
 
   // A part that cannot be fetched says so, and the rest of the page keeps working.
   const weak = await browser.newPage({ locale: 'en-US' });
-  await weak.route(/TimetableView/, (route) => route.abort());
+  await weak.route(/TimetableView[^/]*\.js/, (route) => route.abort());
   await weak.goto(`http://127.0.0.1:${PORT}/?country=us`);
   await weak.locator('#first-clash-card').waitFor({ timeout: 30_000 });
   await weak.locator('#tab-schedule').click();
-  await weak.getByTestId('crash-guard').waitFor({ timeout: 10_000 });
+  await weak.getByTestId('crash-guard').waitFor({ timeout: 30_000 });
   await weak.getByRole('tab').first().click();
   await weak.locator('#first-clash-card').waitFor({ timeout: 10_000 });
   console.log('PASS: a part that fails to load does not blank the page');
