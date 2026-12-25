@@ -2,14 +2,29 @@
 
 from __future__ import annotations
 
+import importlib.util
 import re
+import sys
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
-from eval import cabinet_check
+REPO_ROOT = Path(__file__).resolve().parent.parent
+SHOWN = REPO_ROOT / "web" / "src" / "components" / "ShelfTest.tsx"
 
-SHOWN = Path(__file__).parents[1] / "web" / "src" / "components" / "ShelfTest.tsx"
+
+def load_cabinet_check() -> ModuleType:
+    """Load eval/cabinet_check.py by path: eval/ is a folder of scripts, not a package."""
+    spec = importlib.util.spec_from_file_location("cabinet_check", REPO_ROOT / "eval" / "cabinet_check.py")
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+cabinet_check = load_cabinet_check()
 
 
 def test_app_shows_the_scored_numbers(capsys: pytest.CaptureFixture[str]) -> None:
