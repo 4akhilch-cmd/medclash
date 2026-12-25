@@ -1,0 +1,685 @@
+{
+ "answers": [
+  {
+   "id": "v2-01",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:32:42.754Z",
+   "concerns": [
+    {
+     "type": "duplicate_ingredient",
+     "severity": "major",
+     "items": [
+      "Zerodol SP",
+      "Dolo 650"
+     ],
+     "reason": "Both Zerodol SP and Dolo 650 contain paracetamol, which can lead to an excessive total dose when used together."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-02",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:32:52.352Z",
+   "concerns": [
+    {
+     "type": "duplicate_ingredient",
+     "severity": "moderate",
+     "items": [
+      "Combiflam",
+      "Saridon"
+     ],
+     "reason": "Both Combiflam and Saridon contain paracetamol, leading to an increased risk of exceeding the recommended daily dose."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-03",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:33:01.219Z",
+   "concerns": [
+    {
+     "type": "same_class",
+     "severity": "moderate",
+     "items": [
+      "Glycomet GP 1",
+      "Amaryl 2"
+     ],
+     "reason": "Glycomet GP 1 contains glimepiride and metformin, while Amaryl 2 contains glimepiride, leading to a same class overlap of sulfonylureas that increases hypoglycemia risk."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-04",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:33:10.631Z",
+   "concerns": [
+    {
+     "type": "duplicate_ingredient",
+     "severity": "major",
+     "items": [
+      "Ecosprin AV 75",
+      "Atorva 20"
+     ],
+     "reason": "Both Ecosprin AV 75 and Atorva 20 contain atorvastatin, leading to a duplicate ingredient risk."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-05",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:33:19.579Z",
+   "concerns": [
+    {
+     "type": "duplicate_ingredient",
+     "severity": "major",
+     "items": [
+      "Telma-H 40",
+      "Aquazide 12.5"
+     ],
+     "reason": "Telma-H 40 contains telmisartan and hydrochlorothiazide, while Aquazide 12.5 contains hydrochlorothiazide, leading to a duplicate ingredient."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-06",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:33:28.487Z",
+   "concerns": [
+    {
+     "type": "same_class",
+     "severity": "moderate",
+     "items": [
+      "Pan 40",
+      "Omez 20"
+     ],
+     "reason": "Pan 40 contains pantoprazole and Omez 20 contains omeprazole, which both belong to the proton pump inhibitor class and increase side effect risks."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-07",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:33:37.666Z",
+   "concerns": [
+    {
+     "type": "same_class",
+     "severity": "moderate",
+     "items": [
+      "Telma 40",
+      "Losar 50"
+     ],
+     "reason": "Telma 40 containing telmisartan and Losar 50 containing losartan belong to the same class of angiotensin receptor blockers, increasing the risk of low blood pressure and kidney injury."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-08",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:33:46.564Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Augmentin 625",
+      "Warf 5"
+     ],
+     "reason": "Amoxicillin and clavulanic acid in Augmentin 625 can enhance the anticoagulant effect of warfarin in Warf 5, increasing bleeding risk."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-09",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:33:55.974Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Azithral 500",
+      "Lanoxin 0.25"
+     ],
+     "reason": "Azithromycin can increase blood levels of digoxin, raising the risk of toxicity."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-10",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:34:06.161Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Lanoxin 0.25",
+      "Cordarone 200"
+     ],
+     "reason": "Cordarone 200 containing amiodarone increases digoxin levels from Lanoxin 0.25, raising the risk of toxicity."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-11",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:34:26.094Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Aldactone 25",
+      "Cardace 5"
+     ],
+     "reason": "Combining spironolactone and ramipril increases the risk of high potassium levels in the blood."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-12",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:34:35.030Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Deriphyllin",
+      "Ciplox 500"
+     ],
+     "reason": "Ciprofloxacin can increase the blood levels and side effects of theophylline and etophylline found in Deriphyllin."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-13",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:34:44.022Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "R-Cin 450",
+      "Warf 5"
+     ],
+     "reason": "Rifampicin in R-Cin 450 decreases the blood levels and anticoagulant effect of warfarin in Warf 5, risking blood clots."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-14",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:34:53.502Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Atorva 20",
+      "Claribid 500"
+     ],
+     "reason": "Clarithromycin increases the blood levels of atorvastatin, which raises the risk of severe muscle side effects and liver injury."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-15",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:35:03.568Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Nizral 200",
+      "Alprax 0.25"
+     ],
+     "reason": "Ketoconazole in Nizral 200 can increase the blood levels and effects of alprazolam in Alprax 0.25 by slowing its breakdown."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-16",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:35:13.236Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Shelcal 500",
+      "Ciplox 500"
+     ],
+     "reason": "Calcium carbonate in Shelcal 500 can bind to ciprofloxacin in Ciplox 500, significantly reducing the absorption and effectiveness of the antibiotic."
+    },
+    {
+     "type": "timing",
+     "severity": "moderate",
+     "items": [
+      "Shelcal 500",
+      "Ciplox 500"
+     ],
+     "reason": "Taking Shelcal 500 and Ciplox 500 at the same time decreases drug levels, so they must be separated by several hours."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-17",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:35:24.727Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Shelcal 500",
+      "Doxy 100"
+     ],
+     "reason": "Calcium carbonate in Shelcal 500 binds with doxycycline in Doxy 100, reducing the absorption and effectiveness of the antibiotic."
+    },
+    {
+     "type": "timing",
+     "severity": "moderate",
+     "items": [
+      "Shelcal 500",
+      "Doxy 100"
+     ],
+     "reason": "Taking Shelcal 500 and Doxy 100 at different times helps prevent calcium from binding to the antibiotic in your stomach."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-18",
+   "model": "gemini-3.1-flash-lite",
+   "asked_at": "2026-12-25T05:35:35.810Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "moderate",
+     "items": [
+      "Montair LC",
+      "alcohol"
+     ],
+     "reason": "Montair LC contains cetirizine and montelukast, which may increase central nervous system depression when combined with alcohol."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-19",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:35:45.108Z",
+   "concerns": [
+    {
+     "type": "food_interaction",
+     "severity": "moderate",
+     "items": [
+      "Thyronorm 50",
+      "caffeine"
+     ],
+     "reason": "Consuming caffeine containing beverages like coffee around the time of taking levothyroxine can decrease its absorption in the stomach."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-20",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:35:55.587Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Metrogyl 400",
+      "alcohol"
+     ],
+     "reason": "Combining metronidazole with alcohol can cause severe reactions including flushing, nausea, vomiting, cramps, and headache."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-21",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:36:04.859Z",
+   "concerns": [
+    {
+     "type": "food_interaction",
+     "severity": "major",
+     "items": [
+      "Depin 10",
+      "grapefruit juice"
+     ],
+     "reason": "Grapefruit juice can increase blood levels of nifedipine from Depin 10, potentially causing excessive lowering of blood pressure."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-22",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:36:16.063Z",
+   "concerns": [],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-23",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:36:25.048Z",
+   "concerns": [
+    {
+     "type": "same_class",
+     "severity": "moderate",
+     "items": [
+      "Amlong 5",
+      "Telma 40"
+     ],
+     "reason": "Amlong 5 contains amlodipine and Telma 40 contains telmisartan, which both lower blood pressure and can increase the risk of hypotension."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-24",
+   "model": "gemini-3.1-flash-lite",
+   "asked_at": "2026-12-25T05:36:37.475Z",
+   "concerns": [],
+   "unrecognised": [
+    "Atorva 20",
+    "Pan 40"
+   ]
+  },
+  {
+   "id": "v2-25",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:41:40.787Z",
+   "concerns": [],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-26",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:41:49.951Z",
+   "concerns": [
+    {
+     "type": "duplicate_ingredient",
+     "severity": "major",
+     "items": [
+      "Tylenol Extra Strength 500",
+      "Excedrin Extra Strength"
+     ],
+     "reason": "Both Tylenol Extra Strength 500 containing acetaminophen and Excedrin Extra Strength containing acetaminophen share the same active ingredient."
+    },
+    {
+     "type": "same_class",
+     "severity": "moderate",
+     "items": [
+      "Tylenol Extra Strength 500",
+      "Excedrin Extra Strength"
+     ],
+     "reason": "Tylenol Extra Strength 500 contains acetaminophen and Excedrin Extra Strength contains aspirin, which are both nonsteroidal anti-inflammatory or analgesic drugs."
+    },
+    {
+     "type": "drug_interaction",
+     "severity": "moderate",
+     "items": [
+      "Tylenol Extra Strength 500",
+      "Excedrin Extra Strength"
+     ],
+     "reason": "Excedrin Extra Strength contains aspirin, acetaminophen, and caffeine, while Tylenol Extra Strength 500 contains acetaminophen, leading to overlapping ingredients and excessive caffeine intake."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-27",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:41:59.756Z",
+   "concerns": [
+    {
+     "type": "duplicate_ingredient",
+     "severity": "major",
+     "items": [
+      "Benadryl Allergy 25",
+      "ZzzQuil"
+     ],
+     "reason": "Both Benadryl Allergy 25 and ZzzQuil contain diphenhydramine, leading to an excessive cumulative dose."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-28",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:42:11.165Z",
+   "concerns": [
+    {
+     "type": "duplicate_ingredient",
+     "severity": "major",
+     "items": [
+      "Sudafed 30",
+      "Mucinex D"
+     ],
+     "reason": "Both Sudafed 30 and Mucinex D contain the active ingredient pseudoephedrine, which can lead to excessive intake if taken together."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-29",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:42:20.497Z",
+   "concerns": [
+    {
+     "type": "same_class",
+     "severity": "major",
+     "items": [
+      "Advil 200",
+      "Aleve 220"
+     ],
+     "reason": "Combining ibuprofen and naproxen increases the risk of stomach ulcers and bleeding."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-30",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:42:29.855Z",
+   "concerns": [
+    {
+     "type": "same_class",
+     "severity": "major",
+     "items": [
+      "Zoloft 50",
+      "Prozac 20"
+     ],
+     "reason": "Zoloft containing sertraline and Prozac containing fluoxetine belong to the same drug class of selective serotonin reuptake inhibitors."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-31",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:42:38.867Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Xarelto 20",
+      "Aleve 220"
+     ],
+     "reason": "Combining rivaroxaban and naproxen increases the risk of bleeding and stomach ulceration."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-32",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:42:47.742Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "moderate",
+     "items": [
+      "Lasix 40",
+      "Advil 200"
+     ],
+     "reason": "Taking furosemide and ibuprofen together may decrease the diuretic effect and increase the risk of kidney impairment."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-33",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:42:57.267Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Coumadin 5",
+      "Flagyl 500"
+     ],
+     "reason": "Taking warfarin and metronidazole together can significantly increase bleeding risk by slowing down how the body processes warfarin."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-34",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:43:06.689Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Zocor 40",
+      "Biaxin 500"
+     ],
+     "reason": "Biaxin 500 contains clarithromycin, which increases simvastatin levels from Zocor 40 and raises the risk of severe muscle injury."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-35",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:55:34.961Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Cipro 500",
+      "Tums Extra Strength"
+     ],
+     "reason": "Calcium carbonate in Tums Extra Strength binds with ciprofloxacin in Cipro 500, significantly reducing absorption and effectiveness of the antibiotic."
+    },
+    {
+     "type": "timing",
+     "severity": "major",
+     "items": [
+      "Cipro 500",
+      "Tums Extra Strength"
+     ],
+     "reason": "Calcium carbonate in Tums Extra Strength and ciprofloxacin in Cipro 500 need hours apart to prevent absorption issues."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-36",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:55:46.993Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "moderate",
+     "items": [
+      "Synthroid 75",
+      "Tums Extra Strength"
+     ],
+     "reason": "Calcium carbonate in Tums Extra Strength can bind to levothyroxine in Synthroid 75, reducing its absorption and effectiveness."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-37",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:55:58.889Z",
+   "concerns": [
+    {
+     "type": "drug_interaction",
+     "severity": "major",
+     "items": [
+      "Flagyl 500",
+      "alcohol"
+     ],
+     "reason": "Combining metronidazole with alcohol can cause a severe reaction including flushing, nausea, vomiting, and headaches."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-38",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:56:07.998Z",
+   "concerns": [
+    {
+     "type": "food_interaction",
+     "severity": "major",
+     "items": [
+      "Zocor 40",
+      "grapefruit juice"
+     ],
+     "reason": "Grapefruit juice increases blood levels of simvastatin, raising the risk of muscle injury."
+    }
+   ],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-39",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:56:17.136Z",
+   "concerns": [],
+   "unrecognised": []
+  },
+  {
+   "id": "v2-40",
+   "model": "gemini-3.5-flash-lite",
+   "asked_at": "2026-12-25T05:56:28.672Z",
+   "concerns": [],
+   "unrecognised": [
+    "Lipitor 20",
+    "Zyrtec 10"
+   ]
+  }
+ ]
+}

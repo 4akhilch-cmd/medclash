@@ -8,7 +8,7 @@ import {
   SlidersHorizontal,
   Trash,
 } from '@phosphor-icons/react';
-import { Suspense } from 'react';
+import { SafeSuspense } from './CrashGuard';
 import type { StorageMode } from '../appTypes';
 import type { Lang, UiStrings } from '../i18n';
 import type { MedClashWorkerClient } from '../workerClient';
@@ -78,7 +78,7 @@ export function DevExportMenu(p: DevExportMenuProps) {
           {t.downloadCypher}
         </button>
         {db && (
-          <Suspense fallback={<LoadingHint label="Loading Cypher playground" />}>
+          <SafeSuspense fallback={<LoadingHint label="Loading Cypher playground" />}>
             <LazyCypherPlaygroundDrawer
               db={db}
               selectedBrandKeys={p.selectedBrandKeys}
@@ -86,7 +86,7 @@ export function DevExportMenu(p: DevExportMenuProps) {
               activePerson={p.activePerson}
               lang={p.lang}
             />
-          </Suspense>
+          </SafeSuspense>
         )}
       </div>
     </details>

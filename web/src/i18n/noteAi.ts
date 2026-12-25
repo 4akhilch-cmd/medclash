@@ -35,7 +35,7 @@ const en: NoteAiStrings = {
   read: 'AI reads the note',
   reading: 'AI is reading the note…',
   deviceOnly: 'Private: simple list, on this device',
-  consent: 'AI reading sends this text to Google Gemini. Labelled names, birth dates and phone numbers are taken out first. Please remove anything else private.',
+  consent: 'AI reading sends this text to Google Gemini. Labelled names, birth dates, phone numbers and emails are taken out first. Please remove anything else private.',
   found: (n) => (n === 1 ? 'AI found 1 medicine to take' : `AI found ${n} medicines to take`),
   compare: 'Compare with the note before adding. AI can misread.',
   perDay: (n) => `${n} a day`,

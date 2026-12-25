@@ -2,6 +2,7 @@ import { whenFirstResultReady } from './firstResult';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { CrashGuard } from './components/CrashGuard';
 import { detectDefaultCountry } from './country';
 import { bootWorkerClient } from './workerClient';
 import './look/tokens.css';
@@ -16,7 +17,9 @@ if (typeof window !== 'undefined' && typeof Worker !== 'undefined') {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <CrashGuard>
+      <App />
+    </CrashGuard>
   </StrictMode>
 );
 

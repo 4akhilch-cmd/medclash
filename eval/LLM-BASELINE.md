@@ -31,3 +31,14 @@ We asked a plain language model the same questions we ask the graph, and publish
 python eval/llm_baseline.py --models gemini-3.1-flash-lite
 ```
 Prompt, every answer and every score: [`llm_baseline.json`](llm_baseline.json). Scoring tests that need no network: [`tests/test_llm_baseline.py`](../tests/test_llm_baseline.py).
+
+## The AI in the live app, same 40 blind cases
+
+On 25 December 2026 we sent the same 40 cabinets to the live app's own second opinion (`web/api/second-opinion.ts`), one run per case. 38 answers came from `gemini-3.5-flash-lite` and 2 from the `gemini-3.1-flash-lite` fallback. A case counts as "clash found" when the AI lists at least one concern.
+
+- AI alone: **39 of 40**, with **1 false alarm in 6 clean controls**: v2-23, Amlong 5 with Telma 40, a commonly used combination.
+- The graph finds no clash in v2-23, so the app shows that concern as *AI only, not verified*.
+- This run uses a newer model and a longer prompt than the table above, so the two are not a like-for-like comparison of models.
+- We corrected one input before those cases were sent: the case file's key `grapefruitjuice` is sent as "grapefruit juice", as the app does.
+
+Answers: [`live_second_opinion.json`](live_second_opinion.json). Ask again: `node web/scripts/eval-second-opinion.mjs`. Score: `python eval/blind_check.py`.

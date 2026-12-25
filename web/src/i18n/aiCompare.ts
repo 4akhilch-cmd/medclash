@@ -10,6 +10,8 @@ export interface AiCompareStrings {
   blindControlsNote: (falseAlarms: number, controls: number) => string;
   whyPairTitle: string;
   whyPairBody: string;
+  liveTitle: string;
+  liveBody: string;
   ownHeading: (total: number) => string;
   ownNote: string;
   ai: string;
@@ -41,6 +43,9 @@ const en: AiCompareStrings = {
   whyPairTitle: 'Why the graph alone scores lower, and why the pair is better',
   whyPairBody:
     'The graph alone scores lower than the AI because the blind set has brands not yet in our graph. Pairing them is better: the AI proposes clashes for unlisted brands, while the graph proves what it knows with clickable paths and real daily totals — and tells you plainly what it could not check.',
+  liveTitle: 'The AI in this app, on the same cases',
+  liveBody:
+    'The AI in this app is a newer model with our own prompt. On the same 40 cases, one run on 25 December 2026, it got 39 right. Its one mistake was a false alarm about two blood pressure medicines that are commonly used together. The graph finds no clash there, so the app marks it “AI only”.',
   ownHeading: (n) => `Our own set (${n} cases, used while building)`,
   ownNote: 'Used while building the app, so the graph already knew these brands. Shown separately for transparency.',
   ai: 'Gemini alone',
@@ -76,6 +81,9 @@ const hi: AiCompareStrings = {
   whyPairTitle: 'सिर्फ़ ग्राफ़ का स्कोर कम क्यों है, और दोनों साथ क्यों बेहतर हैं',
   whyPairBody:
     'सिर्फ़ ग्राफ़ का स्कोर AI से कम है क्योंकि ब्लाइंड सेट में ऐसे ब्रांड हैं जो अभी हमारे ग्राफ़ में नहीं हैं। दोनों साथ बेहतर हैं: AI अनलिस्टेड ब्रांड का अंदाज़ा देता है, जबकि ग्राफ़ असली पाथ और रोज़ की कुल मात्रा से सबूत दिखाता है — और साफ़ बताता है कि वह क्या नहीं जाँच पाया।',
+  liveTitle: 'इस ऐप का AI, उन्हीं मामलों पर',
+  liveBody:
+    'इस ऐप का AI एक नया मॉडल है, हमारे अपने निर्देश के साथ। उन्हीं 40 मामलों पर, 25 दिसंबर 2026 को एक बार चलाने पर, 39 सही रहे। उसकी एक ग़लती झूठी चेतावनी थी: दो ब्लड प्रेशर दवाएँ जो आम तौर पर साथ दी जाती हैं। ग्राफ़ को वहाँ कोई टकराव नहीं मिलता, इसलिए ऐप उसे “सिर्फ़ AI” बताता है।',
   ownHeading: (n) => `हमारा अपना सेट (${n} मामले, बनाते समय इस्तेमाल हुआ)`,
   ownNote: 'यह ऐप बनाते समय इस्तेमाल किया गया था, इसलिए ग्राफ़ इन ब्रांड को पहले से जानता था। पारदर्शिता के लिए अलग दिखाया गया है।',
   ai: 'सिर्फ़ Gemini',
@@ -111,6 +119,9 @@ const te: AiCompareStrings = {
   whyPairTitle: 'గ్రాఫ్ ఒక్కటే తక్కువ స్కోర్ ఎందుకు, జంటగా ఎందుకు మెరుగు',
   whyPairBody:
     'బ్లైండ్ సెట్‌లో ఇంకా మా గ్రాఫ్‌లో లేని బ్రాండ్‌లు ఉన్నాయి కాబట్టి గ్రాఫ్ ఒక్కటే AI కంటే తక్కువ స్కోర్ చేస్తుంది. రెండూ కలిపితే మెరుగు: జాబితాలో లేని బ్రాండ్‌లకు AI సూచన ఇస్తుంది, గ్రాఫ్ క్లిక్ చేసే పాత్‌లు మరియు నిజమైన రోజువారీ మొత్తాలతో రుజువు చూపుతుంది — తాను తనిఖీ చేయలేనిది స్పష్టంగా చెబుతుంది.',
+  liveTitle: 'ఈ యాప్‌లోని AI, అవే కేసులపై',
+  liveBody:
+    'ఈ యాప్‌లోని AI కొత్త మోడల్, మా సొంత సూచనతో. అవే 40 కేసులపై, 25 డిసెంబర్ 2026న ఒకసారి నడిపితే, 39 సరైనవి. దాని ఒక్క తప్పు తప్పుడు హెచ్చరిక: సాధారణంగా కలిపి ఇచ్చే రెండు బీపీ మందుల గురించి. గ్రాఫ్‌కు అక్కడ ఘర్షణ కనిపించదు, కాబట్టి యాప్ దాన్ని “AI మాత్రమే” అని చూపిస్తుంది.',
   ownHeading: (n) => `మా స్వంత సెట్ (తయారీ సమయంలో వాడిన ${n} కేసులు)`,
   ownNote: 'యాప్ తయారీ సమయంలో వాడిన సెట్ కాబట్టి గ్రాఫ్‌కు ఈ బ్రాండ్‌లు ముందే తెలుసు. పారదర్శకత కోసం విడిగా చూపుతున్నాం.',
   ai: 'Gemini మాత్రమే',

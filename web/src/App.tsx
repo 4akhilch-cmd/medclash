@@ -1,5 +1,6 @@
 // MedClash app shell: composes engine boot, cabinet hooks, v2 frame, 4 tabs, and footer.
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, useCallback, useEffect, useState } from 'react';
+import { SafeSuspense } from './components/CrashGuard';
 import type { ResultsTab } from './appTypes';
 import { AppFooter } from './components/AppFooter';
 import { AppHeader } from './components/AppHeader';
@@ -146,7 +147,7 @@ export function App() {
                 quietLinks={quietLinks}
               />
               {baseline && aiCompare.open && (
-                <Suspense fallback={null}>
+                <SafeSuspense fallback={null}>
                   <AiVsGraphPanel
                     data={baseline}
                     lang={lang}
@@ -154,7 +155,7 @@ export function App() {
                     onTryCase={(c) => void aiCompare.tryCase(c)}
                     onClose={() => aiCompare.setOpen(false)}
                   />
-                </Suspense>
+                </SafeSuspense>
               )}
             </>
           )}

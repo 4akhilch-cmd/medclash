@@ -628,9 +628,15 @@ html.elder-mode .mc-select {
 
   .mc-nav {
     position: fixed;
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    justify-self: stretch;
+    box-sizing: border-box;
+    padding: 6px 12px max(8px, env(safe-area-inset-bottom));
+    background: var(--deep);
+    border-radius: 22px 22px 0 0;
     z-index: 50;
   }
 
@@ -641,8 +647,8 @@ html.elder-mode .mc-select {
   .mc-tabs {
     width: 100%;
     background: var(--deep);
-    border-radius: 26px;
-    padding: 7px;
+    border-radius: 0;
+    padding: 0;
     justify-content: space-between;
     gap: 2px;
   }

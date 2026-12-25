@@ -71,7 +71,7 @@ export function pickContainer(brand: Pick<BrandSummary, 'name' | 'form' | 'ingre
   const name = brand.name.toLowerCase();
   const hasCalcium = brand.ingredients.some((i) => /calcium\s*carbonate/i.test(i.name));
 
-  if (/syrup|liquid|elixir|suspension|solution|drops|liquicap/.test(form) || /\b(nyquil|dayquil|syrup|elixir)\b/.test(name)) {
+  if (/syrup|liquid|elixir|suspension|solution|drops|liquicap/.test(form) || (!form && /\b(nyquil|dayquil|syrup|elixir)\b/.test(name))) {
     return 'flask';
   }
   if (/chew|antacid|lozenge|gummy/.test(form) || hasCalcium || /\b(tums|rolaids)\b/.test(name)) {

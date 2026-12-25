@@ -1,5 +1,6 @@
 // Lazy-loaded "Under the hood" panel with the one-click Relate feature demos.
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
+import { SafeSuspense } from './CrashGuard';
 import type { StorageMode } from '../appTypes';
 import type { MedClashWorkerClient } from '../workerClient';
 
@@ -34,7 +35,7 @@ function openPlayground(): void {
 export function JudgeModeSection({ db, storageMode, actions }: JudgeModeSectionProps) {
   return (
     <div className="judge-mode-container">
-      <Suspense fallback={null}>
+      <SafeSuspense fallback={null}>
         <JudgeModePanel
           stats={db?.stats ?? null}
           storageMode={storageMode}
@@ -47,7 +48,7 @@ export function JudgeModeSection({ db, storageMode, actions }: JudgeModeSectionP
           onProveGuardrails={db ? () => db.proveGuardrails() : undefined}
           onClose={actions.close}
         />
-      </Suspense>
+      </SafeSuspense>
     </div>
   );
 }

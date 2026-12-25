@@ -1,5 +1,6 @@
 // Right-of-hero & full-page tab router: Warnings (2-column peacock wall + hero + add bar + details), Day plan, Why, For the doctor.
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { SafeSuspense } from './CrashGuard';
 import { LIMITS } from '../../api/_lib/schema';
 import type { CabinetPanelActions, ResultsTab } from '../appTypes';
 import { getBootPreview, type BootStage } from '../bootPreview';
@@ -20,7 +21,7 @@ import { mealsWithoutWarning } from '../meals';
 import { EMPTY_NUTRIENT_TOTALS } from '../nutrientTotals';
 import { DoctorTab } from './DoctorTab';
 import { FoodToggles } from './FoodToggles';
-import { LazyCaregiverAskDrawer, LazyStripScanner } from './lazy';
+import { GraphExplorer, LazyCaregiverAskDrawer, LazyStripScanner, TimetableView, WhyGraphCompare } from './lazy';
 import { LoadingHint } from './LoadingHint';
 import { NutrientTotalsCard } from './NutrientTotalsCard';
 import { PasteListDrawer } from './PasteListDrawer';
@@ -31,13 +32,6 @@ import { ShelfWall } from './ShelfWall';
 import { SwapDiffBanner } from './SwapDiffBanner';
 import { WarningsHero } from './WarningsHero';
 
-const GraphExplorer = lazy(() => import('./GraphExplorer'));
-const TimetableView = lazy(() =>
-  import('./TimetableView').then((m) => ({ default: m.TimetableView }))
-);
-const WhyGraphCompare = lazy(() =>
-  import('./WhyGraphCompare').then((m) => ({ default: m.WhyGraphCompare }))
-);
 
 interface ResultsPanelProps {
   t: UiStrings;
@@ -111,7 +105,7 @@ function WarningsAddBar({
       country={cabinet.country}
       externalQuery={searchSeed}
       photoSlot={
-        <Suspense fallback={<LoadingHint label="Loading scanner" />}>
+        <SafeSuspense fallback={<LoadingHint label="Loading scanner" />}>
           <LazyStripScanner
             db={db}
             selectedKeys={cabinet.selectedBrandKeys}
@@ -120,7 +114,7 @@ function WarningsAddBar({
             country={cabinet.country}
             lang={lang}
           />
-        </Suspense>
+        </SafeSuspense>
       }
       pasteSlot={
         <PasteListDrawer
@@ -300,14 +294,14 @@ function WarningsPanel(p: ResultsPanelProps) {
             onRemoveMeal={cabinet.toggleMeal}
           />
           {db && (
-            <Suspense fallback={<LoadingHint label="Loading caregiver assistant" />}>
+            <SafeSuspense fallback={<LoadingHint label="Loading caregiver assistant" />}>
               <LazyCaregiverAskDrawer
                 onAsk={householdActions.askCaregiver}
                 onHouseholdMutated={householdActions.householdMutated}
                 lang={lang}
                 country={cabinet.country}
               />
-            </Suspense>
+            </SafeSuspense>
           )}
         </div>,
         db ? () => setSampleNonce((n) => n + 1) : undefined
@@ -343,14 +337,14 @@ function WarningsPanel(p: ResultsPanelProps) {
           onToggleWhyGraph={p.onToggleWhyGraph}
         />
         {p.showWhyGraph && selectedBrandKeys.length > 0 && (
-          <Suspense fallback={null}>
+          <SafeSuspense fallback={null}>
             <WhyGraphCompare
               clashes={checkResult.clashes}
               swaps={checkResult.swaps}
               elapsedMs={checkResult.elapsedMs}
               lang={lang}
             />
-          </Suspense>
+          </SafeSuspense>
         )}
         {cabinet.lastSwapDiff && (
           <SwapDiffBanner diff={cabinet.lastSwapDiff} onUndo={cabinet.undoSwap} lang={lang} />
@@ -380,7 +374,7 @@ function ExplorerPanel({ db, cabinet, lang }: Pick<ResultsPanelProps, 'db' | 'ca
   return (
     <div id="panel-explorer" role="tabpanel" aria-labelledby="tab-explorer">
       {db ? (
-        <Suspense fallback={<LoadingCard label={loading} />}>
+        <SafeSuspense fallback={<LoadingCard label={loading} />}>
           <GraphExplorer
             db={db}
             brandKeys={cabinet.selectedBrandKeys}
@@ -390,7 +384,7 @@ function ExplorerPanel({ db, cabinet, lang }: Pick<ResultsPanelProps, 'db' | 'ca
             foods={cabinet.foods}
             lang={lang}
           />
-        </Suspense>
+        </SafeSuspense>
       ) : (
         <LoadingCard label={loading} />
       )}
@@ -413,9 +407,9 @@ function SchedulePanel({ lang, cabinet }: Pick<ResultsPanelProps, 'lang' | 'cabi
           />
         </div>
       )}
-      <Suspense fallback={<LoadingCard label="Loading Day plan…" />}>
+      <SafeSuspense fallback={<LoadingCard label="Loading Day plan…" />}>
         <TimetableView timetable={tt} lang={lang} country={cabinet.country} />
-      </Suspense>
+      </SafeSuspense>
     </div>
   );
 }

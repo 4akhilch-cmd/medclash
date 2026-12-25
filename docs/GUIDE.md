@@ -109,7 +109,7 @@ relate skill install
 
 - **Committed Relate stores:** `data/medclash.rl` (India, 1,680 nodes, 3,512 relationships) and `data/medclash-us.rl` (US, 1,456 nodes, 3,140 relationships).
 - **Browser WASM exports:** `data/export/medclash.cypher` (India, default) and `data/export/packs/{in,us}/` (`medclash.cypher` + `stats.json`).
-- **Shared Cypher query set:** `queries/*.cypher` (15 named queries shared by CLI, MCP/agent and browser).
+- **Shared Cypher query set:** `queries/*.cypher` (17 named queries shared by CLI, MCP/agent and browser).
 - **Rebuild deterministically from CSVs:** `python data/build.py`.
 
 ## Why a graph (and why pair it with AI)?

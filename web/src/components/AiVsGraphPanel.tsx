@@ -149,6 +149,9 @@ export function AiVsGraphPanel({ data, lang, country, onTryCase, onClose }: AiVs
             <div className="avg-honest-note" data-testid="avg-why-pair">
               <strong>{s.whyPairTitle}:</strong> {s.whyPairBody}
             </div>
+            <div className="avg-honest-note" data-testid="avg-live-run">
+              <strong>{s.liveTitle}:</strong> {s.liveBody}
+            </div>
           </div>
         )}
 

@@ -81,7 +81,7 @@ flowchart LR
 - **Deterministic & inspectable:** `python data/build.py` rebuilds `data/medclash.rl`, `data/medclash-us.rl`, and `data/export/` deterministically from the versioned CSVs in `data/`.
 
 ### 2. Shared Query Set (`queries/*.cypher`) & Parity
-All 15 named Cypher 25 queries live in `queries/` and return structured rows including the path steps (`[{label, name}, {rel}, ...]`) and regulatory `source` citations (FDA/DailyMed, NIH, or EMA/UK EMC/CDSCO for non-US drugs):
+All 17 named Cypher 25 queries live in `queries/` and return structured rows including the path steps (`[{label, name}, {rel}, ...]`) and regulatory `source` citations (FDA/DailyMed, NIH, or EMA/UK EMC/CDSCO for non-US drugs):
 
 | Query | Relate Feature Used | Purpose |
 |---|---|---|

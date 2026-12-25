@@ -37,7 +37,7 @@ First built for the Relate by Neo4j hackathon (first commit 9 Dec 2026) and exte
 |---|---|
 | Embedded single-file `.rl` store (knowledge + household memory) | `data/medclash.rl`, `data/medclash-us.rl`, `data/build.py` |
 | `@relate/relate-wasm` + OPFS Web Worker | `web/src/db.ts`, `web/src/opfsSync.ts`, `web/src/relateOpfs.worker.ts` |
-| Cypher 25 / GQL, 15 shared named queries | `queries/*.cypher` |
+| Cypher 25 / GQL, 17 shared named queries | `queries/*.cypher` |
 | `CREATE GRAPH TYPE` schema (65 + 4 unique = 69 constraints) | `data/build.py` |
 | `db.classify` read-only guard (Playground) | `web/src/db.ts`, `web/tests/playground.test.ts` |
 | `NOT EXISTS` zero-clash swaps & high-risk cabinet refusal | `queries/safer_swap.cypher`, `queries/high_risk_cabinet.cypher` |

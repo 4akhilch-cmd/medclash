@@ -1149,15 +1149,15 @@ export class MedClashDb {
       }
 
       const direct = this.run(
-        `MATCH (b1:Brand)-[:CONTAINS]->(i1:Ingredient)-[r:INTERACTS_WITH]->(i2:Ingredient)<-[:CONTAINS]-(b2:Brand)
+        `MATCH (b1:Brand)-[:CONTAINS]->(i1:Ingredient)-[r:INTERACTS_WITH|SPACE_APART]->(i2:Ingredient)<-[:CONTAINS]-(b2:Brand)
          WHERE b1.key IN $brands AND b2.key IN $brands AND b1.key <> b2.key
-         RETURN DISTINCT i1.name AS i1, i2.name AS i2, r.severity AS severity, r.effect AS effect`,
+         RETURN DISTINCT i1.name AS i1, i2.name AS i2, type(r) AS rel, r.severity AS severity, r.effect AS effect`,
         { brands: brandKeys }
       );
       for (const r of direct.rows) {
         const i1 = addNode('Ingredient', String(r.i1));
         const i2 = addNode('Ingredient', String(r.i2));
-        addEdge(i1, i2, 'INTERACTS_WITH', { severity: r.severity, effect: r.effect });
+        addEdge(i1, i2, String(r.rel), { severity: r.severity, effect: r.effect });
       }
     }
 
