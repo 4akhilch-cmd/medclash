@@ -54,6 +54,16 @@ summary:focus-visible,
   padding: 8px 0 14px;
 }
 
+.mc-brand {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-align: center;
+}
+
 .mc-logo {
   font-family: var(--font-name);
   font-weight: 400;
@@ -61,10 +71,17 @@ summary:focus-visible,
   line-height: 1;
   letter-spacing: -0.01em;
   color: var(--ink);
-  grid-column: 2;
-  grid-row: 1;
   text-align: center;
   user-select: none;
+}
+
+.mc-logo-sub {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink-soft);
+  letter-spacing: 0.005em;
 }
 
 .mc-header-controls {
@@ -606,15 +623,27 @@ html.elder-mode .mc-select {
     gap: 6px;
   }
 
+  .mc-brand {
+    align-items: flex-start;
+    text-align: left;
+    min-width: 0;
+    flex: 1 1 0;
+    gap: 2px;
+  }
+
   .mc-logo {
     font-size: 34px;
     text-align: left;
     flex: none;
   }
 
+  .mc-logo-sub {
+    font-size: 11.5px;
+    line-height: 1.2;
+  }
+
   .mc-header-controls {
-    min-width: 0;
-    flex: 0 1 auto;
+    flex: 0 0 auto;
     gap: 2px;
   }
 

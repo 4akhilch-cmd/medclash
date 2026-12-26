@@ -6,7 +6,15 @@ import type { CountryCode } from '../types';
 import type { BootPayload, MedClashWorkerClient } from '../workerClient';
 import { EMPTY_CHECK, type CabinetState } from './useCabinetState';
 
+export function clearStaleCabinetHash(win: Pick<Window, 'location' | 'history'> | undefined = typeof window !== 'undefined' ? window : undefined): void {
+  if (!win) return;
+  if (/(?:cabinet|country|person|focus)=/.test(win.location.hash)) {
+    win.history.replaceState(null, '', `${win.location.pathname}${win.location.search}`);
+  }
+}
+
 function clearShelfForSwitch(cabinet: CabinetState) {
+  clearStaleCabinetHash();
   cabinet.setSelectedBrandKeys([]);
   cabinet.setSelectedFoodKeys([]);
   cabinet.setDosesByKey({});

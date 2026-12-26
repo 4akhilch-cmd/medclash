@@ -31,7 +31,7 @@ const en: ShelfTestStrings = {
   example: 'One the AI left out in all three runs: Zocor 40 with Norvasc 5. The FDA label caps simvastatin at 20 mg for anyone taking amlodipine, because together they can damage muscle. This shelf has 40. The graph found it.',
   tryShelf: 'Open that shelf',
   tryHint: 'Then press "Ask AI to check" and compare.',
-  fine: 'Clashes come from official labels. The shelves were written by an AI assistant that had not seen our data. Each medicine was sent exactly as the app writes it, so you can repeat this by pressing "Ask AI to check". The graph missed 9, each one a medicine it does not hold, and it says which. The AI is a small Gemini model; a larger one may do better.',
+  fine: 'Clashes come from official labels. The shelves were written by an AI assistant that had not seen our data. Each medicine was sent exactly as the app writes it, so you can repeat this by pressing "Ask AI to check". The graph missed 9, each one a medicine it does not hold, and it says which. The live app uses fast Flash-Lite Gemini models; we also tested a stronger model (gemini-3.6-flash), which caught 38–39 of 39 across 2 runs (39 of 39 with the graph) but took a median 22.9 s per shelf, dropped 1 clash on run 2, and gives no proof path, source, or daily mg total.',
   earlier: 'Earlier tests',
 };
 
@@ -48,7 +48,7 @@ const hi: ShelfTestStrings = {
   example: 'तीनों बार AI से जो छूटा: Zocor 40 और Norvasc 5। FDA लेबल कहता है कि amlodipine लेने वालों के लिए simvastatin 20 mg से ज़्यादा नहीं, क्योंकि साथ में माँसपेशियों को नुकसान हो सकता है। इस अलमारी में 40 है। ग्राफ़ ने इसे पकड़ा।',
   tryShelf: 'वह अलमारी खोलें',
   tryHint: 'फिर "AI से पूछें" दबाएँ और तुलना करें।',
-  fine: 'टकराव आधिकारिक लेबल से हैं। अलमारियाँ एक AI सहायक ने हमारा डेटा देखे बिना लिखीं। हर दवा वैसे ही भेजी गई जैसे ऐप उसे लिखता है, इसलिए आप "AI से पूछें" दबाकर यही दोहरा सकते हैं। ग्राफ़ से 9 छूटे, हर एक वह दवा जो उसके पास नहीं है, और वह बताता है कि कौन सी। AI एक छोटा Gemini मॉडल है; बड़ा मॉडल बेहतर कर सकता है।',
+  fine: 'टकराव आधिकारिक लेबल से हैं। अलमारियाँ एक AI सहायक ने हमारा डेटा देखे बिना लिखीं। हर दवा वैसे ही भेजी गई जैसे ऐप उसे लिखता है, इसलिए आप "AI से पूछें" दबाकर यही दोहरा सकते हैं। ग्राफ़ से 9 छूटे, हर एक वह दवा जो उसके पास नहीं है, और वह बताता है कि कौन सी। लाइव ऐप तेज़ Flash-Lite Gemini मॉडल चलाता है; हमने एक बड़े मॉडल (gemini-3.6-flash) को भी परखा, जिसने 2 रन में 39 में से 38–39 पकड़े (ग्राफ़ के साथ 39/39), पर प्रति अलमारी औसतन 22.9 सेकंड लिए, दूसरे रन में 1 टकराव छोड़ा, और कोई प्रमाण-पाथ, स्रोत या दैनिक mg जोड़ नहीं देता।',
   earlier: 'पहले के टेस्ट',
 };
 
@@ -65,7 +65,7 @@ const te: ShelfTestStrings = {
   example: 'AI మూడుసార్లూ వదిలేసినది: Zocor 40, Norvasc 5. amlodipine వాడేవారికి simvastatin 20 mg మించకూడదని FDA లేబుల్ చెబుతుంది, కలిపితే కండరాలు దెబ్బతినవచ్చు. ఈ అల్మారాలో 40 ఉంది. గ్రాఫ్ దాన్ని కనుగొంది.',
   tryShelf: 'ఆ అల్మారా తెరవండి',
   tryHint: 'తర్వాత "AI ని అడగండి" నొక్కి పోల్చండి.',
-  fine: 'క్లాష్‌లు అధికారిక లేబుల్స్ నుంచి వచ్చాయి. మా డేటా చూడని ఒక AI సహాయకం అల్మారాలను రాసింది. ప్రతి మందును యాప్ రాసినట్టే పంపాం, కాబట్టి "AIని అడగండి" నొక్కి మీరే మళ్లీ చూడవచ్చు. గ్రాఫ్ 9 వదిలేసింది, ప్రతిదీ దాని దగ్గర లేని మందు, ఏదో అది చెబుతుంది. ఈ AI చిన్న Gemini మోడల్; పెద్దది మెరుగ్గా చేయవచ్చు.',
+  fine: 'క్లాష్‌లు అధికారిక లేబుల్స్ నుంచి వచ్చాయి. మా డేటా చూడని ఒక AI సహాయకం అల్మారాలను రాసింది. ప్రతి మందును యాప్ రాసినట్టే పంపాం, కాబట్టి "AIని అడగండి" నొక్కి మీరే మళ్లీ చూడవచ్చు. గ్రాఫ్ 9 వదిలేసింది, ప్రతిదీ దాని దగ్గర లేని మందు, ఏదో అది చెబుతుంది. లైవ్ యాప్ వేగవంతమైన Flash-Lite Gemini మోడల్‌ను వాడుతుంది; మేము బలమైన మోడల్ (gemini-3.6-flash) ను కూడా పరీక్షించాం — అది 2 రన్‌లలో 39లో 38–39 పట్టింది (గ్రాఫ్‌తో 39/39), కానీ ప్రతి షెల్ఫ్‌కు మధ్యస్థంగా 22.9 సెకన్లు తీసుకుంది, 2వ రన్‌లో 1 క్లాష్ వదిలేసింది, మరియు రుజువు మార్గం, ఆధారం లేదా రోజువారీ mg మొత్తం ఇవ్వదు.',
   earlier: 'మునుపటి పరీక్షలు',
 };
 

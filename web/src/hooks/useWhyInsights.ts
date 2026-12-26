@@ -168,10 +168,15 @@ export function useWhyInsights(
     foodNamesRef.current = data.nodes.filter((n) => n.label === 'Food').map((n) => n.name);
   }, [data.nodes]);
 
+  const abortLive = useCallback(() => {
+    liveAbortRef.current?.abort();
+    liveAbortRef.current = null;
+  }, []);
+
   useEffect(() => {
     if (brandKeys.length === 0) return;
     let cancelled = false;
-    liveAbortRef.current?.abort();
+    abortLive();
     void Promise.all([db.checkCabinet(brandKeys, foodKeys), db.getBrandsByKeys(brandKeys)]).then(
       async ([check, brands]: [CheckCabinetResult, BrandSummary[]]) => {
         if (cancelled) return;
@@ -186,9 +191,9 @@ export function useWhyInsights(
     );
     return () => {
       cancelled = true;
-      liveAbortRef.current?.abort();
+      abortLive();
     };
-  }, [db, brandKeys, foodKeys, cabinetKey]);
+  }, [db, brandKeys, foodKeys, cabinetKey, abortLive]);
 
   const runLive = useLiveWhyRunner(db, lang, foodKeys, cabinetKey, brandsRef, foodNamesRef, liveAbortRef, setInsights);
   return insights.forKey === cabinetKey ? { ...insights, runLive } : EMPTY_INSIGHTS;

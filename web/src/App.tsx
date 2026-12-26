@@ -189,6 +189,8 @@ export function App() {
         autoDismiss={spotlight.autoDismiss}
         fading={spotlight.fading}
         lang={lang}
+        country={cabinet.country}
+        activePerson={cabinet.activePerson}
         onNext={spotlight.next}
         onBack={spotlight.back}
         onSkip={spotlight.skip}

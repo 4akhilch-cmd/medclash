@@ -180,7 +180,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     disclaimerStrong: 'Information only, not medical advice.',
     disclaimerRest:
       'Check with your doctor or pharmacist before starting, stopping, or changing any medicine.',
-    subtitle: 'Check your family’s medicines together',
+    subtitle: 'Check your family’s medicines together for health risks',
     localEnginePill: 'Relate WASM · 100% local',
     householdTitle: 'Whose medicines?',
     sampleHouseholdNote: 'Sample households — Grandpa, Mom, and Dad are example data, not real people.',
@@ -394,7 +394,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     disclaimerStrong: 'केवल जानकारी के लिए, डॉक्टरी सलाह नहीं।',
     disclaimerRest:
       'कोई भी दवा शुरू करने, बंद करने या बदलने से पहले अपने डॉक्टर या फार्मासिस्ट से सलाह लें।',
-    subtitle: 'परिवार की दवाइयाँ एक साथ जाँचें',
+    subtitle: 'परिवार की सेहत के लिए सभी दवाइयाँ एक साथ जाँचें',
     localEnginePill: 'Relate WASM · 100% लोकल',
     householdTitle: 'किसकी दवाइयाँ?',
     sampleHouseholdNote: 'नमूना परिवार — दादाजी, माँ और पापा उदाहरण डेटा हैं, असली लोग नहीं।',
@@ -608,7 +608,7 @@ export const STRINGS: Record<Lang, UiStrings> = {
     disclaimerStrong: 'ఇది కేవలం సమాచారం మాత్రమే, వైద్య సలహా కాదు.',
     disclaimerRest:
       'ఏదైనా మందు ప్రారంభించే, ఆపే లేదా మార్చే ముందు మీ డాక్టర్ లేదా ఫార్మసిస్ట్‌ను సంప్రదించండి.',
-    subtitle: 'కుటుంబ మందులను కలిపి తనిఖీ చేయండి',
+    subtitle: 'కుటుంబ ఆరోగ్యం కోసం అన్ని మందులను కలిపి తనిఖీ చేయండి',
     localEnginePill: 'Relate WASM · 100% లోకల్',
     householdTitle: 'ఎవరి మందులు?',
     sampleHouseholdNote: 'నమూనా కుటుంబాలు — తాతయ్య, అమ్మ, నాన్న ఉదాహరణ డేటా మాత్రమే, నిజమైన వ్యక్తులు కారు.',

@@ -3,7 +3,8 @@ import { ArrowLeft, ArrowRight, Check, X } from '@phosphor-icons/react';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MutableRefObject, type RefObject } from 'react';
 import { isQuietDismissKey, SPOTLIGHT_TARGETS } from '../hooks/useSpotlightTour';
 import type { Lang } from '../i18n';
-import { SPOTLIGHT_TOUR_STRINGS, type SpotlightTourStrings } from '../i18n/spotlightTour';
+import { SPOTLIGHT_TOUR_STRINGS, spotlightStepText, type SpotlightTourStrings } from '../i18n/spotlightTour';
+import type { CountryCode } from '../types';
 import {
   computeCardStyle,
   EMPTY_LAYOUT,
@@ -18,6 +19,7 @@ import '../look/tour.css';
 
 export interface SpotlightTourProps {
   open: boolean; step: number; total: number; autoDismiss?: boolean; fading?: boolean; lang: Lang;
+  country?: CountryCode; activePerson?: string;
   onNext: () => void; onBack: () => void; onSkip: () => void; onDismissQuiet?: () => void;
 }
 
@@ -148,6 +150,7 @@ function useTourKeyboard(
 
 function TourCard(p: {
   s: SpotlightTourStrings;
+  stepText: string;
   step: number;
   total: number;
   style: CSSProperties;
@@ -157,7 +160,7 @@ function TourCard(p: {
   onBack: () => void;
   onSkip: () => void;
 }) {
-  const { s, step, total, style, cardRef, nextRef, onNext, onBack, onSkip } = p;
+  const { s, stepText, step, total, style, cardRef, nextRef, onNext, onBack, onSkip } = p;
   const isLast = step >= total - 1;
   return (
     <div ref={cardRef} className="mc-tour-card" style={style} role="dialog" aria-modal="false" aria-label={s.dialogLabel} data-testid="spotlight-tour-card">
@@ -168,7 +171,7 @@ function TourCard(p: {
           <X size={14} weight="bold" aria-hidden="true" />
         </button>
       </div>
-      <p className="mc-tour-text" data-testid="spotlight-tour-text">{s.steps[step]}</p>
+      <p className="mc-tour-text" data-testid="spotlight-tour-text">{stepText}</p>
       <div className="mc-tour-actions">
         <button type="button" className="mc-tour-btn" data-testid="spotlight-tour-back" disabled={step === 0} onClick={onBack}>
           <ArrowLeft size={15} weight="bold" aria-hidden="true" />
@@ -184,9 +187,10 @@ function TourCard(p: {
 }
 
 export function SpotlightTour({
-  open, step, total, autoDismiss = false, fading = false, lang, onNext, onBack, onSkip, onDismissQuiet,
+  open, step, total, autoDismiss = false, fading = false, lang, country, activePerson, onNext, onBack, onSkip, onDismissQuiet,
 }: SpotlightTourProps) {
   const s = SPOTLIGHT_TOUR_STRINGS[lang];
+  const stepText = spotlightStepText(lang, step, country, activePerson);
   const quietDismiss = onDismissQuiet ?? onSkip;
   const cardRef = useRef<HTMLDivElement | null>(null);
   const nextRef = useRef<HTMLButtonElement | null>(null);
@@ -207,7 +211,7 @@ export function SpotlightTour({
   return (
     <div className={`mc-tour-layer${fading ? ' is-fading' : ''}`} data-testid="spotlight-tour" data-auto-dismiss={autoDismiss ? 'true' : 'false'}>
       {layout.ringStyle && <div className="mc-tour-ring" style={layout.ringStyle} aria-hidden="true" />}
-      <TourCard s={s} step={step} total={total} style={layout.cardStyle} cardRef={cardRef} nextRef={nextRef} onNext={onNext} onBack={onBack} onSkip={onSkip} />
+      <TourCard s={s} stepText={stepText} step={step} total={total} style={layout.cardStyle} cardRef={cardRef} nextRef={nextRef} onNext={onNext} onBack={onBack} onSkip={onSkip} />
     </div>
   );
 }

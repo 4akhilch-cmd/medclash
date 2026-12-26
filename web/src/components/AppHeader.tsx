@@ -189,8 +189,13 @@ function LocaleControls({
 export function AppHeader(p: AppHeaderProps) {
   return (
     <header className="mc-header">
-      <div className="mc-logo" aria-label="MedClash">
-        MedClash
+      <div className="mc-brand">
+        <div className="mc-logo" aria-label="MedClash">
+          MedClash
+        </div>
+        <p className="mc-logo-sub" data-testid="header-subtitle">
+          {p.t.subtitle}
+        </p>
       </div>
 
       <div className="mc-header-controls">

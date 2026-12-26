@@ -14,6 +14,7 @@ export interface WhyCopyStrings {
   runLiveBtn: string;
   runningLive: string;
   liveUnavailable: string;
+  liveUnavailableNoRec: string;
   needsPharmacistTitle: string;
   needsPharmacistBody: (gapCount: number) => string;
   seeSourceBtn: (label: string) => string;
@@ -38,6 +39,7 @@ const EN: WhyCopyStrings = {
   runLiveBtn: 'Run live',
   runningLive: 'Running live…',
   liveUnavailable: 'Live AI is unavailable right now — showing the recorded answer.',
+  liveUnavailableNoRec: 'Live AI is unavailable right now — showing the graph proof.',
   needsPharmacistTitle: 'Some pairs need a pharmacist',
   needsPharmacistBody: (n) =>
     n > 0
@@ -65,6 +67,7 @@ const HI: WhyCopyStrings = {
   runLiveBtn: 'लाइव जाँचें',
   runningLive: 'लाइव जाँच हो रही है…',
   liveUnavailable: 'लाइव AI अभी उपलब्ध नहीं है — रिकॉर्ड किया गया उत्तर दिखाया जा रहा है।',
+  liveUnavailableNoRec: 'लाइव AI अभी उपलब्ध नहीं है — ग्राफ़ का प्रमाण दिखाया जा रहा है।',
   needsPharmacistTitle: 'कुछ जोड़ियों के लिए फार्मासिस्ट से पूछें',
   needsPharmacistBody: (n) =>
     n > 0
@@ -93,6 +96,7 @@ const TE: WhyCopyStrings = {
   runLiveBtn: 'లైవ్ తనిఖీ',
   runningLive: 'లైవ్ తనిఖీ జరుగుతోంది…',
   liveUnavailable: 'లైవ్ AI ఇప్పుడు అందుబాటులో లేదు — రికార్డ్ చేసిన సమాధానం చూపుతున్నాం.',
+  liveUnavailableNoRec: 'లైవ్ AI ఇప్పుడు అందుబాటులో లేదు — గ్రాఫ్ ఆధారం చూపుతున్నాం.',
   needsPharmacistTitle: 'కొన్ని జతలకు ఫార్మసిస్ట్ అవసరం',
   needsPharmacistBody: (n) =>
     n > 0

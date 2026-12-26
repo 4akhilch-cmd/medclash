@@ -5,6 +5,7 @@ import type { WarningFinding } from '../findingsModel';
 import { buildWhySources, EMPTY_INSIGHTS, useWhyInsights, type WhyInsights, type WhySourceLink } from '../hooks/useWhyInsights';
 import { localizeClash, type Lang } from '../i18n';
 import { CLASH_CARD_STRINGS } from '../i18n/clashCard';
+import { LOOK_STRINGS } from '../i18n/look';
 import type { MapStrings } from '../i18n/medicineMap';
 import type { SharedIngredient } from '../mapModel';
 
@@ -125,9 +126,13 @@ function WhyOpinionRows({ rows, insights, s }: { rows: readonly WhyOpRow[]; insi
   );
 }
 
-function WhyRecordedAction({ insights, s }: { insights: WhyInsights; s: MapStrings }) {
-  if (!insights.recordedMeta) return null;
+function WhyRecordedAction({ insights, s, lang }: { insights: WhyInsights; s: MapStrings; lang: Lang }) {
+  const hasRecorded = Boolean(insights.recordedMeta);
+  const canAskLive = !insights.liveModel && (hasRecorded || Boolean(insights.runLive && insights.clashes.length > 0));
+  if (!canAskLive) return null;
   const loading = insights.liveStatus === 'loading';
+  const idleLabel = hasRecorded ? s.runLiveBtn : LOOK_STRINGS[lang].askAiCheck;
+  const unavailableText = hasRecorded ? s.liveUnavailable : s.liveUnavailableNoRec;
   return (
     <div className="why-live-bar">
       <button
@@ -138,11 +143,11 @@ function WhyRecordedAction({ insights, s }: { insights: WhyInsights; s: MapStrin
         onClick={() => insights.runLive?.()}
       >
         <Sparkle size={16} weight="duotone" aria-hidden="true" />
-        <span>{loading ? s.runningLive : s.runLiveBtn}</span>
+        <span>{loading ? s.runningLive : idleLabel}</span>
       </button>
       {insights.liveStatus === 'unavailable' && (
         <span className="why-live-status" role="status" data-testid="why-live-status">
-          {s.liveUnavailable}
+          {unavailableText}
         </span>
       )}
     </div>
@@ -165,10 +170,11 @@ export function WhySummaryColumn({
 }) {
   const cardStrings = CLASH_CARD_STRINGS[lang];
   const heading = summaryHeading(shared, insights, s);
-  const sources = useMemo(
-    () => buildWhySources(insights.clashes, s, cardStrings.sourceTitles),
-    [insights.clashes, s, cardStrings.sourceTitles]
-  );
+  const sources = useMemo(() => {
+    const activeIds = leadClashIds(activeFinding);
+    const ordered = activeIds ? orderWithActive(insights.clashes, (c) => activeIds.has(c.id)) : insights.clashes;
+    return buildWhySources(ordered, s, cardStrings.sourceTitles);
+  }, [insights.clashes, activeFinding, s, cardStrings.sourceTitles]);
   const rows = useMemo(() => buildOpinionRows(insights, s, lang, activeFinding), [insights, lang, s, activeFinding]);
 
   if (insights.forKey === null) {
@@ -185,7 +191,7 @@ export function WhySummaryColumn({
       <h2 className="why-heading">{heading}</h2>
       <p className="why-intro">{s.whyIntro}</p>
       <WhyOpinionRows rows={rows} insights={insights} s={s} />
-      <WhyRecordedAction insights={insights} s={s} />
+      <WhyRecordedAction insights={insights} s={s} lang={lang} />
       <WhySourceButtons sources={sources} />
     </section>
   );
